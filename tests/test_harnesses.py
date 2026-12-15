@@ -43,6 +43,19 @@ class HarnessTests(unittest.TestCase):
         self.assertTrue((self.root/"custom/skills/good-ai-coding-architecture/SKILL.md").exists())
         self.assertIn("custom/skills/good-ai-coding-architecture/SKILL.md", (self.root/"CUSTOM.md").read_text())
 
+    def test_optional_independent_ci_is_conflict_safe(self):
+        self.install("--harness", "generic")
+        workflow = self.root / ".github/workflows/architecture-gate.yml"
+        self.assertFalse(workflow.exists())
+        self.install("--harness", "generic", "--github-ci")
+        self.assertIn("quality.py check", workflow.read_text())
+        self.assertIn("persist-credentials: false", workflow.read_text())
+        workflow.write_text("# human workflow")
+        result = subprocess.run([sys.executable, str(KIT/"install.py"), "--target", str(self.root),
+                                 "--harness", "generic", "--github-ci"], capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(workflow.read_text(), "# human workflow")
+
     def test_add_profile_preserves_approved_policy_and_instructions(self):
         self.install("--harness", "claude")
         decision = self.core/"decision.json"

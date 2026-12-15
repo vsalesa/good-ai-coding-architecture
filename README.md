@@ -8,7 +8,7 @@ Choose a harness explicitly; the default remains Claude for compatibility:
 
 ```bash
 python3 install.py --target /path/to/repository --harness claude --enable-hooks
-python3 install.py --target /path/to/repository --harness codex --enable-hooks
+python3 install.py --target /path/to/repository --harness codex --enable-hooks --github-ci
 python3 install.py --target /path/to/repository --harness all --dry-run
 ```
 
@@ -37,7 +37,7 @@ Python 3.10+ and Git recommended. The hooks use a POSIX-compatible shell and pyt
 - install.py and harnesses.json — profile-aware installer and declarative profile catalogue, not a network downloader.
 - .claude/engineering/harness_api.py — portable JSON event bridge for other harnesses.
 - docs/harnesses.md — compatibility and custom integration guide.
-- examples/architecture-gate.yml — example GitHub Actions workflow; not automatically installed.
+- examples/architecture-gate.yml — starter GitHub Actions workflow; install explicitly with --github-ci.
 - tests/ — runnable starter-engine and integration tests.
 - CLAUDE.integration.md — compact persistent router instructions.
 

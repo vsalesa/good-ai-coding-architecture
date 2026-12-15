@@ -2,6 +2,7 @@ test_add_profile_preserves_approved_policy_and_instructions (test_harnesses.Harn
 test_distinct_native_configs_and_codex_payload (test_harnesses.HarnessTests.test_distinct_native_configs_and_codex_payload) ... ok
 test_dry_run_and_generic_custom_paths (test_harnesses.HarnessTests.test_dry_run_and_generic_custom_paths) ... ok
 test_every_profile_has_all_skills_and_valid_references (test_harnesses.HarnessTests.test_every_profile_has_all_skills_and_valid_references) ... ok
+test_optional_independent_ci_is_conflict_safe (test_harnesses.HarnessTests.test_optional_independent_ci_is_conflict_safe) ... ok
 test_portable_bridge_denial_and_rework (test_harnesses.HarnessTests.test_portable_bridge_denial_and_rework) ... ok
 test_bounded_rework_and_restoration (test_hooks_and_routes.IntegrationTests.test_bounded_rework_and_restoration) ... ok
 test_edit_blocks_new_inline_and_allows_extraction (test_hooks_and_routes.IntegrationTests.test_edit_blocks_new_inline_and_allows_extraction) ... ok
@@ -23,6 +24,6 @@ test_python_syntax (test_quality.QualityTests.test_python_syntax) ... ok
 test_validator_failure_is_not_pass (test_quality.QualityTests.test_validator_failure_is_not_pass) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 4.579s
+Ran 24 tests in 5.068s
 
 OK

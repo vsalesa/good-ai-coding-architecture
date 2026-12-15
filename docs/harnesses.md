@@ -23,6 +23,7 @@ python3 install.py --target /path/to/my-repo --harness codex --enable-hooks
 python3 install.py --target /path/to/my-repo --harness claude --harness codex --enable-hooks
 python3 install.py --target /path/to/my-repo --harness all --dry-run
 python3 install.py --target /path/to/my-repo --harness all
+python3 install.py --target /path/to/my-repo --harness generic --github-ci
 ```
 
 Without a profile, the installer defaults to Claude for v0.1 compatibility. Add `--enable-hooks` only after review; only the Claude and Codex adapters are registered. For unknown agents, set the exact paths their harness expects:
@@ -48,7 +49,7 @@ python3 .claude/engineering/quality.py audit
 python3 .claude/engineering/quality.py check
 ```
 
-Run the check from the target repository root. CI can run it on a clean checkout and require success before merging. See `examples/architecture-gate.yml` in the kit. A local Git hook may invoke the same command, but checking a working tree alone is not proof of what is staged; keep CI authoritative. A PASS only certifies the configured checks.
+Run the check from the target repository root. CI can run it on a clean checkout and require success before merging. Use `--github-ci` to install the starter workflow at `.github/workflows/architecture-gate.yml` without overwriting an existing conflicting file. Review dependency setup and configure a required status check in the hosting platform; the installer does not change repository protection rules. A local Git hook may invoke the same command, but checking a working tree alone is not proof of what is staged; keep CI authoritative. A PASS only certifies the configured checks.
 
 ### Generic callback protocol (JSON on stdin/stdout)
 

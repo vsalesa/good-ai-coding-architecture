@@ -70,7 +70,7 @@ def append_instructions(path, skill_path):
     template = template.replace(".claude/skills/", skill_path + "/")
     return old.rstrip() + "\n\n" + MARKER + "\n" + template + "\n"
 
-def plan(target, profiles, enable_hooks):
+def plan(target, profiles, enable_hooks, github_ci=False):
     writes = {}
     for src in (HERE / CORE).rglob("*"):
         if not src.is_file() or "__pycache__" in src.parts:
@@ -82,6 +82,8 @@ def plan(target, profiles, enable_hooks):
     for profile in profiles:
         spec = PROFILES[profile]
         writes.update(skill_files(target, HERE / ".claude/skills", spec["skills"]))
+    if github_ci:
+        writes[target / ".github/workflows/architecture-gate.yml"] = (HERE / "examples/architecture-gate.yml").read_bytes()
     conflicts = [str(path) for path, data in writes.items() if path.exists() and path.read_bytes() != data]
     if conflicts:
         raise ValueError("Conflicting files; review/merge manually before installing: " + ", ".join(conflicts))
@@ -108,9 +110,9 @@ def plan(target, profiles, enable_hooks):
             raise ValueError("Refusing symlinked installation path: " + str(path))
     return writes
 
-def install(target, enable_hooks, profiles=("claude",), dry_run=False):
+def install(target, enable_hooks, profiles=("claude",), dry_run=False, github_ci=False):
     target = target.resolve()
-    writes = plan(target, profiles, enable_hooks)
+    writes = plan(target, profiles, enable_hooks, github_ci)
     for path, data in sorted(writes.items()):
         if path.exists() and path.read_bytes() == data:
             continue
@@ -123,6 +125,8 @@ def install(target, enable_hooks, profiles=("claude",), dry_run=False):
     manual = [p for p in profiles if p not in native]
     print(("Plan: " if dry_run else "Installed: ") + ", ".join(profiles))
     print("Native hook configuration: " + (", ".join(native) if native else "none") + ". Review/trust actual hooks before use.")
+    if github_ci:
+        print("GitHub Actions starter workflow selected; configure dependencies and required checks separately.")
     print("Portable gate/CI and explicit agent validation: " + (", ".join(manual) if manual else "all profiles also require CI"))
 
 def project_path(raw):
@@ -137,6 +141,7 @@ def main():
     parser.add_argument("--harness", action="append", choices=[*PROFILES, "all"],
                         help="Repeat to install multiple harnesses; default: claude")
     parser.add_argument("--enable-hooks", action="store_true", help="Opt into supported native hooks (Claude and Codex)")
+    parser.add_argument("--github-ci", action="store_true", help="Opt into the starter GitHub Actions architecture gate workflow")
     parser.add_argument("--skills-path", type=project_path, help="Override the generic harness skill directory")
     parser.add_argument("--instructions-path", type=project_path, help="Override the generic harness instruction file")
     parser.add_argument("--dry-run", action="store_true", help="Print changes without writing files")
@@ -151,7 +156,7 @@ def main():
         if args.instructions_path:
             PROFILES["generic"]["instructions"] = args.instructions_path
     try:
-        install(args.target, args.enable_hooks, profiles, args.dry_run)
+        install(args.target, args.enable_hooks, profiles, args.dry_run, args.github_ci)
     except (OSError, ValueError, TypeError) as exc:
         sys.exit(str(exc))
 
