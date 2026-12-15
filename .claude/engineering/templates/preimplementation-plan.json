@@ -1,0 +1,109 @@
+{
+  "title": "Project name and change proposal",
+  "mode": "rework",
+  "goal": "Describe the user outcome",
+  "architecture": "Proposed architecture",
+  "scaffold": "Retain or name/version of approved candidate",
+  "constraints": [
+    "Document constraints and evidence"
+  ],
+  "unknowns": [
+    "List unresolved questions or explicitly state none known"
+  ],
+  "skill_discovery": {
+    "status": "UNAVAILABLE",
+    "queries": [
+      "Stack and problem-specific search terms"
+    ],
+    "candidates": [],
+    "summary": "State sources searched, evidence, gaps and what requires approval"
+  },
+  "superpowers": [
+    {
+      "skill": "brainstorming",
+      "status": "not available",
+      "evidence": "Actual availability/result, not an assumed invocation"
+    }
+  ],
+  "options": [
+    {
+      "name": "Retain current stack",
+      "evidence": "Evidence URL/path",
+      "tradeoff": "Benefits and risks",
+      "decision": "proposed"
+    }
+  ],
+  "current": {
+    "nodes": [
+      {
+        "id": "app",
+        "label": "Current app",
+        "evidence": "Observed path or symbol"
+      }
+    ],
+    "edges": []
+  },
+  "target": {
+    "nodes": [
+      {
+        "id": "app",
+        "label": "Proposed app",
+        "evidence": "Proposed, not implemented"
+      }
+    ],
+    "edges": []
+  },
+  "tools": [
+    {
+      "id": "T1",
+      "name": "Candidate tool",
+      "version": "Verified version or unavailable",
+      "source": "Official URL",
+      "operation": "Checked command or operation",
+      "decision": "proposed",
+      "reason": "Fit, trust, limitations, approval needs"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "B1",
+      "expected": "Observable behavior",
+      "baseline": "NE: not yet measured",
+      "test": "Planned characterization test"
+    }
+  ],
+  "changes": [
+    {
+      "id": "C1",
+      "title": "Coherent change",
+      "paths": [
+        "src/example"
+      ],
+      "risk": "medium",
+      "depends_on": [],
+      "method": "manual",
+      "tools": [],
+      "reason": "Explain why verified deterministic options cannot do this safely",
+      "contracts": [
+        "B1"
+      ],
+      "verification": "Command and expected result",
+      "rollback": "Specific rollback point"
+    }
+  ],
+  "targets": [
+    {
+      "metric": "New raw blocking findings",
+      "target": "0",
+      "verification": "Compare like-for-like captures after implementation"
+    }
+  ],
+  "patterns": [
+    {
+      "name": "Pattern name",
+      "source": "Verified reference or discovery evidence",
+      "reason": "Justify fit and tradeoffs",
+      "decision": "recommended"
+    }
+  ]
+}

@@ -4,5 +4,7 @@
   "architecture": "",
   "scaffold": "",
   "approved_by": "",
-  "approval_reference": ""
+  "approval_reference": "",
+  "report_path": "",
+  "report_sha256": ""
 }

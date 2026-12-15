@@ -5,7 +5,7 @@ description: Use when sessions resume, context compacts, instructions are forgot
 
 # Persistent policy and execution recovery
 
-Read .claude/engineering/routes.json, approved decision, relevant ADRs, policy and current gate state before any new edit. The repository is authoritative; memory is advisory until promoted by a human.
+Recover the selected configuration (skills, patterns, tools), skill-discovery ledger and approved report path/digest; do not carry a previous task approval into a new architectural task. Read .claude/engineering/routes.json, approved decision, relevant ADRs, policy and current gate state before any new edit. The repository is authoritative; memory is advisory until promoted by a human.
 
 Record task objective, acceptance criteria, selected routes, decisions, files, test commands, previous results, known debt, current phase and unresolved findings using the task-state template. Use .hms-state/ for local transient state; maintain approved decisions and project docs in version control.
 

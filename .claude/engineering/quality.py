@@ -112,6 +112,33 @@ def approved(decision):
         for key in ("architecture", "scaffold", "approved_by")
     )
 
+def report_digest(root, decision):
+    """Read only a project-relative Markdown report; never follow an escaping path."""
+    value = decision.get("report_path")
+    if not isinstance(value, str) or not value:
+        return None
+    relative = Path(value)
+    if relative.is_absolute() or ".." in relative.parts or relative.suffix.lower() != ".md":
+        return None
+    path = root / relative
+    if not path.resolve().is_relative_to(root.resolve()) or path.is_symlink() or not path.is_file():
+        return None
+    data = path.read_bytes()
+    if not data.startswith(b"<!-- GAICA-PREIMPLEMENTATION-REPORT v1 -->"):
+        return None
+    return hashlib.sha256(data).hexdigest()
+
+
+def approval_problem(root, policy, decision):
+    if not approved(decision):
+        return "Human architecture/scaffolding approval missing."
+    if policy.get("require_preimplementation_report", False):
+        actual = report_digest(root, decision)
+        if not actual or actual != decision.get("report_sha256"):
+            return "Approved preimplementation report missing, invalid or changed. Obtain human review of the exact report."
+    return None
+
+
 def snapshot(root, policy):
     digest = hashlib.sha256()
     # Evidence is invalidated even if only reviewer-controlled settings change.
@@ -120,6 +147,9 @@ def snapshot(root, policy):
         if path.is_file():
             digest.update(name.encode())
             digest.update(hashlib.sha256(path.read_bytes()).digest())
+    if policy.get("require_preimplementation_report", False):
+        decision = read_json(root / CONFIG / "decision.json", {})
+        digest.update((report_digest(root, decision) or "NO_VALID_REPORT").encode())
     for path in files(root, policy):
         digest.update(path.relative_to(root).as_posix().encode())
         digest.update(hashlib.sha256(path.read_bytes()).digest())
@@ -141,13 +171,13 @@ def assess(root, action="check"):
             seen[item["fingerprint"]] += 1
             if item["rule"] == "PY-SYNTAX" or seen[item["fingerprint"]] > baseline.get(item["fingerprint"], 0):
                 blocking.append(item)
-    approval = approved(decision)
+    problem = approval_problem(root, policy, decision)
     report = {"scope":"starter checks; configured commands only", "snapshot":snapshot(root, policy), "findings":findings, "counts":dict(counts), "blocking":blocking, "commands":[]}
     if action == "audit":
         report["status"] = "AUDIT"
-    elif not approval:
+    elif problem:
         report["status"] = "BLOCKED"
-        report["reason"] = "Human architecture/scaffolding approval missing."
+        report["reason"] = problem
     elif blocking:
         report["status"] = "FAIL"
     else:

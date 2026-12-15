@@ -12,3 +12,6 @@ Run targeted checks for tight feedback, then repository full relevant suite, typ
 Do not infer success from clean diff or plausible code. Missing test/build command is not PASS. A configured gate command can fail or time out; preserve output and route code-rework. If environment prevents required verification, mark UNVERIFIED/BLOCKED.
 
 Record acceptance evidence tied to repository fingerprint/commit, policy version, affected files and test results. A change to source, tests, config or policy invalidates relevant evidence. Retest. Never weaken assertions to pass.
+
+
+For architectural rework, require comparable before/after captures, the completed [behaviour contract and maintainability rubric](../../engineering/templates/rework-evidence.md), and a review of added/removed files and raw finding fingerprints. The comparison tool does not run tests, infer semantic equivalence or accept a task. Review the same stack-native evidence on both sides. A lower total with newly introduced violations is not automatic improvement; policy changes invalidate comparison. Unassessed dimensions remain NE, never fabricate a composite score.

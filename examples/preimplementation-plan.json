@@ -1,0 +1,208 @@
+{
+  "title": "Example \u2014 modularize a legacy save page",
+  "mode": "rework",
+  "goal": "Separate presentation, interactions and content while retaining save behavior.",
+  "architecture": "Small feature-oriented web application with separate resources",
+  "scaffold": "Retain vanilla browser structure; no new framework",
+  "constraints": [
+    "Synthetic fixture; no real user data",
+    "Keep browser behavior and no new runtime"
+  ],
+  "unknowns": [
+    "Browser compatibility and save behavior have not been tested; external specialist availability is unverified."
+  ],
+  "skill_discovery": {
+    "status": "UNAVAILABLE",
+    "queries": [
+      "vanilla JavaScript architecture resource externalization",
+      "HTML AST migration accessibility",
+      "Playwright characterization tests"
+    ],
+    "candidates": [
+      {
+        "name": "Superpowers brainstorming",
+        "source": "https://github.com/obra/superpowers",
+        "revision": "Not verified in fixture",
+        "decision": "recommend install",
+        "reason": "Useful for design alternatives and clarifying behavior; no runtime dependency",
+        "evidence": "Illustrative upstream candidate; not invoked",
+        "installation": "Review upstream version and Claude marketplace; ask before installation."
+      },
+      {
+        "name": "Web design guidelines",
+        "source": "https://github.com/vercel-labs/agent-skills",
+        "revision": "Not verified in fixture",
+        "decision": "defer",
+        "reason": "Evaluate accessibility guidance if UI review is in scope",
+        "evidence": "Illustrative candidate; not searched in fixture",
+        "installation": "Verify exact skill and revision; suggest only if needed."
+      }
+    ],
+    "summary": "Offline demonstration: actual external search not performed. These are candidates, not verified selections."
+  },
+  "superpowers": [
+    {
+      "skill": "brainstorming",
+      "status": "not invoked",
+      "evidence": "No host model in this fixture"
+    }
+  ],
+  "options": [
+    {
+      "name": "Retain browser-native modules",
+      "evidence": "page.html has no framework imports",
+      "tradeoff": "Small change, no new dependencies",
+      "decision": "recommended"
+    },
+    {
+      "name": "Adopt a frontend framework",
+      "evidence": "No current framework requirement",
+      "tradeoff": "More runtime/tooling and migration risk",
+      "decision": "reject for this fixture"
+    }
+  ],
+  "current": {
+    "nodes": [
+      {
+        "id": "page",
+        "label": "page.html: UI + CSS + JavaScript",
+        "evidence": "examples fixture: embedded script, style, onclick and UI text"
+      }
+    ],
+    "edges": []
+  },
+  "target": {
+    "nodes": [
+      {
+        "id": "page",
+        "label": "page.html",
+        "evidence": "Proposed markup"
+      },
+      {
+        "id": "css",
+        "label": "styles.css",
+        "evidence": "Proposed presentation"
+      },
+      {
+        "id": "module",
+        "label": "save.js",
+        "evidence": "Proposed behavior"
+      },
+      {
+        "id": "locale",
+        "label": "messages.json",
+        "evidence": "Proposed labels"
+      }
+    ],
+    "edges": [
+      {
+        "from": "page",
+        "to": "css",
+        "label": "loads"
+      },
+      {
+        "from": "page",
+        "to": "module",
+        "label": "loads"
+      },
+      {
+        "from": "module",
+        "to": "locale",
+        "label": "reads"
+      }
+    ]
+  },
+  "tools": [
+    {
+      "id": "T1",
+      "name": "HTML AST codemod",
+      "source": "https://ast-grep.github.io/",
+      "version": "Not verified",
+      "operation": "Investigate supported HTML grammar and extraction preview",
+      "decision": "defer",
+      "reason": "No approved installed codemod demonstrated for this tiny multi-resource extraction."
+    },
+    {
+      "id": "T2",
+      "name": "GAICA scorecard",
+      "source": "https://github.com/vsalesa/good-ai-coding-architecture",
+      "version": "0.4.0",
+      "operation": "python3 .claude/engineering/scorecard.py capture",
+      "decision": "use",
+      "reason": "Reproducible starter structural measurement; cannot prove browser behavior."
+    }
+  ],
+  "contracts": [
+    {
+      "id": "B1",
+      "expected": "Save button retains label and calls save once per activation",
+      "baseline": "NE: source inspection only; browser characterization not executed",
+      "test": "Record browser behavior before and after the extraction."
+    }
+  ],
+  "changes": [
+    {
+      "id": "C1",
+      "title": "Extract style, event and label resources",
+      "paths": [
+        "page.html",
+        "styles.css",
+        "save.js",
+        "messages.json"
+      ],
+      "risk": "medium",
+      "depends_on": [],
+      "method": "manual",
+      "tools": [
+        "T1"
+      ],
+      "reason": "Manual exception for fixture: codemod support not verified; small extraction, review first.",
+      "contracts": [
+        "B1"
+      ],
+      "verification": "Characterization test plus inspect resource references",
+      "rollback": "Restore original fixture file and remove only generated resources."
+    },
+    {
+      "id": "C2",
+      "title": "Compare structural inventory",
+      "paths": [
+        ".hms-state/audit/after.json"
+      ],
+      "risk": "low",
+      "depends_on": [
+        "C1"
+      ],
+      "method": "tool check",
+      "tools": [
+        "T2"
+      ],
+      "reason": "Deterministic same-scope comparison",
+      "contracts": [
+        "B1"
+      ],
+      "verification": "scorecard compare plus browser characterization",
+      "rollback": "Keep original evidence; no product changes."
+    }
+  ],
+  "targets": [
+    {
+      "metric": "Raw WEB inline / literal findings",
+      "target": "0 new; resolve fixture findings",
+      "verification": "Same scorecard policy before and after"
+    },
+    {
+      "metric": "Save behavior",
+      "target": "Preserved",
+      "verification": "Verify browser characterization"
+    }
+  ],
+  "patterns": [
+    {
+      "name": "Feature-oriented modules",
+      "source": "Module responsibilities in current page",
+      "reason": "Separate UI resources without a framework migration",
+      "decision": "recommended"
+    }
+  ]
+}

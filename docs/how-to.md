@@ -27,7 +27,9 @@ Give the agent the actual problem and constraints. For example:
 
 The agent should load the router, discovery, selection and scaffolding skills; inspect official tool/template sources and propose a choice rather than execute a generator immediately. You may choose a native minimal scaffold, a richer existing template, retain an existing structure, or a justified manual option. Prefer the least complex design that meets the requirements.
 
-## 4. Approve an architecture and configure quality
+## 4. Configure, report, approve architecture and configure quality
+
+Use `python3 .claude/engineering/configure.py --root .` to collect local stack and tooling hints. The agent follows skill-discovery to search installed and external skills, recommend needed installs, and refine architecture with approved Superpowers skills. Then follow deterministic-tooling and preimplementation-planning. Generate the visual report as described in the [report guide](../.claude/engineering/references/preimplementation-report.md). Review it before any product writes.
 
 When you have selected an actual option, create an ADR using `.claude/engineering/templates/architecture-decision.md` (for example `docs/adr/0001-architecture.md` in your project). Record the same decision in `.claude/engineering/decision.json`. This is an illustrative record only:
 
@@ -38,11 +40,13 @@ When you have selected an actual option, create an ADR using `.claude/engineerin
   "architecture": "modular monolith with application/domain/infrastructure boundaries",
   "scaffold": "uv init (version verified during discovery)",
   "approved_by": "your reviewer name",
-  "approval_reference": "docs/adr/0001-architecture.md"
+  "approval_reference": "docs/adr/0001-architecture.md",
+  "report_path": "docs/gaica-preimplementation.md",
+  "report_sha256": "REPLACE_WITH_EXACT_SHA256_OF_REVIEWED_REPORT"
 }
 ```
 
-All three fields, `architecture`, `scaffold`, and `approved_by`, must be nonempty strings for the starter gate. The human approves and edits this file; don't copy the sample as an automatic approval or treat it as cryptographic proof of identity. The ADR should also describe versioned scaffold choices, configuration, dependency boundaries, trade-offs and actual acceptance criteria.
+The default new-install policy also checks the report marker, safe relative path and exact SHA-256. All three fields, `architecture`, `scaffold`, and `approved_by`, must be nonempty strings for the starter gate. The human approves and edits this file; don't copy the sample as an automatic approval or treat it as cryptographic proof of identity. The ADR should also describe versioned scaffold choices, configuration, dependency boundaries, trade-offs and actual acceptance criteria.
 
 Next review `.claude/engineering/policy.json`. The shipped policy has `commands: []`. Add your chosen, installed stack commands before implementation. For a Python application that has Ruff and pytest installed, the relevant policy fields might be:
 

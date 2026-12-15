@@ -5,7 +5,7 @@ description: Use when writing or editing application code, separating responsibi
 
 # Develop for human ownership
 
-Before writing inspect existing implementation, identify affected owner, find reusable public interfaces and plan tests. Follow approved architecture and framework conventions. Prefer cohesive feature/domain modules over arbitrary fragmentation.
+Route deterministic-tooling before writing. Use approved reproducible generators, codemods, refactoring/migration tools and formatters whenever safe; document manual exceptions. Before writing inspect existing implementation, identify affected owner, find reusable public interfaces and plan tests. Follow approved architecture and framework conventions. Prefer cohesive feature/domain modules over arbitrary fragmentation.
 
 - Entry points orchestrate and wire dependencies; avoid business logic in bootstraps and visual components.
 - Keep business rules independent of UI, persistence and external adapters when complexity warrants it. Choose clear explicit interfaces, descriptive names and typed contracts.

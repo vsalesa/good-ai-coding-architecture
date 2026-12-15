@@ -17,3 +17,7 @@ Scaffold command, version, non-secret inputs, update path:
 Mandatory validation commands:
 Baseline, migration and rollback:
 Human approval:
+
+Specialist skills selected / rejected / installation approval:
+Deterministic tool selection and manual exceptions:
+Reviewed visual report path and SHA-256:

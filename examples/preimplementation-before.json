@@ -1,0 +1,85 @@
+{
+  "format": 1,
+  "status": "CAPTURED",
+  "scope": "starter inventory; no lint/test/build or behavioural checks executed",
+  "snapshot": "f1e6ef4e5b214ee089e2dfb74c75683dc3941337954a6510d1850ea1adc979f0",
+  "configuration": {
+    "policy": "c36507127e71b398064512594a6911b956c6043d293ee15e820e9a5c7a91283d",
+    "validator": "0b2d47c6929ea137680f76fd796c7f00680a1154c9d5bf4654c80431603aadd0",
+    "scorecard": "a367ed0273fbb2f345bea7c556f2632c037253095d5bc579b5e315cbe05c2213",
+    "baseline": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "decision": "3fac2fef3a4571aabe5a3152074dea9108057e5ddf3f34ae5e68e11bcafa2a3a",
+    "root_gitignore": null
+  },
+  "inventory": {
+    "page.html": {
+      "sha256": "cc5a6d77a6f7eb2ae43051658b39874d5c5b673db5f54f789a36bc4718225090",
+      "lines": 8
+    }
+  },
+  "metrics": {
+    "scanned_files": 1,
+    "scanned_text_lines": 8,
+    "files_by_extension": {
+      ".html": 1
+    },
+    "raw_blocking_findings": 5,
+    "raw_by_rule": {
+      "WEB-EMBEDDED-CSS": 1,
+      "WEB-EMBEDDED-SCRIPT": 1,
+      "WEB-INLINE-EVENT": 1,
+      "WEB-INLINE-STYLE": 1,
+      "WEB-LITERAL-UI": 1
+    },
+    "effective_blocking_findings": 5,
+    "review_findings": {},
+    "largest_files": [
+      {
+        "path": "page.html",
+        "lines": 8
+      }
+    ]
+  },
+  "findings": [
+    {
+      "rule": "WEB-EMBEDDED-CSS",
+      "path": "page.html",
+      "line": 3,
+      "fingerprint": "411d57c53c056ff9838cc2e7",
+      "message": "Extract CSS into the source stylesheet.",
+      "blocking": true
+    },
+    {
+      "rule": "WEB-INLINE-STYLE",
+      "path": "page.html",
+      "line": 5,
+      "fingerprint": "8fbb5a2d9f89eeded10b6966",
+      "message": "Move styling into the approved stylesheet/design system.",
+      "blocking": true
+    },
+    {
+      "rule": "WEB-INLINE-EVENT",
+      "path": "page.html",
+      "line": 5,
+      "fingerprint": "38d84fa20b3fd882675e56a0",
+      "message": "Attach behavior in an external module.",
+      "blocking": true
+    },
+    {
+      "rule": "WEB-LITERAL-UI",
+      "path": "page.html",
+      "line": 5,
+      "fingerprint": "fc974f853b061d0a385e2c67",
+      "message": "Resolve user-facing text through approved content/localization resources.",
+      "blocking": true
+    },
+    {
+      "rule": "WEB-EMBEDDED-SCRIPT",
+      "path": "page.html",
+      "line": 6,
+      "fingerprint": "27acb0ed84d52f7ef64650c7",
+      "message": "Extract script or embedded data into a module/resource.",
+      "blocking": true
+    }
+  ]
+}

@@ -26,12 +26,13 @@ function main(argv) {
   }
   const action = argv[0];
   const demo = action === 'demo';
-  const args = action === 'install' || demo ? argv.slice(1) : argv;
+  const configure = action === 'configure';
+  const args = action === 'install' || demo || configure ? argv.slice(1) : argv;
   if (demo && args.length) {
     console.error('Usage: gaica demo');
     return 2;
   }
-  const script = path.join(root, demo ? 'tools/demo_quality_gate.py' : 'install.py');
+  const script = path.join(root, demo ? 'tools/demo_quality_gate.py' : configure ? '.claude/engineering/configure.py' : 'install.py');
   const result = spawnSync(interpreter.command, [...interpreter.prefix, script, ...args],
     { stdio: 'inherit' });
   if (result.error) {

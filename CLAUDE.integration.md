@@ -5,3 +5,5 @@ For every software task, read .claude/skills/good-ai-coding-architecture/SKILL.m
 New projects and substantial architectural migrations require read-only ecosystem research, comparison of scaffolds and architectures, and explicit human selection before source writes. Existing approved designs may be reused. Conduct an audit and preserve current behavior before code rework.
 
 Use independent validators (python3 .claude/engineering/quality.py check), language-specific linting, tests and build. Never bypass or weaken rules, baseline or tests. Resolve new violations through code-rework; if blocked, preserve state and report failure. Use durable approvals and ADRs rather than conversational memory alone. Do not equate starter gate success with full verification.
+
+For new or structural rework: run configuration inventory, discover and evaluate related skills and recommend necessary installations, select architecture patterns/scaffolds and deterministic tools, then generate a visual preimplementation report. Human review of the report precedes source changes; do not auto-approve or treat earlier task approvals as permission for a new architecture.

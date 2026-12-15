@@ -14,3 +14,5 @@ For each category record evidence, measured/qualitative, 0–5 score only when e
 | Build, deploy, roll back | | | |
 
 Blocking gaps override score: inability to start/build, unresolved required gate/test results, absent critical configuration/operations knowledge. No fabricated evidence.
+
+For rework, attach the [rework evidence contract](rework-evidence.md), BEFORE/AFTER scorecard captures with comparable scope, a behaviour contract ledger and remaining approved debt. A higher numerical result never overrides an unresolved required verification.

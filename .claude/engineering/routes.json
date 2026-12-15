@@ -5,14 +5,18 @@
     "modular-development",
     "resource-externalization",
     "quality-enforcement",
-    "verification"
+    "verification",
+    "deterministic-tooling"
   ],
   "flows": {
     "new": [
       "good-ai-coding-architecture",
       "architecture-discovery",
+      "skill-discovery",
       "architecture-selection",
       "scaffolding",
+      "deterministic-tooling",
+      "preimplementation-planning",
       "quality-enforcement",
       "modular-development",
       "verification",
@@ -21,6 +25,12 @@
     "rework": [
       "good-ai-coding-architecture",
       "architecture-audit",
+      "architecture-discovery",
+      "skill-discovery",
+      "architecture-selection",
+      "scaffolding",
+      "deterministic-tooling",
+      "preimplementation-planning",
       "code-rework",
       "modular-development",
       "quality-enforcement",
@@ -29,7 +39,8 @@
     ],
     "audit": [
       "good-ai-coding-architecture",
-      "architecture-audit"
+      "architecture-audit",
+      "skill-discovery"
     ],
     "resume": [
       "good-ai-coding-architecture",
@@ -124,6 +135,48 @@
       "handover",
       "documentation",
       "maintainability"
+    ],
+    "skill-discovery": [
+      "skill discovery",
+      "related skills",
+      "specialist",
+      "superpowers",
+      "rework",
+      "refactor",
+      "new project"
+    ],
+    "deterministic-tooling": [
+      "generator",
+      "codemod",
+      "migration",
+      "refactor",
+      "scaffold",
+      "tool-first"
+    ],
+    "preimplementation-planning": [
+      "rework",
+      "refactor",
+      "new project",
+      "architecture change",
+      "visual report",
+      "plan"
+    ],
+    "ai-agent-architecture": [
+      "ai agent",
+      "agentic",
+      "multi-agent",
+      "rag",
+      "retrieval augmented",
+      "react reasoning",
+      "mast",
+      "hallucination",
+      "token efficiency",
+      "llm",
+      "langgraph",
+      "mcp",
+      "model routing",
+      "graphrag",
+      "llamaindex"
     ]
   }
 }

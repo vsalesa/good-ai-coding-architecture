@@ -1,4 +1,5 @@
 """Run an isolated GAICA approval/rework demonstration without an LLM or network."""
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -52,6 +53,9 @@ def demonstrate(root):
     # This approval is created only for the temporary demo; never auto-approve a real project.
     decision = {"status": "approved", "mode": "fixture", "architecture": "modular",
                 "scaffold": "retain", "approved_by": "demo-fixture"}
+    report = root / "fixture-report.md"
+    report.write_text("<!-- GAICA-PREIMPLEMENTATION-REPORT v1 -->\nDisposable demo-only marker")
+    decision.update(report_path=report.name, report_sha256=hashlib.sha256(report.read_bytes()).hexdigest())
     (root / CORE / "decision.json").write_text(json.dumps(decision), encoding="utf-8")
     print("Demo-only human approval recorded.")
     callback(root, "pre_tool", "deny", **proposal)

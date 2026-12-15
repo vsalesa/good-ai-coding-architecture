@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import sys
 import tempfile
-from quality import CONFIG, SOURCE, approved, assess, read_json, snapshot, scan_text
+from quality import CONFIG, SOURCE, approval_problem, assess, read_json, snapshot, scan_text
 
 HARNESS = os.environ.get("GAICA_HARNESS", "claude")
 DEFAULT_ROOT = Path(__file__).resolve().parents[2]
@@ -71,6 +71,7 @@ def handle(data):
     statefile = STATE / f"{session}.json"
     policy = read_json(ROOT / CONFIG / "policy.json")
     decision = read_json(ROOT / CONFIG / "decision.json", {})
+    problem = approval_problem(ROOT, policy, decision)
     state = read_json(statefile,{})
     current = snapshot(ROOT, policy)
     if not state:
@@ -83,7 +84,7 @@ def handle(data):
     if event in {"SessionStart","UserPromptSubmit","SubagentStart","PreCompact"}:
         unresolved = state.get("status","OPEN")
         other = [path.name for path, _ in unresolved_sessions(statefile)]
-        summary = route(data.get("prompt","")) + " Approved decision: " + ("approved" if approved(decision) else "pending/incomplete") + ". Session gate state: " + unresolved + ". Prior unresolved local sessions: " + ", ".join(other[:5]) + ". Inspect relevant evidence; do not assume completion."
+        summary = route(data.get("prompt","")) + " Approved decision: " + ("approved" if not problem else "pending/incomplete") + ". Session gate state: " + unresolved + ". Prior unresolved local sessions: " + ", ".join(other[:5]) + ". Inspect relevant evidence; do not assume completion."
         if state.get("report", {}).get("status") and unresolved in {"REWORK_REQUIRED", "BLOCKED"}:
             summary += "\n" + message(state["report"])
         emit(event,summary)
@@ -95,8 +96,8 @@ def handle(data):
         tool = data.get("tool_name","")
         payload = data.get("tool_input",{})
         raw = payload.get("file_path")
-        if (tool == "apply_patch" or (tool in {"Write", "Edit", "MultiEdit"} and not raw)) and not approved(decision):
-            print("Architecture/scaffold decision pending. Approve before applying patches.", file=sys.stderr)
+        if (tool == "apply_patch" or (tool in {"Write", "Edit", "MultiEdit"} and not raw)) and problem:
+            print(problem + " Approve before applying patches.", file=sys.stderr)
             return 2
         if tool in {"Write","Edit","MultiEdit"} and raw:
             candidate = Path(raw)
@@ -106,8 +107,8 @@ def handle(data):
                 if rel.startswith((".claude/engineering/", ".claude/skills/", ".agents/skills/", ".opencode/skills/", ".github/workflows/", ".cursor/rules/")) or rel in {".claude/settings.json", ".codex/hooks.json", "CLAUDE.md", "AGENTS.md", "GEMINI.md", ".github/copilot-instructions.md"}:
                     print("Governance changes require human review/edit. Request approval outside this tool.",file=sys.stderr)
                     return 2
-                if path.suffix.lower() in SOURCE and not approved(decision):
-                    print("Architecture/scaffold decision pending. Run discovery and obtain human approval before source writes.",file=sys.stderr)
+                if path.suffix.lower() in SOURCE and problem and rel != ".hms-state/audit/plan.json":
+                    print(problem + " Run discovery and obtain human approval before source writes.",file=sys.stderr)
                     return 2
                 if path.suffix.lower() in SOURCE:
                     original = path.read_text(encoding="utf-8") if path.is_file() else ""
@@ -127,11 +128,11 @@ def handle(data):
         state["last_seen"] = current
         # Audit is cheap and read-only; full configured commands run at Stop.
         report = assess(ROOT,"audit")
-        if report["blocking"] or not approved(decision):
+        if report["blocking"] or problem:
             state["status"] = "REWORK_REQUIRED"
             state["report"] = report
-            if not approved(decision):
-                report["reason"] = "Architecture approval missing."
+            if problem:
+                report["reason"] = problem
             emit(event,message(report))
         save(statefile,state)
         return 0

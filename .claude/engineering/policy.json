@@ -17,5 +17,6 @@
   "commands": [],
   "python_forbidden_imports": [],
   "required_commands_note": "Configure stack-specific AST linters, tests and build commands after human approval; empty commands means starter checks only.",
-  "html_ui_literals": true
+  "html_ui_literals": true,
+  "require_preimplementation_report": true
 }

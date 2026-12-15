@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -22,7 +23,9 @@ class IntegrationTests(unittest.TestCase):
         return subprocess.run([sys.executable,str(self.config/"hooks.py")],input=json.dumps(data),capture_output=True,text=True,env={**os.environ,"CLAUDE_PROJECT_DIR":str(self.root)})
 
     def approve(self):
-        (self.config/"decision.json").write_text(json.dumps({"status":"approved","architecture":"modular","scaffold":"retain","approved_by":"fixture"}))
+        report = self.root / "fixture-report.md"
+        report.write_text("<!-- GAICA-PREIMPLEMENTATION-REPORT v1 -->\nFixture only")
+        (self.config/"decision.json").write_text(json.dumps({"status":"approved","architecture":"modular","scaffold":"retain","approved_by":"fixture","report_path":report.name,"report_sha256":hashlib.sha256(report.read_bytes()).hexdigest()}))
 
     def test_routes_resolve(self):
         registry=json.loads((self.config/"routes.json").read_text())
@@ -91,6 +94,20 @@ class IntegrationTests(unittest.TestCase):
         result = self.hook("PreToolUse", tool_name="Write",
                            tool_input={"file_path": "app.py", "content": "x = 1"})
         self.assertEqual(result.returncode, 2)
+
+    def test_report_hash_required_for_direct_source_write(self):
+        self.approve()
+        report = self.root / "fixture-report.md"
+        self.hook("SessionStart")
+        report.write_text(report.read_text() + " changed")
+        result = self.hook("PreToolUse", tool_name="Write",
+                           tool_input={"file_path":"app.py","content":"x = 1"})
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("report", result.stderr)
+        self.assertIn("BLOCKED", self.hook("Stop").stdout)
+        draft = self.hook("PreToolUse", tool_name="Write",
+                          tool_input={"file_path":".hms-state/audit/plan.json","content":"{}"})
+        self.assertEqual(draft.returncode, 0)
 
     def test_restart_recovers_and_revalidates_previous_failure(self):
         self.approve()

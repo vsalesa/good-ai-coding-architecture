@@ -1,0 +1,303 @@
+{
+  "profiles": [
+    {
+      "name": "Python",
+      "markers": [
+        "pyproject.toml",
+        "requirements*.txt",
+        "Pipfile",
+        "setup.py"
+      ],
+      "queries": [
+        "Python packaging src layout architecture",
+        "pytest characterization tests",
+        "Python AST refactor LibCST Ruff"
+      ],
+      "tools": [
+        "python3",
+        "uv",
+        "ruff",
+        "pytest",
+        "cookiecutter",
+        "copier"
+      ],
+      "patterns": [
+        "Layered / vertical slice",
+        "Hexagonal if domain complexity warrants"
+      ]
+    },
+    {
+      "name": "JavaScript / TypeScript web",
+      "markers": [
+        "package.json",
+        "tsconfig.json",
+        "vite.config.*",
+        "next.config.*"
+      ],
+      "queries": [
+        "framework architecture component modules localization",
+        "TypeScript AST codemod migration",
+        "frontend accessibility visual tests"
+      ],
+      "tools": [
+        "node",
+        "npm",
+        "pnpm",
+        "eslint",
+        "prettier",
+        "jscodeshift"
+      ],
+      "patterns": [
+        "Feature modules / vertical slices",
+        "MVVM-style reactive presentation",
+        "Modular monolith if full stack"
+      ]
+    },
+    {
+      "name": "Java / Kotlin",
+      "markers": [
+        "pom.xml",
+        "build.gradle",
+        "build.gradle.kts"
+      ],
+      "queries": [
+        "Spring modular monolith architecture",
+        "Java Kotlin OpenRewrite migration",
+        "JPA contract tests dependency boundaries"
+      ],
+      "tools": [
+        "mvn",
+        "gradle",
+        "java"
+      ],
+      "patterns": [
+        "Layered",
+        "Hexagonal",
+        "Modular monolith"
+      ]
+    },
+    {
+      "name": ".NET",
+      "markers": [
+        "*.csproj",
+        "*.sln",
+        "*.slnx"
+      ],
+      "queries": [
+        "ASP.NET Core architecture",
+        "Roslyn refactoring EF Core migrations",
+        "dotnet contract tests"
+      ],
+      "tools": [
+        "dotnet"
+      ],
+      "patterns": [
+        "Layered",
+        "Vertical slice",
+        "Clean architecture"
+      ]
+    },
+    {
+      "name": "Go",
+      "markers": [
+        "go.mod"
+      ],
+      "queries": [
+        "Go package design dependency boundaries",
+        "Go AST refactoring testing"
+      ],
+      "tools": [
+        "go",
+        "gofmt"
+      ],
+      "patterns": [
+        "Feature packages",
+        "Hexagonal if justified"
+      ]
+    },
+    {
+      "name": "Rust",
+      "markers": [
+        "Cargo.toml"
+      ],
+      "queries": [
+        "Rust workspace architecture",
+        "cargo fix clippy refactor testing"
+      ],
+      "tools": [
+        "cargo",
+        "rustc"
+      ],
+      "patterns": [
+        "Modular crates",
+        "Ports and adapters"
+      ]
+    },
+    {
+      "name": "API contracts",
+      "markers": [
+        "openapi*.yaml",
+        "openapi*.json",
+        "*.proto",
+        "buf.yaml"
+      ],
+      "queries": [
+        "OpenAPI protobuf schema evolution contract testing",
+        "API client generation"
+      ],
+      "tools": [
+        "openapi-generator-cli",
+        "buf",
+        "protoc"
+      ],
+      "patterns": [
+        "REST",
+        "gRPC",
+        "DTOs",
+        "Adapters"
+      ]
+    },
+    {
+      "name": "Infrastructure",
+      "markers": [
+        "*.tf",
+        "*.bicep",
+        "Chart.yaml",
+        "kustomization.yaml",
+        "Dockerfile"
+      ],
+      "queries": [
+        "Terraform Bicep Kubernetes infrastructure architecture",
+        "policy as code module generators"
+      ],
+      "tools": [
+        "terraform",
+        "bicep",
+        "az",
+        "helm",
+        "kubectl",
+        "docker",
+        "checkov"
+      ],
+      "patterns": [
+        "Reusable infrastructure modules",
+        "Environment separation"
+      ]
+    },
+    {
+      "name": "Data and ML",
+      "markers": [
+        "dbt_project.yml",
+        "MLproject",
+        "*.ipynb"
+      ],
+      "queries": [
+        "dbt data architecture quality lineage",
+        "reproducible ML pipelines Azure ML"
+      ],
+      "tools": [
+        "dbt",
+        "sqlfluff",
+        "mlflow",
+        "az"
+      ],
+      "patterns": [
+        "Pipeline stages",
+        "Data contracts",
+        "Event-driven if justified"
+      ]
+    },
+    {
+      "name": "Static web",
+      "markers": [
+        "*.html",
+        "*.css"
+      ],
+      "queries": [
+        "HTML CSS module architecture content externalization",
+        "web accessibility visual regression"
+      ],
+      "tools": [
+        "node",
+        "npm",
+        "prettier"
+      ],
+      "patterns": [
+        "Separate content presentation behavior",
+        "Feature modules"
+      ]
+    },
+    {
+      "name": "AI agents / RAG",
+      "markers": [
+        "langgraph.json",
+        "agents.py",
+        "agent.py",
+        "rag.py",
+        "mcp.json",
+        ".mcp.json"
+      ],
+      "dependency_hints": [
+        "langgraph",
+        "langchain",
+        "llama-index",
+        "llama_index",
+        "pydantic-ai",
+        "pydantic_ai",
+        "crewai",
+        "autogen",
+        "openai-agents",
+        "@openai/agents",
+        "@langchain/langgraph",
+        "litellm",
+        "graphrag",
+        "ragas",
+        "agent-framework",
+        "mcp"
+      ],
+      "queries": [
+        "agent orchestration ReAct plan execute bounded workflow",
+        "RAG hybrid retrieval reranking ground-truth eval",
+        "MAST multi-agent failure taxonomy trace evaluation",
+        "LLM context engineering prompt caching token routing",
+        "hallucination mitigation grounded citations structured output",
+        "MCP least privilege agent security evals"
+      ],
+      "tools": [
+        "python3",
+        "promptfoo",
+        "graphrag",
+        "pytest",
+        "uv"
+      ],
+      "patterns": [
+        "Deterministic workflow first",
+        "ReAct or planner executor if needed",
+        "RAG hybrid / adaptive",
+        "MAST diagnostic taxonomy",
+        "Model routing and context budget",
+        "Independent verification"
+      ]
+    }
+  ],
+  "cross_stack": {
+    "queries": [
+      "architecture audit maintainability refactor",
+      "stack-specific scaffolding and generators",
+      "AST codemods automated refactoring",
+      "security dependency testing",
+      "Superpowers brainstorming writing plans"
+    ],
+    "tools": [
+      "git",
+      "ast-grep",
+      "semgrep"
+    ],
+    "patterns": [
+      "SOLID",
+      "DRY",
+      "KISS",
+      "Dependency injection where useful"
+    ]
+  }
+}

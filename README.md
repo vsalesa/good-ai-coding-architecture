@@ -1,8 +1,8 @@
-# Good AI Coding Architecture (GAICA) — v0.3
+# Good AI Coding Architecture (GAICA) — v0.4
 
 **Build software that a human can understand, maintain, test and extend after the AI has gone.**
 
-GAICA is a multi-harness engineering kit: 14 routed Agent Skills, a referenced scaffolding and architecture catalogue, durable approvals, a standalone quality gate, optional lifecycle hooks and a bounded rework workflow. It is not another giant prompt; its shared rules and evidence live in your project.
+GAICA is a multi-harness engineering kit: 18 routed Agent Skills, a referenced scaffolding and architecture catalogue, durable approvals, a standalone quality gate, optional lifecycle hooks and a bounded rework workflow. It is not another giant prompt; its shared rules and evidence live in your project.
 
 ## Try it first
 
@@ -94,18 +94,44 @@ This imports the setup guidance for existing skill managers. Ask your agent to r
 
 For multiple profiles, repeat `--harness` or use `--harness all`. Install only what you use to avoid duplicate skill discovery. See the [complete installation and compatibility guide](docs/harnesses.md), including custom paths and callbacks.
 
+## Configure before you code (like make config)
+
+Start with a deterministic, read-only local inventory:
+
+```bash
+npx --package=github:vsalesa/good-ai-coding-architecture -- gaica configure --root .
+# Or, after installation:
+python3 .claude/engineering/configure.py --root .
+```
+
+This reports detected stack indicators, local skill paths, manifest dependency indicators, tool presence on PATH and stack-specific research queries. It does not execute application code, install dependencies, confirm tool versions or search external registries by itself. The agent must verify the inventory, discover related skills from its host and trusted registries, propose any useful installations, research architecture patterns and scaffolds, and prefer reproducible tools over ad hoc generation. See the [skill and tool catalogue](.claude/engineering/references/skill-tool-catalogue.md).
+
+Ask your agent:
+
+> Use GAICA. Configure this project before planning: audit the existing code and behavior, find the relevant skills, recommend any needed installations, use approved Superpowers skills to investigate alternatives, and select architecture patterns and deterministic scaffolding/refactoring tools. Present a visual preimplementation report for my review. Do not write application code or execute transformations until I approve it.
+
+The **configuration → plan → apply** sequence works for a new repository, existing repository or ZIP. The structured plan records the selected configuration and rejected alternatives; the generated Markdown includes the current/proposed architecture diagrams, measured baseline bars, planned risk/method charts, targeted changes, dependencies, tests, rollback and manual exceptions. See the [rendered example](examples/preimplementation-report.md) and [report/approval guide](.claude/engineering/references/preimplementation-report.md).
+
+If [Superpowers](https://github.com/obra/superpowers) is installed and approved, GAICA routes to its brainstorming, systematic debugging, planning, TDD and verification capabilities where appropriate. If absent and useful, the agent recommends installation and requests permission. See the [integration guide](.claude/engineering/references/superpowers.md). GAICA does not install or bundle external skills automatically.
+
+## AI agent projects
+
+For projects using LLMs, RAG, MCP or multi-agent orchestration, the router loads `ai-agent-architecture` during configuration. Compare a deterministic workflow with single-agent and multi-agent alternatives, choose retrieval/context/reliability patterns, and record eval budgets and failure criteria before planning. Use the [agent decision template](.claude/engineering/templates/agent-architecture-decision.md) and [research catalogue](.claude/engineering/references/agent-architecture.md).
+
 ## How to use it
 
 Open your target repository in your agent, after the installer has completed. Review the installed configuration and, when applicable, confirm hook registration/trust in the host. For a first request, use:
 
 > Use Good AI Coding Architecture. Load the installed router and the applicable skills. First inspect my project, ask me to choose architecture and scaffolding options, and wait for approval before implementation. Apply the independent quality gate and rework workflow throughout.
 
-For a new project, the agent should research scaffolds and architectures read-only, present options with sources and trade-offs, and wait. You select an option; record the approval in the project decision and an ADR. Configure stack-native checks in the project policy before coding. For a legacy project, audit the original behaviour, approve retention or migration, and refactor in independently verified slices.
+For a new project, the agent should research scaffolds and architectures read-only, present options with sources and trade-offs, generate a visual report, and wait. You select an option; record the approval in the project decision and an ADR. Configure stack-native checks in the project policy before coding. For a legacy project, audit the original behaviour, approve retention or migration, and refactor in independently verified slices.
 
 ```mermaid
 flowchart TD
-    A[Read-only discovery or audit] --> B[Compare architecture and scaffolds]
-    B --> C{Human approval recorded?}
+    A[Read-only discovery or audit] --> X[Configure: find skills, patterns and tools]
+    X --> B[Compare architecture and scaffolds]
+    B --> R[Generate visual preimplementation report]
+    R --> C{Human approval recorded?}
     C -->|No| B
     C -->|Yes| D[Approved implementation slice]
     D --> E[Independent tests and gate]
@@ -139,18 +165,22 @@ python3 .claude/engineering/quality.py check
 | Result | Meaning |
 |---|---|
 | AUDIT | Read-only inventory, not acceptance. |
-| BLOCKED | Independent check: no valid human architecture/scaffold decision. Hook rework can also report a blocked state requiring intervention. |
+| BLOCKED | Independent check: no valid human architecture/scaffold decision or required report digest. Hook rework can also report a blocked state requiring intervention. |
 | FAIL | New blocking findings or a configured command failed. |
 | VALIDATOR_ERROR | A validator could not run; not a successful check. |
 | PASS | The configured checks passed for the observed snapshot. Not proof of full product correctness. |
 
-The initial decision is pending by design, so an initial check should be BLOCKED. The human approves the real option, reviews the baseline, and configures actual lint, architecture, test and build commands. [Step-by-step how-to](docs/how-to.md) explains exactly how. In CI, a nonzero exit must prevent acceptance; configure required status checks in the hosting platform.
+The new-install policy requires the approved report path and SHA-256; a report edit invalidates approval. Existing installations preserve policy and require a reviewed upgrade. The initial decision is pending by design, so an initial check should be BLOCKED. The human approves the real option, reviews the baseline, and configures actual lint, architecture, test and build commands. [Step-by-step how-to](docs/how-to.md) explains exactly how. In CI, a nonzero exit must prevent acceptance; configure required status checks in the hosting platform.
 
 ## Documentation
 
 - [How-to: from installation to human handover](docs/how-to.md)
 - [Distribution: Claude plugin, npx, skills CLI and manual setup](docs/distribution.md)
 - [Harness compatibility and generic API](docs/harnesses.md)
+- [Configure-stage specialist and deterministic tool catalogue](.claude/engineering/references/skill-tool-catalogue.md)
+- [Visual preimplementation report and approval](.claude/engineering/references/preimplementation-report.md)
+- [Superpowers integration](.claude/engineering/references/superpowers.md)
+- [AI agent architecture research catalogue](.claude/engineering/references/agent-architecture.md) — ReAct, MAST, RAG variants, token efficiency, grounding, multi-agent verification and tooling.
 - [Scaffolding catalogue](.claude/engineering/references/scaffolding.md) — Cookiecutter, Copier, Maven Archetype, Spring Initializr, Vite, framework CLIs and more.
 - [Architecture and design patterns](.claude/engineering/references/patterns.md) — MVC, layers, hexagonal, vertical slices, EDA, GoF, data patterns, SOLID and more.
 - [Enforcement catalogue](.claude/engineering/references/enforcement.md) — stack-native AST linters, architecture tests, CI and hooks.
@@ -161,7 +191,7 @@ The initial decision is pending by design, so an initial check should be BLOCKED
 ```text
 .claude-plugin/          Claude Code plugin and marketplace manifests
 skills/gaica-setup/      Portable bootstrap skill (for plugin/skills managers)
-.claude/skills/          14 routed engineering skills (the canonical source)
+.claude/skills/          18 routed engineering skills (the canonical source)
 .claude/engineering/     Router, policy, approvals, baseline, templates,
                         references, validators and portable hook bridge
 cli/gaica.cjs           npx entry point (delegates to Python)

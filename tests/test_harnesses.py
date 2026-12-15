@@ -1,4 +1,5 @@
 """Installer profile and portable callback contract tests; no model/API required."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -26,7 +27,7 @@ class HarnessTests(unittest.TestCase):
         self.install("--harness", "all")
         for spec in PROFILES.values():
             skills = self.root / spec["skills"]
-            self.assertEqual(len(list(skills.glob("*/SKILL.md"))), 14)
+            self.assertEqual(len(list(skills.glob("*/SKILL.md"))), 18)
             self.assertIn("good-ai-coding-architecture", (self.root/spec["instructions"]).read_text())
             for path in skills.glob("*/SKILL.md"):
                 for relative in re.findall(r"\]\((\.\./[^)]+)\)", path.read_text()):
@@ -94,7 +95,9 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(self.bridge("start")["decision"], "continue")
         self.assertEqual(self.bridge("pre_tool", tool_name="Write",
             tool_input={"file_path":"page.html","content":"<style>p{color:red}</style>"})["decision"], "deny")
-        (self.core/"decision.json").write_text('{"status":"approved","architecture":"modular","scaffold":"retain","approved_by":"fixture"}')
+        report = self.root / "fixture-report.md"
+        report.write_text("<!-- GAICA-PREIMPLEMENTATION-REPORT v1 -->\nFixture only")
+        (self.core/"decision.json").write_text(json.dumps({"status":"approved","architecture":"modular","scaffold":"retain","approved_by":"fixture","report_path":report.name,"report_sha256":hashlib.sha256(report.read_bytes()).hexdigest()}))
         f = self.root/"page.html"
         f.write_text('<button style="color:red">Save</button>')
         self.assertEqual(self.bridge("post_tool", tool_name="Bash")["decision"], "rework")

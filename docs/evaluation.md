@@ -27,3 +27,7 @@ No Claude CLI was available in the creation environment. Run real native hooks i
 - Native private-marketplace/CLI validation is distinct from official plugin directory publication; GAICA has no chosen license yet and has not been submitted to the directory.
 
 See the [distribution guide](distribution.md), [runnable demonstration](../examples/quality-gate-demo.md), and automated results in [test-results.txt](test-results.txt).
+
+## v0.4 configuration and evidence regression coverage
+
+37 automated tests passed locally, including read-only project inventory, report generation from example JSON and measured baseline, rejection of malformed graph/dependencies/selection, report digest approval and invalidation, simulated hook denial, and before/after comparison (including lower aggregate debt with new violations, altered policy and baseline). The example includes actual starter-check counts from a synthetic HTML fixture; no browser parity, live skill search, third-party installation, Superpowers invocation, or native model lifecycle was verified. The agent is responsible for doing research and using the selected tools; the gate checks evidence record presence/integrity and starter quality rules, not the truth of every statement or whether a specific tool generated a change.
