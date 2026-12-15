@@ -1,0 +1,15 @@
+# Review and adapt in .github/workflows/architecture-gate.yml.
+# Use an independently controlled ruleset and approved dependencies.
+name: Architecture gate
+on:
+  pull_request:
+jobs:
+  architecture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # Add stack-specific dependency setup before gate. No secrets for untrusted PRs.
+      - run: python3 .claude/engineering/quality.py check

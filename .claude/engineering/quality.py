@@ -1,0 +1,168 @@
+"""Independent starter architecture validator. Python 3.10+; no execution of source code."""
+from __future__ import annotations
+
+import argparse
+import ast
+import collections
+import fnmatch
+import hashlib
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+CONFIG = ".claude/engineering"
+SKIP_DIRS = {".git", ".claude", ".hms-state", "__pycache__", "node_modules", ".venv", "vendor", "target", "dist", "build", "coverage"}
+SOURCE = {".html", ".htm", ".py", ".js", ".jsx", ".ts", ".tsx", ".css", ".scss", ".vue", ".svelte", ".java", ".kt", ".go", ".rs", ".cs", ".json", ".yaml", ".yml", ".toml"}
+def read_json(path: Path, default=None):
+    if not path.exists() and default is not None:
+        return default
+    return json.loads(path.read_text(encoding="utf-8"))
+
+def files(root: Path, policy: dict):
+    try:
+        out = subprocess.check_output(["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"], stderr=subprocess.DEVNULL)
+        paths = {root / name for name in out.decode("utf-8", errors="surrogateescape").split("\0") if name}
+    except (OSError, subprocess.CalledProcessError):
+        paths = set(root.rglob("*"))
+    for path in sorted(paths):
+        relative = path.relative_to(root)
+        if any(part in SKIP_DIRS for part in relative.parts):
+            continue
+        if not path.is_file() or path.is_symlink() or path.suffix.lower() not in SOURCE:
+            continue
+        if any(fnmatch.fnmatch(relative.as_posix(), x) for x in policy.get("exclude", [])):
+            continue
+        if path.resolve().is_relative_to(root.resolve()):
+            yield path
+
+def finding(rule, path, line, snippet, message, blocking=True):
+    key = hashlib.sha256(f"{rule}|{path}|{' '.join(snippet.split())}".encode()).hexdigest()[:24]
+    return {"rule":rule, "path":path, "line":line, "fingerprint":key, "message":message, "blocking":blocking}
+
+class HtmlChecks(HTMLParser):
+    def __init__(self, path, check_ui=False):
+        super().__init__(convert_charrefs=True)
+        self.path, self.results, self.check_ui = path, [], check_ui
+        self.stack = []
+    @staticmethod
+    def literal(value):
+        # Template interpolation is a marker, not proof of localization.
+        return bool(value and value.strip() and not any(marker in value for marker in ("{{", "{%", "${")))
+    def handle_endtag(self, tag):
+        if tag in self.stack:
+            idx = len(self.stack) - 1 - self.stack[::-1].index(tag)
+            del self.stack[idx:]
+    def handle_data(self, data):
+        if self.check_ui and any(tag in {"button","label","option","title","legend"} for tag in self.stack) and self.literal(data):
+            self.add("WEB-LITERAL-UI", data.strip(), "Resolve user-facing text through approved content/localization resources.")
+    def add(self, rule, value, message):
+        self.results.append(finding(rule, self.path, self.getpos()[0], value, message))
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if tag not in {"area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"}:
+            self.stack.append(tag)
+        for key, value in attrs:
+            if self.check_ui and key in {"aria-label","placeholder","title","alt"} and self.literal(value):
+                self.add("WEB-LITERAL-UI", f"{key}={value}", "Resolve user-facing or accessibility text through approved resources.")
+            if key == "style":
+                self.add("WEB-INLINE-STYLE", value or "", "Move styling into the approved stylesheet/design system.")
+            if key.startswith("on") and len(key) > 2:
+                self.add("WEB-INLINE-EVENT", f"{key}={value}", "Attach behavior in an external module.")
+        if tag == "style":
+            self.add("WEB-EMBEDDED-CSS", self.get_starttag_text(), "Extract CSS into the source stylesheet.")
+        if tag == "script" and not values.get("src"):
+            self.add("WEB-EMBEDDED-SCRIPT", self.get_starttag_text(), "Extract script or embedded data into a module/resource.")
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        self.handle_endtag(tag)
+
+def scan_text(path, source, policy):
+    results = []
+    suffix = Path(path).suffix.lower()
+    if suffix in {".html", ".htm"}:
+        parser = HtmlChecks(path,policy.get("html_ui_literals",False))
+        parser.feed(source)
+        parser.close()
+        results.extend(parser.results)
+    if suffix == ".py":
+        try:
+            tree = ast.parse(source, filename=path)
+        except SyntaxError as exc:
+            return [finding("PY-SYNTAX", path, exc.lineno or 1, str(exc), "Fix Python syntax.")]
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                limit = policy.get("review", {}).get("function_lines", 40)
+                if (node.end_lineno or node.lineno) - node.lineno + 1 > limit:
+                    results.append(finding("REVIEW-FUNCTION-SIZE", path, node.lineno, node.name, "Review cohesion; do not mechanically split.", False))
+            if isinstance(node, (ast.Import, ast.ImportFrom)):
+                names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""]
+                for boundary in policy.get("python_forbidden_imports", []):
+                    if fnmatch.fnmatch(path, boundary["from"]) and any(fnmatch.fnmatch(name, boundary["import"]) for name in names):
+                        results.append(finding("PY-BOUNDARY", path, node.lineno, ast.unparse(node), "Use the approved public interface."))
+    limit = policy.get("review", {}).get("file_lines", 300)
+    if len(source.splitlines()) > limit:
+        results.append(finding("REVIEW-FILE-SIZE", path, 1, path, "Review file cohesion and complexity.", False))
+    return results
+
+def snapshot(root, policy):
+    digest = hashlib.sha256()
+    for path in files(root, policy):
+        digest.update(path.relative_to(root).as_posix().encode())
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
+
+def assess(root, action="check"):
+    config = root / CONFIG
+    policy = read_json(config / "policy.json")
+    decision = read_json(config / "decision.json", {})
+    baseline = read_json(config / "baseline.json", {})
+    findings = []
+    for path in files(root, policy):
+        findings.extend(scan_text(path.relative_to(root).as_posix(), path.read_text(encoding="utf-8"), policy))
+    counts = collections.Counter(v["fingerprint"] for v in findings if v["blocking"])
+    seen = collections.Counter()
+    blocking = []
+    for item in findings:
+        if item["blocking"]:
+            seen[item["fingerprint"]] += 1
+            if item["rule"] == "PY-SYNTAX" or seen[item["fingerprint"]] > baseline.get(item["fingerprint"], 0):
+                blocking.append(item)
+    approval = decision.get("status") == "approved" and all(decision.get(k) for k in ("architecture", "scaffold", "approved_by"))
+    report = {"scope":"starter checks; configured commands only", "snapshot":snapshot(root, policy), "findings":findings, "counts":dict(counts), "blocking":blocking, "commands":[]}
+    if action == "audit":
+        report["status"] = "AUDIT"
+    elif not approval:
+        report["status"] = "BLOCKED"
+        report["reason"] = "Human architecture/scaffolding approval missing."
+    elif blocking:
+        report["status"] = "FAIL"
+    else:
+        status = "PASS"
+        for command in policy.get("commands", []):
+            try:
+                result = subprocess.run(command["argv"], cwd=root, capture_output=True, text=True, timeout=command.get("timeout",120), shell=False)
+                report["commands"].append({"id":command["id"], "exit_code":result.returncode, "output":(result.stdout + result.stderr)[-3000:]})
+                if result.returncode and status == "PASS":
+                    status = "FAIL"
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                status = "VALIDATOR_ERROR"
+                report["commands"].append({"id": command["id"], "error": str(exc)})
+        report["status"] = status
+    return report
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path.cwd())
+    parser.add_argument("action", choices=("audit","check"))
+    args = parser.parse_args()
+    try:
+        report = assess(args.root.resolve(), args.action)
+    except Exception as exc:
+        report = {"status":"VALIDATOR_ERROR", "reason":str(exc)}
+    print(json.dumps(report, indent=2))
+    return 0 if report["status"] in {"PASS","AUDIT"} else 1
+
+if __name__ == "__main__":
+    sys.exit(main())

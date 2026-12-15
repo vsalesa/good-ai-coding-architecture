@@ -1,0 +1,14 @@
+---
+name: verification
+description: Use when writing tests, changing behavior, refactoring, checking a bug fix, completing a task, or preparing a release.
+---
+
+# Verify behavior and evidence
+
+Before changes establish expected behavior; for new features/bugs use a failing meaningful test before implementation. For existing behavior use characterization tests and verify them on original code. Cover error cases and meaningful public contracts rather than implementation details or mock-only assertions.
+
+Run targeted checks for tight feedback, then repository full relevant suite, type check, lint, architecture gate and build. Test UI manually or via browser where applicable. Compare security, accessibility, performance and externally visible contract when affected. Distinguish tests run, passed, failed, skipped and not executable; include exact commands/outcomes.
+
+Do not infer success from clean diff or plausible code. Missing test/build command is not PASS. A configured gate command can fail or time out; preserve output and route code-rework. If environment prevents required verification, mark UNVERIFIED/BLOCKED.
+
+Record acceptance evidence tied to repository fingerprint/commit, policy version, affected files and test results. A change to source, tests, config or policy invalidates relevant evidence. Retest. Never weaken assertions to pass.

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "exclude": [
+    "node_modules/**",
+    "dist/**",
+    "build/**",
+    "coverage/**",
+    ".venv/**",
+    "vendor/**",
+    "target/**"
+  ],
+  "review": {
+    "file_lines": 300,
+    "function_lines": 40
+  },
+  "max_rework": 3,
+  "commands": [],
+  "python_forbidden_imports": [],
+  "required_commands_note": "Configure stack-specific AST linters, tests and build commands after human approval; empty commands means starter checks only.",
+  "html_ui_literals": true
+}

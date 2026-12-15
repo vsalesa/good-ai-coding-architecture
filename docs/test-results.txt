@@ -1,0 +1,18 @@
+test_bounded_rework_and_restoration (test_hooks_and_routes.IntegrationTests.test_bounded_rework_and_restoration) ... ok
+test_governance_protected_direct_edit (test_hooks_and_routes.IntegrationTests.test_governance_protected_direct_edit) ... ok
+test_install_preserves_existing_instructions (test_hooks_and_routes.IntegrationTests.test_install_preserves_existing_instructions) ... ok
+test_pending_approval_blocks_write (test_hooks_and_routes.IntegrationTests.test_pending_approval_blocks_write) ... ok
+test_post_shell_and_stop_rework (test_hooks_and_routes.IntegrationTests.test_post_shell_and_stop_rework) ... ok
+test_prewrite_blocks_inline (test_hooks_and_routes.IntegrationTests.test_prewrite_blocks_inline) ... ok
+test_routes_resolve (test_hooks_and_routes.IntegrationTests.test_routes_resolve) ... ok
+test_approval_required (test_quality.QualityTests.test_approval_required) ... ok
+test_baseline_does_not_hide_new_duplicate (test_quality.QualityTests.test_baseline_does_not_hide_new_duplicate) ... ok
+test_inline_rejected_then_fixed (test_quality.QualityTests.test_inline_rejected_then_fixed) ... ok
+test_literal_ui_text (test_quality.QualityTests.test_literal_ui_text) ... ok
+test_python_syntax (test_quality.QualityTests.test_python_syntax) ... ok
+test_validator_failure_is_not_pass (test_quality.QualityTests.test_validator_failure_is_not_pass) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 1.872s
+
+OK

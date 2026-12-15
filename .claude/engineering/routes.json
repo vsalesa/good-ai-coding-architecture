@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "always_for_code": [
+    "good-ai-coding-architecture",
+    "modular-development",
+    "resource-externalization",
+    "quality-enforcement",
+    "verification"
+  ],
+  "flows": {
+    "new": [
+      "good-ai-coding-architecture",
+      "architecture-discovery",
+      "architecture-selection",
+      "scaffolding",
+      "quality-enforcement",
+      "modular-development",
+      "verification",
+      "human-handover"
+    ],
+    "rework": [
+      "good-ai-coding-architecture",
+      "architecture-audit",
+      "code-rework",
+      "modular-development",
+      "quality-enforcement",
+      "verification",
+      "human-handover"
+    ],
+    "audit": [
+      "good-ai-coding-architecture",
+      "architecture-audit"
+    ],
+    "resume": [
+      "good-ai-coding-architecture",
+      "persistent-enforcement",
+      "quality-enforcement"
+    ],
+    "gate-failure": [
+      "code-rework",
+      "quality-enforcement",
+      "verification"
+    ]
+  },
+  "triggers": {
+    "architecture-discovery": [
+      "new project",
+      "greenfield",
+      "scaffold",
+      "template"
+    ],
+    "architecture-selection": [
+      "architecture",
+      "mvc",
+      "mvvm",
+      "hexagonal",
+      "vertical slice",
+      "microservices",
+      "modular monolith"
+    ],
+    "scaffolding": [
+      "generate module",
+      "generator",
+      "archetype",
+      "cookiecutter",
+      "copier"
+    ],
+    "architecture-audit": [
+      "audit",
+      "legacy",
+      "technical debt",
+      "existing repository"
+    ],
+    "code-rework": [
+      "refactor",
+      "rework",
+      "regression",
+      "violation"
+    ],
+    "resource-externalization": [
+      "inline",
+      "hardcoded",
+      "localization",
+      "i18n",
+      "stylesheet",
+      "design tokens",
+      "config"
+    ],
+    "design-patterns": [
+      "factory",
+      "builder",
+      "singleton",
+      "adapter",
+      "decorator",
+      "facade",
+      "strategy",
+      "observer",
+      "command pattern"
+    ],
+    "data-contracts": [
+      "database",
+      "repository pattern",
+      "dto",
+      "cqrs",
+      "rest",
+      "graphql",
+      "grpc",
+      "openapi",
+      "event"
+    ],
+    "persistent-enforcement": [
+      "resume",
+      "compact",
+      "memory",
+      "restart"
+    ],
+    "verification": [
+      "test",
+      "build",
+      "verify",
+      "release"
+    ],
+    "human-handover": [
+      "handover",
+      "documentation",
+      "maintainability"
+    ]
+  }
+}
