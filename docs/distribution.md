@@ -40,7 +40,7 @@ For reproducibility, replace the package source with a reviewed commit (replace 
 npx --package=github:vsalesa/good-ai-coding-architecture#COMMIT_SHA -- gaica install --target . --harness codex --dry-run
 ```
 
-The repository's package has one executable, `gaica`, using Node only to select Python 3.10+ and forward arguments. The wrapper has no npm runtime dependencies or install lifecycle scripts. It does not publish to the npm registry; `private: true` prevents accidental publication. The GitHub package spec downloads from GitHub using npm's package resolution. A bare `npx good-ai-coding-architecture` is not a supported registry command.
+The repository's package has one executable, `gaica`, using Node only to select Python 3.10+ and forward arguments. The wrapper has no npm runtime dependencies or install lifecycle scripts. It does not publish to the npm registry; `private: true` prevents accidental publication. The GitHub package spec downloads from GitHub using npm's package resolution. A bare `npx good-ai-coding-architecture` is not a supported registry command. If the GitHub package fetch fails due to a proxy or certificate issue, use a properly trusted network or the reviewed GitHub ZIP and Python installer. Do not disable TLS validation.
 
 `gaica demo` runs the disposable example, and `gaica install --help` lists profile flags. The executable's exit code mirrors the Python command. Node/npm is optional if installing from the source with Python directly.
 
