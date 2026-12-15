@@ -1,3 +1,7 @@
+test_disposable_demo (test_distribution.DistributionTests.test_disposable_demo) ... ok
+test_manifests_and_package_agree (test_distribution.DistributionTests.test_manifests_and_package_agree) ... ok
+test_node_wrapper_installs_without_global_changes (test_distribution.DistributionTests.test_node_wrapper_installs_without_global_changes) ... ok
+test_readme_relative_links (test_distribution.DistributionTests.test_readme_relative_links) ... ok
 test_add_profile_preserves_approved_policy_and_instructions (test_harnesses.HarnessTests.test_add_profile_preserves_approved_policy_and_instructions) ... ok
 test_distinct_native_configs_and_codex_payload (test_harnesses.HarnessTests.test_distinct_native_configs_and_codex_payload) ... ok
 test_dry_run_and_generic_custom_paths (test_harnesses.HarnessTests.test_dry_run_and_generic_custom_paths) ... ok
@@ -24,6 +28,6 @@ test_python_syntax (test_quality.QualityTests.test_python_syntax) ... ok
 test_validator_failure_is_not_pass (test_quality.QualityTests.test_validator_failure_is_not_pass) ... ok
 
 ----------------------------------------------------------------------
-Ran 24 tests in 5.068s
+Ran 28 tests in 6.142s
 
 OK

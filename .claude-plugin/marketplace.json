@@ -1,0 +1,12 @@
+{
+  "name": "gaica",
+  "description": "Good AI Coding Architecture",
+  "owner": {"name": "vsalesa"},
+  "plugins": [
+    {
+      "name": "good-ai-coding-architecture",
+      "source": "./",
+      "description": "Routed software architecture skills and an opt-in project-level quality gate."
+    }
+  ]
+}

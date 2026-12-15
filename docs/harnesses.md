@@ -35,7 +35,7 @@ python3 install.py --target /path/to/my-repo --harness generic \
 
 If the harness has no automatic skill discovery or instruction file, explicitly direct it to read the installed router and the route registry before modifying code. In an API-driven agent, load those files into its task initialization and call the callback bridge at the actual lifecycle boundaries.
 
-Existing human-owned policy/approval/baseline files are preserved. Other conflicting kit files cause a refusal rather than being overwritten. To upgrade v0.1, review and merge changed kit files; do not delete human-owned decisions or debt allowances. Several native skill search paths may expose the same skill when installing all profiles; install only the harnesses you use, or select the desired duplicate. Skill-manager-only installs that copy SKILL.md without the referenced engineering runtime are incomplete. Use the GAICA installer for the full system.
+Existing human-owned policy/approval/baseline files are preserved. Other conflicting kit files cause a refusal rather than being overwritten. To upgrade v0.1, review and merge changed kit files; do not delete human-owned decisions or debt allowances. Several native skill search paths may expose the same skill when installing all profiles; install only the harnesses you use, or select the desired duplicate. Skill-manager-only installs that copy SKILL.md without the referenced engineering runtime are incomplete. Use the GAICA installer for the full system. For plugin, npx and skill-manager bootstrap commands, see [distribution.md](distribution.md).
 
 ## Enforcement layers
 

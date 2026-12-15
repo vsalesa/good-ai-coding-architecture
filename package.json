@@ -1,0 +1,27 @@
+{
+  "name": "good-ai-coding-architecture",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Install shared architecture skills and independent quality gates for multiple coding harnesses.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vsalesa/good-ai-coding-architecture.git"
+  },
+  "bin": {"gaica": "cli/gaica.cjs"},
+  "engines": {"node": ">=18"},
+  "files": [
+    "cli/",
+    "install.py",
+    "harnesses.json",
+    "CLAUDE.integration.md",
+    ".claude/engineering/",
+    ".claude/skills/",
+    ".claude-plugin/",
+    "skills/",
+    "examples/",
+    "docs/",
+    "tools/demo_quality_gate.py",
+    "tools/prepare_native_smoke.py"
+  ],
+  "scripts": {"demo": "node cli/gaica.cjs demo"}
+}

@@ -17,3 +17,13 @@ No Claude CLI was available in the creation environment. Run real native hooks i
 
 ## v0.2 multi-harness and rework regression coverage
 24 automated tests exercise profile layouts, optional independent CI, shared policy preservation, dry-run, custom paths, simulated Codex events, generic bridge, candidate Edit validation, incomplete approval, cross-session recovery, policy-change invalidation and refusal to mark a blocked task complete. Native runtime validation remains outstanding; see [native smoke procedure](native-smoke-test.md). Codex CLI presence was detected (0.172.0-alpha.2), but no authenticated native model turn was executed. Claude CLI was not initially installed.
+
+## v0.3 distribution and runnable examples
+
+- Claude Code CLI 2.1.348: native marketplace manifest validation passed; a local marketplace was added to an isolated temporary CLAUDE_CONFIG_DIR, the plugin was installed, and plugin list confirmed version 0.3.0 enabled. The native validator discovered 14 engineering skills and the setup skill. No authenticated model turn or native lifecycle enforcement was verified by this installation test.
+- npm: packaged the repository with npm pack, inspected required packaged files, used npx on the resulting local tarball to run the disposable demo and install a Codex profile with native configuration and CI. The GitHub package syntax is documented; remote resolution from a user's environment has not been tested here.
+- Open skills CLI: installed only gaica-setup from the local source into a disposable Claude Code project and verified its SKILL.md. This is intentionally a bootstrap-only installation.
+- Executed the portable approval/denial/rework/restart/PASS demo without an LLM. The demo only validates starter-scope structural checks.
+- Native private-marketplace/CLI validation is distinct from official plugin directory publication; GAICA has no chosen license yet and has not been submitted to the directory.
+
+See the [distribution guide](distribution.md), [runnable demonstration](../examples/quality-gate-demo.md), and automated results in [test-results.txt](test-results.txt).

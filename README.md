@@ -1,56 +1,178 @@
-# Good AI Coding Architecture (v0.2)
+# Good AI Coding Architecture (GAICA) — v0.3
 
-A multi-harness project-level kit in English: fourteen routed Agent Skills, a referenced architecture/scaffolding catalogue, a portable starter quality gate, optional lifecycle hooks and a legacy-code rework workflow. The aim is code an independent human can understand, change, test and operate.
+**Build software that a human can understand, maintain, test and extend after the AI has gone.**
 
-## Installation
+GAICA is a multi-harness engineering kit: 14 routed Agent Skills, a referenced scaffolding and architecture catalogue, durable approvals, a standalone quality gate, optional lifecycle hooks and a bounded rework workflow. It is not another giant prompt; its shared rules and evidence live in your project.
 
-Choose a harness explicitly; the default remains Claude for compatibility:
+## Try it first
+
+Run a real, disposable demonstration of the deterministic engine. No model, API key, account or existing project is required (Python 3.10+ and Node/npm for the npx option).
 
 ```bash
-python3 install.py --target /path/to/repository --harness claude --enable-hooks
-python3 install.py --target /path/to/repository --harness codex --enable-hooks --github-ci
-python3 install.py --target /path/to/repository --harness all --dry-run
+npx --package=github:vsalesa/good-ai-coding-architecture -- gaica demo
 ```
 
-See [multi-harness installation](docs/harnesses.md) for all seven profiles, custom harness paths, the portable callback bridge and independent enforcement. Claude and Codex native configuration is opt-in. Other profiles use instructions/skills plus the standalone quality gate unless a native adapter is implemented. No harness executable is required for installation.
+Or clone the repository and run `python3 tools/demo_quality_gate.py`. Expected output includes:
 
-Python 3.10+ and Git recommended. The hooks use a POSIX-compatible shell and python3 (WSL/macOS/Linux). Inspect the code/config before enabling it. This archive is a project installer, not a global memory import.
+```text
+Gate: BLOCKED — Human architecture/scaffolding approval missing.
+Callback pre_tool: deny
+Demo-only human approval recorded.
+Callback pre_tool: deny
+Callback post_tool: rework
+Gate: FAIL — WEB-INLINE-EVENT, WEB-INLINE-STYLE, WEB-LITERAL-UI
+Callback stop: rework
+New session restored the unresolved violation.
+Callback stop: continue
+Gate: PASS
+```
 
-1. Extract the archive outside the target repository.
-2. Run python3 install.py --target /path/to/repository (creates .claude/skills, .claude/engineering, adds a concise CLAUDE.md integration and gitignore entries; refuses conflicts, preserves existing decision/policy/baseline).
-3. Review .claude/engineering/policy.json, routes.json and all scripts; then run the same installer with --enable-hooks, before modifying the installed defaults. If existing files differ later, merge settings manually; the installer refuses to overwrite. Verify actual registration with /hooks and test on a disposable project.
-4. Ask Claude to use /good-ai-coding-architecture (or ask it to read the router directly) and describe the project. For a legacy project start with /architecture-audit and /code-rework. The router specifies mandatory dependent skills; native model routing is assisted, not guaranteed.
-5. For new projects, require a read-only discovery and architecture/scaffold selection. For existing projects, approve retention or migration first. Record explicit approval and choices in .claude/engineering/decision.json as a human; template starts pending. Add an ADR using templates/architecture-decision.md.
-6. Run python3 .claude/engineering/quality.py audit. For existing code, review findings and intentionally record approved blocking-debt fingerprint counts as baseline.json (do not baseline syntax failures). Before implementation configure actual stack-native lint, test, build and dependency checks in policy.json, with reviewed command argv arrays. See references/enforcement.md.
-7. Run python3 .claude/engineering/quality.py check. A starter PASS is not full maintainability or test certification. Adapt the example CI workflow and protect policy/validator/test changes with human review and required CI.
-8. For existing-code rework, capture behavior, plan incremental slices, run tests/gate, correct regressions, and document human handover.
+The demo uses real Python validators and simulated lifecycle events. It removes its temporary project afterward; it does not prove that a live model or native hook integration is compliant. The full output and interpretation are in the [quality gate walkthrough](examples/quality-gate-demo.md).
 
-## Structure
+## Install in your project
 
-- .claude/skills/ — 14 SKILL.md directories; the good-ai-coding-architecture router is the entry point.
-- .claude/engineering/routes.json — routes plus trigger hints; all skills represented.
-- .claude/engineering/references/ — scaffolding, architecture/design/data/quality patterns and standards, enforcement tools.
-- .claude/engineering/templates/ — decision record, persistent task state, handover scorecard.
-- .claude/engineering/quality.py — independent audit/check engine.
-- .claude/engineering/hooks.py — optional Claude lifecycle hook adapter; state in .hms-state/.
-- .claude/engineering/policy.json / decision.json / baseline.json — reviewed policies, approval and existing debt.
-- install.py and harnesses.json — profile-aware installer and declarative profile catalogue, not a network downloader.
-- .claude/engineering/harness_api.py — portable JSON event bridge for other harnesses.
-- docs/harnesses.md — compatibility and custom integration guide.
-- examples/architecture-gate.yml — starter GitHub Actions workflow; install explicitly with --github-ci.
-- tests/ — runnable starter-engine and integration tests.
-- CLAUDE.integration.md — compact persistent router instructions.
+Choose **one** of these distribution methods. All methods use the same project-local engine and policy.
 
-## Commands in the target repository
+### Option A — Claude Code plugin
 
+Register the marketplace and install the plugin in Claude Code:
+
+```bash
+claude plugin marketplace add vsalesa/good-ai-coding-architecture
+claude plugin install good-ai-coding-architecture@gaica
+claude plugin list
+```
+
+Then open your target project in Claude Code and explicitly invoke:
+
+```text
+/good-ai-coding-architecture:gaica-setup
+```
+
+The setup skill asks you to review a project installation, dry-run and select optional hooks. Installing the plugin makes the skills discoverable; it **does not** install project governance or enable global hooks. The project installer is still required. Plugin skill names are namespaced; once the project is installed, you can invoke its local router or the namespaced plugin equivalent.
+
+### Option B — npx (any supported harness)
+
+From your target project root:
+
+```bash
+npx --package=github:vsalesa/good-ai-coding-architecture -- gaica install --target . --harness codex --dry-run
+```
+
+Review the source and planned changes; then repeat without `--dry-run`. Replace `codex` with your profile. Add `--enable-hooks` for reviewed Claude/Codex hooks and/or `--github-ci` for an independent GitHub Actions gate. Python 3.10+ is still required; npx runs the same Python installer, not a second implementation.
+
+### Option C — Git clone / ZIP (no Node required)
+
+```bash
+git clone https://github.com/vsalesa/good-ai-coding-architecture.git
+cd good-ai-coding-architecture
+python3 install.py --target /path/to/your/project --harness claude --dry-run
+python3 install.py --target /path/to/your/project --harness claude --enable-hooks --github-ci
+```
+
+Prefer a reviewed commit instead of an unpinned moving branch for shared environments. Download an archive from [GitHub](https://github.com/vsalesa/good-ai-coding-architecture/archive/refs/heads/main.zip) if Git is unavailable, extract it outside the target, and run the same installer. Hook commands require a compatible shell; Codex needs a Git repository.
+
+### Option D — Agent Skills manager (bootstrap only)
+
+With the [open skills CLI](https://github.com/vercel-labs/skills), install the self-contained setup skill for your selected agent:
+
+```bash
+npx skills add vsalesa/good-ai-coding-architecture --skill gaica-setup
+```
+
+This imports the setup guidance for existing skill managers. Ask your agent to run the setup skill; copy-only installation of individual governance skills is not a full GAICA installation. Use Option B or C to install the shared engine, references, policy and any supported hooks.
+
+| Harness | Profile | Project instructions | Native hooks installed on opt-in |
+|---|---|---|---|
+| Claude Code | `claude` | `CLAUDE.md` | Yes |
+| Codex | `codex` | `AGENTS.md` | Yes |
+| GitHub Copilot | `copilot` | `.github/copilot-instructions.md` | No |
+| Gemini CLI | `gemini` | `GEMINI.md` | No |
+| OpenCode | `opencode` | `AGENTS.md` | No |
+| Cursor | `cursor` | `AGENTS.md` (explicit skill load if needed) | No |
+| Other/custom | `generic` | Custom paths supported | JSON bridge integration |
+
+For multiple profiles, repeat `--harness` or use `--harness all`. Install only what you use to avoid duplicate skill discovery. See the [complete installation and compatibility guide](docs/harnesses.md), including custom paths and callbacks.
+
+## How to use it
+
+Open your target repository in your agent, after the installer has completed. Review the installed configuration and, when applicable, confirm hook registration/trust in the host. For a first request, use:
+
+> Use Good AI Coding Architecture. Load the installed router and the applicable skills. First inspect my project, ask me to choose architecture and scaffolding options, and wait for approval before implementation. Apply the independent quality gate and rework workflow throughout.
+
+For a new project, the agent should research scaffolds and architectures read-only, present options with sources and trade-offs, and wait. You select an option; record the approval in the project decision and an ADR. Configure stack-native checks in the project policy before coding. For a legacy project, audit the original behaviour, approve retention or migration, and refactor in independently verified slices.
+
+```mermaid
+flowchart TD
+    A[Read-only discovery or audit] --> B[Compare architecture and scaffolds]
+    B --> C{Human approval recorded?}
+    C -->|No| B
+    C -->|Yes| D[Approved implementation slice]
+    D --> E[Independent tests and gate]
+    E -->|Fail| F[Bounded rework]
+    F --> E
+    F -->|Cannot resolve| G[Report BLOCKED]
+    E -->|Pass| H[Human handover with evidence]
+```
+
+When integrated with lifecycle hooks, the starter gate can deny recognized direct writes before approval; its independent validator can detect selected inline styles/events/scripts and literal UI text, and require rework on new blocking findings. Architecture selection, naming, meaningful modularity and behavioural correctness also require the applicable skills, stack tooling, tests and human review.
+
+## What to expect: three practical examples
+
+| Ask the agent | Expected behaviour | Example |
+|---|---|---|
+| “Build a small Python web app with a REST API and a browser UI.” | Discovery first: compare native and template scaffolds, show module structure, ask for a decision, then implement the selected option. | [Greenfield walkthrough](examples/greenfield-example.md) |
+| “Here is a ZIP of my working application. Remove inlines and hardcoded UI text; keep the behaviour.” | Safely inspect/extract outside the original, characterize behaviour, audit debt, propose small refactors, preserve contracts and test before/after. | [Legacy rework walkthrough](examples/rework-example.md) |
+| “Fix this violation, and continue where the previous session left off.” | Restore the saved gate report, route to rework, fix the root cause without weakening policies, validate or stop as BLOCKED. | [Runnable gate and context recovery demo](examples/quality-gate-demo.md) |
+
+These are expected workflows, not verbatim recordings of native agent sessions. Use the [native smoke procedure](docs/native-smoke-test.md) to verify how your installed model and host actually behave.
+
+## Your independent quality gate
+
+Run from the target project's root (not the GAICA checkout):
+
+```bash
 python3 .claude/engineering/quality.py audit
-
 python3 .claude/engineering/quality.py check
+```
 
-## Important limitations
+| Result | Meaning |
+|---|---|
+| AUDIT | Read-only inventory, not acceptance. |
+| BLOCKED | Independent check: no valid human architecture/scaffold decision. Hook rework can also report a blocked state requiring intervention. |
+| FAIL | New blocking findings or a configured command failed. |
+| VALIDATOR_ERROR | A validator could not run; not a successful check. |
+| PASS | The configured checks passed for the observed snapshot. Not proof of full product correctness. |
 
-The validator is a starter, not a comprehensive semantic architecture engine. HTML checks use HTMLParser, including default checks for literal button/label/option/title/legend text and accessibility-related attributes. Template interpolation markers are only a heuristic; validate resource keys using actual framework tooling. Configure html_ui_literals with human approval for legitimate static content; Python syntax and optional absolute-import rules use AST. Hardcoded UI text, JSX/Vue styles, CSS tokens, circular dependencies, full complexity and duplication require stack-specific tooling from the catalogue. It does not automatically implement all named design patterns or decide when they are appropriate. File length is only a review signal.
+The initial decision is pending by design, so an initial check should be BLOCKED. The human approves the real option, reviews the baseline, and configures actual lint, architecture, test and build commands. [Step-by-step how-to](docs/how-to.md) explains exactly how. In CI, a nonzero exit must prevent acceptance; configure required status checks in the hosting platform.
 
-Hooks are local guardrails, not security boundaries. Direct Write and recognized unambiguous Edit proposals are checked; shell, patch and other writes are inspected afterwards. Native hook coverage differs by harness. Other tools, excluded files and non-source file types need CI review. The installer cannot prove that a human authored approval records or that a user cannot bypass hooks. Protect governance files, CI and required status checks in the hosting platform. Context reminder and persistent gate state do not capture all conversation details; maintain task-state and ADRs. A BLOCKED state is not acceptance. Do not run untrusted template scripts. Third-party links are reference entry points; some need rechecking in the target ecosystem.
+## Documentation
 
-The suite is a tested starter for local Python validators, profile installation and simulated hook payloads, not a live-tested model integration; validate native event support against the installed version, including Windows shell path behavior. No third-party skills or tools are vendored; references are provided for review. Tests of actual model compliance with every skill are not exhaustive.
+- [How-to: from installation to human handover](docs/how-to.md)
+- [Distribution: Claude plugin, npx, skills CLI and manual setup](docs/distribution.md)
+- [Harness compatibility and generic API](docs/harnesses.md)
+- [Scaffolding catalogue](.claude/engineering/references/scaffolding.md) — Cookiecutter, Copier, Maven Archetype, Spring Initializr, Vite, framework CLIs and more.
+- [Architecture and design patterns](.claude/engineering/references/patterns.md) — MVC, layers, hexagonal, vertical slices, EDA, GoF, data patterns, SOLID and more.
+- [Enforcement catalogue](.claude/engineering/references/enforcement.md) — stack-native AST linters, architecture tests, CI and hooks.
+- [Native host smoke test](docs/native-smoke-test.md) and [automated verification](docs/evaluation.md).
+
+## Repository layout
+
+```text
+.claude-plugin/          Claude Code plugin and marketplace manifests
+skills/gaica-setup/      Portable bootstrap skill (for plugin/skills managers)
+.claude/skills/          14 routed engineering skills (the canonical source)
+.claude/engineering/     Router, policy, approvals, baseline, templates,
+                        references, validators and portable hook bridge
+cli/gaica.cjs           npx entry point (delegates to Python)
+install.py              Conflict-safe project installer
+harnesses.json          Profile catalogue
+docs/                   Usage, distribution and verification guides
+examples/               Greenfield, legacy rework, quality gate examples
+tools/                  Disposable demos and native smoke fixture
+tests/                  Automated regression suite
+```
+
+The engine retains the `.claude/engineering/` location for compatibility; it is model- and harness-independent. Existing human-owned decisions, policy and baseline are preserved. Other conflicting kit files are refused; review and merge manually when upgrading. Local hooks are guardrails, not security boundaries. Protect policies, test configuration and CI separately; run independent checks before acceptance. The bundled validator is deliberately starter-scope: JSX/Vue, semantic architecture, i18n resource validity, circular dependencies and complexity require stack-native tooling. File-length findings are review signals, not mechanical splitting mandates.
+
+Native model execution is not proven by simulated events. Review all scripts, pin reviewed versions and verify hooks against your host before relying on them. See [evaluation and limitations](docs/evaluation.md).
