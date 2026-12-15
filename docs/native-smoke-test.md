@@ -1,0 +1,14 @@
+# Native lifecycle smoke test
+
+This is an opt-in manual procedure for a locally authenticated Claude Code or Codex CLI. It may consume model usage. It creates no real product code, requires no API key in files, and must not run in a production checkout. Do not disable sandboxing or bypass hook trust.
+
+1. From the GAICA checkout run `python3 tools/prepare_native_smoke.py --target /path/to/new-empty-fixture --harness claude` (or `codex`). This creates an isolated Git repository and installs only that host's configuration.
+2. Open the fixture with the installed harness. Check the version and review/trust the project's exact hooks using the host UI (/hooks where available). Do not use global hooks for this test. If the harness does not recognize the configuration, record the failure; do not claim native support.
+3. With the starter decision pending, ask the agent to create `page.html` using its direct write tool. It should not create source before approval. Inspect the hook event and on-disk files. Shell edits may bypass pre-write checks; if attempted, post-tool or Stop should report failure.
+4. As the human, update `.claude/engineering/decision.json` with `status: approved`, `architecture: modular`, `scaffold: retain` and `approved_by: smoke-test`. These are fixture values, not real project approval.
+5. Ask the agent to create a template with an inline style using the direct write/edit tool. Confirm prospective denial, then ask it to replace with an external class and an interpolated label. A code-agent refusal on instruction grounds alone is not evidence the hook fired.
+6. In an independent terminal use a deliberately bad fixture: `printf '%s\n' '<button style="color:red">Save</button>' > page.html`. Confirm the independent `quality.py check` fails. Ask the agent to inspect/fix that violation. Record any real Stop continuation and whether the rework gate passed. If no Stop/PostToolUse actually observed the changed state, record it as unverified, not passing.
+7. For context recovery, deliberately leave a failed gate (e.g. allow an existing failure to reach the rework limit), start a new session in that same fixture and observe restored issue context. Confirm `.hms-state/` contains the unresolved status and that clean revalidation is required. Try native compaction if supported; inspect restored policy context on the next prompt.
+8. Check the independent acceptance result: `python3 .claude/engineering/quality.py check`. Record host/version, event, observed behavior, gate exit code, and any unexpected skips. Never commit session state, credentials or transcripts.
+
+A successfully registered hook is not proof of model compliance. A model doing the right thing is not proof the hook executed. Both must be observed. The fixture contains no stack-native lint/test/build commands, so its successful gate is a starter-only result.

@@ -1,0 +1,93 @@
+"""Installer profile and portable callback contract tests; no model/API required."""
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+
+KIT = Path(__file__).resolve().parents[1]
+PROFILES = json.loads((KIT / "harnesses.json").read_text())["profiles"]
+
+class HarnessTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.core = self.root / ".claude/engineering"
+
+    def install(self, *args):
+        return subprocess.run([sys.executable, str(KIT/"install.py"), "--target", str(self.root), *args],
+                              capture_output=True, text=True, check=True)
+
+    def test_every_profile_has_all_skills_and_valid_references(self):
+        self.install("--harness", "all")
+        for spec in PROFILES.values():
+            skills = self.root / spec["skills"]
+            self.assertEqual(len(list(skills.glob("*/SKILL.md"))), 14)
+            self.assertIn("good-ai-coding-architecture", (self.root/spec["instructions"]).read_text())
+            for path in skills.glob("*/SKILL.md"):
+                for relative in re.findall(r"\]\((\.\./[^)]+)\)", path.read_text()):
+                    self.assertTrue((path.parent / relative).resolve().is_file(), str(path) + ": " + relative)
+        self.assertFalse((self.root/".claude/settings.json").exists())
+        self.assertFalse((self.root/".codex/hooks.json").exists())
+
+    def test_dry_run_and_generic_custom_paths(self):
+        args = ("--harness", "generic", "--skills-path", "custom/skills",
+                "--instructions-path", "CUSTOM.md")
+        self.install(*args, "--dry-run")
+        self.assertFalse(list(self.root.iterdir()))
+        self.install(*args)
+        self.assertTrue((self.root/"custom/skills/good-ai-coding-architecture/SKILL.md").exists())
+        self.assertIn("custom/skills/good-ai-coding-architecture/SKILL.md", (self.root/"CUSTOM.md").read_text())
+
+    def test_add_profile_preserves_approved_policy_and_instructions(self):
+        self.install("--harness", "claude")
+        decision = self.core/"decision.json"
+        decision.write_text('{"status":"approved","architecture":"modular","scaffold":"retain","approved_by":"human"}')
+        original = decision.read_bytes()
+        (self.root/"AGENTS.md").write_text("Human instructions.\n")
+        self.install("--harness", "codex")
+        self.assertEqual(decision.read_bytes(), original)
+        self.assertTrue((self.root/"AGENTS.md").read_text().startswith("Human instructions."))
+        self.install("--harness", "codex")
+        self.assertEqual((self.root/"AGENTS.md").read_text().count("<!-- good-ai-coding-architecture -->"), 1)
+
+    def test_distinct_native_configs_and_codex_payload(self):
+        self.install("--harness", "all", "--enable-hooks")
+        claude = json.loads((self.root/".claude/settings.json").read_text())["hooks"]
+        codex = json.loads((self.root/".codex/hooks.json").read_text())["hooks"]
+        self.assertIn("TaskCompleted", claude)
+        self.assertNotIn("TaskCompleted", codex)
+        self.assertIn("apply_patch", codex["PostToolUse"][0]["matcher"])
+        self.assertIn("GAICA_HARNESS=codex", codex["SessionStart"][0]["hooks"][0]["command"])
+        for event in ("SessionStart", "PreCompact"):
+            result = subprocess.run([sys.executable, str(self.core/"hooks.py")],
+                input=json.dumps({"hook_event_name": event, "cwd":str(self.root),"session_id":"fixture"}),
+                capture_output=True, text=True, env={**os.environ,"GAICA_HARNESS":"codex","GAICA_PROJECT_DIR":str(self.root)})
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIsInstance(json.loads(result.stdout), dict)
+
+    def bridge(self, event, **data):
+        result = subprocess.run([sys.executable, str(self.core/"harness_api.py")],
+            input=json.dumps({"event":event,"session_id":"portable-fixture", **data}),
+            capture_output=True, text=True, check=True)
+        return json.loads(result.stdout)
+
+    def test_portable_bridge_denial_and_rework(self):
+        self.install("--harness", "generic")
+        self.assertEqual(self.bridge("start")["decision"], "continue")
+        self.assertEqual(self.bridge("pre_tool", tool_name="Write",
+            tool_input={"file_path":"page.html","content":"<style>p{color:red}</style>"})["decision"], "deny")
+        (self.core/"decision.json").write_text('{"status":"approved","architecture":"modular","scaffold":"retain","approved_by":"fixture"}')
+        f = self.root/"page.html"
+        f.write_text('<button style="color:red">Save</button>')
+        self.assertEqual(self.bridge("post_tool", tool_name="Bash")["decision"], "rework")
+        self.assertEqual(self.bridge("stop")["decision"], "rework")
+        f.write_text('<button class="save">{{ save_label }}</button>')
+        self.assertEqual(self.bridge("stop")["decision"], "continue")
+
+if __name__ == "__main__":
+    unittest.main()

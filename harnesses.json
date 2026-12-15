@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "profiles": {
+    "claude": {"skills": ".claude/skills", "instructions": "CLAUDE.md", "hooks": ".claude/settings.json", "docs": "https://code.claude.com/docs/en/hooks"},
+    "codex": {"skills": ".agents/skills", "instructions": "AGENTS.md", "hooks": ".codex/hooks.json", "docs": "https://developers.openai.com/codex/hooks"},
+    "copilot": {"skills": ".agents/skills", "instructions": ".github/copilot-instructions.md", "docs": "https://docs.github.com/en/copilot/reference/customization-cheat-sheet"},
+    "gemini": {"skills": ".agents/skills", "instructions": "GEMINI.md", "docs": "https://geminicli.com/docs/cli/skills/"},
+    "opencode": {"skills": ".opencode/skills", "instructions": "AGENTS.md", "docs": "https://opencode.ai/docs/skills/"},
+    "cursor": {"skills": ".agents/skills", "instructions": "AGENTS.md", "docs": "https://cursor.com/docs", "manual_skill_loading": true},
+    "generic": {"skills": ".agents/skills", "instructions": "AGENTS.md", "docs": "https://agentskills.io/specification", "manual_skill_loading": true}
+  }
+}

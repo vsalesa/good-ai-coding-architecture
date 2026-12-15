@@ -1,10 +1,20 @@
+test_add_profile_preserves_approved_policy_and_instructions (test_harnesses.HarnessTests.test_add_profile_preserves_approved_policy_and_instructions) ... ok
+test_distinct_native_configs_and_codex_payload (test_harnesses.HarnessTests.test_distinct_native_configs_and_codex_payload) ... ok
+test_dry_run_and_generic_custom_paths (test_harnesses.HarnessTests.test_dry_run_and_generic_custom_paths) ... ok
+test_every_profile_has_all_skills_and_valid_references (test_harnesses.HarnessTests.test_every_profile_has_all_skills_and_valid_references) ... ok
+test_portable_bridge_denial_and_rework (test_harnesses.HarnessTests.test_portable_bridge_denial_and_rework) ... ok
 test_bounded_rework_and_restoration (test_hooks_and_routes.IntegrationTests.test_bounded_rework_and_restoration) ... ok
+test_edit_blocks_new_inline_and_allows_extraction (test_hooks_and_routes.IntegrationTests.test_edit_blocks_new_inline_and_allows_extraction) ... ok
 test_governance_protected_direct_edit (test_hooks_and_routes.IntegrationTests.test_governance_protected_direct_edit) ... ok
+test_incomplete_approved_record_denies_source (test_hooks_and_routes.IntegrationTests.test_incomplete_approved_record_denies_source) ... ok
 test_install_preserves_existing_instructions (test_hooks_and_routes.IntegrationTests.test_install_preserves_existing_instructions) ... ok
 test_pending_approval_blocks_write (test_hooks_and_routes.IntegrationTests.test_pending_approval_blocks_write) ... ok
+test_policy_change_invalidates_gate (test_hooks_and_routes.IntegrationTests.test_policy_change_invalidates_gate) ... ok
 test_post_shell_and_stop_rework (test_hooks_and_routes.IntegrationTests.test_post_shell_and_stop_rework) ... ok
 test_prewrite_blocks_inline (test_hooks_and_routes.IntegrationTests.test_prewrite_blocks_inline) ... ok
+test_restart_recovers_and_revalidates_previous_failure (test_hooks_and_routes.IntegrationTests.test_restart_recovers_and_revalidates_previous_failure) ... ok
 test_routes_resolve (test_hooks_and_routes.IntegrationTests.test_routes_resolve) ... ok
+test_task_completion_never_accepts_exhausted_rework (test_hooks_and_routes.IntegrationTests.test_task_completion_never_accepts_exhausted_rework) ... ok
 test_approval_required (test_quality.QualityTests.test_approval_required) ... ok
 test_baseline_does_not_hide_new_duplicate (test_quality.QualityTests.test_baseline_does_not_hide_new_duplicate) ... ok
 test_inline_rejected_then_fixed (test_quality.QualityTests.test_inline_rejected_then_fixed) ... ok
@@ -13,6 +23,6 @@ test_python_syntax (test_quality.QualityTests.test_python_syntax) ... ok
 test_validator_failure_is_not_pass (test_quality.QualityTests.test_validator_failure_is_not_pass) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 1.872s
+Ran 23 tests in 4.579s
 
 OK

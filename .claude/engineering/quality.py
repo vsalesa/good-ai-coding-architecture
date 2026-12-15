@@ -13,7 +13,7 @@ import subprocess
 import sys
 
 CONFIG = ".claude/engineering"
-SKIP_DIRS = {".git", ".claude", ".hms-state", "__pycache__", "node_modules", ".venv", "vendor", "target", "dist", "build", "coverage"}
+SKIP_DIRS = {".git", ".claude", ".agents", ".codex", ".gemini", ".cursor", ".opencode", ".hms-state", "__pycache__", "node_modules", ".venv", "vendor", "target", "dist", "build", "coverage"}
 SOURCE = {".html", ".htm", ".py", ".js", ".jsx", ".ts", ".tsx", ".css", ".scss", ".vue", ".svelte", ".java", ".kt", ".go", ".rs", ".cs", ".json", ".yaml", ".yml", ".toml"}
 def read_json(path: Path, default=None):
     if not path.exists() and default is not None:
@@ -106,8 +106,20 @@ def scan_text(path, source, policy):
         results.append(finding("REVIEW-FILE-SIZE", path, 1, path, "Review file cohesion and complexity.", False))
     return results
 
+def approved(decision):
+    return decision.get("status") == "approved" and all(
+        isinstance(decision.get(key), str) and decision[key].strip()
+        for key in ("architecture", "scaffold", "approved_by")
+    )
+
 def snapshot(root, policy):
     digest = hashlib.sha256()
+    # Evidence is invalidated even if only reviewer-controlled settings change.
+    for name in ("policy.json", "decision.json", "baseline.json", "routes.json", "quality.py"):
+        path = root / CONFIG / name
+        if path.is_file():
+            digest.update(name.encode())
+            digest.update(hashlib.sha256(path.read_bytes()).digest())
     for path in files(root, policy):
         digest.update(path.relative_to(root).as_posix().encode())
         digest.update(hashlib.sha256(path.read_bytes()).digest())
@@ -129,7 +141,7 @@ def assess(root, action="check"):
             seen[item["fingerprint"]] += 1
             if item["rule"] == "PY-SYNTAX" or seen[item["fingerprint"]] > baseline.get(item["fingerprint"], 0):
                 blocking.append(item)
-    approval = decision.get("status") == "approved" and all(decision.get(k) for k in ("architecture", "scaffold", "approved_by"))
+    approval = approved(decision)
     report = {"scope":"starter checks; configured commands only", "snapshot":snapshot(root, policy), "findings":findings, "counts":dict(counts), "blocking":blocking, "commands":[]}
     if action == "audit":
         report["status"] = "AUDIT"

@@ -74,6 +74,53 @@ class IntegrationTests(unittest.TestCase):
         self.assertIn("BLOCKED",self.hook("Stop").stdout)
         self.assertIn("BLOCKED",self.hook("SessionStart").stdout)
 
+    def test_edit_blocks_new_inline_and_allows_extraction(self):
+        self.approve()
+        f = self.root / "page.html"
+        f.write_text('<button class="save">{{ save_label }}</button>')
+        bad = self.hook("PreToolUse", tool_name="Edit", tool_input={
+            "file_path": str(f), "old_string": 'class="save"', "new_string": 'style="color:red"'})
+        self.assertEqual(bad.returncode, 2)
+        good = self.hook("PreToolUse", tool_name="Edit", tool_input={
+            "file_path": str(f), "old_string": 'class="save"', "new_string": 'class="primary"'})
+        self.assertEqual(good.returncode, 0)
+        self.assertIn('class="save"', f.read_text())
+
+    def test_incomplete_approved_record_denies_source(self):
+        (self.config / "decision.json").write_text(json.dumps({"status": "approved"}))
+        result = self.hook("PreToolUse", tool_name="Write",
+                           tool_input={"file_path": "app.py", "content": "x = 1"})
+        self.assertEqual(result.returncode, 2)
+
+    def test_restart_recovers_and_revalidates_previous_failure(self):
+        self.approve()
+        self.hook("SessionStart")
+        f = self.root / "page.html"
+        f.write_text('<button style="color:red">Save</button>')
+        self.hook("PostToolUse", tool_name="Bash")
+        self.hook("Stop")
+        start = self.hook("SessionStart", session_id="new-context")
+        self.assertIn("WEB-INLINE-STYLE", start.stdout)
+        stop = self.hook("Stop", session_id="new-context")
+        self.assertEqual(json.loads(stop.stdout)["decision"], "block")
+        f.write_text('<button class="save">{{ save_label }}</button>')
+        self.hook("Stop", session_id="new-context")
+        states = [json.loads(p.read_text())["status"] for p in (self.root/".hms-state").glob("*.json")]
+        self.assertCountEqual(states, ["GATE_PASS", "REVALIDATED"])
+
+    def test_task_completion_never_accepts_exhausted_rework(self):
+        self.approve()
+        self.hook("SessionStart")
+        (self.root / "page.html").write_text('<button style="color:red">Save</button>')
+        for _ in range(5):
+            self.assertEqual(self.hook("TaskCompleted").returncode, 2)
+
+    def test_policy_change_invalidates_gate(self):
+        self.approve()
+        self.hook("SessionStart")
+        (self.config/"decision.json").write_text(json.dumps({"status":"pending"}))
+        self.assertIn("BLOCKED", self.hook("Stop").stdout)
+
     def test_install_preserves_existing_instructions(self):
         settings=self.root/".claude/settings.json"
         data=json.loads(settings.read_text())
