@@ -1,0 +1,345 @@
+{
+  "title": "Illustrative configuration \u2014 internal knowledge assistant",
+  "mode": "rework",
+  "goal": "Refactor a toy knowledge assistant toward evidence-grounded answers with bounded tool use.",
+  "architecture": "Deterministic retrieval pipeline plus bounded model adapter",
+  "scaffold": "Retain Python package; investigate approved minimal tooling",
+  "constraints": [
+    "Synthetic fixture; no real corpus or model calls",
+    "Preserve public lookup behavior; no external write tools"
+  ],
+  "unknowns": [
+    "Actual model, corpus, security and performance have not been evaluated. No external skill search or install performed for this fixture."
+  ],
+  "skill_discovery": {
+    "status": "UNAVAILABLE",
+    "queries": [
+      "Python RAG hybrid retrieval eval skills",
+      "agent grounding citations and MCP/UTCP tool calling",
+      "LLM security context engineering and MAST"
+    ],
+    "candidates": [
+      {
+        "name": "Superpowers brainstorming",
+        "source": "https://github.com/obra/superpowers",
+        "revision": "Verify at configuration",
+        "decision": "recommend install",
+        "reason": "Potentially helpful design comparison if host does not already offer it",
+        "evidence": "Illustrative upstream candidate; not invoked",
+        "installation": "Review official marketplace/source, select version, request approval."
+      }
+    ],
+    "summary": "Illustrative offline plan. All external searches and install recommendations require real host verification."
+  },
+  "superpowers": [
+    {
+      "skill": "brainstorming",
+      "status": "not invoked",
+      "evidence": "No host model in this fixture"
+    }
+  ],
+  "options": [
+    {
+      "name": "Deterministic retrieve + bounded model",
+      "evidence": "toy Python lookup function; no external agents",
+      "tradeoff": "Simple and verifiable; may need escalation for ambiguous query",
+      "decision": "proposed"
+    },
+    {
+      "name": "Multi-agent retrieval and answer team",
+      "evidence": "No measured benefit in fixture",
+      "tradeoff": "Higher orchestration, context and verification costs",
+      "decision": "defer"
+    }
+  ],
+  "current": {
+    "nodes": [
+      {
+        "id": "lookup",
+        "label": "lookup.py (lookup function)",
+        "evidence": "Synthetic fixture lookup.py"
+      },
+      {
+        "id": "docs",
+        "label": "In-memory toy documents",
+        "evidence": "Mapping passed to lookup function"
+      }
+    ],
+    "edges": [
+      {
+        "from": "lookup",
+        "to": "docs",
+        "label": "reads"
+      }
+    ]
+  },
+  "target": {
+    "nodes": [
+      {
+        "id": "api",
+        "label": "Question adapter",
+        "evidence": "Proposed"
+      },
+      {
+        "id": "workflow",
+        "label": "Bounded workflow",
+        "evidence": "Proposed"
+      },
+      {
+        "id": "retrieval",
+        "label": "Typed retrieval port",
+        "evidence": "Proposed"
+      },
+      {
+        "id": "rules",
+        "label": "Evidence / authorization checks",
+        "evidence": "Proposed"
+      },
+      {
+        "id": "model",
+        "label": "Model adapter (optional)",
+        "evidence": "Proposed"
+      }
+    ],
+    "edges": [
+      {
+        "from": "api",
+        "to": "workflow",
+        "label": "question"
+      },
+      {
+        "from": "workflow",
+        "to": "retrieval",
+        "label": "authorized lookup"
+      },
+      {
+        "from": "retrieval",
+        "to": "rules",
+        "label": "source IDs"
+      },
+      {
+        "from": "rules",
+        "to": "model",
+        "label": "validated evidence"
+      }
+    ]
+  },
+  "tools": [
+    {
+      "id": "T1",
+      "name": "pytest",
+      "version": "Verify installed version",
+      "source": "https://docs.pytest.org/",
+      "operation": "python3 -m pytest -q (after approved setup)",
+      "decision": "evaluate",
+      "reason": "Characterization before and after; no tests run in fixture"
+    },
+    {
+      "id": "T2",
+      "name": "LibCST",
+      "version": "Verify installed version",
+      "source": "https://libcst.readthedocs.io/",
+      "operation": "Review suitable codemod and preview",
+      "decision": "defer",
+      "reason": "A small domain layout change may not warrant AST transformation; confirm during plan review"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "B1",
+      "expected": "Existing exact-key lookup returns supplied document or None",
+      "baseline": "Source inspection only; runtime NE",
+      "test": "Add reviewed characterization tests before changing behavior."
+    },
+    {
+      "id": "B2",
+      "expected": "No unauthorized documents or fabricated source IDs",
+      "baseline": "NE; new feature contract",
+      "test": "Negative ACL and unknown-source tests before adding model adapter."
+    }
+  ],
+  "changes": [
+    {
+      "id": "C1",
+      "title": "Add characterization and evidence contracts",
+      "paths": [
+        "tests/"
+      ],
+      "risk": "medium",
+      "depends_on": [],
+      "method": "tool check",
+      "tools": [
+        "T1"
+      ],
+      "reason": "Use approved test tooling first.",
+      "contracts": [
+        "B1",
+        "B2"
+      ],
+      "verification": "Execute tests against original and revised behavior",
+      "rollback": "Revert approved test fixture changes only."
+    },
+    {
+      "id": "C2",
+      "title": "Extract typed retrieval interface and model adapter",
+      "paths": [
+        "lookup.py",
+        "src/"
+      ],
+      "risk": "high",
+      "depends_on": [
+        "C1"
+      ],
+      "method": "manual",
+      "tools": [
+        "T2"
+      ],
+      "reason": "Custom domain contracts not covered by a verified codemod; keep transform scope small.",
+      "contracts": [
+        "B1",
+        "B2"
+      ],
+      "verification": "Run characterization and ACL checks, inspect diff",
+      "rollback": "Restore original lookup; do not activate unverified model."
+    }
+  ],
+  "targets": [
+    {
+      "metric": "Exact lookup behavior",
+      "target": "Preserved",
+      "verification": "Same characterization fixtures"
+    },
+    {
+      "metric": "Unauthorized document disclosure",
+      "target": "Zero successful unauthorized disclosures in approved negative tests",
+      "verification": "ACL test suite"
+    },
+    {
+      "metric": "Cost per successful task",
+      "target": "Set only after measured baseline",
+      "verification": "Trace controlled model fixture runs, including retries"
+    }
+  ],
+  "patterns": [
+    {
+      "name": "Deterministic workflow and port/adapter",
+      "source": "https://www.anthropic.com/engineering/building-effective-agents",
+      "reason": "The lookup is fixed; model use is optional and isolated.",
+      "decision": "proposed"
+    }
+  ],
+  "agent_research": [
+    {
+      "id": "orchestration",
+      "candidates": "deterministic functions/DAG/FSM, routing, ReAct, plan-execute, ReWOO, LLMCompiler, parallel fan-out/fan-in, evaluator-optimizer, tree/graph search, CodeAct",
+      "source": "GAICA catalogue references/agent-runtime-patterns.md; current project-specific source/version not verified",
+      "decision": "APPLY",
+      "reason": "Evaluate deterministic workflow plus bounded model; no dynamic tool loop by default."
+    },
+    {
+      "id": "multi_agent",
+      "candidates": "single-agent baseline, agent-as-tool, handoff, supervisor, blackboard, debate, hierarchical and event-based agents, MAST",
+      "source": "GAICA catalogue references/agent-architecture.md; current project-specific source/version not verified",
+      "decision": "DEFER",
+      "reason": "No measured reason for multiple agents."
+    },
+    {
+      "id": "tools_protocols",
+      "candidates": "native tool_call, REST/OpenAPI, gRPC, GraphQL, MCP, UTCP, schema validation, MCP Inspector, mcp-lite, FastMCP",
+      "source": "GAICA catalogue references/agent-tool-protocols.md; current project-specific source/version not verified",
+      "decision": "EVALUATE",
+      "reason": "Compare typed native functions with MCP or UTCP if interoperability is required."
+    },
+    {
+      "id": "cli_code",
+      "candidates": "CLI-Anything, CLI Agent Spec, mcp2cli, MCPorter, mcpc, Cloudflare Code Mode, UTCP code-mode, Claude programmatic tool calling, CodeAct, CAP draft",
+      "source": "GAICA catalogue references/agent-tool-protocols.md; current project-specific source/version not verified",
+      "decision": "DEFER",
+      "reason": "Few tools; evaluate if tool schemas grow."
+    },
+    {
+      "id": "peer_protocols",
+      "candidates": "A2A, ACP Agent Client Protocol, legacy IBM ACP migration, CAP draft, CloudEvents, AsyncAPI, WebMCP draft, AP2 if commerce",
+      "source": "GAICA catalogue references/agent-tool-protocols.md; current project-specific source/version not verified",
+      "decision": "NOT_APPLICABLE",
+      "reason": "Single in-process workflow; no remote peers/editor/commerce."
+    },
+    {
+      "id": "agentic_ui",
+      "candidates": "fixed tool widgets, AG-UI, A2UI, OpenUI Lang, MCP Apps, json-render, CopilotKit, Vercel AI SDK, assistant-ui",
+      "source": "GAICA catalogue references/agentic-ui.md; current project-specific source/version not verified",
+      "decision": "NOT_APPLICABLE",
+      "reason": "Toy interface has no generated UI requirement."
+    },
+    {
+      "id": "visualization",
+      "candidates": "trusted semantic data layer, Vega-Lite, ECharts, Plotly, Mermaid, PlantUML, Graphviz, React Flow, Cytoscape, accessible table",
+      "source": "GAICA catalogue references/agentic-ui.md; current project-specific source/version not verified",
+      "decision": "NOT_APPLICABLE",
+      "reason": "No chart needs identified in fixture."
+    },
+    {
+      "id": "retrieval",
+      "candidates": "SQL/FTS/BM25, dense vector search, hybrid/RRF, reranking, document-aware chunking, query decomposition, HyDE, Self-RAG/CRAG, RAPTOR, GraphRAG, LightRAG",
+      "source": "GAICA catalogue references/agent-knowledge-context.md; current project-specific source/version not verified",
+      "decision": "EVALUATE",
+      "reason": "Compare exact lookup with authorized hybrid search on real corpus when available."
+    },
+    {
+      "id": "memory",
+      "candidates": "checkpoints, working/episodic/semantic/procedural memory, MemGPT/Letta, mem0, Graphiti, versioned artifacts",
+      "source": "GAICA catalogue references/agent-knowledge-context.md; current project-specific source/version not verified",
+      "decision": "APPLY",
+      "reason": "Keep scoped typed task state only; no unrestricted memory."
+    },
+    {
+      "id": "efficiency",
+      "candidates": "deterministic tools first, lazy skill and tool discovery, context compaction, prompt compression/LLMLingua, provider caching, FrugalGPT/RouteLLM, programmatic calls, bounded parallelism",
+      "source": "GAICA catalogue references/agent-knowledge-context.md; current project-specific source/version not verified",
+      "decision": "EVALUATE",
+      "reason": "Measure native deterministic lookup plus bounded model and caching if supported."
+    },
+    {
+      "id": "grounding",
+      "candidates": "source grounding, claim-level citation checks, structured outputs, domain semantic checks, PAL deterministic calculation, Chain-of-Verification, abstention, independent human/validator review",
+      "source": "GAICA catalogue references/agent-evaluation-safety.md; current project-specific source/version not verified",
+      "decision": "APPLY",
+      "reason": "Validate source IDs, cite only known evidence, abstain if not found."
+    },
+    {
+      "id": "security",
+      "candidates": "least privilege, prompt-injection mitigation, tool/skill supply chain, policy-as-code/OPA, NeMo Guardrails, AgentSpec, sandbox/VM, human confirmation, redacted traces, progressive autonomy",
+      "source": "GAICA catalogue references/agent-evaluation-safety.md; current project-specific source/version not verified",
+      "decision": "APPLY",
+      "reason": "Policy checks and ACL tests before tool access."
+    },
+    {
+      "id": "evaluation",
+      "candidates": "deterministic contract tests, real model repeated tasks, MAST labeling, RAGAS, Inspect AI, promptfoo, SWE-bench, BFCL, tau-bench, GAIA, AgentDojo, OpenTelemetry, Langfuse/Phoenix/MLflow",
+      "source": "GAICA catalogue references/agent-evaluation-safety.md; current project-specific source/version not verified",
+      "decision": "APPLY",
+      "reason": "Exact outcome and negative ACL tests; model and retrieval evals when authorized."
+    },
+    {
+      "id": "runtime",
+      "candidates": "native SDK, LangGraph, Google ADK, Microsoft Agent Framework, OpenAI Agents SDK, Strands, Pydantic AI, smolagents, Temporal, LiteLLM, vLLM/SGLang",
+      "source": "GAICA catalogue references/agent-open-source-landscape.md; current project-specific source/version not verified",
+      "decision": "EVALUATE",
+      "reason": "Compare native Python with typed agent SDK only if actual need."
+    },
+    {
+      "id": "optimization",
+      "candidates": "test-driven improvement, Reflexion, DSPy, GEPA, Agent Lightning, prompt/version experiments, holdout evaluation, human review and rollback",
+      "source": "GAICA catalogue references/agent-runtime-patterns.md; current project-specific source/version not verified",
+      "decision": "DEFER",
+      "reason": "No evaluated holdout or learning need."
+    },
+    {
+      "id": "references",
+      "candidates": "Google ADK, Microsoft Agent Framework, OpenAI Codex/Agents SDK, Gemini CLI, OpenHands, SWE-agent, goose, OpenCode, Aider, Anthropic skills/Superpowers, framework-native skills and scaffolds",
+      "source": "GAICA catalogue references/agent-open-source-landscape.md; current project-specific source/version not verified",
+      "decision": "EVALUATE",
+      "reason": "Inspect source and verify version of relevant retrieval and agent SDK before selection."
+    }
+  ]
+}

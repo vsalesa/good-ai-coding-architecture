@@ -1,0 +1,29 @@
+@startuml
+title Reference agent stack
+component "User UI\nA2UI/OpenUI/MCP Apps or fixed" as UI
+component "AG-UI or native events" as E
+component "Typed orchestration" as O
+component "Policy and approval" as P
+database "Durable state" as S
+component "Model gateway" as M
+component "Tool gateway\nNative/CLI/MCP/UTCP/code mode" as T
+component "Peer agents (optional)\nA2A" as A
+component "Knowledge / memory" as K
+database "Authorized data" as D
+component "Evaluation and traces\nGrounding, MAST, cost" as V
+UI --> E
+E --> O
+O --> S
+O --> P
+P --> M
+P --> T
+P --> A
+P --> K
+T --> D
+K --> D
+M --> V
+T --> V
+A --> V
+K --> V
+V ..> O : verified result
+@enduml

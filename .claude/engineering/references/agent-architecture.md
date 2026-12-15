@@ -2,6 +2,17 @@
 
 Use as **configuration choices**, not a requirement to install everything. Assess against workload, model/provider support, team maintainability, data governance and measured quality/cost. Consult current official documentation and original papers; distinguish research prototypes from supported production features. Reference dates/revisions in the project plan.
 
+## Expanded research map
+
+The [machine-readable research tracks](../agent-research-tracks.json) contain 16 families for a configuration-time decision matrix. For each family, record APPLY / EVALUATE / REJECT / DEFER / NOT_APPLICABLE with sources, version, impact and reason. Evaluate the relevant concepts rather than mechanically installing every technology.
+
+- [Runtime and orchestration patterns](agent-runtime-patterns.md): state machines, advanced reasoning/acting, multi-agent workflows, code agents, durable runtimes.
+- [Protocols and CLI-native integration](agent-tool-protocols.md): MCP, UTCP, CLI-Anything, CAP, CLI Agent Spec, Code Mode, CodeAct, MCP adapters, A2A/ACP, WebMCP.
+- [Agentic UI, graphs and charts](agentic-ui.md): A2UI, AG-UI, OpenUI Lang, MCP Apps, component catalogs and data-driven visualization.
+- [Knowledge and context engineering](agent-knowledge-context.md): retrieval, RAG, knowledge graphs, memory, token optimization.
+- [Evaluation, security and governance](agent-evaluation-safety.md): MAST, hallucination mitigation, benchmarks, testing, policy, training and monitoring.
+- [Open-source reference landscape](agent-open-source-landscape.md): major organizations, frameworks, full harnesses, supporting tools and how to assess licensing/fit.
+
 ## 1. Orchestration and reasoning
 
 | Pattern | When useful | Deterministic guardrails / limitations | Reference |

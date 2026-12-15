@@ -56,7 +56,7 @@ npx skills add vsalesa/good-ai-coding-architecture --skill gaica-setup
 
 Select your target agent when prompted (or consult the CLI's agent selector). Explicitly invoke the setup skill in your target project. The setup skill is also a normal directory containing `SKILL.md`, so a compatible skill manager may copy just that directory. It tells the agent to use the project installer after user review.
 
-Do not use a copy-only skills manager as if it were the full governance installer. The 18 engineering skills refer to a shared project-local engine, routes, references and approved policy. Copying individual skills cannot install the gate or integrate the host's lifecycle. If the manager does not discover the standalone bootstrap skill, use the direct npx or manual Python install.
+Do not use a copy-only skills manager as if it were the full governance installer. The 23 engineering skills refer to a shared project-local engine, routes, references and approved policy. Copying individual skills cannot install the gate or integrate the host's lifecycle. If the manager does not discover the standalone bootstrap skill, use the direct npx or manual Python install.
 
 ## 4. Any other harness
 

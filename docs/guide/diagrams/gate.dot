@@ -1,0 +1,24 @@
+digraph GATE {
+  graph [rankdir=TB,bgcolor="white",pad=0.25,nodesep=0.30,ranksep=0.40,fontname="DejaVu Sans",label="Governance and independent enforcement",labelloc=t,fontsize=22];
+  node [shape=box,style="rounded,filled",fillcolor="#E8F0FB",color="#4475A7",fontname="DejaVu Sans",fontsize=12,margin="0.16,0.12"];
+  edge [color="#49627A",fontname="DejaVu Sans",fontsize=10];
+  Human [fillcolor="#FFF1D6",color="#CE942A",label="Human reviewer"];
+  Report [shape=note,label="Reviewed report.md\nSHA-256"];
+  Policy [shape=note,label="policy.json + decision.json\n+ baseline.json"];
+  Router [label="Router + routed skills\nTask state and evidence"];
+  Hook [label="Opt-in pre/post/stop hooks\nRecognized tool events"];
+  Write [label="Application writes"];
+  Validate [label="quality.py check\nStarter rules + configured commands"];
+  CI [label="Independent CI gate\nProtected review workflow"];
+  Rework [fillcolor="#FCE9E8",color="#B85853",label="REWORK_REQUIRED / BLOCKED"];
+  Pass [fillcolor="#E4F4ED",color="#36846A",label="PASS for configured scope"];
+  Human -> Report; Human -> Policy;
+  Report -> Hook [label=" digest"];
+  Policy -> Hook; Router -> Hook;
+  Hook -> Write [label=" allow eligible direct writes"];
+  Write -> Validate;
+  Policy -> Validate; Report -> Validate;
+  Validate -> CI; Validate -> Rework [label=" fail"];
+  CI -> Pass [label=" success and acceptance review"];
+  Rework -> Router [style=dashed,label=" resume / fix",constraint=false];
+}

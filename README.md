@@ -1,8 +1,8 @@
-# Good AI Coding Architecture (GAICA) — v0.4
+# Good AI Coding Architecture (GAICA) — v0.5
 
 **Build software that a human can understand, maintain, test and extend after the AI has gone.**
 
-GAICA is a multi-harness engineering kit: 18 routed Agent Skills, a referenced scaffolding and architecture catalogue, durable approvals, a standalone quality gate, optional lifecycle hooks and a bounded rework workflow. It is not another giant prompt; its shared rules and evidence live in your project.
+GAICA is a multi-harness engineering kit: 23 routed Agent Skills, a referenced scaffolding and architecture catalogue, durable approvals, a standalone quality gate, optional lifecycle hooks and a bounded rework workflow. It is not another giant prompt; its shared rules and evidence live in your project.
 
 ## Try it first
 
@@ -116,7 +116,7 @@ If [Superpowers](https://github.com/obra/superpowers) is installed and approved,
 
 ## AI agent projects
 
-For projects using LLMs, RAG, MCP or multi-agent orchestration, the router loads `ai-agent-architecture` during configuration. Compare a deterministic workflow with single-agent and multi-agent alternatives, choose retrieval/context/reliability patterns, and record eval budgets and failure criteria before planning. Use the [agent decision template](.claude/engineering/templates/agent-architecture-decision.md) and [research catalogue](.claude/engineering/references/agent-architecture.md).
+For projects using LLMs, RAG, MCP or multi-agent orchestration, the router loads `ai-agent-architecture` during configuration. Compare a deterministic workflow with single-agent and multi-agent alternatives, choose retrieval/context/reliability patterns, and record eval budgets and failure criteria before planning. The configure phase produces **16 research tracks** asking what makes sense for the project, including CLI-native and lightweight alternatives (UTCP, CLI-Anything, Code Mode), A2A/ACP, AG-UI/A2UI/OpenUI and MCP Apps, agentic charts, RAG, memory, efficiency, evaluation, security and reference projects. Use the [agent decision template](.claude/engineering/templates/agent-architecture-decision.md) and [research catalogue](.claude/engineering/references/agent-architecture.md). See the [complete generated 16-track example report](examples/agent-config-report.md).
 
 ## How to use it
 
@@ -174,12 +174,17 @@ The new-install policy requires the approved report path and SHA-256; a report e
 
 ## Documentation
 
+- [Illustrated field manual: install through advanced team operation](docs/guide/README.md) — five detailed guides with editable DOT/PlantUML sources and SVG/PNG diagrams.
+
 - [How-to: from installation to human handover](docs/how-to.md)
 - [Distribution: Claude plugin, npx, skills CLI and manual setup](docs/distribution.md)
 - [Harness compatibility and generic API](docs/harnesses.md)
 - [Configure-stage specialist and deterministic tool catalogue](.claude/engineering/references/skill-tool-catalogue.md)
 - [Visual preimplementation report and approval](.claude/engineering/references/preimplementation-report.md)
 - [Superpowers integration](.claude/engineering/references/superpowers.md)
+- [Agent protocol and CLI landscape](.claude/engineering/references/agent-tool-protocols.md)
+- [Agentic UI and visualization](.claude/engineering/references/agentic-ui.md)
+- [Open-source agent reference projects](.claude/engineering/references/agent-open-source-landscape.md)
 - [AI agent architecture research catalogue](.claude/engineering/references/agent-architecture.md) — ReAct, MAST, RAG variants, token efficiency, grounding, multi-agent verification and tooling.
 - [Scaffolding catalogue](.claude/engineering/references/scaffolding.md) — Cookiecutter, Copier, Maven Archetype, Spring Initializr, Vite, framework CLIs and more.
 - [Architecture and design patterns](.claude/engineering/references/patterns.md) — MVC, layers, hexagonal, vertical slices, EDA, GoF, data patterns, SOLID and more.
@@ -191,7 +196,7 @@ The new-install policy requires the approved report path and SHA-256; a report e
 ```text
 .claude-plugin/          Claude Code plugin and marketplace manifests
 skills/gaica-setup/      Portable bootstrap skill (for plugin/skills managers)
-.claude/skills/          18 routed engineering skills (the canonical source)
+.claude/skills/          23 routed engineering skills (the canonical source)
 .claude/engineering/     Router, policy, approvals, baseline, templates,
                         references, validators and portable hook bridge
 cli/gaica.cjs           npx entry point (delegates to Python)

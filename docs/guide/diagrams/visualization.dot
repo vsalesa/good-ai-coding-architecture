@@ -1,0 +1,15 @@
+digraph VIS {
+ graph [rankdir=TB,bgcolor="white",pad=0.25,nodesep=0.32,ranksep=0.38,fontname="DejaVu Sans",label="Agentic charts · evidence before rendering",labelloc=t,fontsize=22];
+ node [shape=box,style="rounded,filled",fillcolor="#E8F0FB",color="#4475A7",fontname="DejaVu Sans",fontsize=12,margin="0.16,0.11"];
+ edge [color="#49627A",fontname="DejaVu Sans",fontsize=10];
+ Q [label="User question"];
+ Plan [label="Agent proposes query + chart intent"];
+ Auth [fillcolor="#FFF1D6",color="#CE942A",label="Authorize query / validate fields"];
+ Data [label="Trusted query and compute tool\nTyped data + units + filters + source"];
+ Spec [label="Agent selects catalog chart spec\nNo generated data values"];
+ Valid [fillcolor="#FFF1D6",color="#CE942A",label="Validate schema, source, axes, units"];
+ Render [fillcolor="#E4F4ED",color="#36846A",label="Deterministic renderer\nSVG / PNG / interactive chart"];
+ Alt [label="Accessible data table + provenance"];
+ Q -> Plan -> Auth -> Data -> Spec -> Valid -> Render -> Alt;
+ Valid -> Plan [label=" invalid → revise",constraint=false];
+}

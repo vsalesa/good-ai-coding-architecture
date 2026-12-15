@@ -1,0 +1,28 @@
+digraph GAICA {
+  graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.30, ranksep=0.43, fontname="DejaVu Sans", label="GAICA · configure → plan → apply → verify", labelloc=t, fontsize=22];
+  node [shape=box, style="rounded,filled", fillcolor="#E8F0FB", color="#4475A7", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12"];
+  edge [color="#49627A", fontname="DejaVu Sans", fontsize=10, arrowsize=0.8];
+  Start [label="Read-only inventory\nExisting repo, ZIP or greenfield"];
+  Discover [label="Discover stack, relevant skills, scaffolds,\npatterns and deterministic tools"];
+  Config [label="Compare options and recommend\nnecessary skill/tool installations"];
+  Install [shape=diamond, fillcolor="#FFF1D6", color="#CE942A", label="Approve\ninstallations?"];
+  Review [label="Create BEFORE evidence and\nvisual preimplementation report"];
+  Approve [shape=diamond, fillcolor="#FFF1D6", color="#CE942A", label="Human approves\nexact report?"];
+  Implement [fillcolor="#E4F4ED", color="#36846A", label="Execute approved slices\nNative generators / codemods / tests"];
+  Verify [label="Independent gate, behavior tests,\nAFTER evidence and comparison"];
+  Gate [shape=diamond, fillcolor="#FFF1D6", color="#CE942A", label="Required checks\npass?"];
+  Fix [fillcolor="#FCE9E8", color="#B85853", label="Bounded rework\nPreserve scope and evidence"];
+  End [fillcolor="#E4F4ED", color="#36846A", label="Human handover"];
+  Block [fillcolor="#FCE9E8", color="#B85853", label="BLOCKED\nExplain unresolved evidence"];
+  Start -> Discover -> Config -> Install;
+  Install -> Review [label=" approved or documented fallback"];
+  Review -> Approve;
+  Approve -> Review [label=" revise",constraint=false];
+  Approve -> Implement [label=" yes"];
+  Implement -> Verify -> Gate;
+  Gate -> End [label=" yes"];
+  Gate -> Fix [label=" no"];
+  Fix -> Verify [label=" retry",constraint=false];
+  Fix -> Block [label=" exhausted"];
+  {rank=same; Fix; End; Block;}
+}

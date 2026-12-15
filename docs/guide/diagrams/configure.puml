@@ -1,0 +1,25 @@
+@startuml
+left to right direction
+title Configuration dossier
+rectangle "Input project" as P
+rectangle "gaica configure\nread-only inventory" as C
+rectangle "Skill discovery" as S
+rectangle "Architecture pattern selection" as A
+rectangle "Deterministic tooling" as T
+rectangle "Audit / BEFORE evidence" as B
+rectangle "Agent research (16 tracks, if relevant)" as R
+rectangle "Selected configuration" as D
+rectangle "Visual plan and human review" as H
+P --> C
+C --> S
+C --> A
+C --> T
+C --> B
+C --> R
+S --> D
+A --> D
+T --> D
+B --> D
+R --> D
+D --> H
+@enduml

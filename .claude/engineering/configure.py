@@ -52,7 +52,11 @@ def collect(root):
             profiles.append({**profile, "evidence": evidence})
             queries.extend(profile["queries"])
             all_tools.update(profile["tools"])
+    agent_tracks = []
+    if any(p["name"] == "AI agents / RAG" for p in profiles):
+        agent_tracks = json.loads(Path(__file__).with_name("agent-research-tracks.json").read_text(encoding="utf-8"))["tracks"]
     return {
+        "agent_research_tracks": agent_tracks,
         "status": "LOCAL_INVENTORY_ONLY",
         "scope": "Filename and bounded dependency-manifest hints; no project execution or outside search. Confirm frameworks, versions, domains and host skills with actual evidence.",
         "profiles": profiles,

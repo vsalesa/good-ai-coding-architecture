@@ -1,0 +1,23 @@
+digraph AGENT {
+ graph [rankdir=TB,bgcolor="white",pad=0.25,nodesep=0.24,ranksep=0.40,fontname="DejaVu Sans",label="Reference agent stack · choose only needed boundaries",labelloc=t,fontsize=22];
+ node [shape=box,style="rounded,filled",fillcolor="#E8F0FB",color="#4475A7",fontname="DejaVu Sans",fontsize=12,margin="0.16,0.10"];
+ edge [color="#49627A",fontname="DejaVu Sans",fontsize=10];
+ UI [label="User interface\nFixed tool UI or A2UI / OpenUI / MCP Apps",fillcolor="#E4F4ED",color="#36846A"];
+ Stream [label="Interaction: AG-UI or native event stream"];
+ O [label="Typed orchestration\nDeterministic workflow · ReAct · planner"];
+ Pol [label="Policy / identity / approval\nBudgets · scopes · validation",fillcolor="#FFF1D6",color="#CE942A"];
+ State [shape=cylinder,label="Durable state\nVersioned artifacts"];
+ Model [label="Model gateway\nRouting · context · cache"];
+ Tool [label="Tool gateway\nNative / CLI / MCP / UTCP / code mode"];
+ Peer [label="Peer agents (if needed)\nTyped handoffs / A2A"];
+ K [label="Knowledge\nRetrieval · memory · provenance"];
+ Data [shape=cylinder,label="Authorized sources / tools"];
+ Eval [label="Independent evaluation / tracing\nContracts · grounding · MAST · costs",fillcolor="#F1E9FC",color="#805EB3"];
+ UI -> Stream -> O -> Pol;
+ O -> State;
+ Pol -> Model; Pol -> Tool; Pol -> Peer; Pol -> K;
+ Tool -> Data; K -> Data;
+ Model -> Eval; Tool -> Eval; Peer -> Eval; K -> Eval;
+ Eval -> O [style=dashed,label=" checked result",constraint=false];
+ {rank=same; Model; Tool; Peer; K}
+}

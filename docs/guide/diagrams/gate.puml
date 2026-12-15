@@ -1,0 +1,24 @@
+@startuml
+title Governance and independent enforcement
+actor Human
+artifact "Reviewed report.md\nSHA-256" as R
+artifact "policy + decision + baseline" as P
+component "Router / skills / task state" as S
+component "Optional native hooks" as H
+component "Application writes" as W
+component "quality.py check" as Q
+component "Independent CI" as CI
+component "Bounded rework" as F
+Human --> R
+Human --> P
+R --> H
+P --> H
+S --> H
+H --> W : eligible write
+W --> Q
+R --> Q
+P --> Q
+Q --> CI : pass
+Q --> F : fail
+F --> S
+@enduml

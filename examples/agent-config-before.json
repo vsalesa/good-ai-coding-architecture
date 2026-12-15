@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "status": "CAPTURED",
+  "scope": "starter inventory; no lint/test/build or behavioural checks executed",
+  "snapshot": "fc456014bd8d8e664c6d0ac2b9ff1ad2222853ba4b723ae7a34ef2492e700e65",
+  "configuration": {
+    "policy": "c36507127e71b398064512594a6911b956c6043d293ee15e820e9a5c7a91283d",
+    "validator": "0b2d47c6929ea137680f76fd796c7f00680a1154c9d5bf4654c80431603aadd0",
+    "scorecard": "a367ed0273fbb2f345bea7c556f2632c037253095d5bc579b5e315cbe05c2213",
+    "baseline": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "decision": "3fac2fef3a4571aabe5a3152074dea9108057e5ddf3f34ae5e68e11bcafa2a3a",
+    "root_gitignore": null
+  },
+  "inventory": {
+    "lookup.py": {
+      "sha256": "f0bdf44a3a220e08500763baa619c596aeb5472fa475d52fe9e97abbd1374dbd",
+      "lines": 2
+    },
+    "pyproject.toml": {
+      "sha256": "ecfdc7a5a7d6152fae3171bb52c9a596697e98a64c1f01110d24a8298301bef7",
+      "lines": 3
+    }
+  },
+  "metrics": {
+    "scanned_files": 2,
+    "scanned_text_lines": 5,
+    "files_by_extension": {
+      ".py": 1,
+      ".toml": 1
+    },
+    "raw_blocking_findings": 0,
+    "raw_by_rule": {},
+    "effective_blocking_findings": 0,
+    "review_findings": {},
+    "largest_files": [
+      {
+        "path": "pyproject.toml",
+        "lines": 3
+      },
+      {
+        "path": "lookup.py",
+        "lines": 2
+      }
+    ]
+  },
+  "findings": []
+}

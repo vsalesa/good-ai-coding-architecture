@@ -81,6 +81,16 @@ def validate(plan):
         require_text(pattern, ["name", "source", "reason", "decision"])
     if not plan["patterns"]:
         raise ValueError("Record architecture/design pattern selection")
+    research = plan.get("agent_research", [])
+    if research:
+        expected = {t["id"] for t in json.loads(Path(__file__).with_name("agent-research-tracks.json").read_text(encoding="utf-8"))["tracks"]}
+        actual = index(research)
+        if set(actual) != expected:
+            raise ValueError("Agent research must evaluate all configured tracks")
+        for track in actual.values():
+            require_text(track, ["candidates", "source", "decision", "reason"])
+            if track["decision"] not in {"APPLY", "EVALUATE", "REJECT", "DEFER", "NOT_APPLICABLE"}:
+                raise ValueError("Unknown agent research track decision")
     graph(plan["current"])
     graph(plan["target"])
     tools = index(plan["tools"])
@@ -183,6 +193,9 @@ def render(plan, before):
            *[f"- Unknown: {cell(x)}" for x in plan["unknowns"]], "",
            "## Selected architecture / design patterns", "",
            *table(["Pattern", "Source/evidence", "Reason", "Decision"], [[p[k] for k in ("name", "source", "reason", "decision")] for p in plan["patterns"]]),
+           *(["## Agent architecture research decisions", "",
+              *table(["Track ID", "Candidates considered", "Source/version", "Decision", "Reason / experiment"],
+                     [[t[k] for k in ("id", "candidates", "source", "decision", "reason")] for t in plan["agent_research"]])] if plan.get("agent_research") else []),
            "## Reproducible tooling selection", "",
            *table(["ID", "Tool", "Version", "Source", "Operation", "Decision", "Reason"],
                   [[t[k] for k in ("id", "name", "version", "source", "operation", "decision", "reason")] for t in plan["tools"]]),

@@ -1,0 +1,16 @@
+@startuml
+title Agentic charts: evidence before rendering
+start
+:User question;
+:Agent proposes query and chart intent;
+:Authorize and validate query;
+:Trusted query and compute tool;
+:Typed data with units, filters and source;
+repeat
+  :Model proposes approved chart spec;
+  :Validate schema and semantics;
+repeat while (Invalid spec?) is (Yes)
+:Deterministic renderer (SVG/PNG/interactive);
+:Accessible table and provenance;
+stop
+@enduml

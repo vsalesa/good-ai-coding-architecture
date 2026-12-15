@@ -1,0 +1,28 @@
+@startuml
+title GAICA configure → plan → apply → verify
+start
+:Read-only inventory;
+:Discover stack, skills, scaffolds, patterns and tools;
+:Compare options; recommend necessary installs;
+if (Install approved?) then (Yes)
+  :Review and install selected dependencies;
+else (No)
+  :Record fallback or blocker;
+endif
+repeat
+  :Capture BEFORE evidence and generate visual report;
+repeat while (Human requests revisions?) is (Yes)
+:Human records exact report approval;
+repeat
+  :Apply smallest approved slice;
+  :Run independent gates and behavior tests;
+  if (Required checks pass?) then (Yes)
+    :Capture AFTER and human handover;
+    stop
+  else (No)
+    :Bounded correction;
+  endif
+repeat while (Retry budget remains?) is (Yes)
+:BLOCKED with diagnostic evidence;
+stop
+@enduml

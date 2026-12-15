@@ -110,6 +110,17 @@ class PreimplementationTests(unittest.TestCase):
         agent = next(p for p in config["profiles"] if p["name"] == "AI agents / RAG")
         self.assertTrue(any("langgraph" in e for e in agent["evidence"]))
         self.assertTrue(any("MAST" in query for query in config["search_queries"]))
+        self.assertEqual(len(config["agent_research_tracks"]), 16)
+
+    def test_agent_research_matrix_complete(self):
+        plan = copy.deepcopy(self.plan)
+        ids = [t["id"] for t in json.loads((KIT / ".claude/engineering/agent-research-tracks.json").read_text())["tracks"]]
+        plan["agent_research"] = [{"id":x,"candidates":"fixture","source":"fixture","decision":"DEFER","reason":"fixture"} for x in ids]
+        before = scorecard.capture(self.root)
+        self.assertIn("Agent architecture research decisions", plan_report.render(plan, before))
+        plan["agent_research"].pop()
+        with self.assertRaises(ValueError):
+            plan_report.render(plan, before)
 
     def test_example_reproducible(self):
         before = json.loads((KIT / "examples/preimplementation-before.json").read_text())

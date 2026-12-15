@@ -177,6 +177,68 @@
       "model routing",
       "graphrag",
       "llamaindex"
+    ],
+    "agent-tool-protocols": [
+      "mcp",
+      "utcp",
+      "tool_call",
+      "tool calling",
+      "cli-anything",
+      "code mode",
+      "codeact",
+      "a2a",
+      "agent client protocol",
+      "mcp2cli",
+      "mcporter"
+    ],
+    "agentic-ui": [
+      "agentic ui",
+      "a2ui",
+      "ag-ui",
+      "openui",
+      "mcp apps",
+      "generative ui",
+      "agentic chart",
+      "agentic graph"
+    ],
+    "agent-runtime-patterns": [
+      "agent architecture",
+      "orchestration",
+      "react reasoning",
+      "multi-agent",
+      "langgraph",
+      "agent workflow",
+      "agent runtime"
+    ],
+    "agent-knowledge-context": [
+      "rag",
+      "graphrag",
+      "agent memory",
+      "token efficiency",
+      "context engineering",
+      "model routing",
+      "prompt caching",
+      "retrieval"
+    ],
+    "agent-evaluation-safety": [
+      "agent eval",
+      "mast",
+      "hallucination",
+      "agent security",
+      "prompt injection",
+      "agent benchmark",
+      "agent guardrail",
+      "agent observability"
+    ]
+  },
+  "domain_flows": {
+    "ai-agent": [
+      "ai-agent-architecture",
+      "agent-runtime-patterns",
+      "agent-tool-protocols",
+      "agent-knowledge-context",
+      "agent-evaluation-safety",
+      "agentic-ui"
     ]
   }
 }

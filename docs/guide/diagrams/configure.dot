@@ -1,0 +1,23 @@
+digraph CONFIG {
+  graph [rankdir=LR,bgcolor="white",pad=0.25,nodesep=0.26,ranksep=0.48,fontname="DejaVu Sans",label="Configuration dossier: evidence before decisions",labelloc=t,fontsize=22];
+  node [shape=box,style="rounded,filled",fillcolor="#E8F0FB",color="#4475A7",fontname="DejaVu Sans",fontsize=12,margin="0.15,0.10"];
+  edge [color="#49627A",fontname="DejaVu Sans",fontsize=10];
+  Source [label="Input project\nManifests · existing code · docs"];
+  Local [label="gaica configure\nRead-only inventory / search seeds"];
+  Skills [label="Specialist skill discovery\nInstalled + approved registries"];
+  Patterns [label="Architecture patterns\nOptions and constraints"];
+  Tools [label="Deterministic tooling\nScaffold · AST · migration · tests"];
+  Audit [label="Audit / BEFORE\nMetrics and behavior evidence"];
+  Agent [label="Agent profile if relevant\n16 research track decisions"];
+  Dossier [fillcolor="#E4F4ED",color="#36846A",label="Selected configuration\nPatterns · skills · tools · rationale"];
+  Report [fillcolor="#FFF1D6",color="#CE942A",label="Structured plan → visual report\nHuman selection + approval"];
+  Source -> Local;
+  Local -> Skills;
+  Local -> Patterns;
+  Local -> Tools;
+  Local -> Audit;
+  Local -> Agent;
+  {rank=same; Skills; Patterns; Tools; Audit; Agent;}
+  Skills -> Dossier; Patterns -> Dossier; Tools -> Dossier; Audit -> Dossier; Agent -> Dossier;
+  Dossier -> Report;
+}

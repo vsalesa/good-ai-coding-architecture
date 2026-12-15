@@ -22,6 +22,7 @@ test_restart_recovers_and_revalidates_previous_failure (test_hooks_and_routes.In
 test_routes_resolve (test_hooks_and_routes.IntegrationTests.test_routes_resolve) ... ok
 test_task_completion_never_accepts_exhausted_rework (test_hooks_and_routes.IntegrationTests.test_task_completion_never_accepts_exhausted_rework) ... ok
 test_agent_profile_from_manifest (test_preimplementation.PreimplementationTests.test_agent_profile_from_manifest) ... ok
+test_agent_research_matrix_complete (test_preimplementation.PreimplementationTests.test_agent_research_matrix_complete) ... ok
 test_changed_scope_and_changed_baseline (test_preimplementation.PreimplementationTests.test_changed_scope_and_changed_baseline) ... ok
 test_configure_is_read_only (test_preimplementation.PreimplementationTests.test_configure_is_read_only) ... ok
 test_example_reproducible (test_preimplementation.PreimplementationTests.test_example_reproducible) ... ok
@@ -37,6 +38,6 @@ test_python_syntax (test_quality.QualityTests.test_python_syntax) ... ok
 test_validator_failure_is_not_pass (test_quality.QualityTests.test_validator_failure_is_not_pass) ... ok
 
 ----------------------------------------------------------------------
-Ran 37 tests in 7.173s
+Ran 38 tests in 8.707s
 
 OK
