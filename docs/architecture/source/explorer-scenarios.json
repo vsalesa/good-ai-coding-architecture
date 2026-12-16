@@ -186,7 +186,26 @@
             "required_result": "Gate result"
           }
         }
-      ]
+      ],
+      "usage": {
+        "prompt": "Use GAICA to add a responsive settings page. Research applicable design systems and existing project conventions, prepare a bounded plan and reviewed checks, and stop for exact human approval before implementation.",
+        "prerequisites": [
+          "GAICA installed in the target project",
+          "Project-local instructions loaded"
+        ],
+        "setup": {
+          "claude": "/good-ai-coding-architecture:gaica-setup",
+          "codex": "npx --package=github:vsalesa/good-ai-coding-architecture -- gaica install --target . --harness codex --dry-run",
+          "note": "Review the dry run and repeat without --dry-run to install. Setup is not task approval."
+        },
+        "skills": [
+          "design-system-selection",
+          "frontend-design",
+          "visual-quality-audit"
+        ],
+        "invocation": "Ask the installed GAICA router to handle the task; inspect routes.json for applicable skills. Do not assume identical slash-command syntax across harnesses.",
+        "expected": "Reviewed plan, sealed artifacts, human decision, bounded implementation and verification receipts."
+      }
     }
   ]
 }
