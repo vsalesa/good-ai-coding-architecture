@@ -95,3 +95,17 @@ class CollectorTests(unittest.TestCase):
         row["capture_metrics"] = "true"
         with self.assertRaises(ValueError):
             preview(row)
+
+    def test_legacy_receipt_uniqueness(self):
+        from design_contract import CHECK_CATEGORIES
+        from visual_evidence import validate_receipts
+        from workflow_catalog import digest
+        inventory = {"file": "fingerprint"}
+        plan = {"design_contract": {
+            "verification_checks": {key: [key] for key in CHECK_CATEGORIES}}}
+        receipts = [{"id": key, "exit_code": 0,
+                     "inventory_sha256": digest(inventory)} for key in CHECK_CATEGORIES]
+        validate_receipts(plan, receipts, inventory)
+        for extra in (receipts[0], None, {}, {"id": []}):
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                validate_receipts(plan, receipts + [extra], inventory)
