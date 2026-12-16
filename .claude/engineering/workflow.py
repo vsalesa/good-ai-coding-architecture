@@ -13,6 +13,7 @@ import tempfile
 import uuid
 
 import plan_report
+import design_contract
 import autonomy
 import dossier_report
 import workflow_draft
@@ -250,6 +251,7 @@ def planning_inputs(root, state, policy, source):
         raise ValueError("Candidate decisions changed after discovery; restart for review")
     plan = read_json(source)
     validate_plan(plan, policy)
+    design_contract.validate(plan, evaluations)
     if plan["mode"] != state["mode"]:
         raise ValueError("Structured plan mode must match the initial evidence mode")
     return catalogue, evaluations, plan
@@ -315,6 +317,7 @@ def approved_bundle(root, state, decision):
              mode=bundle["mode"], initial=bundle["initial"])
     policy = read_json(root / CONFIG / "policy.json")
     validate_plan(bundle["plan"], policy)
+    design_contract.validate(bundle["plan"], bundle["evaluation"])
     autonomy.verify(bundle.get("decision_review"), bundle["plan"], bundle["evaluation"], policy, decision)
     return bundle
 
