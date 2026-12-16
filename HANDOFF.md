@@ -1,6 +1,6 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T08:08:52.393Z. Repository: vsalesa/good-ai-coding-architecture.
+Updated (UTC, ISO 8601): 2026-12-16T08:10:45.800Z. Repository: vsalesa/good-ai-coding-architecture.
 Active branch: feature/verification-quality. Last known main: bd0a7cc.
 Last implementation commit before this checkpoint: 225bb08.
 
@@ -17,21 +17,21 @@ Read this file, inspect current branch HEAD and compare with main. Inspect CI an
 - 79bbeb0: regression tests for default, explicit and invalid capture policy.
 - 0d3b5ba: reject duplicate mapped visual receipts even for non-quantitative checks.
 
-## Pending, in order
-1. Regression tests for duplicate legacy and malformed receipts added in 2ecbdb4; still inspect compatibility with workflow receipt history and execute tests.
-2. Inspect finish/workflow runner and receipt persistence. Bind receipts to approved command/configuration and final inventory; prevent stale/replayed evidence. Define trusted collector boundary; hashes alone do not authenticate measurements. Avoid claims of tamper resistance without an independent trust anchor.
-3. Add adversarial and end-to-end tests, including exit_code=0 with failing metrics. Preserve legacy contracts unless a deliberate migration is documented.
-4. Run full test suite and CI; fix failures. Review changes and integrate into main only after validation.
-5. Update GAICA documentation, UI/UX documentation and interactive atlas, including autonomy and verification architecture. GitHub Pages is mandatory documentation, not optional. Verify actual build/deploy/live content and report links.
-6. Persist final status and next backlog in HANDOFF.md; ensure checkpoint remains discoverable after merge.
+## Current pending work (authoritative; historical entries below are audit history)
+1. Regenerate atlas with tools/build_architecture_docs.py from canonical source; commit generated outputs and validate navigation, integrity and mobile behavior.
+2. Check exact current PR head and CI conclusions; resolve failures.
+3. Implement explicit portable collector execution profiles, including interpreter identity and dependency limitations, with regression tests.
+4. Design and implement independent evidence authentication and verifier isolation; do not claim hashes provide attestation.
+5. Update documentation and skills/routing as applicable, validate, integrate into main and verify live GitHub Pages. Publish validated increments when appropriate.
+6. Keep HANDOFF discoverable after merge. Workflow Studio is deferred.
 
 ## Current limitations
-Recent changes were made through GitHub connector. No new test execution or CI verification has been confirmed in this chat. Do not treat code inspection as a passing test. No production deployment has been verified for this phase.
+Latest code CI evidence is for c2b886a, not current HEAD. Generated atlas outputs are stale relative to 225bb08. No live deployment verified for this phase. Generator execution was unavailable in the preceding turn.
 
 ## User preferences
 Continue without repeatedly asking permission for routine development. Modular code, no unnecessary inline/hardcoded logic. Maintain documentation and mobile UX (Android/iOS look and feel). Report completed/pending/next, actual evidence and blockers. 
 
-## Latest checkpoint
+## Historical checkpoint log (not current task ordering)
 - a59d122: validate approved command configuration digest when supplied.
 - 009df4b: finish stamps command_sha256; completion validates against current approved commands.
 - Existing persisted visual receipts without command_sha256 will fail workflow completion validation; document migration/reverification. Direct legacy validator calls without approved_commands remain compatible.
@@ -66,3 +66,6 @@ Every checkpoint must update the UTC ISO 8601 timestamp above and the last imple
 User requested 2026-12-16. Deferred until more development capacity is available; do not interrupt current verification roadmap or start implementation now. Goal: graphical workflow UI showing execution state of any GAICA process, not only verification or UI/UX. Proposed future scope (not yet approved design): workflow graph with dependencies, live node status, execution history, logs, metrics, evidence, approval gates and failure/retry visibility. Prefer a read-only observability layer over a stable domain-neutral workflow event/state interface; evaluate architecture and technology later. No implementation or stack selection yet.
 
 - 225bb08: canonical atlas source quality chapter now includes quantitative verification, trust boundaries and references. Generated HTML/Markdown not regenerated yet; next run canonical generator and commit outputs before CI/Pages. Comparison before change: branch 41 ahead, 0 behind main. Workflow Studio remains deferred.
+
+## Permanent operating rules
+Git is the source of truth. A new chat needs only the repository URL and instruction to locate the freshest HANDOFF. Implement rather than merely propose; apply GAICA to its own development. Use modular reusable deterministic components, avoid unnecessary hardcoded or inline logic, preserve compatibility or document migration. Consult the user only for consequential unresolved decisions. 'Sigue' or 'Seguimos' means execute the next pending work, not repeat a status summary. Documentation is part of every deliverable: maintain canonical atlas sources, regenerate derived HTML/Markdown/diagrams with official tools, update references and skill routing, preserve Android/iOS mobile UX, and verify CI and live Pages after integration. Record actual test evidence, never inferred success. Maintain a current prioritized backlog separately from historical audit entries; remove completed items from the current backlog. Preserve other agents' changes and reconcile competing checkpoints before writing. No artificial batch-size limits.
