@@ -60,3 +60,22 @@ def validate_checks(plan, policy):
                     raise ValueError("Invalid metric criteria")
                 evaluate(rules, {rule.get("id"): 0 for rule in rules
                                  if isinstance(rule.get("id"), str)})
+
+
+    provenance = contract.get("collector_provenance")
+    if provenance is not None:
+        import re
+        from pathlib import PurePosixPath
+        required = {identity for checks in (criteria or {}).values() for identity in checks}
+        if not required or not isinstance(provenance, dict) or set(provenance) != required:
+            raise ValueError("Collector provenance must cover every metric collector")
+        for identity, entry in provenance.items():
+            if not isinstance(entry, dict) or set(entry) != {"path", "sha256"}:
+                raise ValueError("Invalid collector provenance: " + identity)
+            path, fingerprint = entry["path"], entry["sha256"]
+            if (not isinstance(path, str) or not path or "\\" in path
+                    or PurePosixPath(path).is_absolute()
+                    or any(part in {"", ".", ".."} for part in path.split("/"))
+                    or not isinstance(fingerprint, str)
+                    or re.fullmatch(r"[0-9a-f]{64}", fingerprint) is None):
+                raise ValueError("Invalid collector path or SHA-256: " + identity)
