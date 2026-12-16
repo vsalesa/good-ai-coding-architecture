@@ -190,3 +190,35 @@ class CollectorTests(unittest.TestCase):
                 return
             with self.assertRaises(ValueError):
                 verify_collector_files(root, plan, policy)
+
+    def test_isolated_python_collector_profile(self):
+        import tempfile
+        from copy import deepcopy
+        from collector_profiles import verify_entry
+        from tool_operations import digest_file, execute
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            script = root / "collector.py"
+            script.write_text('print(\'GAICA_METRICS={"count": 0}\')\n', encoding="utf-8")
+            python = Path(sys.executable).resolve()
+            entry = {"path": "collector.py", "sha256": digest_file(script),
+                     "interpreter": {"profile": "python-isolated", "path": str(python),
+                                     "sha256": digest_file(python)}}
+            argv = [str(python), "-I", "-S", "./collector.py"]
+            verify_entry(root, "collector", entry, argv)
+            receipt = execute(root, {"id": "collector", "argv": argv, "capture_metrics": True})
+            self.assertEqual(receipt["exit_code"], 0)
+            self.assertEqual(receipt["metrics"], {"count": 0})
+            for invalid in ([str(python), "./collector.py"], ["python", *argv[1:]],
+                            [*argv[:3], "-c", "./collector.py"]):
+                with self.subTest(argv=invalid), self.assertRaises(ValueError):
+                    verify_entry(root, "collector", entry, invalid)
+            for field, value in (("sha256", "0" * 64), ("path", "python"),
+                                 ("profile", "unknown")):
+                altered = deepcopy(entry)
+                altered["interpreter"][field] = value
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    verify_entry(root, "collector", altered, argv)
+            script.write_text("changed", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                verify_entry(root, "collector", entry, argv)
