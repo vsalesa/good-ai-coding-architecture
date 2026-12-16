@@ -1,8 +1,8 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T07:58:25.686Z. Repository: vsalesa/good-ai-coding-architecture.
+Updated (UTC, ISO 8601): 2026-12-16T07:58:55.855Z. Repository: vsalesa/good-ai-coding-architecture.
 Active branch: feature/verification-quality. Last known main: bd0a7cc.
-Last implementation commit before this checkpoint: 89dc1db.
+Last implementation commit before this checkpoint: 5b6a97a.
 
 ## Resume procedure
 Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.
@@ -43,3 +43,5 @@ Every checkpoint must update the UTC ISO 8601 timestamp above and the last imple
 - cce8fbb: added command binding regression tests for changed argv, missing/incorrect digest and legacy direct calls. Execution unverified. Next inspect policy sealing and replay protection, then run CI and document migration.
 
 - 721f495 / 89dc1db: bind visual receipts to task UUID and sealed bundle digest at finish and completion. Reject unmodified receipts from other tasks/bundles; not protection against an attacker able to rewrite hashes. Next verify exact workflow diff, add context regression tests, assess trusted collector boundary, run CI. Older persisted receipts require reverification. No tests run yet.
+
+- 5b6a97a: context binding regression tests added (valid context, changed task, changed bundle, missing digest). Next verify workflow diff and trusted collector boundary, run tests/CI, document and deploy. Tests not executed in this iteration.
