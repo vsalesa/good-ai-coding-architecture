@@ -46,3 +46,9 @@ python .claude/skills/architecture-documentation/tools/generate.py architecture.
 ```
 
 See [minimal JSON example](examples/minimal.json). Each nonterminal component declares named layers and explicit directed flow rows/edges. Destinations derive from stable component IDs; arbitrary URLs, style fields and executable markup are not part of the contract. The CLI emits JSON success/error and a content hash manifest. Use an owned output directory; do not overwrite unrelated documentation. The renderer currently produces HTML cards with an SVG connector overlay and a Markdown fallback. Runtime layout depends on viewport and fonts. Integrate with project CI and publish the generated files only after review.
+
+## Documentation parity and replacement rule
+
+A visual atlas must not replace substantive technical explanation with card summaries. Preserve all relevant existing sections and paragraphs, chapter navigation, reader, source references and desktop/mobile access. The canonical model accepts structured plain-text sections; render them with a table of contents and stable deep links. For migration, compare every original section against generated output and review usability in real browsers. Keep the existing documentation route live until parity and acceptance are established. Preserve the original directed arrow semantics and visible transition labels; a numbered edge list is only an accessible supplement, not a substitute for an intelligible flow diagram.
+
+GAICA's GDE migration is staged at /architecture/gde/ until the maintainer accepts replacement of /architecture/.

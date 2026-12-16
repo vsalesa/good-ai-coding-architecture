@@ -100,6 +100,12 @@ class DocumentationTests(unittest.TestCase):
                 html = (output / (chapter["id"] + ".html")).read_text(encoding="utf-8")
                 self.assertIn('id="structure"', html)
                 self.assertIn('id="flow"', html)
+                self.assertIn('class="chapter-sidebar"', html)
+                for section in chapter["sections"]:
+                    from html import escape
+                    self.assertIn('id="doc-' + section["id"] + '"', html)
+                    for paragraph in section["paragraphs"]:
+                        self.assertIn(escape(paragraph, quote=True), html)
             for name in ("gve.html", "gde.html"):
                 self.assertTrue((output / name).is_file())
             sys.path.insert(0, str(ROOT / "tools"))

@@ -1,6 +1,7 @@
 """Deterministic HTML renderer: no agent-supplied executable markup or styling."""
 from html import escape
 from urllib.parse import quote
+from document import shell, reader
 
 LABELS = {"human": "Human", "agent": "Agent / LLM", "knowledge": "Knowledge",
           "engine": "Deterministic engine", "artifact": "Artifact / state",
@@ -63,15 +64,18 @@ def page(model, node, nodes, source_prefix):
     else:
         views = '<span id="structure"></span><span id="flow"></span>'
     title = esc(node["name"])
+    read = reader(node)
+    if read and "layers" in node:
+        views = views.replace('<a href="#flow">Flow</a></nav>', '<a href="#flow">Flow</a><a href="#read">Read</a></nav>', 1)
+    content = (f'<nav class="breadcrumbs" aria-label="Breadcrumbs">{crumbs}{title}</nav>'
+               f'<h1>{title}</h1><p>{esc(node["description"])}</p>'
+               f'<p class="meta">{LABELS[node["type"]]} · {node["status"]}</p>{views}{read}'
+               f'<section class="source-references"><h2>Source references</h2><ul>{refs}</ul></section>')
     return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
             f'<title>{title} | {esc(model["title"])}</title><link rel="stylesheet" href="atlas.css">'
-            '<script src="atlas.js" defer></script></head><body><main>'
-            f'<nav class="breadcrumbs" aria-label="Breadcrumbs">{crumbs}{title}</nav>'
-            f'<h1>{title}</h1><p>{esc(node["description"])}</p>'
-            f'<p class="meta">{LABELS[node["type"]]} · {node["status"]}</p>{views}'
-            f'<section><h2>Source references</h2><ul>{refs}</ul></section>'
-            '</main></body></html>\n')
+            '<script src="atlas.js" defer></script></head><body>'
+            + shell(model, node, nodes, content) + '</body></html>\n')
 
 
 def markdown(model, nodes):
@@ -86,5 +90,7 @@ def markdown(model, nodes):
             lines += [""]
         for edge in node.get("flow", {}).get("edges", []):
             lines += [f'- {nodes[edge["source"]]["name"]} → {nodes[edge["target"]]["name"]}: {edge["label"]}']
+        for section in node.get("sections", []):
+            lines += ["", "### " + section["title"], "", *section["paragraphs"]]
         lines += [""]
     return "\n".join(lines)
