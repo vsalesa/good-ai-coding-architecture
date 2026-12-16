@@ -59,7 +59,9 @@ def page(model, node, nodes, source_prefix):
     if "layers" in node:
         views = ('<nav class="tabs" aria-label="Diagram perspective"><a href="#structure">Structure</a>'
                  '<a href="#flow">Flow</a></nav><section id="structure" class="view">'
-                 + structure(node, nodes) + '</section><section id="flow" class="view">'
+                 + '<button type="button" class="export-svg" data-export="structure">Download structure SVG</button>'
+                 + '<div class="structure-diagram">' + structure(node, nodes) + '</div></section><section id="flow" class="view">'
+                 + '<button type="button" class="export-svg" data-export="flow">Download flow SVG</button>'
                  + flow(node, nodes) + '</section>')
     else:
         views = '<span id="structure"></span><span id="flow"></span>'
@@ -74,7 +76,7 @@ def page(model, node, nodes, source_prefix):
     return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
             f'<title>{title} | {esc(model["title"])}</title><link rel="stylesheet" href="atlas.css">'
-            '<script src="flow-layout.js" defer></script><script src="atlas.js" defer></script></head><body>'
+            '<script src="flow-layout.js" defer></script><script src="svg-export.js" defer></script><script src="atlas.js" defer></script></head><body>'
             + shell(model, node, nodes, content) + '</body></html>\n')
 
 
