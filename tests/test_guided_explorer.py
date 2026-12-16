@@ -22,6 +22,19 @@ class GuidedExplorerTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate(model, self.components)
 
+    def test_invalid_contract_and_recovery(self):
+        for field, key, value in (
+            ("contract", "type", "reviewed-command"),
+            ("contract", "required_result", "unreviewed"),
+            ("on_failure", "outcome", "success"),
+            ("on_failure", "resume_at", "gate"),
+        ):
+            with self.subTest(field=field, key=key):
+                model = copy.deepcopy(self.model)
+                model["scenarios"][0]["steps"][0][field][key] = value
+                with self.assertRaises(ValueError):
+                    validate(model, self.components)
+
 
 if __name__ == "__main__":
     unittest.main()
