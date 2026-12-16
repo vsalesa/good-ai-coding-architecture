@@ -124,6 +124,7 @@ class DocumentationTests(unittest.TestCase):
             for chapter, sections in section_examples.items():
                 html = (output / (chapter + ".html")).read_text(encoding="utf-8")
                 for example in sections.values():
+                    self.assertIn(" Simulation: ", example)
                     self.assertIn(escape(example, quote=True), html)
             self.assertEqual(len(list(output.glob("*.html"))), len(examples))
             leaf = (output / "quality-gate.html").read_text(encoding="utf-8")
