@@ -51,7 +51,8 @@ window.GDEExport = (() => {
   function background(node,origin) {
     const style=getComputedStyle(node);
     const rect=element("rect",{...rectangle(node,origin),rx:parseFloat(style.borderRadius)||0,
-      fill:style.backgroundColor,stroke:style.borderTopColor,"stroke-width":parseFloat(style.borderTopWidth)||0});
+      fill:style.backgroundColor==="rgba(0, 0, 0, 0)"?"none":style.backgroundColor,
+      stroke:style.borderTopColor,"stroke-width":parseFloat(style.borderTopWidth)||0});
     if(style.borderTopStyle==="dashed") rect.setAttribute("stroke-dasharray","6 4");
     if(style.borderTopStyle==="dotted") rect.setAttribute("stroke-dasharray","1 3");
     return rect;
@@ -111,6 +112,7 @@ window.GDEExport = (() => {
     const origin=diagram.getBoundingClientRect(), heading=document.querySelector("main h1").textContent;
     const root=element("svg",{role:"img","aria-labelledby":"diagram-title"});
     root.append(element("title",{id:"diagram-title"},heading+" — "+mode));
+    root.append(element("desc",{}, "Linked architecture diagram. Open a component link to read its explanation in the original atlas."));
     const content=element("g",{transform:"translate(12 38)"});
     if(mode==="structure") {
       for(const layer of diagram.querySelectorAll(".layer")) {
