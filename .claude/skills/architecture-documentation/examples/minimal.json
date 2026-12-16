@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "title": "Example architecture",
+  "root": "index",
+  "components": [
+    {
+      "id": "index",
+      "name": "Example system",
+      "description": "A minimal declarative atlas.",
+      "type": "engine",
+      "status": "planned",
+      "parent": null,
+      "sources": [],
+      "layers": [
+        {
+          "id": "input-layer",
+          "name": "Input boundary",
+          "members": [
+            "request"
+          ]
+        },
+        {
+          "id": "service-layer",
+          "name": "Service responsibility",
+          "members": [
+            "processor",
+            "validation"
+          ]
+        }
+      ],
+      "flow": {
+        "rows": [
+          [
+            "request"
+          ],
+          [
+            "processor"
+          ],
+          [
+            "validation"
+          ]
+        ],
+        "edges": [
+          {
+            "source": "request",
+            "target": "processor",
+            "label": "submit"
+          },
+          {
+            "source": "processor",
+            "target": "validation",
+            "label": "validate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "request",
+      "name": "Request intake",
+      "description": "Receive a human request.",
+      "type": "human",
+      "status": "planned",
+      "parent": "index",
+      "sources": []
+    },
+    {
+      "id": "processor",
+      "name": "Request processor",
+      "description": "Perform the authorized operation.",
+      "type": "engine",
+      "status": "planned",
+      "parent": "index",
+      "sources": []
+    },
+    {
+      "id": "validation",
+      "name": "Result validation",
+      "description": "Check the output against its acceptance contract.",
+      "type": "gate",
+      "status": "planned",
+      "parent": "index",
+      "sources": []
+    }
+  ]
+}

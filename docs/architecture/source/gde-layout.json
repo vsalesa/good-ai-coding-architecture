@@ -1,0 +1,967 @@
+{
+  "schema_version": 1,
+  "layers": {
+    "index": [
+      [
+        "Human oversight and authorization",
+        [
+          "person",
+          "autonomy-policy",
+          "approve",
+          "recover"
+        ]
+      ],
+      [
+        "Harness and specialist capabilities",
+        [
+          "host",
+          "agent",
+          "ui-ux"
+        ]
+      ],
+      [
+        "Research and planning responsibilities",
+        [
+          "discover",
+          "catalog",
+          "evidence",
+          "automation",
+          "plan"
+        ]
+      ],
+      [
+        "Lifecycle control interfaces",
+        [
+          "controller",
+          "hooks"
+        ]
+      ],
+      [
+        "Implementation capabilities",
+        [
+          "execute",
+          "tools"
+        ]
+      ],
+      [
+        "Assurance and documentation services",
+        [
+          "quality",
+          "ci"
+        ]
+      ],
+      [
+        "Durability and distribution infrastructure",
+        [
+          "state",
+          "install"
+        ]
+      ]
+    ],
+    "installation": [
+      [
+        "Distribution channels",
+        [
+          "claude",
+          "npm",
+          "zip"
+        ]
+      ],
+      [
+        "Installation mechanism",
+        [
+          "installer"
+        ]
+      ],
+      [
+        "Projected engineering capabilities",
+        [
+          "skill",
+          "engine",
+          "adapter",
+          "ci"
+        ]
+      ]
+    ],
+    "routing": [
+      [
+        "Intent and classification",
+        [
+          "intent",
+          "router"
+        ]
+      ],
+      [
+        "Specialist research capabilities",
+        [
+          "research",
+          "sp",
+          "agent",
+          "core"
+        ]
+      ],
+      [
+        "Engineering handover obligations",
+        [
+          "plan",
+          "handover"
+        ]
+      ]
+    ],
+    "lifecycle": [
+      [
+        "Initialization and research phases",
+        [
+          "init",
+          "discovery",
+          "planning"
+        ]
+      ],
+      [
+        "Authorization boundary",
+        [
+          "approval"
+        ]
+      ],
+      [
+        "Implementation and continuation phases",
+        [
+          "execution",
+          "ready"
+        ]
+      ],
+      [
+        "Terminal lifecycle outcomes",
+        [
+          "validation",
+          "complete",
+          "recovery"
+        ]
+      ]
+    ],
+    "discovery": [
+      [
+        "Repository inspection inputs",
+        [
+          "repo"
+        ]
+      ],
+      [
+        "Baseline inspection mechanisms",
+        [
+          "collect",
+          "audit",
+          "skills"
+        ]
+      ],
+      [
+        "Discovery records and obligations",
+        [
+          "inventory",
+          "catalog",
+          "evidence"
+        ]
+      ]
+    ],
+    "catalogue": [
+      [
+        "Candidate knowledge sources",
+        [
+          "general",
+          "toolbox",
+          "agent"
+        ]
+      ],
+      [
+        "Catalogue construction mechanisms",
+        [
+          "builder",
+          "extension"
+        ]
+      ],
+      [
+        "Evaluation and coverage controls",
+        [
+          "matrix",
+          "validation"
+        ]
+      ],
+      [
+        "Planning obligations",
+        [
+          "automation",
+          "plan"
+        ]
+      ]
+    ],
+    "evidence": [
+      [
+        "Candidate evidence inputs",
+        [
+          "row",
+          "mode"
+        ]
+      ],
+      [
+        "Mode-specific evidence sources",
+        [
+          "file",
+          "brief",
+          "argument"
+        ]
+      ],
+      [
+        "Candidate integrity controls",
+        [
+          "hash",
+          "valid"
+        ]
+      ],
+      [
+        "Frozen research artifacts",
+        [
+          "receipt",
+          "dossier"
+        ]
+      ]
+    ],
+    "automation": [
+      [
+        "Capability assessment inputs",
+        [
+          "row",
+          "exists",
+          "none"
+        ]
+      ],
+      [
+        "Automation disposition options",
+        [
+          "reuse",
+          "persist",
+          "manual"
+        ]
+      ],
+      [
+        "Promotion and persistence records",
+        [
+          "backlog",
+          "promote",
+          "plan"
+        ]
+      ]
+    ],
+    "planning": [
+      [
+        "Reviewed research inputs",
+        [
+          "matrix",
+          "backlog",
+          "policy"
+        ]
+      ],
+      [
+        "Plan construction responsibilities",
+        [
+          "draft",
+          "humanagent"
+        ]
+      ],
+      [
+        "Plan validation and decision review",
+        [
+          "validate",
+          "review"
+        ]
+      ],
+      [
+        "Approval-ready reporting",
+        [
+          "renderer",
+          "approve"
+        ]
+      ]
+    ],
+    "approval": [
+      [
+        "Authorization inputs and sealing",
+        [
+          "plan",
+          "seal",
+          "autonomy"
+        ]
+      ],
+      [
+        "Reviewable authorization artifacts",
+        [
+          "bundle",
+          "pages",
+          "decision"
+        ]
+      ],
+      [
+        "Human authorization responsibility",
+        [
+          "person"
+        ]
+      ],
+      [
+        "Execution authorization outcomes",
+        [
+          "gate",
+          "execute",
+          "recover"
+        ]
+      ]
+    ],
+    "execution": [
+      [
+        "Approved slice boundaries",
+        [
+          "approval",
+          "start",
+          "method"
+        ]
+      ],
+      [
+        "Slice implementation mechanisms",
+        [
+          "apply",
+          "manual"
+        ]
+      ],
+      [
+        "Slice acceptance and progression",
+        [
+          "verify",
+          "receipt",
+          "next",
+          "fail"
+        ]
+      ]
+    ],
+    "provisioning": [
+      [
+        "Tool research and recipe contract",
+        [
+          "research",
+          "policy",
+          "preview",
+          "approval"
+        ]
+      ],
+      [
+        "Managed acquisition mechanisms",
+        [
+          "pip",
+          "npm",
+          "https"
+        ]
+      ],
+      [
+        "Provisioned runtime and verification",
+        [
+          "tool",
+          "cmd",
+          "verify"
+        ]
+      ]
+    ],
+    "quality": [
+      [
+        "Project quality inputs",
+        [
+          "files",
+          "state",
+          "visual"
+        ]
+      ],
+      [
+        "Executable quality controls",
+        [
+          "rules",
+          "checks",
+          "gate"
+        ]
+      ],
+      [
+        "Quality evidence and disposition",
+        [
+          "score",
+          "ci",
+          "fail"
+        ]
+      ]
+    ],
+    "integration": [
+      [
+        "Harness event interfaces",
+        [
+          "host",
+          "generic"
+        ]
+      ],
+      [
+        "Event adaptation and routing",
+        [
+          "adapter",
+          "hooks"
+        ]
+      ],
+      [
+        "Enforcement and persistence services",
+        [
+          "workflow",
+          "quality",
+          "state"
+        ]
+      ],
+      [
+        "Independent integration outcomes",
+        [
+          "hostresult",
+          "ci"
+        ]
+      ]
+    ],
+    "state": [
+      [
+        "Research state records",
+        [
+          "initial",
+          "draft",
+          "evidence",
+          "plan"
+        ]
+      ],
+      [
+        "Authorization state records",
+        [
+          "bundle",
+          "decision",
+          "state"
+        ]
+      ],
+      [
+        "Operational state and recovery",
+        [
+          "tools",
+          "final",
+          "resume"
+        ]
+      ]
+    ],
+    "agent-systems": [
+      [
+        "Agent architecture research inputs",
+        [
+          "gaica",
+          "user"
+        ]
+      ],
+      [
+        "Target-system interface and reasoning candidates",
+        [
+          "ui",
+          "runtime",
+          "memory"
+        ]
+      ],
+      [
+        "Target-system integration and assurance candidates",
+        [
+          "tools",
+          "peers",
+          "guard"
+        ]
+      ],
+      [
+        "Capability promotion objective",
+        [
+          "persist"
+        ]
+      ]
+    ],
+    "ci": [
+      [
+        "Release validation inputs",
+        [
+          "commit",
+          "fixture"
+        ]
+      ],
+      [
+        "Deterministic and native validation mechanisms",
+        [
+          "tests",
+          "agent",
+          "judge"
+        ]
+      ],
+      [
+        "Release evidence and accountability",
+        [
+          "results",
+          "review"
+        ]
+      ]
+    ],
+    "recovery": [
+      [
+        "Failure inspection entrypoints",
+        [
+          "failure",
+          "status"
+        ]
+      ],
+      [
+        "Failure-specific remediation",
+        [
+          "discover",
+          "approval",
+          "apply"
+        ]
+      ],
+      [
+        "Bounded continuation decisions",
+        [
+          "limit",
+          "resume",
+          "new"
+        ]
+      ],
+      [
+        "Verified recovery record",
+        [
+          "done"
+        ]
+      ]
+    ],
+    "ui-ux": [
+      [
+        "Design research and selection",
+        [
+          "discovery",
+          "contract",
+          "skills"
+        ]
+      ],
+      [
+        "Platform-aware implementation responsibilities",
+        [
+          "mobile",
+          "verification"
+        ]
+      ],
+      [
+        "Frontend publication acceptance",
+        [
+          "publication"
+        ]
+      ]
+    ]
+  },
+  "overview_components": {
+    "person": "human-reviewer",
+    "host": "routing",
+    "install": "installation",
+    "controller": "lifecycle",
+    "discover": "discovery",
+    "catalog": "catalogue",
+    "evidence": "evidence",
+    "automation": "automation",
+    "plan": "planning",
+    "approve": "approval",
+    "execute": "execution",
+    "tools": "provisioning",
+    "quality": "quality",
+    "hooks": "integration",
+    "state": "state",
+    "agent": "agent-systems",
+    "ci": "ci",
+    "recover": "recovery",
+    "autonomy-policy": "decision-ownership",
+    "ui-ux": "ui-ux"
+  },
+  "shared_nodes": {
+    "state/tools": "provisioning/tool",
+    "ci/review": "index/person",
+    "approval/person": "index/person",
+    "approval/autonomy": "index/autonomy-policy",
+    "integration/workflow": "index/controller"
+  },
+  "extensions": {
+    "components": [
+      {
+        "id": "gve",
+        "name": "Verification Engine",
+        "description": "Evaluate approved quantitative criteria against bound verification receipts and block invalid completion.",
+        "type": "gate",
+        "status": "implemented",
+        "parent": "quality",
+        "sources": [
+          ".claude/engineering/verification_quality.py",
+          ".claude/engineering/visual_evidence.py",
+          ".claude/engineering/workflow.py"
+        ],
+        "layers": [
+          {
+            "id": "gve-contract-layer",
+            "name": "Measurement requirements",
+            "members": [
+              "gve-contract",
+              "gve-provenance"
+            ]
+          },
+          {
+            "id": "gve-acquisition-layer",
+            "name": "Measurement collection",
+            "members": [
+              "gve-collector",
+              "gve-parser"
+            ]
+          },
+          {
+            "id": "gve-acceptance-layer",
+            "name": "Evidence-based acceptance",
+            "members": [
+              "gve-receipt",
+              "gve-evaluator",
+              "quality-gate"
+            ]
+          },
+          {
+            "id": "gve-trust-layer",
+            "name": "Future independent trust controls",
+            "members": [
+              "gve-isolation",
+              "gve-attestation"
+            ]
+          }
+        ],
+        "flow": {
+          "rows": [
+            [
+              "gve-contract"
+            ],
+            [
+              "gve-provenance"
+            ],
+            [
+              "gve-collector"
+            ],
+            [
+              "gve-parser"
+            ],
+            [
+              "gve-receipt"
+            ],
+            [
+              "gve-evaluator"
+            ],
+            [
+              "quality-gate"
+            ]
+          ],
+          "edges": [
+            {
+              "source": "gve-contract",
+              "target": "gve-provenance",
+              "label": "validate reviewed checks"
+            },
+            {
+              "source": "gve-provenance",
+              "target": "gve-collector",
+              "label": "verify pinned files"
+            },
+            {
+              "source": "gve-collector",
+              "target": "gve-parser",
+              "label": "capture stdout"
+            },
+            {
+              "source": "gve-parser",
+              "target": "gve-receipt",
+              "label": "record metrics"
+            },
+            {
+              "source": "gve-receipt",
+              "target": "gve-evaluator",
+              "label": "evaluate bound observations"
+            },
+            {
+              "source": "gve-evaluator",
+              "target": "quality-gate",
+              "label": "require passing thresholds"
+            }
+          ]
+        }
+      },
+      {
+        "id": "gve-contract",
+        "name": "Metric acceptance contract",
+        "description": "Map authorized checks to quantitative minimum and maximum thresholds.",
+        "type": "artifact",
+        "status": "implemented",
+        "parent": "gve",
+        "sources": [
+          ".claude/engineering/design_contract.py"
+        ]
+      },
+      {
+        "id": "gve-provenance",
+        "name": "Collector provenance",
+        "description": "Check reviewed collector fingerprints and approved execution profile; interpreter extension is under review.",
+        "type": "engine",
+        "status": "in-progress",
+        "parent": "gve",
+        "sources": [
+          ".claude/engineering/collector_profiles.py",
+          ".claude/engineering/design_contract.py"
+        ]
+      },
+      {
+        "id": "gve-collector",
+        "name": "Reviewed measurement runner",
+        "description": "Run approved commands and retain their execution results.",
+        "type": "engine",
+        "status": "implemented",
+        "parent": "gve",
+        "sources": [
+          ".claude/engineering/tool_operations.py"
+        ]
+      },
+      {
+        "id": "gve-parser",
+        "name": "Structured metric parser",
+        "description": "Require one valid GAICA_METRICS record with finite numeric values.",
+        "type": "engine",
+        "status": "implemented",
+        "parent": "gve",
+        "sources": [
+          ".claude/engineering/verification_quality.py"
+        ]
+      },
+      {
+        "id": "gve-receipt",
+        "name": "Verification receipt binding",
+        "description": "Bind receipts to inventory, command configuration, task and sealed bundle.",
+        "type": "gate",
+        "status": "implemented",
+        "parent": "gve",
+        "sources": [
+          ".claude/engineering/visual_evidence.py",
+          ".claude/engineering/workflow.py"
+        ]
+      },
+      {
+        "id": "gve-evaluator",
+        "name": "Metric evaluator",
+        "description": "Compare finite numeric observations against approved limits.",
+        "type": "gate",
+        "status": "implemented",
+        "parent": "gve",
+        "sources": [
+          ".claude/engineering/verification_quality.py"
+        ]
+      },
+      {
+        "id": "gve-isolation",
+        "name": "Independent verifier isolation",
+        "description": "Separate the evidence writer and verifier from the agent's writable scope.",
+        "type": "engine",
+        "status": "planned",
+        "parent": "gve",
+        "sources": [
+          "docs/verification-trust-model.md"
+        ]
+      },
+      {
+        "id": "gve-attestation",
+        "name": "Authenticated measurement evidence",
+        "description": "Verify evidence against an independently controlled trust anchor.",
+        "type": "gate",
+        "status": "planned",
+        "parent": "gve",
+        "sources": [
+          "docs/verification-trust-model.md"
+        ]
+      },
+      {
+        "id": "gde",
+        "name": "Documentation Engine",
+        "description": "Generate a navigable structural and flow atlas from a versioned semantic JSON model.",
+        "type": "engine",
+        "status": "in-progress",
+        "parent": "index",
+        "sources": [
+          ".claude/skills/architecture-documentation/SKILL.md",
+          ".claude/skills/architecture-documentation/tools/generate.py"
+        ],
+        "layers": [
+          {
+            "id": "gde-input-layer",
+            "name": "Declarative documentation inputs",
+            "members": [
+              "gde-contract"
+            ]
+          },
+          {
+            "id": "gde-generation-layer",
+            "name": "Trusted generation mechanisms",
+            "members": [
+              "gde-validation",
+              "gde-renderer",
+              "gde-assets"
+            ]
+          },
+          {
+            "id": "gde-output-layer",
+            "name": "Generated documentation artifacts",
+            "members": [
+              "gde-output",
+              "gde-manifest"
+            ]
+          }
+        ],
+        "flow": {
+          "rows": [
+            [
+              "gde-contract"
+            ],
+            [
+              "gde-validation"
+            ],
+            [
+              "gde-renderer",
+              "gde-assets"
+            ],
+            [
+              "gde-output"
+            ],
+            [
+              "gde-manifest"
+            ]
+          ],
+          "edges": [
+            {
+              "source": "gde-contract",
+              "target": "gde-validation",
+              "label": "validate semantic model"
+            },
+            {
+              "source": "gde-validation",
+              "target": "gde-renderer",
+              "label": "render trusted cards"
+            },
+            {
+              "source": "gde-validation",
+              "target": "gde-assets",
+              "label": "assemble fixed assets"
+            },
+            {
+              "source": "gde-renderer",
+              "target": "gde-output",
+              "label": "emit pages"
+            },
+            {
+              "source": "gde-assets",
+              "target": "gde-output",
+              "label": "attach navigation"
+            },
+            {
+              "source": "gde-output",
+              "target": "gde-manifest",
+              "label": "hash generated contents"
+            }
+          ]
+        }
+      },
+      {
+        "id": "gde-contract",
+        "name": "Architecture JSON contract",
+        "description": "Describe identities, responsibilities, types, layers and explicit directed transitions without layout code.",
+        "type": "artifact",
+        "status": "in-progress",
+        "parent": "gde",
+        "sources": [
+          ".claude/skills/architecture-documentation/schema/architecture-v1.schema.json",
+          ".claude/skills/architecture-documentation/examples/minimal.json"
+        ]
+      },
+      {
+        "id": "gde-validation",
+        "name": "Semantic model validator",
+        "description": "Reject duplicate names, broken references, invalid types and cyclic ownership.",
+        "type": "gate",
+        "status": "in-progress",
+        "parent": "gde",
+        "sources": [
+          ".claude/skills/architecture-documentation/tools/model.py"
+        ]
+      },
+      {
+        "id": "gde-renderer",
+        "name": "Shared architecture card renderer",
+        "description": "Use one linked card representation in both diagram perspectives.",
+        "type": "engine",
+        "status": "in-progress",
+        "parent": "gde",
+        "sources": [
+          ".claude/skills/architecture-documentation/tools/render.py"
+        ]
+      },
+      {
+        "id": "gde-assets",
+        "name": "Static navigation and design assets",
+        "description": "Apply semantic colors, responsive card layouts and flow connector geometry.",
+        "type": "engine",
+        "status": "in-progress",
+        "parent": "gde",
+        "sources": [
+          ".claude/skills/architecture-documentation/tools/assets/atlas.css",
+          ".claude/skills/architecture-documentation/tools/assets/atlas.js"
+        ]
+      },
+      {
+        "id": "gde-output",
+        "name": "Generated atlas files",
+        "description": "Produce static HTML and textual alternatives from canonical data.",
+        "type": "artifact",
+        "status": "in-progress",
+        "parent": "gde",
+        "sources": [
+          ".claude/skills/architecture-documentation/tools/generate.py"
+        ]
+      },
+      {
+        "id": "gde-manifest",
+        "name": "Documentation integrity manifest",
+        "description": "Fingerprint generated content and detect output drift.",
+        "type": "artifact",
+        "status": "in-progress",
+        "parent": "gde",
+        "sources": [
+          ".claude/skills/architecture-documentation/tools/generate.py"
+        ]
+      }
+    ],
+    "structural_references": [
+      {
+        "parent": "index",
+        "layer": "index-layer-6",
+        "members": [
+          "gve",
+          "gde"
+        ]
+      },
+      {
+        "parent": "quality",
+        "layer": "quality-layer-2",
+        "members": [
+          "gve"
+        ]
+      }
+    ]
+  }
+}

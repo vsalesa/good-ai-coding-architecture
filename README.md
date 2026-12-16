@@ -12,6 +12,10 @@ GAICA is a multi-harness engineering kit: 26 routed Agent Skills, a referenced s
 
 Open `docs/architecture/index.html` in a browser after cloning or downloading the repository to make every diagram block clickable. The online atlas automatically adapts to phones and tablets with separate Blocks, Flow and Read screens, a fixed bottom navigation bar, a hamburger chapter drawer and horizontal chapter swipes that preserve the selected view. The complete interactive diagram is available in the Flow screen. On compatible Android and iOS browsers, add the atlas to your home screen to open it in a standalone window. The atlas is a web app, not a native APK or IPA, and does not provide offline support. Its GitHub-readable Markdown pages provide equivalent text links. SVG and editable Graphviz DOT sources are checked in, with a reproducible builder. The [illustrated field manual](docs/guide/README.md) remains the step-by-step how-to.
 
+## Declarative architecture atlas (GDE)
+
+The new [top-down architecture atlas](https://vsalesa.github.io/good-ai-coding-architecture/architecture/gde/) uses a reusable JSON-driven documentation tool, with clickable structural and flow views built from the same card renderer. The original atlas remains available during the migration. Build locally with `python tools/build_gde_atlas.py` and open `docs/architecture/gde/index.html`. See the [architecture-documentation skill](.claude/skills/architecture-documentation/SKILL.md) for arbitrary projects. The published GDE view becomes available after this increment passes CI and Pages deployment.
+
 ## Documentation definition of done
 
 GitHub Pages is the published form of GAICA's official documentation, not a separate deliverable. Every development increment must synchronize relevant guides, skills, routing, contracts, architecture diagrams, atlas and changelog with the implementation. Prefer reproducible generation from canonical sources over manual duplication.

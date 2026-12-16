@@ -64,27 +64,18 @@ def validate_checks(plan, policy):
 
     provenance = contract.get("collector_provenance")
     if provenance is not None:
-        import re
-        from pathlib import PurePosixPath
+        from collector_profiles import validate_entry
         required = {identity for checks in (criteria or {}).values() for identity in checks}
         if not required or not isinstance(provenance, dict) or set(provenance) != required:
             raise ValueError("Collector provenance must cover every metric collector")
         for identity, entry in provenance.items():
-            if not isinstance(entry, dict) or set(entry) != {"path", "sha256"}:
-                raise ValueError("Invalid collector provenance: " + identity)
-            path, fingerprint = entry["path"], entry["sha256"]
-            if (not isinstance(path, str) or not path or "\\" in path
-                    or PurePosixPath(path).is_absolute()
-                    or any(part in {"", ".", ".."} for part in path.split("/"))
-                    or not isinstance(fingerprint, str)
-                    or re.fullmatch(r"[0-9a-f]{64}", fingerprint) is None):
-                raise ValueError("Invalid collector path or SHA-256: " + identity)
+            validate_entry(identity, entry)
 
 
 def verify_collector_files(root, plan, policy):
     """Check declared collector bytes and explicit argv binding; not attestation."""
-    from hashlib import sha256
     from pathlib import Path
+    from collector_profiles import verify_entry
     provenance = (plan.get("design_contract") or {}).get("collector_provenance")
     if provenance is None:
         return
@@ -92,16 +83,4 @@ def verify_collector_files(root, plan, policy):
     root = Path(root).resolve()
     commands = {row["id"]: row for row in policy.get("commands", [])}
     for identity, entry in provenance.items():
-        relative = entry["path"]
-        candidate = root
-        for part in relative.split("/"):
-            candidate = candidate / part
-            if candidate.is_symlink():
-                raise ValueError("Symlinked collector path: " + identity)
-        if not candidate.is_file() or not candidate.resolve().is_relative_to(root):
-            raise ValueError("Missing or external collector: " + identity)
-        argv = commands[identity].get("argv", [])
-        if not argv or argv[0] != "./" + relative:
-            raise ValueError("Pinned collector must be the direct executable: " + identity)
-        if sha256(candidate.read_bytes()).hexdigest() != entry["sha256"]:
-            raise ValueError("Collector fingerprint mismatch: " + identity)
+        verify_entry(root, identity, entry, commands[identity].get("argv", []))
