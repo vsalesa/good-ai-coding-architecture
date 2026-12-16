@@ -52,6 +52,11 @@ def scenario(engine, options, base, label):
     count = page.locator("#flow li[data-source]").count()
     expect(page.locator("svg.flow-lines path[data-edge]")).to_have_count(count)
     assert count > 0
+    expect(page.locator("svg.flow-lines text[data-edge-label]")).to_have_count(count)
+    assert page.locator("svg.flow-lines path[data-edge][marker-end]").count() == count
+    assert page.locator("svg.flow-lines text[data-edge-label]:not([data-label-fallback])").count() > 0
+    for edge in page.locator("#flow li[data-source]").all():
+        assert edge.get_attribute("data-label")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "Flow overflow"
     capture(page, label + "-gde-flow")
     flow_card.click()
