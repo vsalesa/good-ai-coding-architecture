@@ -43,7 +43,7 @@ def metadata(info):
 def file_digest(path, before, budget):
     require(before.st_nlink == 1, "Hard-linked artifact file: " + str(path))
     require(before.st_size <= budget, "Artifact byte limit exceeded")
-    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     fd = os.open(path, flags)
     with os.fdopen(fd, "rb") as stream:
         opened = os.fstat(stream.fileno())
