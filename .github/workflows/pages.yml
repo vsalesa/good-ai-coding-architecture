@@ -23,6 +23,10 @@ jobs:
       - run: python tools/build_architecture_docs.py --check
       - run: python -m unittest discover -s tests
       - run: python tools/check_atlas_links.py
+      - name: Generate declarative architecture atlas
+        run: |
+          python tools/build_gde_atlas.py
+          python tools/build_gde_atlas.py --check
       - name: Record published revision
         run: |
           git rev-parse HEAD > docs/source-revision.txt
