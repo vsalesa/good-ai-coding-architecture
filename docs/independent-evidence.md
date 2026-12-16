@@ -38,6 +38,22 @@ OpenSSL 3 is required. Paths are illustrative; supply actual trusted paths on th
 
 Binding a challenge to the task and inventory prevents substitution across distinct challenges. The standalone signature verifier can accept the same signed evidence again. For one-time acceptance, use the protected SQLite challenge ledger below. The operator must protect that database, clock and state against rollback. Signatures do not prove that the claimed measurements are accurate or that the runner actually isolated the collector. The independent runner, protected deployment of the challenge ledger, secure key custody, dependency provenance and externally enforced mandatory release gate remain integration work. Existing local COMPLETE state must not be represented as independent acceptance. Do not enable unattended approval based solely on this initial verifier.
 
+## Derive expectations from reviewed GAICA artifacts
+
+Use the deterministic adapter instead of manually copying metric criteria. In the trusted operator environment, independently review the exact sealed bundle, policy, final inventory snapshot and runner/key assignment. Save an operator-owned JSON review record containing `task`, `bundle_sha256` (hash of the exact bundle bytes), `inventory_sha256` (GAICA canonical inventory digest), `runner` and `public_key_sha256`. Never manufacture this review record automatically from an agent-controlled COMPLETE state.
+
+```bash
+python .claude/engineering/acceptance_contract.py \
+  --review /trusted/review.json \
+  --bundle /incoming/bundle.json \
+  --policy /incoming/policy.json \
+  --inventory /trusted/final-inventory.json > /trusted/expectation-template.json
+```
+
+The adapter checks the bundle hash and task against the protected review, the policy bytes against sealed governance, and the inventory digest against the reviewed snapshot. It derives command and collector hashes and thresholds from that bundle and policy. The initial adapter deliberately requires a quantitative frontend design contract with complete metric coverage and pinned provenance for every mapped check. Reused commands must have identical metric criteria across categories. Missing coverage, duplicate command IDs and mismatched artifacts block export. Other domain adapters remain future work.
+
+The operator must obtain the inventory independently and approve the review record outside the agent's mutable workspace. This tool validates supplied snapshots, not the live filesystem or the identity of the human approver. It does not execute collectors, issue signatures or enforce a release gate. The resulting template is the input to challenge issuance below.
+
 ## One-time acceptance ledger
 
 The operator starts with a trusted expectation template that omits the challenge field. The issuer creates a cryptographically random challenge, records the expected contract digest, and sets a bounded expiry (one hour by default, maximum 24 hours).
