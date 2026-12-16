@@ -26,6 +26,7 @@ SCAFFOLDS = {
                     "Cookiecutter", "Copier", "GitHub template repositories"],
     "Python": ["uv init", "PyPA src layout", "Django startproject/startapp", "Full Stack FastAPI Template"],
     "JavaScript / TypeScript web": ["Vite", "create-next-app", "Angular CLI", "create-vue", "Svelte CLI"],
+    "Native mobile": ["Native platform starter", "Flutter create", "Expo create-expo-app"],
     "Static web": ["Vite", "Static site generator", "Existing HTML/CSS/JS layout"],
     "Java / Kotlin": ["Maven Archetype", "Spring Initializr", "Gradle Build Init"],
     ".NET": ["dotnet new", "SDK item templates"],
@@ -36,7 +37,7 @@ SCAFFOLDS = {
     "Data and ML": ["Native package/project template", "Versioned pipeline template"],
     AGENT: ["Framework-native starter", "Native SDK minimal example", "Agent reference implementation"],
 }
-FRONTEND_PROFILES = {"JavaScript / TypeScript web", "Static web"}
+FRONTEND_PROFILES = {"JavaScript / TypeScript web", "Static web", "Native mobile"}
 FRONTEND = {
     "design_systems": ["Retain existing design system", "Material 3", "Apple HIG", "Fluent 2",
                        "Carbon", "Ant Design", "shadcn/ui", "Radix UI"],
