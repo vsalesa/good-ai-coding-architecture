@@ -1,8 +1,8 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T10:35:19.784Z. Repository: vsalesa/good-ai-coding-architecture.
+Updated (UTC, ISO 8601): 2026-12-16T10:45:59.569Z. Repository: vsalesa/good-ai-coding-architecture.
 Active branch: feature/portable-collectors. Last known main: 8a6329a.
-Last implementation commit before this checkpoint: 1779b48.
+Last implementation commit before this checkpoint: 87342b8.
 
 ## Resume procedure
 Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.
@@ -18,15 +18,15 @@ Read this file, inspect current branch HEAD and compare with main. Inspect CI an
 - 0d3b5ba: reject duplicate mapped visual receipts even for non-quantitative checks.
 
 ## Current pending work (authoritative; historical entries below are audit history)
-0. GDE v1: model/renderer/CLI and generic tests implemented; all 19 existing atlas chapters now have explicit structural responsibility groups and a projection preserving existing directed flow edges; GVE and GDE subgraphs added, with reference/planned statuses. CI/Pages generation wired, README entrypoint added. Next: verify current projection and native CI, correct failures; add browser-level drill-down and flow connector tests, integrate entrypoint into existing atlas shell, publish and verify live revision. Improve edge labels/routing, group subdiagrams where meaningful, exact source anchors, standalone SVG export and distribution coverage. Do not equate committed code with validated live output.
-1. CI at b8603b9 passed Linux collector and GDE tests; Windows passed collector tests but failed GDE cross-drive relative paths. Fix 8db4df2 adds cross-volume URI fallback and explicit HTTPS source base; 0fc05c1 fixes terminal anchors. macOS was queued at observation. Verify new CI head.
+0. GDE v1: full canonical projection of 19 atlas chapters plus GVE/GDE validated at dbc9428. Added numbered transition connectors and accessible ordered edge list, breadcrumb perspective preservation (including terminal detail), desktop/mobile Playwright tests for shared styles, drill-down, history, connector counts and overflow; CI and public Pages verification wired. Next confirm exact head CI, correct failures, publish validated increment, verify live revision, link GDE from legacy atlas shell. Improve connector routing/label placement, meaningful group drill-down, exact source anchors, standalone SVG export and distribution coverage.
+1. Portable collector and GDE tests passed Linux/Windows/macOS on dbc9428 (run 49776505371). Cross-volume path fix validated. Current CI pending.
 2. Design and implement independent evidence authentication and verifier isolation; hashes alone are not attestation.
 3. Complete planning integration, generalize verification across domains and implement progressive removal of human supervision.
 4. Update documentation and skills/routing as applicable, validate, integrate into main and verify live GitHub Pages for each stable increment.
 5. After functional roadmap, reconcile and resume refactor/repository-architecture (checkpoint c1e4fc9); reorganize Python, tests, configuration, tools, resources, docs, imports and governance checks. Workflow Studio remains deferred.
 
 ## Current limitations
-Main merge 8a6329a: tests run 49753691485 and publication run 49753691615 succeeded. GDE initial Linux tests and legacy atlas CI passed at b8603b9 (49775262723, 49775262869); native Windows failure in 49775262625 diagnosed and corrected in source, not retested yet. New full atlas projection, CI/Pages changes and browser layout unverified. Python flags are not OS sandboxing or dependency attestation.
+Main merge 8a6329a: tests run 49753691485 and publication run 49753691615 succeeded. Full GDE projection and native matrix passed at dbc9428 (49776505371, 49776505565, 49776505374). Current browser changes not yet tested; GDE not yet deployed. Connector routing is preliminary, numbered edge markers can overlap. Python flags are not OS sandboxing or dependency attestation.
 
 ## User preferences
 Continue without repeatedly asking permission for routine development. Modular code, no unnecessary inline/hardcoded logic. Maintain documentation and mobile UX (Android/iOS look and feel). Report completed/pending/next, actual evidence and blockers. 
@@ -81,3 +81,5 @@ Git is the source of truth. A new chat needs only the repository URL and instruc
 - 233c925 through 757a7d5: GDE JSON model/validator, renderer/CLI, fixed local assets, example, schema and tests; portable test matrix. User requested A2UI-like deterministic tool rather than agent-generated SVG. Current GDE is a standalone implementation, not yet integrated with live atlas; no current CI evidence. Continue remaining functional roadmap after documentation increment.
 
 - 8db4df2 through 1779b48: cross-volume source links, terminal anchors, reference status, explicit layer layout for 19 chapters, canonical projection and flow ranking, GVE/GDE extensions, full projection/navigation/drift regression test, CI/Pages build integration and README. Preflight found 264 unique component/group names with no duplicates, not equivalent to executing the Python generator. Next verify actual CI and fix; keep prior roadmap and refactor deferred.
+
+- 88677ad through 87342b8: numbered flow connectors, shared palette, mode-preserving breadcrumbs, terminal JS guard, browser acceptance in Chromium/WebKit mobile and desktop, CI/Pages integration. CI evidence at dbc9428 passed all three pipelines. Current browser checks pending; no deployment yet.
