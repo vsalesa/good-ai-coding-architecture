@@ -1,8 +1,8 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T08:07:46.066Z. Repository: vsalesa/good-ai-coding-architecture.
+Updated (UTC, ISO 8601): 2026-12-16T08:08:52.393Z. Repository: vsalesa/good-ai-coding-architecture.
 Active branch: feature/verification-quality. Last known main: bd0a7cc.
-Last implementation commit before this checkpoint: 05645d9.
+Last implementation commit before this checkpoint: 225bb08.
 
 ## Resume procedure
 Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.
@@ -64,3 +64,5 @@ Every checkpoint must update the UTC ISO 8601 timestamp above and the last imple
 
 ## Deferred spin-off TODO — GAICA graphical workflow observability UI
 User requested 2026-12-16. Deferred until more development capacity is available; do not interrupt current verification roadmap or start implementation now. Goal: graphical workflow UI showing execution state of any GAICA process, not only verification or UI/UX. Proposed future scope (not yet approved design): workflow graph with dependencies, live node status, execution history, logs, metrics, evidence, approval gates and failure/retry visibility. Prefer a read-only observability layer over a stable domain-neutral workflow event/state interface; evaluate architecture and technology later. No implementation or stack selection yet.
+
+- 225bb08: canonical atlas source quality chapter now includes quantitative verification, trust boundaries and references. Generated HTML/Markdown not regenerated yet; next run canonical generator and commit outputs before CI/Pages. Comparison before change: branch 41 ahead, 0 behind main. Workflow Studio remains deferred.
