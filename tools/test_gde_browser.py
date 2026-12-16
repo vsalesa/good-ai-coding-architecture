@@ -111,9 +111,51 @@ def scenario(engine, options, base, label):
     expect(page).to_have_url(base + "quality.html#doc-final")
     expect(page.locator("#doc-final")).to_be_visible()
     expect(page.locator("#structure")).to_be_hidden()
+    assert_perspective_scroll(page, base)
     audit_chapter_flows(page, base, label)
     assert not errors, errors
     context.close()
+
+
+def assert_perspective_scroll(page, base):
+    """A selected view must actually enter the viewport, including history anchors."""
+    def visible_below_tabs(selector):
+        page.wait_for_function(
+            """selector => {
+                const node = document.querySelector(selector);
+                const tabs = document.querySelector('.tabs');
+                const r = node.getBoundingClientRect();
+                const top = getComputedStyle(tabs).position === 'sticky'
+                    ? tabs.getBoundingClientRect().bottom : 0;
+                return r.height > 0 && r.top >= top - 2 && r.top < innerHeight - 30;
+            }""", arg=selector
+        )
+
+    def tab(mode, selector):
+        page.locator('.tabs a[href="#' + mode + '"]').click()
+        expect(page).to_have_url(base + "gve.html#" + mode)
+        expect(page.locator('.tabs a[href="#' + mode + '"]')).to_have_attribute("aria-current", "true")
+        visible_below_tabs(selector)
+
+    page.goto(base + "gve.html#doc-future")
+    visible_below_tabs("#doc-future h2")
+    tab("structure", "#structure .architecture-card")
+    tab("read", "#read .contents")
+    page.locator('.contents a[href="#doc-future"]').click()
+    expect(page).to_have_url(base + "gve.html#doc-future")
+    visible_below_tabs("#doc-future h2")
+    tab("flow", "#flow .architecture-card")
+    page.go_back()
+    expect(page).to_have_url(base + "gve.html#doc-future")
+    visible_below_tabs("#doc-future h2")
+    page.go_forward()
+    expect(page).to_have_url(base + "gve.html#flow")
+    visible_below_tabs("#flow .architecture-card")
+    # A same-hash click must scroll back from prose without a new history entry.
+    page.locator("#doc-future h2").scroll_into_view_if_needed()
+    previous = page.evaluate("history.length")
+    tab("flow", "#flow .architecture-card")
+    assert page.evaluate("history.length") == previous
 
 
 def audit_chapter_flows(page, base, label):
