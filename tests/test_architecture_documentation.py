@@ -117,13 +117,20 @@ class DocumentationTests(unittest.TestCase):
             source = ROOT / "docs/architecture/source"
             examples = json.loads((source / "gde-component-examples.json").read_text(encoding="utf-8"))
             section_examples = json.loads((source / "gde-section-examples.json").read_text(encoding="utf-8"))
+            simulations = set()
             for key, example in examples.items():
+                self.assertEqual(example.count(" Simulation: "), 1, key)
+                simulation = example.split(" Simulation: ", 1)[1]
+                self.assertTrue(simulation.strip(), key)
+                self.assertNotIn(simulation, simulations, key)
+                simulations.add(simulation)
                 html = (output / (key + ".html")).read_text(encoding="utf-8")
                 self.assertIn('class="practical-example"', html)
                 self.assertIn(escape(example, quote=True), html)
             for chapter, sections in section_examples.items():
                 html = (output / (chapter + ".html")).read_text(encoding="utf-8")
                 for example in sections.values():
+                    self.assertIn(" Simulation: ", example)
                     self.assertIn(escape(example, quote=True), html)
             self.assertEqual(len(list(output.glob("*.html"))), len(examples))
             leaf = (output / "quality-gate.html").read_text(encoding="utf-8")

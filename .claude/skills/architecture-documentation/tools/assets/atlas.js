@@ -96,7 +96,30 @@
     });
     draw();
   }
-  window.addEventListener("hashchange",switchView);
+  // A fragment may have been hidden when the browser resolved navigation.
+  // Align the target after switching views, including history traversal.
+  function alignFragment() {
+    const hash = location.hash;
+    if (!["#structure", "#flow", "#read"].includes(hash) && !hash.startsWith("#doc-")) return;
+    requestAnimationFrame(() => {
+      if (location.hash !== hash) return;
+      const target = document.getElementById(hash.slice(1));
+      if (target) target.scrollIntoView({block:"start",behavior:"auto"});
+    });
+  }
+  tabs.forEach(tab => tab.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    // Changing the fragment creates one native history entry. Re-clicking
+    // the selected tab instead repositions it without adding an entry.
+    if (location.hash === tab.hash) alignFragment();
+    else location.hash = tab.hash;
+  }));
+  window.addEventListener("hashchange", () => {
+    switchView();
+    alignFragment();
+  });
   window.addEventListener("resize",draw);
   // Observe width changes only; adaptive row spacing changes height itself.
   // Defer writes outside the observer delivery cycle.

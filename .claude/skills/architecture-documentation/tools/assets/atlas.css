@@ -31,13 +31,13 @@ h1{font-size:clamp(1.75rem,3.8vw,3rem);line-height:1.15;letter-spacing:-.03em}
 @media(max-width:1000px),(hover:none) and (pointer:coarse){
 .documentation-layout{display:block}
 .chapter-sidebar{display:none}
-.mobile-header{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:10;background:#f5f7fbf5;padding:env(safe-area-inset-top,0px) 8px 0;min-height:56px;box-shadow:0 1px 5px #18283c12}
+.mobile-header{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:10;background:#f5f7fb;padding:env(safe-area-inset-top,0px) 8px 0;min-height:56px;box-shadow:0 1px 5px #18283c12}
 .mobile-header strong{font-size:.95rem;overflow-wrap:anywhere}
 .documentation-layout main{padding:16px}
 #chapter-drawer nav a{min-height:48px;display:flex;align-items:center}
 .tabs{position:sticky;top:56px;background:#fff;z-index:5;padding:6px 0;gap:6px}
 .tabs a{flex:1;text-align:center;padding:10px 6px}
-.doc-section{scroll-margin-top:120px}
+.doc-section,#structure,#flow,#read{scroll-margin-top:120px}
 }
 
 /* Directed-flow spacing and original-style arrow labels; shared card styles unchanged. */
