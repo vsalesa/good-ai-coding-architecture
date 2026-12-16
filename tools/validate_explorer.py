@@ -27,6 +27,15 @@ def validate(model, components):
                 raise ValueError("Unknown atlas component: " + step["component"])
             if step["kind"] not in {"deterministic", "non-deterministic", "human"}:
                 raise ValueError("Unknown transition kind")
+            contract = step["contract"]
+            expected_type = {"deterministic": "reviewed-command",
+                             "non-deterministic": "agent-output",
+                             "human": "human-decision"}[step["kind"]]
+            if contract.get("type") != expected_type or contract.get("required_result") != step["expected"]:
+                raise ValueError("Invalid transition contract")
+            failure = step["on_failure"]
+            if failure != {"outcome": "blocked", "resume_at": step["id"], "condition": step["failure"]}:
+                raise ValueError("Invalid blocked transition")
             for key in ("title", "action", "expected", "failure"):
                 if not isinstance(step[key], str) or not step[key].strip():
                     raise ValueError("Missing step field: " + key)
