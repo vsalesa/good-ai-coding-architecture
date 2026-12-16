@@ -61,3 +61,5 @@ h1{font-size:clamp(1.75rem,3.8vw,3rem);line-height:1.15;letter-spacing:-.03em}
 }
 
 .related-sections{max-width:82ch;margin:20px 0}.related-sections h2{font-size:1rem;margin:0}.related-sections ul{margin:.5rem 0;padding-left:1.2rem}.related-sections a{color:#205eaa;overflow-wrap:anywhere;text-underline-offset:.18em}
+
+.export-svg{display:block;margin:0 0 12px auto;padding:7px 12px;color:#205eaa;background:#fff;border:1px solid #cbd5e1;border-radius:4px;font:inherit;font-size:.85rem;cursor:pointer}.export-svg:hover{background:#f5f8fc}.export-svg:focus-visible{outline:3px solid #185abc;outline-offset:3px}.structure-diagram{display:flow-root}
