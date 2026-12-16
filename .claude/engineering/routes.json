@@ -229,6 +229,30 @@
       "agent benchmark",
       "agent guardrail",
       "agent observability"
+    ],
+    "design-system-selection": [
+      "design system",
+      "frontend",
+      "ui/ux",
+      "mobile app",
+      "responsive",
+      "design tokens",
+      "interfaz",
+      "diseño"
+    ],
+    "frontend-design": [
+      "frontend",
+      "ui component",
+      "responsive",
+      "mobile app",
+      "interfaz"
+    ],
+    "visual-quality-audit": [
+      "visual audit",
+      "visual regression",
+      "accessibility",
+      "frontend",
+      "ui/ux"
     ]
   },
   "domain_flows": {
@@ -239,6 +263,11 @@
       "agent-knowledge-context",
       "agent-evaluation-safety",
       "agentic-ui"
+    ],
+    "frontend": [
+      "design-system-selection",
+      "frontend-design",
+      "visual-quality-audit"
     ]
   }
 }

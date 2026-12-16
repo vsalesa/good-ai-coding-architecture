@@ -278,6 +278,34 @@
         "Model routing and context budget",
         "Independent verification"
       ]
+    },
+    {
+      "name": "Native mobile",
+      "markers": [
+        "*.xcodeproj",
+        "*.swift",
+        "AndroidManifest.xml",
+        "pubspec.yaml"
+      ],
+      "dependency_hints": [
+        "react-native",
+        "expo"
+      ],
+      "tools": [
+        "xcodebuild",
+        "adb",
+        "flutter",
+        "maestro"
+      ],
+      "patterns": [
+        "Platform-native navigation",
+        "Adaptive layout",
+        "Semantic design tokens"
+      ],
+      "queries": [
+        "native mobile design system Apple HIG Material 3",
+        "native mobile accessibility and UI regression testing"
+      ]
     }
   ],
   "cross_stack": {

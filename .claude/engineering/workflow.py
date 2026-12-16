@@ -13,6 +13,8 @@ import tempfile
 import uuid
 
 import plan_report
+import design_contract
+import visual_evidence
 import autonomy
 import dossier_report
 import workflow_draft
@@ -250,6 +252,8 @@ def planning_inputs(root, state, policy, source):
         raise ValueError("Candidate decisions changed after discovery; restart for review")
     plan = read_json(source)
     validate_plan(plan, policy)
+    design_contract.validate(plan, evaluations)
+    design_contract.validate_checks(plan, policy)
     if plan["mode"] != state["mode"]:
         raise ValueError("Structured plan mode must match the initial evidence mode")
     return catalogue, evaluations, plan
@@ -315,6 +319,8 @@ def approved_bundle(root, state, decision):
              mode=bundle["mode"], initial=bundle["initial"])
     policy = read_json(root / CONFIG / "policy.json")
     validate_plan(bundle["plan"], policy)
+    design_contract.validate(bundle["plan"], bundle["evaluation"])
+    design_contract.validate_checks(bundle["plan"], policy)
     autonomy.verify(bundle.get("decision_review"), bundle["plan"], bundle["evaluation"], policy, decision)
     return bundle
 
@@ -424,6 +430,7 @@ def completion_problem(root, policy, decision):
         step, current = boundary(root, state, bundle, policy)
         if state["phase"] != "COMPLETE" or step is not None or state.get("final") != digest(current):
             return "Workflow incomplete; run status, execute remaining slices and finish."
+        visual_evidence.validate_receipts(bundle["plan"], state.get("visual_receipts"), current)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return str(exc)
     return None
@@ -496,6 +503,18 @@ def execute(root, state, policy, decision, action, step_id):
     elif action == "finish":
         if state["phase"] != "VALIDATION" or step:
             raise ValueError("All ordered steps must be verified before finish")
+        contract = bundle["plan"].get("design_contract")
+        if contract:
+            ids = list(dict.fromkeys(identity
+                for category in design_contract.CHECK_CATEGORIES
+                for identity in contract["verification_checks"][category]))
+            receipts = run_commands(root, commands(policy, "commands"), ids,
+                                    commands(policy, "operations"))
+            if inventory(root, policy) != current:
+                raise ValueError("Final visual checks mutated inventoried files")
+            receipts = [{**row, "inventory_sha256": digest(current)} for row in receipts]
+            visual_evidence.validate_receipts(bundle["plan"], receipts, current)
+            state["visual_receipts"] = receipts
         result = quality.assess(root, "check", workflow_final=False)
         if result["status"] != "PASS" or inventory(root, policy) != current:
             raise ValueError("Independent final quality gate failed or files changed: " + result["status"])

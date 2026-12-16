@@ -19,7 +19,9 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(manifest["version"], package["version"])
         self.assertEqual((KIT / marketplace["plugins"][0]["source"]).resolve(), KIT)
         skills = KIT / manifest["skills"]
-        self.assertEqual(len(list(skills.glob("*/SKILL.md"))), 23)
+        self.assertEqual(skills.resolve(), (KIT / ".claude/skills").resolve())
+        routes = json.loads((KIT / ".claude/engineering/routes.json").read_text())
+        self.assertTrue(set(routes["triggers"]) <= {p.parent.name for p in skills.glob("*/SKILL.md")})
         self.assertTrue((KIT / "skills/gaica-setup/SKILL.md").is_file())
         self.assertTrue((KIT / package["bin"]["gaica"]).is_file())
         self.assertFalse("hooks" in manifest)  # hooks remain opt-in in each target

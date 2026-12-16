@@ -1,0 +1,49 @@
+name: Publish GAICA documentation
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gaica-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y graphviz
+      - run: python tools/build_architecture_docs.py --check
+      - run: python -m unittest discover -s tests
+      - name: Record published revision
+        run: |
+          git rev-parse HEAD > docs/source-revision.txt
+          dot -V 2> docs/graphviz-version.txt
+      - name: Generate publication integrity manifest
+        working-directory: docs
+        run: |
+          find . -type f ! -path './SHA256SUMS' -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum --check SHA256SUMS
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy validated documentation
+        id: deployment
+        uses: actions/deploy-pages@v4

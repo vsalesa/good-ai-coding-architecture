@@ -11,6 +11,7 @@ digraph architecture {
   "score" [label="Before/after scorecard\nraw / effective findings", fillcolor="#edf2f7", color="#667a94", URL="../quality.html#scorecards", target="_top", tooltip="Before/after scorecard — open documentation"];
   "ci" [label="Independent CI\ngate outside harness", fillcolor="#ffe7e8", color="#be5360", URL="../ci.html", target="_top", tooltip="Independent CI — open documentation"];
   "fail" [label="Rework / intervention\nnot a pass", fillcolor="#f3e8ff", color="#8554b2", URL="../recovery.html", target="_top", tooltip="Rework / intervention — open documentation"];
+  "visual" [label="Frontend design evidence\nsealed contract / final receipts", fillcolor="#edf2f7", color="#667a94", URL="../quality.html#frontend", target="_top", tooltip="Frontend design evidence — open documentation"];
   "files" -> "rules" [label="scan"];
   "files" -> "checks" [label="execute"];
   "rules" -> "gate" [label="findings"];
@@ -19,4 +20,5 @@ digraph architecture {
   "rules" -> "score" [label="measure"];
   "gate" -> "ci" [label="acceptance"];
   "gate" -> "fail" [label="blocked / failed"];
+  "visual" -> "gate" [label="visual verification"];
 }

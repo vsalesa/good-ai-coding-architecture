@@ -16,6 +16,7 @@ The independent gate evaluates real project files and approved executable checks
 - [Before/after scorecard](quality.md#scorecards) — raw / effective findings
 - [Independent CI](ci.md) — gate outside harness
 - [Rework / intervention](recovery.md) — not a pass
+- [Frontend design evidence](quality.md#frontend) — sealed contract / final receipts
 
 <a id="rules"></a>
 ## Starter enforcement
@@ -40,6 +41,14 @@ scorecard captures scanned file counts/lines, raw and effective blocking finding
 
 Strict check verifies human approval, sealed workflow, completion and inventory/receipts as applicable, applies starter checks and runs configured commands when appropriate. finish invokes independent assess without requiring COMPLETE yet, verifies stable inventory and approved dossier, then writes the final digest. CI should invoke the standalone check independently of the agent's claim. Validator exceptions/failures are not passes.
 
+
+<a id="frontend"></a>
+## Frontend design contract and visual evidence
+
+Detected frontend profiles require evaluated design-system selection and a sealed design contract. The contract maps design tokens, accessibility, responsive layout, interaction and visual regression to approved executable checks.
+
+The finish controller reruns mapped checks against the final inventory and validates successful receipts bound to its digest. These receipts do not prove semantic screenshot quality or real-device coverage.
+
 ## Implementation and further reading
 
 - [.claude/engineering/quality.py](../../.claude/engineering/quality.py)
@@ -48,3 +57,6 @@ Strict check verifies human approval, sealed workflow, completion and inventory/
 - [.claude/skills/modular-development/SKILL.md](../../.claude/skills/modular-development/SKILL.md)
 - [.claude/skills/resource-externalization/SKILL.md](../../.claude/skills/resource-externalization/SKILL.md)
 - [.claude/skills/verification/SKILL.md](../../.claude/skills/verification/SKILL.md)
+- [.claude/engineering/design_contract.py](../../.claude/engineering/design_contract.py)
+- [.claude/engineering/visual_evidence.py](../../.claude/engineering/visual_evidence.py)
+- [docs/guide/frontend-design.md](../../docs/guide/frontend-design.md)

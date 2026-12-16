@@ -2,7 +2,7 @@
 
 **Build software that a human can understand, maintain, test and extend after the AI has gone.**
 
-GAICA is a multi-harness engineering kit: 23 routed Agent Skills, a referenced scaffolding and architecture catalogue, durable approvals, a standalone quality gate, optional lifecycle hooks and a bounded rework workflow and an executable state machine for exhaustive candidate review. It is not another giant prompt; its shared rules and evidence live in your project.
+GAICA is a multi-harness engineering kit: 26 routed Agent Skills, a referenced scaffolding and architecture catalogue, durable approvals, a standalone quality gate, optional lifecycle hooks and a bounded rework workflow and an executable state machine for exhaustive candidate review. It is not another giant prompt; its shared rules and evidence live in your project.
 
 ## Interactive architecture atlas
 
@@ -11,6 +11,18 @@ GAICA is a multi-harness engineering kit: 23 routed Agent Skills, a referenced s
 ![GAICA architecture component map](docs/architecture/diagrams/index.svg)
 
 Open `docs/architecture/index.html` in a browser after cloning or downloading the repository to make every diagram block clickable. The online atlas automatically adapts to phones and tablets with separate Blocks, Flow and Read screens, a fixed bottom navigation bar, a hamburger chapter drawer and horizontal chapter swipes that preserve the selected view. The complete interactive diagram is available in the Flow screen. On compatible Android and iOS browsers, add the atlas to your home screen to open it in a standalone window. The atlas is a web app, not a native APK or IPA, and does not provide offline support. Its GitHub-readable Markdown pages provide equivalent text links. SVG and editable Graphviz DOT sources are checked in, with a reproducible builder. The [illustrated field manual](docs/guide/README.md) remains the step-by-step how-to.
+
+## Documentation definition of done
+
+GitHub Pages is the published form of GAICA's official documentation, not a separate deliverable. Every development increment must synchronize relevant guides, skills, routing, contracts, architecture diagrams, atlas and changelog with the implementation. Prefer reproducible generation from canonical sources over manual duplication.
+
+Before declaring an increment complete, validate tests and documentation, publish the reviewed documentation through the configured Pages deployment, and verify the live site reflects the intended revision, including desktop and mobile navigation. Distinguish implemented, tested and pending capabilities. Record the deployed revision and verification evidence. A successful code CI alone does not establish documentation completion.
+
+This is a mandatory maintainer rule; automated enforcement and deployment verification are pending. Do not bypass branch review or publish unvalidated claims to satisfy this rule.
+
+## Frontend design and native mobile
+
+GAICA requires evaluated design-system selection and a sealed design contract for detected frontend profiles. The contract maps design tokens, accessibility, responsive layout, interaction and visual regression to approved executable checks. See the [frontend engineering guide](docs/guide/frontend-design.md) for scope and verification boundaries.
 
 ## Try it first
 

@@ -27,7 +27,8 @@ class HarnessTests(unittest.TestCase):
         self.install("--harness", "all")
         for spec in PROFILES.values():
             skills = self.root / spec["skills"]
-            self.assertEqual(len(list(skills.glob("*/SKILL.md"))), 23)
+            self.assertEqual({p.parent.name for p in skills.glob("*/SKILL.md")},
+                             {p.parent.name for p in (KIT / ".claude/skills").glob("*/SKILL.md")})
             self.assertIn("good-ai-coding-architecture", (self.root/spec["instructions"]).read_text())
             for path in skills.glob("*/SKILL.md"):
                 for relative in re.findall(r"\]\((\.\./[^)]+)\)", path.read_text()):

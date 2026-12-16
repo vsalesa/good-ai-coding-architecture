@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg role="group" aria-label="12 · Quality gate, modularity and scorecards — linked architecture diagram" width="631pt" height="420pt"
- viewBox="0.00 0.00 631.18 419.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg role="group" aria-label="12 · Quality gate, modularity and scorecards — linked architecture diagram" width="863pt" height="420pt"
+ viewBox="0.00 0.00 862.68 419.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.84 403.84)">
 <title>architecture</title>
 <!-- files&#45;&gt;rules -->
@@ -20,9 +20,9 @@
 <!-- rules&#45;&gt;gate -->
 <g id="edge3" class="edge">
 <title>rules&#45;&gt;gate</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M147.31,-221.97C178.94,-206.08 219.25,-185.84 252.01,-169.38"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="253.3,-171.48 258.46,-166.14 251.1,-167.1 253.3,-171.48"/>
-<text text-anchor="middle" x="229" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">findings</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M181.13,-221.97C234.32,-205.69 302.45,-184.83 356.88,-168.16"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="357.81,-170.44 363.79,-166.05 356.38,-165.76 357.81,-170.44"/>
+<text text-anchor="middle" x="302" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">findings</text>
 </g>
 <!-- rules&#45;&gt;score -->
 <g id="edge6" class="edge">
@@ -34,30 +34,37 @@
 <!-- checks&#45;&gt;gate -->
 <g id="edge4" class="edge">
 <title>checks&#45;&gt;gate</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M311.5,-221.84C311.5,-207.32 311.5,-189.2 311.5,-173.66"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="313.95,-173.27 311.5,-166.27 309.05,-173.27 313.95,-173.27"/>
-<text text-anchor="middle" x="327" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">results</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M345.5,-221.84C365.19,-206.4 390.08,-186.88 410.68,-170.73"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="412.37,-172.51 416.37,-166.27 409.35,-168.66 412.37,-172.51"/>
+<text text-anchor="middle" x="400" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">results</text>
 </g>
 <!-- state&#45;&gt;gate -->
 <g id="edge5" class="edge">
 <title>state&#45;&gt;gate</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M466.61,-221.97C436.85,-206.15 398.97,-186.01 368.09,-169.59"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="368.94,-167.27 361.61,-166.14 366.64,-171.59 368.94,-167.27"/>
-<text text-anchor="middle" x="449.5" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">authorization</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M500.35,-221.84C491.33,-206.92 480,-188.21 470.42,-172.4"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="472.43,-170.99 466.71,-166.27 468.24,-173.52 472.43,-170.99"/>
+<text text-anchor="middle" x="514.5" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">authorization</text>
 </g>
 <!-- gate&#45;&gt;ci -->
 <g id="edge7" class="edge">
 <title>gate&#45;&gt;ci</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M288.51,-110.84C275.53,-95.79 259.22,-76.88 245.51,-60.98"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="247.01,-58.97 240.58,-55.27 243.3,-62.17 247.01,-58.97"/>
-<text text-anchor="middle" x="294" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">acceptance</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M427.51,-110.84C414.53,-95.79 398.22,-76.88 384.51,-60.98"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="386.01,-58.97 379.58,-55.27 382.3,-62.17 386.01,-58.97"/>
+<text text-anchor="middle" x="432" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">acceptance</text>
 </g>
 <!-- gate&#45;&gt;fail -->
 <g id="edge8" class="edge">
 <title>gate&#45;&gt;fail</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M334.49,-110.84C347.47,-95.79 363.78,-76.88 377.49,-60.98"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="379.7,-62.17 382.42,-55.27 375.99,-58.97 379.7,-62.17"/>
-<text text-anchor="middle" x="395" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">blocked / failed</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M473.49,-110.84C486.47,-95.79 502.78,-76.88 516.49,-60.98"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="518.7,-62.17 521.42,-55.27 514.99,-58.97 518.7,-62.17"/>
+<text text-anchor="middle" x="534" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">blocked / failed</text>
+</g>
+<!-- visual&#45;&gt;gate -->
+<g id="edge9" class="edge">
+<title>visual&#45;&gt;gate</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M659.34,-221.97C618.59,-205.88 566.55,-185.33 524.61,-168.77"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="525.38,-166.44 517.97,-166.14 523.58,-170.99 525.38,-166.44"/>
+<text text-anchor="middle" x="636" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">visual verification</text>
 </g>
 <!-- files -->
 <g id="node1" class="node">
@@ -103,9 +110,9 @@
 <g id="node5" class="node">
 <title>gate</title>
 <g id="a_node5"><a xlink:href="../quality.html#final" xlink:title="Independent quality gate — open documentation" target="_top">
-<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M389,-166C389,-166 234,-166 234,-166 228,-166 222,-160 222,-154 222,-154 222,-123 222,-123 222,-117 228,-111 234,-111 234,-111 389,-111 389,-111 395,-111 401,-117 401,-123 401,-123 401,-154 401,-154 401,-160 395,-166 389,-166"/>
-<text text-anchor="middle" x="311.5" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Independent quality gate</text>
-<text text-anchor="middle" x="311.5" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">PASS / blocked / fail</text>
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M528,-166C528,-166 373,-166 373,-166 367,-166 361,-160 361,-154 361,-154 361,-123 361,-123 361,-117 367,-111 373,-111 373,-111 528,-111 528,-111 534,-111 540,-117 540,-123 540,-123 540,-154 540,-154 540,-160 534,-166 528,-166"/>
+<text text-anchor="middle" x="450.5" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Independent quality gate</text>
+<text text-anchor="middle" x="450.5" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">PASS / blocked / fail</text>
 </a>
 </g>
 </g>
@@ -123,9 +130,9 @@
 <g id="node7" class="node">
 <title>ci</title>
 <g id="a_node7"><a xlink:href="../ci.html" xlink:title="Independent CI — open documentation" target="_top">
-<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M288.5,-55C288.5,-55 146.5,-55 146.5,-55 140.5,-55 134.5,-49 134.5,-43 134.5,-43 134.5,-12 134.5,-12 134.5,-6 140.5,0 146.5,0 146.5,0 288.5,0 288.5,0 294.5,0 300.5,-6 300.5,-12 300.5,-12 300.5,-43 300.5,-43 300.5,-49 294.5,-55 288.5,-55"/>
-<text text-anchor="middle" x="217.5" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Independent CI</text>
-<text text-anchor="middle" x="217.5" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">gate outside harness</text>
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M427.5,-55C427.5,-55 285.5,-55 285.5,-55 279.5,-55 273.5,-49 273.5,-43 273.5,-43 273.5,-12 273.5,-12 273.5,-6 279.5,0 285.5,0 285.5,0 427.5,0 427.5,0 433.5,0 439.5,-6 439.5,-12 439.5,-12 439.5,-43 439.5,-43 439.5,-49 433.5,-55 427.5,-55"/>
+<text text-anchor="middle" x="356.5" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Independent CI</text>
+<text text-anchor="middle" x="356.5" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">gate outside harness</text>
 </a>
 </g>
 </g>
@@ -133,9 +140,19 @@
 <g id="node8" class="node">
 <title>fail</title>
 <g id="a_node8"><a xlink:href="../recovery.html" xlink:title="Rework / intervention — open documentation" target="_top">
-<path fill="#f3e8ff" stroke="#8554b2" stroke-width="1.3" d="M476.5,-55C476.5,-55 334.5,-55 334.5,-55 328.5,-55 322.5,-49 322.5,-43 322.5,-43 322.5,-12 322.5,-12 322.5,-6 328.5,0 334.5,0 334.5,0 476.5,0 476.5,0 482.5,0 488.5,-6 488.5,-12 488.5,-12 488.5,-43 488.5,-43 488.5,-49 482.5,-55 476.5,-55"/>
-<text text-anchor="middle" x="405.5" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Rework / intervention</text>
-<text text-anchor="middle" x="405.5" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">not a pass</text>
+<path fill="#f3e8ff" stroke="#8554b2" stroke-width="1.3" d="M615.5,-55C615.5,-55 473.5,-55 473.5,-55 467.5,-55 461.5,-49 461.5,-43 461.5,-43 461.5,-12 461.5,-12 461.5,-6 467.5,0 473.5,0 473.5,0 615.5,0 615.5,0 621.5,0 627.5,-6 627.5,-12 627.5,-12 627.5,-43 627.5,-43 627.5,-49 621.5,-55 615.5,-55"/>
+<text text-anchor="middle" x="544.5" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Rework / intervention</text>
+<text text-anchor="middle" x="544.5" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">not a pass</text>
+</a>
+</g>
+</g>
+<!-- visual -->
+<g id="node9" class="node">
+<title>visual</title>
+<g id="a_node9"><a xlink:href="../quality.html#frontend" xlink:title="Frontend design evidence — open documentation" target="_top">
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M819,-277C819,-277 634,-277 634,-277 628,-277 622,-271 622,-265 622,-265 622,-234 622,-234 622,-228 628,-222 634,-222 634,-222 819,-222 819,-222 825,-222 831,-228 831,-234 831,-234 831,-265 831,-265 831,-271 825,-277 819,-277"/>
+<text text-anchor="middle" x="726.5" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Frontend design evidence</text>
+<text text-anchor="middle" x="726.5" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">sealed contract / final receipts</text>
 </a>
 </g>
 </g>

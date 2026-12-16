@@ -26,6 +26,7 @@ SCAFFOLDS = {
                     "Cookiecutter", "Copier", "GitHub template repositories"],
     "Python": ["uv init", "PyPA src layout", "Django startproject/startapp", "Full Stack FastAPI Template"],
     "JavaScript / TypeScript web": ["Vite", "create-next-app", "Angular CLI", "create-vue", "Svelte CLI"],
+    "Native mobile": ["Native platform starter", "Flutter create", "Expo create-expo-app"],
     "Static web": ["Vite", "Static site generator", "Existing HTML/CSS/JS layout"],
     "Java / Kotlin": ["Maven Archetype", "Spring Initializr", "Gradle Build Init"],
     ".NET": ["dotnet new", "SDK item templates"],
@@ -35,6 +36,14 @@ SCAFFOLDS = {
     "API contracts": ["OpenAPI Generator", "GraphQL Code Generator", "Protocol Buffers"],
     "Data and ML": ["Native package/project template", "Versioned pipeline template"],
     AGENT: ["Framework-native starter", "Native SDK minimal example", "Agent reference implementation"],
+}
+FRONTEND_PROFILES = {"JavaScript / TypeScript web", "Static web", "Native mobile"}
+FRONTEND = {
+    "design_systems": ["Retain existing design system", "Material 3", "Apple HIG", "Fluent 2",
+                       "Carbon", "Ant Design", "shadcn/ui", "Radix UI"],
+    "specialists": ["OpenDesign", "Awesome DESIGN.md", "UI/UX Pro Max", "Impeccable",
+                    "Taste Skill", "Anthropic Frontend Design", "Vercel Agent Skills", "Emil Kowalski Skills"],
+    "verification": ["WCAG 2.2", "axe-core", "Playwright"],
 }
 OUTCOMES = {"APPLY", "EVALUATE", "REJECT", "DEFER", "NOT_APPLICABLE"}
 
@@ -68,11 +77,14 @@ def build(root, profiles=()):
         add(f"{profile}/scaffolds", SCAFFOLDS.get(profile, []), "references/scaffolding.md")
         for field in ("tools", "patterns"):
             add(f"{profile}/{field}", available[profile][field], "toolbox.json")
+    if FRONTEND_PROFILES.intersection(selected):
+        for group, candidates in FRONTEND.items():
+            add("frontend/" + group, candidates, "references/frontend-design.md")
     if AGENT in selected:
         for track in tracks:
             add("agent/" + track["id"], track["candidates"], track["reference"])
     return {"profiles": selected, "detected": sorted(detected), "queue": rows,
-            "catalog_sha256": digest([GENERAL, SCAFFOLDS, toolbox, tracks])}
+            "catalog_sha256": digest([GENERAL, SCAFFOLDS, toolbox, tracks, FRONTEND])}
 
 
 def draft_row(candidate):
@@ -82,8 +94,8 @@ def draft_row(candidate):
 
 
 def extension(group, name, reference):
-    if group not in {"tools", "skills", "scaffolds", "patterns", "protocols"}:
-        raise ValueError("Discovered option group must be tools, skills, scaffolds, patterns or protocols")
+    if group not in {"tools", "skills", "scaffolds", "patterns", "protocols", "design_systems"}:
+        raise ValueError("Discovered option group must be tools, skills, scaffolds, patterns, protocols or design_systems")
     name = text(name, "discovered candidate name")
     reference = text(reference, "discovered candidate reference")
     group = "discovered/" + group
