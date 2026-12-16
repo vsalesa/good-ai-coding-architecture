@@ -23,6 +23,21 @@ def scenario(engine, options, base, label):
     expect(page.locator("#structure")).to_be_visible()
     expect(page.locator("#flow")).to_be_hidden()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "Structure overflow"
+    if options.get("is_mobile"):
+        expect(page.locator(".chapter-sidebar")).to_be_hidden()
+        page.get_by_role("button", name="Open chapters").tap()
+        expect(page.locator("#chapter-drawer")).to_be_visible()
+        assert page.locator("#chapter-drawer a[data-chapter]").count() >= 19
+        page.get_by_role("button", name="Close chapters").tap()
+        expect(page.locator("#chapter-drawer")).to_be_hidden()
+    else:
+        expect(page.locator(".chapter-sidebar")).to_be_visible()
+        assert page.locator(".chapter-sidebar nav a").count() >= 19
+    expect(page.locator("#doc-contract")).to_contain_text("The harness researches alternatives")
+    page.get_by_role("link", name="Read", exact=True).click()
+    expect(page.locator("#structure")).to_be_hidden()
+    expect(page.locator("#read")).to_be_visible()
+    page.get_by_role("link", name="Structure", exact=True).click()
     capture(page, label + "-gde-overview")
     page.locator('#structure a.architecture-card[href="gve.html#structure"]').click()
     expect(page).to_have_url(base + "gve.html#structure")
