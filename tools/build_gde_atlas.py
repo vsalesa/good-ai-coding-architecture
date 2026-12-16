@@ -83,7 +83,7 @@ def build_model(atlas, layout):
         components[pid] = dict(id=pid, name=re.sub(r"^\d+\s*·\s*", "", page["title"]),
                                description=page["lead"], type=root_kind.get(pid, "engine"),
                                status="implemented", parent=None if pid == "index" else "index",
-                               sources=sources(pid))
+                               sources=sources(pid), sections=page["sections"])
     for key, node in local.items():
         if key in aliases:
             continue
@@ -93,11 +93,13 @@ def build_model(atlas, layout):
             continue
         if cid in components:
             raise ValueError("Component identity collision: " + cid)
-        target = node["link"].split("#")[0]
+        target, _, anchor = node["link"].partition("#")
+        relevant_sections = [section for section in pages[target]["sections"]
+                             if not anchor or section["id"] == anchor]
         status = "reference" if pid == "agent-systems" and node["id"] not in {"gaica", "persist"} else "implemented"
         components[cid] = dict(id=cid, name=node["label"], description=node["detail"],
                                type=node["kind"], status=status, parent=pid,
-                               sources=sources(target))
+                               sources=sources(target), sections=relevant_sections)
 
     for pid, page in pages.items():
         diagram = page["diagram"]
