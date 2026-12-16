@@ -1,7 +1,7 @@
 name: Synchronize generated atlas
 on:
   push:
-    branches: [feature/design-systems]
+    branches: [feature/ui-ux-atlas]
     paths:
       - docs/architecture/source/atlas.json
       - tools/build_architecture_docs.py
@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: feature/design-systems
+          ref: feature/ui-ux-atlas
       - name: Install Graphviz
         run: sudo apt-get update && sudo apt-get install -y graphviz
       - name: Regenerate and validate
@@ -29,4 +29,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "docs: regenerate architecture atlas"
-          git push origin HEAD:feature/design-systems
+          git push origin HEAD:feature/ui-ux-atlas
