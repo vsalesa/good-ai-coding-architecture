@@ -1,7 +1,7 @@
 """Deterministic HTML renderer: no agent-supplied executable markup or styling."""
 from html import escape
 from urllib.parse import quote
-from document import shell, reader, example
+from document import shell, reader, example, related_sections
 
 LABELS = {"human": "Human", "agent": "Agent / LLM", "knowledge": "Knowledge",
           "engine": "Deterministic engine", "artifact": "Artifact / state",
@@ -69,7 +69,7 @@ def page(model, node, nodes, source_prefix):
         views = views.replace('<a href="#flow">Flow</a></nav>', '<a href="#flow">Flow</a><a href="#read">Read</a></nav>', 1)
     content = (f'<nav class="breadcrumbs" aria-label="Breadcrumbs">{crumbs}{title}</nav>'
                f'<h1>{title}</h1><p>{esc(node["description"])}</p>'
-               f'<p class="meta">{LABELS[node["type"]]} · {node["status"]}</p>{views}{example(node.get("example"))}{read}'
+               f'<p class="meta">{LABELS[node["type"]]} · {node["status"]}</p>{views}{example(node.get("example"))}{related_sections(node, nodes)}{read}'
                f'<section class="source-references"><h2>Source references</h2><ul>{refs}</ul></section>')
     return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -85,6 +85,10 @@ def markdown(model, nodes):
                   f'[{node["status"]} · Open interactive detail]({href(node["id"], "structure")})', ""]
         if node.get("example"):
             lines += ["**Practical example:** " + node["example"], ""]
+        for link in node.get("related_sections", []):
+            target = nodes[link["component"]]
+            section = next(s for s in target["sections"] if s["id"] == link["section"])
+            lines += [f'[Read in context: {target["name"]} — {section["title"]}]({target["id"]}.html#doc-{section["id"]})', "" ]
         for layer in node.get("layers", []):
             lines += ["### " + layer["name"], ""]
             lines += [f'- [{nodes[key]["name"]}]({href(key, "structure")}) — {nodes[key]["description"]}'
