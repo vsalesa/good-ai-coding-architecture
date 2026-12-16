@@ -212,6 +212,9 @@ def render(plan, before):
            "- [ ] Review architecture, scope, tool methods, skill installations, risks and unknowns.",
            "- [ ] Approve the exact report before source writes or executing generators.",
            "- [ ] Preserve the BEFORE capture; verify contracts and AFTER metrics under identical measurement scope.", ""]
+    if plan.get("design_contract"):
+        out.extend(["## Frontend design contract", "",
+                    *table(["Field", "Approved proposal"], plan["design_contract"].items())])
     return "\n".join(out)
 
 
