@@ -1,6 +1,6 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T08:06:08.329Z. Repository: vsalesa/good-ai-coding-architecture.
+Updated (UTC, ISO 8601): 2026-12-16T08:07:46.066Z. Repository: vsalesa/good-ai-coding-architecture.
 Active branch: feature/verification-quality. Last known main: bd0a7cc.
 Last implementation commit before this checkpoint: 05645d9.
 
@@ -61,3 +61,6 @@ Every checkpoint must update the UTC ISO 8601 timestamp above and the last imple
 - CI for c2b886a verified: Python 3.10 and 3.12 unit/integration jobs SUCCESS, documentation/navigation SUCCESS, documentation build/integrity manifest SUCCESS. Mobile atlas job 153256404777 still in_progress although every reported step succeeded. Next confirm terminal status and current head, integrate trust model into generated navigation, implement remaining profiles/isolation or explicitly scope them, then merge and verify Pages. No merge or deployment yet.
 
 - 05645d9: trust model now documents direct collector profile, verified CI checkpoint and shared cross-domain verification engine scope (UI/UX initial integration; others prospective). Next wire atlas navigation, interpreter profiles and independent runner. Pages not deployed.
+
+## Deferred spin-off TODO — GAICA graphical workflow observability UI
+User requested 2026-12-16. Deferred until more development capacity is available; do not interrupt current verification roadmap or start implementation now. Goal: graphical workflow UI showing execution state of any GAICA process, not only verification or UI/UX. Proposed future scope (not yet approved design): workflow graph with dependencies, live node status, execution history, logs, metrics, evidence, approval gates and failure/retry visibility. Prefer a read-only observability layer over a stable domain-neutral workflow event/state interface; evaluate architecture and technology later. No implementation or stack selection yet.
