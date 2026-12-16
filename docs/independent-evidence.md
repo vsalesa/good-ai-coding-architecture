@@ -36,7 +36,34 @@ OpenSSL 3 is required. Paths are illustrative; supply actual trusted paths on th
 
 ## Replay, isolation and enforcement
 
-Binding a challenge to the task and inventory prevents substitution across distinct challenges. Reusing the same still-valid expectation can accept the same signed evidence again; the verifier does not manage a durable one-time challenge store. The operator must issue unpredictable challenges, expire them, consume them atomically and protect the record against rollback. Signatures do not prove that the claimed measurements are accurate or that the runner actually isolated the collector. The independent runner, challenge lifecycle, secure key custody, dependency provenance and externally enforced mandatory release gate are remaining integration work. Existing local COMPLETE state must not be represented as independent acceptance. Do not enable unattended approval based solely on this initial verifier.
+Binding a challenge to the task and inventory prevents substitution across distinct challenges. The standalone signature verifier can accept the same signed evidence again. For one-time acceptance, use the protected SQLite challenge ledger below. The operator must protect that database, clock and state against rollback. Signatures do not prove that the claimed measurements are accurate or that the runner actually isolated the collector. The independent runner, protected deployment of the challenge ledger, secure key custody, dependency provenance and externally enforced mandatory release gate remain integration work. Existing local COMPLETE state must not be represented as independent acceptance. Do not enable unattended approval based solely on this initial verifier.
+
+## One-time acceptance ledger
+
+The operator starts with a trusted expectation template that omits the challenge field. The issuer creates a cryptographically random challenge, records the expected contract digest, and sets a bounded expiry (one hour by default, maximum 24 hours).
+
+```bash
+python .claude/engineering/challenge_ledger.py issue \
+  --template /trusted/expectation-template.json \
+  --database /trusted/acceptance.sqlite \
+  --ttl 3600 > /trusted/task-expectation.json
+```
+
+The independent runner receives the reviewed context and signs its own measurements. To accept the signed result once:
+
+```bash
+python .claude/engineering/challenge_ledger.py accept \
+  --database /trusted/acceptance.sqlite \
+  --expected /trusted/task-expectation.json \
+  --payload /incoming/evidence.json \
+  --signature /incoming/evidence.sig \
+  --public-key /trusted/runner-public.der \
+  --openssl /usr/bin/openssl
+```
+
+The ledger first verifies signature and thresholds, then atomically consumes the unexpired challenge in a SQLite write transaction. Changing the expected criteria after issuance, replaying an accepted challenge, or racing two acceptances cannot produce a second accepted result. A failed signature or metric does not consume the challenge. Status `accepted` is distinct from the stateless verifier's `verified`.
+
+This is not a distributed consensus or tamper-resistant ledger. Deploy with restrictive permissions and independently managed durable storage, clock, backups and recovery; a compromised or rolled-back database can defeat replay protection. Do not mount it into an agent-writable workspace.
 
 ## Tests
 
