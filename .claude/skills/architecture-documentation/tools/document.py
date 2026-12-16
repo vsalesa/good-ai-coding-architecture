@@ -35,12 +35,19 @@ def shell(model, node, nodes, content):
             + nav + '</aside><main id="main">' + content + '</main></div>')
 
 
+def example(text):
+    if not text:
+        return ""
+    return ('<div class="practical-example"><strong>Practical example</strong>'
+            + f'<p>{esc(text)}</p></div>')
+
+
 def reader(node):
     sections = node.get("sections", [])
     if not sections:
         return ""
     toc = "".join(f'<li><a href="#doc-{s["id"]}">{esc(s["title"])}</a></li>' for s in sections)
     body = "".join(f'<section class="doc-section" id="doc-{s["id"]}"><h2>{esc(s["title"])}</h2>'
-                   + "".join(f'<p>{esc(p)}</p>' for p in s["paragraphs"]) + '</section>' for s in sections)
+                   + "".join(f'<p>{esc(p)}</p>' for p in s["paragraphs"]) + example(s.get("example")) + '</section>' for s in sections)
     return ('<article class="reader" id="read"><nav class="contents" aria-label="On this page">'
             '<h2>On this page</h2><ul>' + toc + '</ul></nav>' + body + '</article>')
