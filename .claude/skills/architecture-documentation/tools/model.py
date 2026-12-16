@@ -52,6 +52,7 @@ def validate(model, project_root=None):
         names.add(name_key(name))
     root = model["root"]
     require(isinstance(root, str) and root in nodes and nodes[root]["parent"] is None, "Invalid root")
+    require("index" not in nodes or root == "index", "index is reserved for the atlas entrypoint")
     for key, node in nodes.items():
         parent, seen = node["parent"], {key}
         while parent is not None:
@@ -90,7 +91,9 @@ def validate(model, project_root=None):
         edges = set()
         for edge in flow["edges"]:
             fields(edge, ("source", "target", "label"))
-            require(edge["source"] in active and edge["target"] in active and meaningful(edge["label"]), "Invalid flow edge")
+            require(isinstance(edge["source"], str) and isinstance(edge["target"], str)
+                    and edge["source"] in active and edge["target"] in active
+                    and meaningful(edge["label"]), "Invalid flow edge")
             signature = (edge["source"], edge["target"], name_key(edge["label"]))
             require(signature not in edges, "Duplicate flow edge")
             edges.add(signature)
