@@ -1,8 +1,8 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T11:45:23.314Z. Repository: vsalesa/good-ai-coding-architecture.
+Updated (UTC, ISO 8601): 2026-12-16T11:47:49.705Z. Repository: vsalesa/good-ai-coding-architecture.
 Active documentation branch: feature/gde-flow-fidelity (PR #7). Parallel functional branch: feature/independent-evidence (PR #8, a63cf2d). Last known main: 359ae7d.
-Last implementation commit before this checkpoint: eac1abd.
+Last implementation commit before this checkpoint: 57f9db8.
 
 ## Resume procedure
 Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.
@@ -18,7 +18,7 @@ Read this file, inspect current branch HEAD and compare with main. Inspect CI an
 - 0d3b5ba: reject duplicate mapped visual receipts even for non-quantitative checks.
 
 ## Current pending work (authoritative; historical entries below are audit history)
-0. GDE replaces original atlas only after full parity and maintainer acceptance. Keep /architecture/gde/ staging. PR #6 public verification succeeded. Flow fidelity at 6ae04d0 passed all CI. Examples at 303583b passed GAICA tests 49787799612 and docs 49787799434, portable 49787799408 queued at observation. New work differentiates all 21 chapter overview scenarios from 92 section examples, adds exact validated related_sections links from leaves to canonical chapter anchors, renders HTML/Markdown context links, and adds browser tests for examples and deep links. Next verify exact new head CI, publish PR #7, reconcile parallel PR #8, inspect live desktop/mobile rendering. Remaining connector overlap, meaningful deeper subgraphs, standalone SVG export, mobile parity and distribution. Do not cut over prematurely.
+0. GDE replaces original atlas only after full parity and maintainer acceptance. Keep /architecture/gde/ staging. PR #6 public verification succeeded. Flow fidelity 6ae04d0 all CI green; examples 303583b GAICA/docs green; context-link baseline 7e36e10 docs 49788982172 green, GAICA/native queued at observation. Added standalone native SVG export from visible Structure and Flow diagrams, shared card colors and measured text wrapping, absolute original-atlas links, directed paths/labels, numbered fallback legend, no scripts/foreignObject, browser XML/download tests. Next confirm exact head CI; avoid further commits until green so PR #7 can be published. Reconcile PR #8 HANDOFF, verify live public output, inspect visual export and diagram fidelity. Remaining deeper semantic subgraphs, complex connector overlap, full mobile parity and distribution. Do not cut over prematurely.
 1. Portable collector profile validated on Linux, Windows and macOS, integrated in main.
 2. Parallel functional PR #8 at a63cf2d passed all three pipelines; includes Ed25519 evidence verification, SQLite challenge ledger and reviewed acceptance contract derivation. Continue independent measurement runner, isolation, signer/key custody, trusted inventory and external mandatory gate after reconciling parallel branch HANDOFF. Do not equate signed evidence with independent measurement or local COMPLETE with external acceptance.
 3. Complete planning integration, generalize verification across domains and implement progressive removal of human supervision.
@@ -26,7 +26,7 @@ Read this file, inspect current branch HEAD and compare with main. Inspect CI an
 5. After functional roadmap, reconcile and resume refactor/repository-architecture (checkpoint c1e4fc9); reorganize Python, tests, configuration, tools, resources, docs, imports and governance checks. Workflow Studio remains deferred.
 
 ## Current limitations
-Main 359ae7d public Pages verification 49781942913 passed. Flow fidelity 6ae04d0 and functional PR #8 a63cf2d passed all three pipelines. Examples baseline 303583b passed GAICA and docs, portable queued; new context links and browser assertions pending CI. Examples are illustrative, not test results; overview duplication removed. Dense flow labels may still require numbered references. Python flags are not OS sandboxing or dependency attestation.
+Main 359ae7d public Pages verification 49781942913 passed. Flow fidelity 6ae04d0 and functional PR #8 a63cf2d passed all three pipelines. Examples baseline 303583b passed GAICA/docs; context-link baseline 7e36e10 documentation passed, other workflows queued. Current SVG export tests not yet executed. Export geometry/font wrapping depends on viewport/browser and font availability; links require original atlas access; no prebuilt server-side SVG yet. Examples are illustrative, not test results. Dense flow labels may still require numbered references. Python flags are not OS sandboxing or dependency attestation.
 
 ## User preferences
 Continue without repeatedly asking permission for routine development. Modular code, no unnecessary inline/hardcoded logic. Maintain documentation and mobile UX (Android/iOS look and feel). Report completed/pending/next, actual evidence and blockers. 
@@ -91,3 +91,5 @@ Git is the source of truth. A new chat needs only the repository URL and instruc
 - 2e96333 through 7af1254: 92 section examples and 188 canonical component examples, generic optional example field and schema, escaped prose renderer, Markdown, mandatory exact coverage in GAICA adapter, regression tests and skill requirement. Examples generated only on GDE staging route. PR #7 remains open, current CI pending. Parallel PR #8 a63cf2d green; reconcile before merge.
 
 - bacf3c5 through eac1abd: 21 distinct overview scenarios, validated exact related_sections references, Read in context links, escaped Markdown examples and regression/browser coverage. All 188 component and 92 section examples retained. Examples baseline CI green except queued native workflow; current head pending. PR #8 baseline all green; coordinate merge and HANDOFF reconciliation.
+
+- f4cf508 through 57f9db8: standalone SVG exporter from trusted visible DOM geometry, native text/rect/path elements, retained absolute links, fallback transition legend, UI controls, deterministic asset manifest, desktop download and mobile/desktop XML tests, documented limitations. Current head CI pending. Stop changing PR #7 until exact head can be validated and published. PR #8 remains all green at a63cf2d; reconcile parallel checkpoint edits before merge.
