@@ -3,10 +3,34 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '21 3 * * 1'
 permissions:
   contents: read
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      portability: ${{ steps.scope.outputs.portability }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test CI routing policy
+        run: python -m unittest discover -s tests -p test_ci_portability_scope.py
+      - name: Determine portability scope
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+        run: python tools/ci_portability_scope.py --base "$BASE_SHA"
   portable:
+    needs: scope
+    if: needs.scope.outputs.portability == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -21,3 +45,22 @@ jobs:
         run: python -m unittest discover -s tests -p test_verification_quality.py
       - name: Test declarative documentation generation
         run: python -m unittest discover -s tests -p test_architecture_documentation.py
+  portability-gate:
+    needs: [scope, portable]
+    if: always()
+    runs-on: ubuntu-latest
+    env:
+      SCOPE_RESULT: ${{ needs.scope.result }}
+      PORTABILITY: ${{ needs.scope.outputs.portability }}
+      PORTABLE_RESULT: ${{ needs.portable.result }}
+    steps:
+      - name: Verify applicable portability checks
+        run: |
+          test "$SCOPE_RESULT" = success
+          if [ "$PORTABILITY" = true ]; then
+            test "$PORTABLE_RESULT" = success
+          elif [ "$PORTABILITY" = false ]; then
+            test "$PORTABLE_RESULT" = skipped
+          else
+            exit 1
+          fi

@@ -1,0 +1,59 @@
+"""Regression coverage for conservative CI routing."""
+import importlib.util
+import subprocess
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+SPEC = importlib.util.spec_from_file_location(
+    "ci_portability_scope", Path(__file__).resolve().parents[1] / "tools/ci_portability_scope.py"
+)
+scope = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(scope)
+
+
+class PortabilityScopeTests(unittest.TestCase):
+    def test_release_web_changes(self):
+        self.assertFalse(scope.requires_portability([
+            ".claude/skills/architecture-documentation/SKILL.md",
+            ".claude/skills/architecture-documentation/tools/assets/atlas.css",
+            ".claude/skills/architecture-documentation/tools/assets/atlas.js",
+            "HANDOFF.md",
+            "docs/architecture/source/gde-component-examples.json",
+            "docs/architecture/source/gde-section-examples.json",
+            "tests/test_architecture_documentation.py",
+            "tools/test_gde_browser.py",
+            ".github/workflows/portable-architecture-tools.yml",
+            "tools/ci_portability_scope.py",
+            "tests/test_ci_portability_scope.py",
+        ]))
+
+    def test_shared_runtime_and_unknown_paths_require_full_matrix(self):
+        for path in [
+            "tools/build_gde_atlas.py",
+            ".claude/skills/architecture-documentation/tools/render.py",
+            ".claude/skills/architecture-documentation/schema/architecture-v1.schema.json",
+            "docs/architecture/source/unknown.json",
+            "tests/test_verification_quality.py",
+            ".github/workflows/pages.yml",
+            ".claude/skills/architecture-documentation/tools/assets/unknown.py",
+            "unknown",
+        ]:
+            with self.subTest(path=path):
+                self.assertTrue(scope.requires_portability(["HANDOFF.md", path]))
+
+    def test_empty_diff_fails_closed(self):
+        self.assertTrue(scope.requires_portability([]))
+        with self.assertRaises(ValueError):
+            scope.changed_paths("0" * 40, "HEAD")
+
+    def test_diff_includes_both_rename_paths(self):
+        result = subprocess.CompletedProcess([], 0, stdout=b"tools/build_gde_atlas.py\0HANDOFF.md\0")
+        with patch.object(scope.subprocess, "run", return_value=result) as run:
+            paths = scope.changed_paths("base", "head")
+        self.assertIn("--no-renames", run.call_args.args[0])
+        self.assertTrue(scope.requires_portability(paths))
+
+
+if __name__ == "__main__":
+    unittest.main()
