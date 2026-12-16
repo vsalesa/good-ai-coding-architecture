@@ -1,0 +1,32 @@
+# GAICA — Development handoff
+
+Updated: 2026-12-16. Repository: vsalesa/good-ai-coding-architecture.
+Active branch: feature/verification-quality. Last known main: bd0a7cc.
+Last implementation commit before this checkpoint: 0d3b5ba.
+
+## Resume procedure
+Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.
+
+## Completed
+- Design systems, UI/UX skills, design contract and executable enforcement previously implemented.
+- Responsive atlas and mobile navigation previously implemented; verify deployed state.
+- Quantitative acceptance evaluator: .claude/engineering/verification_quality.py.
+- GAICA_METRICS stdout protocol, finite numeric values, duplicate keys/records rejection, size limit, min/max thresholds.
+- Integration tests in tests/test_verification_quality.py, including metrics beyond log truncation, invalid metrics, legacy compatibility, passing/failing thresholds and duplicate metric receipts (2cabe63).
+- 8e2a6ea: expose capture_metrics in command review preview.
+- 79bbeb0: regression tests for default, explicit and invalid capture policy.
+- 0d3b5ba: reject duplicate mapped visual receipts even for non-quantitative checks.
+
+## Pending, in order
+1. Add regression tests for duplicate legacy visual receipts and malformed receipts; inspect compatibility with workflow receipt history.
+2. Inspect finish/workflow runner and receipt persistence. Bind receipts to approved command/configuration and final inventory; prevent stale/replayed evidence. Define trusted collector boundary; hashes alone do not authenticate measurements. Avoid claims of tamper resistance without an independent trust anchor.
+3. Add adversarial and end-to-end tests, including exit_code=0 with failing metrics. Preserve legacy contracts unless a deliberate migration is documented.
+4. Run full test suite and CI; fix failures. Review changes and integrate into main only after validation.
+5. Update GAICA documentation, UI/UX documentation and interactive atlas, including autonomy and verification architecture. GitHub Pages is mandatory documentation, not optional. Verify actual build/deploy/live content and report links.
+6. Persist final status and next backlog in HANDOFF.md; ensure checkpoint remains discoverable after merge.
+
+## Current limitations
+Recent changes were made through GitHub connector. No new test execution or CI verification has been confirmed in this chat. Do not treat code inspection as a passing test. No production deployment has been verified for this phase.
+
+## User preferences
+Continue without repeatedly asking permission for routine development. Modular code, no unnecessary inline/hardcoded logic. Maintain documentation and mobile UX (Android/iOS look and feel). Report completed/pending/next, actual evidence and blockers. 
