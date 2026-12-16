@@ -423,6 +423,10 @@ def runtime_problem(root, policy, decision):
     return None
 
 
+def receipt_context(state):
+    return {"task": state["task"], "bundle_sha256": state["bundle_sha256"]}
+
+
 def completion_problem(root, policy, decision):
     try:
         state = load(root)
@@ -430,7 +434,9 @@ def completion_problem(root, policy, decision):
         step, current = boundary(root, state, bundle, policy)
         if state["phase"] != "COMPLETE" or step is not None or state.get("final") != digest(current):
             return "Workflow incomplete; run status, execute remaining slices and finish."
-        visual_evidence.validate_receipts(bundle["plan"], state.get("visual_receipts"), current)
+        design_contract.verify_collector_files(root, bundle["plan"], policy)
+        visual_evidence.validate_receipts(bundle["plan"], state.get("visual_receipts"), current,
+                                          commands(policy, "commands"), receipt_context(state))
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return str(exc)
     return None
@@ -508,12 +514,17 @@ def execute(root, state, policy, decision, action, step_id):
             ids = list(dict.fromkeys(identity
                 for category in design_contract.CHECK_CATEGORIES
                 for identity in contract["verification_checks"][category]))
+            design_contract.verify_collector_files(root, bundle["plan"], policy)
             receipts = run_commands(root, commands(policy, "commands"), ids,
                                     commands(policy, "operations"))
             if inventory(root, policy) != current:
                 raise ValueError("Final visual checks mutated inventoried files")
-            receipts = [{**row, "inventory_sha256": digest(current)} for row in receipts]
-            visual_evidence.validate_receipts(bundle["plan"], receipts, current)
+            design_contract.verify_collector_files(root, bundle["plan"], policy)
+            pool = commands(policy, "commands")
+            receipts = [{**row, "inventory_sha256": digest(current),
+                         "command_sha256": digest(pool[row["id"]]),
+                         "context_sha256": digest(receipt_context(state))} for row in receipts]
+            visual_evidence.validate_receipts(bundle["plan"], receipts, current, pool, receipt_context(state))
             state["visual_receipts"] = receipts
         result = quality.assess(root, "check", workflow_final=False)
         if result["status"] != "PASS" or inventory(root, policy) != current:

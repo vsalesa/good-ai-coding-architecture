@@ -49,6 +49,14 @@ Detected frontend profiles require evaluated design-system selection and a seale
 
 The finish controller reruns mapped checks against the final inventory and validates successful receipts bound to its digest. These receipts do not prove semantic screenshot quality or real-device coverage.
 
+
+<a id="metrics"></a>
+## Quantitative verification and trust boundaries
+
+The optional metric contract defines numeric acceptance thresholds before implementation. Approved collectors emit GAICA_METRICS records; the deterministic evaluator rejects malformed, missing, duplicate or out-of-range observations.
+
+Final receipts bind inventory, approved command and sealed task context. Optional collector provenance pins a project-relative executable by SHA-256. These controls assume a trusted local runner; independent authenticated evidence and interpreter/dependency isolation remain future work. The engine is intended for reuse across domain profiles.
+
 ## Implementation and further reading
 
 - [.claude/engineering/quality.py](../../.claude/engineering/quality.py)
@@ -60,3 +68,5 @@ The finish controller reruns mapped checks against the final inventory and valid
 - [.claude/engineering/design_contract.py](../../.claude/engineering/design_contract.py)
 - [.claude/engineering/visual_evidence.py](../../.claude/engineering/visual_evidence.py)
 - [docs/guide/frontend-design.md](../../docs/guide/frontend-design.md)
+- [.claude/engineering/verification_quality.py](../../.claude/engineering/verification_quality.py)
+- [docs/verification-trust-model.md](../../docs/verification-trust-model.md)

@@ -78,6 +78,24 @@ class DesignCheckTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             design_contract.validate_checks(self.plan, self.policy)
 
+    def test_quantitative_contract(self):
+        for row in self.policy["commands"]:
+            row["capture_metrics"] = True
+        rules = [{"id": "violations", "operator": "max", "threshold": 0}]
+        criteria = {key: {key: rules} for key in self.ids}
+        self.plan["design_contract"]["metric_criteria"] = criteria
+        design_contract.validate_checks(self.plan, self.policy)
+        self.policy["commands"][0]["capture_metrics"] = False
+        with self.assertRaises(ValueError):
+            design_contract.validate_checks(self.plan, self.policy)
+        self.policy["commands"][0]["capture_metrics"] = True
+        criteria[self.ids[0]] = {self.ids[1]: rules}
+        with self.assertRaises(ValueError):
+            design_contract.validate_checks(self.plan, self.policy)
+        del criteria[self.ids[0]]
+        with self.assertRaises(ValueError):
+            design_contract.validate_checks(self.plan, self.policy)
+
     def test_non_frontend(self):
         design_contract.validate_checks({}, {})
 
