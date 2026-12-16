@@ -69,3 +69,10 @@ h1{font-size:clamp(1.75rem,3.8vw,3rem);line-height:1.15;letter-spacing:-.03em}
 .flow-graph,.edge-list,.architecture-card{min-width:0;max-width:100%}
 .edge-list li,.architecture-card strong,.architecture-card span,.architecture-card small{overflow-wrap:anywhere;word-break:break-word}
 @media(max-width:600px){.flow-graph .card-row{min-width:0;max-width:100%}.flow-graph .architecture-card{width:100%}}
+
+/* Bound intrinsic text and flex sizing on narrow viewports without clipping content. */
+@media(max-width:600px){
+  .documentation-layout main{overflow-wrap:anywhere;word-break:break-word}
+  .tabs a,.mobile-header strong{min-width:0}
+  .edge-list{padding-inline-start:24px}
+}
