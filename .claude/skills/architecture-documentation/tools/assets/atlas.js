@@ -98,6 +98,19 @@
   }
   window.addEventListener("hashchange",switchView);
   window.addEventListener("resize",draw);
-  if (typeof ResizeObserver !== "undefined") new ResizeObserver(draw).observe(graph);
+  // Observe width changes only; adaptive row spacing changes height itself.
+  // Defer writes outside the observer delivery cycle.
+  if (typeof ResizeObserver !== "undefined") {
+    let observedWidth = -1;
+    let pending = false;
+    new ResizeObserver(entries => {
+      const width = entries[0].contentRect.width;
+      if (width === observedWidth) return;
+      observedWidth = width;
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => { pending = false; draw(); });
+    }).observe(graph);
+  }
   switchView();
 })();
