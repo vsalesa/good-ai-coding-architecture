@@ -1,7 +1,7 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T08:15:15.645Z. Repository: vsalesa/good-ai-coding-architecture.
-Active branch: feature/verification-quality. Last known main: bd0a7cc.
+Updated (UTC, ISO 8601): 2026-12-16T10:00:39.798Z. Repository: vsalesa/good-ai-coding-architecture.
+Active branch: refactor/repository-architecture. Last known integration: 8a6329a.
 Last implementation commit before this checkpoint: 9de7648.
 
 ## Resume procedure
@@ -16,6 +16,13 @@ Read this file, inspect current branch HEAD and compare with main. Inspect CI an
 - 8e2a6ea: expose capture_metrics in command review preview.
 - 79bbeb0: regression tests for default, explicit and invalid capture policy.
 - 0d3b5ba: reject duplicate mapped visual receipts even for non-quantitative checks.
+
+## Repository architecture refactoring (new priority)
+- Apply GAICA to itself: inventory modules, imports, entrypoints, resource paths, tests and documentation before moving files.
+- Group by cohesive responsibilities and dependency direction; avoid empty layers and compatibility shims without migration rationale.
+- Audit governance hashing recursively, packaging/install scripts, CI, skill routes, CLI and atlas references before migration.
+- Migrate in tested increments; organize Python, tests, tools, configuration, schemas, resources and documentation. Add deterministic architecture checks and regression coverage.
+- Preserve stable main, verify CI and Pages for every published increment. Existing verification roadmap remains pending after structural foundation.
 
 ## Current pending work (authoritative; historical entries below are audit history)
 1. Atlas synchronization completed and validated by CI on e986b0c; verify final mobile job conclusion and published revision after merge.
