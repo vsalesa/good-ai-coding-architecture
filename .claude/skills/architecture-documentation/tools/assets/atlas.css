@@ -39,3 +39,7 @@ h1{font-size:clamp(1.75rem,3.8vw,3rem);line-height:1.15;letter-spacing:-.03em}
 .tabs a{flex:1;text-align:center;padding:10px 6px}
 .doc-section{scroll-margin-top:120px}
 }
+
+/* Directed-flow spacing and original-style arrow labels; shared card styles unchanged. */
+.flow-graph{padding:32px 28px}.flow-graph .card-row{margin-bottom:92px}.flow-graph .card-row:last-child{margin-bottom:0}.edge-label{font:11px system-ui,sans-serif;fill:#45556c;stroke:#fff;stroke-width:4px;stroke-linejoin:round;paint-order:stroke;pointer-events:none}.edge-label[data-label-fallback]{font-weight:700;fill:#334155}
+@media(max-width:600px){.flow-graph{padding:32px 24px}.flow-graph .card-row{flex-direction:column;gap:80px;margin-bottom:80px}.flow-graph .card-row:last-child{margin-bottom:0}.flow-graph .architecture-card{flex:1 1 auto;min-width:0}}
