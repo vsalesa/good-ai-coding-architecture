@@ -6,6 +6,7 @@ open index.html in a browser or host the docs directory as static files.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 from pathlib import Path
@@ -106,6 +107,12 @@ def inline_svg(svg):
     return svg.replace('xlink:href="../', 'xlink:href="')
 
 
+def stylesheet_href():
+    """Fingerprint the stylesheet so Pages/CDN cannot mix old CSS and new HTML."""
+    digest = hashlib.sha256((ATLAS / "architecture.css").read_bytes()).hexdigest()[:16]
+    return "architecture.css?v=" + digest
+
+
 def current_attr(page_id, active_id):
     return 'aria-current="page"' if page_id == active_id else ""
 
@@ -166,7 +173,7 @@ def html_page(page, data, svg):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(page["title"])} | GAICA Architecture</title>
-<link rel="stylesheet" href="architecture.css">
+<link rel="stylesheet" href="{stylesheet_href()}">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
