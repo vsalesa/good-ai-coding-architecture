@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GAICA · Guided Explorer</title><link rel="stylesheet" href="explorer.css"><script src="explorer.js" defer></script></head>
+<body><header><a href="../gde/">GAICA · Atlas técnico</a><h1>Guided Explorer</h1><p>Aprende a utilizar GAICA con ejemplos prácticos.</p></header>
+<main><section aria-labelledby="start"><h2 id="start">Primeros pasos</h2><p>Instala GAICA en tu proyecto y carga sus instrucciones antes de solicitar cambios.</p><details><summary>Claude Code</summary><p>Con el plugin instalado, ejecuta:</p><pre>/good-ai-coding-architecture:gaica-setup</pre></details><details><summary>Codex</summary><p>Revisa primero la instalación simulada:</p><pre>npx --package=github:vsalesa/good-ai-coding-architecture -- gaica install --target . --harness codex --dry-run</pre><p>Si el resultado es correcto, repite sin --dry-run.</p></details><p>Describe tu objetivo al asistente y pídele utilizar GAICA. El router identifica las skills aplicables; revisa las propuestas antes de aprobar cambios.</p></section>
+<section aria-labelledby="cases"><h2 id="cases">¿Qué quieres hacer hoy?</h2><label for="case">Elige un ejemplo</label><select id="case" disabled></select><p id="status" role="status">Cargando ejemplos…</p><article id="example" hidden></article></section></main>
+<footer>Ejemplos ilustrativos: no ejecutan comandos ni autorizan cambios.</footer></body></html>
