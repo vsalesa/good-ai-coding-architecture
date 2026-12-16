@@ -29,3 +29,19 @@ def validate_receipts(plan, receipts, inventory):
                 raise ValueError(
                     f"Missing current successful visual receipt: {category}/{identity}"
                 )
+
+
+    criteria = contract.get("metric_criteria")
+    if criteria is not None:
+        from verification_quality import evaluate
+        for category, checks in criteria.items():
+            for identity, rules in checks.items():
+                matching = [row for row in receipts
+                            if isinstance(row, dict) and row.get("id") == identity]
+                if len(matching) != 1:
+                    raise ValueError("Expected unique metric receipt: " + identity)
+                row = matching[0]
+                results = evaluate(rules, row.get("metrics"))
+                failed = [key for key, passed in results.items() if not passed]
+                if failed:
+                    raise ValueError(f"Metric acceptance failed: {category}/{identity}: {', '.join(failed)}")
