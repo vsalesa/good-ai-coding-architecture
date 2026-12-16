@@ -1,6 +1,6 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T08:14:02.378Z. Repository: vsalesa/good-ai-coding-architecture.
+Updated (UTC, ISO 8601): 2026-12-16T08:15:15.645Z. Repository: vsalesa/good-ai-coding-architecture.
 Active branch: feature/verification-quality. Last known main: bd0a7cc.
 Last implementation commit before this checkpoint: 9de7648.
 
@@ -18,7 +18,7 @@ Read this file, inspect current branch HEAD and compare with main. Inspect CI an
 - 0d3b5ba: reject duplicate mapped visual receipts even for non-quantitative checks.
 
 ## Current pending work (authoritative; historical entries below are audit history)
-1. Regenerate atlas with tools/build_architecture_docs.py from canonical source; commit generated outputs and validate navigation, integrity and mobile behavior.
+1. Atlas synchronization completed and validated by CI on e986b0c; verify final mobile job conclusion and published revision after merge.
 2. Check exact current PR head and CI conclusions; resolve failures.
 3. Implement explicit portable collector execution profiles, including interpreter identity and dependency limitations, with regression tests.
 4. Design and implement independent evidence authentication and verifier isolation; do not claim hashes provide attestation.
@@ -26,7 +26,7 @@ Read this file, inspect current branch HEAD and compare with main. Inspect CI an
 6. Keep HANDOFF discoverable after merge. Workflow Studio is deferred.
 
 ## Current limitations
-Latest code CI evidence is for c2b886a, not current HEAD. Generated atlas outputs are stale relative to 225bb08. No live deployment verified for this phase. Generator execution was unavailable in the preceding turn.
+CI on e986b0c: documentation build, generator verification, navigation, integrity manifest, Python 3.10/3.12 and Android/iOS test steps passed. Mobile job cleanup still in progress at observation. No live deployment verified.
 
 ## User preferences
 Continue without repeatedly asking permission for routine development. Modular code, no unnecessary inline/hardcoded logic. Maintain documentation and mobile UX (Android/iOS look and feel). Report completed/pending/next, actual evidence and blockers. 
@@ -71,3 +71,5 @@ User requested 2026-12-16. Deferred until more development capacity is available
 Git is the source of truth. A new chat needs only the repository URL and instruction to locate the freshest HANDOFF. Implement rather than merely propose; apply GAICA to its own development. Use modular reusable deterministic components, avoid unnecessary hardcoded or inline logic, preserve compatibility or document migration. Consult the user only for consequential unresolved decisions. 'Sigue' or 'Seguimos' means execute the next pending work, not repeat a status summary. Documentation is part of every deliverable: maintain canonical atlas sources, regenerate derived HTML/Markdown/diagrams with official tools, update references and skill routing, preserve Android/iOS mobile UX, and verify CI and live Pages after integration. Record actual test evidence, never inferred success. Maintain a current prioritized backlog separately from historical audit entries; remove completed items from the current backlog. Preserve other agents' changes and reconcile competing checkpoints before writing. No artificial batch-size limits.
 
 - 5f97526 / 9de7648: synchronized quality Markdown and HTML using exact canonical generator formatting via connector, without running generator. Next run official --check and CI; correct any drift. No deployment verified.
+
+- CI runs 49751198417 and 49751198435 validate e986b0c; generated atlas consistency confirmed by official check. Next verify mobile job completion and PR merge readiness.
