@@ -28,6 +28,9 @@ Read this file, inspect current branch HEAD and compare with main. Inspect CI an
 ## Current limitations
 Main f915a39 post-merge public verification succeeded; original atlas unchanged. PR #7 head c479972 all CI green including macOS. New label placement and WebKit mobile overflow fix passed all four browser/device configurations; visual edge-crossing review remains pending. SVG export geometry/font wrapping depends on viewport/browser and font availability; links require hosted atlas access; no prebuilt server-side SVG yet. Examples are illustrative, not test results. Dense generic flows may still require numbered references; canonical audit now rejects these. Independent signatures require trusted keys, protected ledger storage and genuine independent measurements; rollback resistance, runner isolation and mandatory acceptance gate are absent. Python flags are not OS sandboxing or dependency attestation.
 
+## Scope freeze — maintainer instruction (2026-12-16)
+Finish only previously agreed requirements. Routine implementation, defect fixes, tests, documentation and publication may proceed autonomously. Any scope extension or new functionality requires explicit maintainer approval before implementation; report it separately, do not silently add it to acceptance criteria. Workflow Studio remains excluded. Do not implement a new scope-control subsystem without approval.
+
 ## User preferences
 Continue without repeatedly asking permission for routine development. Modular code, no unnecessary inline/hardcoded logic. Maintain documentation and mobile UX (Android/iOS look and feel). Report completed/pending/next, actual evidence and blockers. 
 
