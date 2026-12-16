@@ -32,6 +32,9 @@ class DocumentationTests(unittest.TestCase):
             html = (atlas / "index.html").read_text(encoding="utf-8")
             self.assertIn('href="processor.html#structure"', html)
             self.assertIn('href="processor.html#flow"', html)
+            self.assertIn('data-export="structure"', html)
+            self.assertIn('data-export="flow"', html)
+            self.assertTrue((atlas / "svg-export.js").is_file())
             self.assertEqual(html.count("Perform the authorized operation."), 2)
             before = {p.name: p.read_bytes() for p in atlas.iterdir()}
             result = self.invoke(folder, self.model)
