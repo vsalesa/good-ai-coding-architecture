@@ -24,3 +24,9 @@ See [frontend discovery catalogue](../../.claude/engineering/references/frontend
 ## Verification boundaries
 
 Automatic candidate obligations cover JavaScript/TypeScript web, static web and native mobile profiles. Detection is heuristic and requires confirmation. The contract must map each of design_tokens, accessibility, responsive_layout, interaction and visual_regression to nonempty lists of approved executable check IDs scheduled in implementation slices. These mappings are sealed with the plan. Passing a command is not proof of adequate test coverage; inspect the actual assertions and evidence. Native mobile checks should cover platform navigation, gestures and accessibility on appropriate devices or emulators. Do not claim screenshots, accessibility or native-platform behavior were verified without actual evidence.
+
+## Final visual verification receipts
+
+At finish, the workflow reruns every distinct approved check mapped to the five design categories against the final project inventory. A check must exit successfully and must not mutate inventoried files. The runner binds each receipt to the SHA-256 digest of that inventory and stores the receipts in workflow state. The independent completion check rejects missing, unsuccessful or stale receipts. Projects without a design contract retain their existing completion path.
+
+These receipts attest to execution metadata, not visual correctness or screenshot authenticity. The current mechanism does not cryptographically authenticate workflow state against a malicious local writer, enforce category-specific command semantics, or guarantee device coverage. Those require additional controls. Use approved checks that actually exercise the required platforms and preserve inspectable artifacts. Final reruns incur additional execution cost.
