@@ -32,4 +32,17 @@ Required component fields: stable id, unique meaningful name, short functional d
 
 Generate outputs deterministically, validate the canonical model before rendering, audit navigation and source references, test both views and drill-down in desktop/mobile layouts, and verify published revision after deployment. Include a plain text/Markdown fallback. Record actual test evidence and limitations. Use the existing design system and native stack tools; avoid unnecessary framework dependencies. Keep docs synchronized with architectural changes.
 
-For GAICA itself, extend the existing atlas generator rather than replacing it with a disconnected documentation site. This skill defines the reusable contract, not a claim that the generator already implements it.
+For GAICA itself, extend the existing atlas generator rather than replacing it with a disconnected documentation site. The standalone generator is implemented; GAICA atlas migration and full browser acceptance remain separate tasks.
+
+## Deterministic tool interface
+
+Inspired by [A2UI](https://a2ui.org/), use a versioned semantic JSON payload, not generated HTML, SVG, CSS or JavaScript. The renderer owns the visual catalog. This is a GAICA-specific contract, not an A2UI wire-protocol implementation.
+
+From the project root:
+
+```bash
+python .claude/skills/architecture-documentation/tools/generate.py architecture.json --output docs/architecture-generated
+python .claude/skills/architecture-documentation/tools/generate.py architecture.json --output docs/architecture-generated --check
+```
+
+See [minimal JSON example](examples/minimal.json). Each nonterminal component declares named layers and explicit directed flow rows/edges. Destinations derive from stable component IDs; arbitrary URLs, style fields and executable markup are not part of the contract. The CLI emits JSON success/error and a content hash manifest. Use an owned output directory; do not overwrite unrelated documentation. The renderer currently produces HTML cards with an SVG connector overlay and a Markdown fallback. Runtime layout depends on viewport and fonts. Integrate with project CI and publish the generated files only after review.
