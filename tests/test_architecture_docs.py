@@ -3,6 +3,7 @@ from collections import Counter
 from html.parser import HTMLParser
 import importlib.util
 import json
+import struct
 from pathlib import Path
 import unittest
 from urllib.parse import urlsplit
@@ -80,6 +81,25 @@ class ArchitectureDocsTest(unittest.TestCase):
                 html_page = Page(ATLAS / BUILDER.page_link(pid))
                 self.assertEqual(Counter(html_page.svg_links), expected)
                 self.assertEqual(Counter(html_page.mobile_links), expected)
+
+    def test_standalone_mobile_app_shell(self):
+        manifest = json.loads((ATLAS / "app.webmanifest").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["display"], "standalone")
+        self.assertEqual(manifest["start_url"], "./index.html")
+        for icon in manifest["icons"]:
+            self.assertEqual(icon["type"], "image/png")
+            self.assertTrue((ATLAS / icon["src"]).is_file())
+        for size in (180, 192, 512):
+            image = (ATLAS / "icons" / f"gaica-{size}.png").read_bytes()
+            self.assertEqual(image[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(struct.unpack(">II", image[16:24]), (size, size))
+        for page in self.data["pages"]:
+            with self.subTest(page=page["id"]):
+                markup = (ATLAS / BUILDER.page_link(page["id"])).read_text(encoding="utf-8")
+                for required in ("viewport-fit=cover", 'href="app.webmanifest"',
+                                 'href="icons/gaica-180.png"', 'class="mobile-only app-tabs"',
+                                 'class="chapter-sheet"', 'id="mobile-blocks"', 'id="contents"'):
+                    self.assertIn(required, markup)
 
     def test_all_local_links_and_anchors_resolve(self):
         files = sorted(ATLAS.glob("*.html")) + [ROOT / "docs" / "index.html"]

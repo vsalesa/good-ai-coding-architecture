@@ -117,6 +117,28 @@ def current_attr(page_id, active_id):
     return 'aria-current="page"' if page_id == active_id else ""
 
 
+# Shared, local outline icons for the app shell; no icon CDN or script runtime.
+APP_ICONS = {
+    "home": '<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
+    "blocks": '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    "read": '<path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15"/>',
+    "menu": '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    "back": '<path d="m15 6-6 6 6 6"/>',
+    "human": '<circle cx="12" cy="7" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/>',
+    "agent": '<path d="M12 2v3M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM8 10v2m8-2v2m-7 3h6"/>',
+    "engine": '<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM8 2v3m8-3v3M8 19v3m8-3v3M2 8h3m-3 8h3m14-8h3m-3 8h3"/>',
+    "artifact": '<path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6m-6 4h6"/>',
+    "gate": '<path d="M12 3 4 6v6c0 4 3 7 8 9 5-2 8-5 8-9V6zM8 12l3 3 5-5"/>',
+    "external": '<path d="M9 14 20 3m-6 0h6v6m-1 4v7H4V5h7"/>',
+}
+
+
+def app_icon(name):
+    return ('<svg class="app-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" '
+            'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" '
+            'stroke-linejoin="round">' + APP_ICONS[name] + '</svg>')
+
+
 def mobile_map(page):
     """Render a touch-sized block navigation and the same graph's edge list."""
     diagram = page["diagram"]
@@ -127,7 +149,7 @@ def mobile_map(page):
     ordered.extend(n for n in nodes if n not in ordered)
     cards = "".join(
         f'<li><a class="mobile-block {nodes[key]["kind"]}" href="{page_link(nodes[key]["link"])}">'
-        f'<strong>{escape(nodes[key]["label"])}</strong><span>{escape(nodes[key]["detail"])}</span>'
+        f'{app_icon(nodes[key]["kind"])}<strong>{escape(nodes[key]["label"])}</strong><span>{escape(nodes[key]["detail"])}</span>'
         f'<span class="mobile-block-arrow" aria-hidden="true">→</span></a></li>'
         for key in ordered
     )
@@ -171,17 +193,21 @@ def html_page(page, data, svg):
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icons/gaica-180.png">
 <title>{escape(page["title"])} | GAICA Architecture</title>
 <link rel="stylesheet" href="{stylesheet_href()}">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="mobile-only mobile-topbar">
-<a class="mobile-brand" href="index.html">GAICA <span>Architecture</span></a>
-<details class="mobile-menu"><summary>Sections <span aria-hidden="true">☰</span></summary>
-<nav aria-label="Mobile architecture components"><ul>{nav}</ul><a class="mobile-repository" href="{REPOSITORY}">Project repository</a></nav>
-</details></div>
+<a class="mobile-brand" href="index.html">{app_icon("back")}<span>GAICA</span></a>
+<span class="mobile-page-title">{escape(page["title"].split(" · ", 1)[-1])}</span>
+</div>
 <div class="layout">
 <aside><a class="brand" href="index.html">GAICA<span>Architecture atlas · v{data["version"]}</span></a>
 <nav aria-label="Architecture components"><ul>{nav}</ul></nav>
@@ -203,6 +229,16 @@ def html_page(page, data, svg):
 <nav class="pager" aria-label="Next and previous components">{pager}</nav>
 <footer>GAICA architecture atlas · v{data["version"]} · generated from the checked-in documentation source.</footer>
 </main></div>
+<nav class="mobile-only app-tabs" aria-label="Mobile app navigation">
+<a class="app-tab" {current_attr("index", pid)} href="index.html">{app_icon("home")}<span>Atlas</span></a>
+<a class="app-tab" href="#mobile-blocks">{app_icon("blocks")}<span>Blocks</span></a>
+<a class="app-tab" href="#contents">{app_icon("read")}<span>Read</span></a>
+<details class="mobile-menu">
+<summary class="app-tab">{app_icon("menu")}<span>Chapters</span></summary>
+<div class="chapter-sheet"><div class="sheet-handle" aria-hidden="true"></div><h2>Chapters</h2>
+<nav aria-label="Mobile architecture components"><ul>{nav}</ul><a class="mobile-repository" href="{REPOSITORY}">Project repository</a></nav>
+</div></details>
+</nav>
 </body></html>
 """
 
