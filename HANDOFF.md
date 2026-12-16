@@ -1,8 +1,8 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T11:07:56.125Z. Repository: vsalesa/good-ai-coding-architecture.
-Active branch: feature/gde-flow-fidelity. Last known main: 359ae7d.
-Last implementation commit before this checkpoint: bd8efe0.
+Updated (UTC, ISO 8601): 2026-12-16T11:38:33.356Z. Repository: vsalesa/good-ai-coding-architecture.
+Active documentation branch: feature/gde-flow-fidelity (PR #7). Parallel functional branch: feature/independent-evidence (PR #8, a63cf2d). Last known main: 359ae7d.
+Last implementation commit before this checkpoint: 7af1254.
 
 ## Resume procedure
 Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.
@@ -18,15 +18,15 @@ Read this file, inspect current branch HEAD and compare with main. Inspect CI an
 - 0d3b5ba: reject duplicate mapped visual receipts even for non-quantitative checks.
 
 ## Current pending work (authoritative; historical entries below are audit history)
-0. PRIORITY: GDE replaces the original atlas only after full parity and maintainer acceptance. Keep /architecture/gde/ staging. PR #6 restored original text, reader, chapter sidebar and drawer; all three PR pipelines passed and merge 359ae7d succeeded. Current branch adds deterministic flow-layout geometry, directed spline/gutter arrows and visible original transition labels; dense layouts may still fall back to numbered references. Browser tests added. Next verify current CI, fix failures, inspect actual desktop/mobile flow rendering, improve connector overlap and label fidelity, enrich component details, meaningful group drill-down, exact source anchors, standalone SVG export, mobile app parity, distribution and cutover checks. Do not cut over prematurely.
-1. Portable collector and GDE tests passed Linux/Windows/macOS on dbc9428 and b6af384; PR #5 merged to main 9c06138. Continue independent evidence work once GDE parity increment is stable.
-2. Design and implement independent evidence authentication and verifier isolation; hashes alone are not attestation.
+0. GDE replaces the original atlas only after full parity and maintainer acceptance. Keep /architecture/gde/ staging. PR #6 restored text/sidebar/drawer and public Pages verification succeeded. Flow fidelity at 6ae04d0 passed all three pipelines. User additionally requested examples for each section/block: 92 authored section examples across 21 chapters/subsystems and 188 canonical component examples committed; generic JSON contract, escaped reader, Markdown, full coverage validation and regression tests added. Next verify exact new head CI, fix failures, inspect desktop/mobile examples and flow rendering, publish, improve remaining connector overlap, meaningful group drill-down, exact source anchors, SVG export, mobile parity and distribution. Do not cut over prematurely.
+1. Portable collector profile validated on Linux, Windows and macOS, integrated in main.
+2. Parallel functional PR #8 at a63cf2d passed all three pipelines; includes Ed25519 evidence verification, SQLite challenge ledger and reviewed acceptance contract derivation. Continue independent measurement runner, isolation, signer/key custody, trusted inventory and external mandatory gate after reconciling parallel branch HANDOFF. Do not equate signed evidence with independent measurement or local COMPLETE with external acceptance.
 3. Complete planning integration, generalize verification across domains and implement progressive removal of human supervision.
 4. Update documentation and skills/routing as applicable, validate, integrate into main and verify live GitHub Pages for each stable increment.
 5. After functional roadmap, reconcile and resume refactor/repository-architecture (checkpoint c1e4fc9); reorganize Python, tests, configuration, tools, resources, docs, imports and governance checks. Workflow Studio remains deferred.
 
 ## Current limitations
-PR #6 all three CI workflows passed (49780799757, 49780799682, 49780799694); merged as 359ae7d. Pages run 49781942913 was in progress at start of this batch; verify exact published revision before claiming public success. Current flow fidelity changes untested. Python flags are not OS sandboxing or dependency attestation.
+Main 359ae7d public Pages verification 49781942913 passed. Flow fidelity at 6ae04d0 and functional PR #8 at a63cf2d passed all three pipelines. Current example implementation has not yet been executed by CI. Examples are illustrative, not test results; some overview examples repeat their first section's example. Dense flow labels may still require numbered references. Python flags are not OS sandboxing or dependency attestation.
 
 ## User preferences
 Continue without repeatedly asking permission for routine development. Modular code, no unnecessary inline/hardcoded logic. Maintain documentation and mobile UX (Android/iOS look and feel). Report completed/pending/next, actual evidence and blockers. 
@@ -87,3 +87,5 @@ Git is the source of truth. A new chat needs only the repository URL and instruc
 - c40d405 through ffbd113: full-text sections in generic JSON model, original chapter prose and relevant component sections, chapter sidebar/mobile drawer, reading mode and GVE/GDE detail, public verifier regeneration fix, content/browser regression tests. User insists on full replacement only after parity and original arrow semantics; staging route remains. Current branch not merged.
 
 - b5a3fc9 through bd8efe0: modular deterministic flow geometry, visible edge labels, original directed arrow style and responsive connector gutters, browser assertions. Dense graph label fallback remains; not yet visually reviewed or tested. Staging route unchanged.
+
+- 2e96333 through 7af1254: 92 section examples and 188 canonical component examples, generic optional example field and schema, escaped prose renderer, Markdown, mandatory exact coverage in GAICA adapter, regression tests and skill requirement. Examples generated only on GDE staging route. PR #7 remains open, current CI pending. Parallel PR #8 a63cf2d green; reconcile before merge.
