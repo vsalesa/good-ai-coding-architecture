@@ -41,8 +41,8 @@ h1{font-size:clamp(1.75rem,3.8vw,3rem);line-height:1.15;letter-spacing:-.03em}
 }
 
 /* Directed-flow spacing and original-style arrow labels; shared card styles unchanged. */
-.flow-graph{padding:32px 28px}.flow-graph .card-row{margin-bottom:92px}.flow-graph .card-row:last-child{margin-bottom:0}.edge-label{font:11px system-ui,sans-serif;fill:#45556c;stroke:#fff;stroke-width:4px;stroke-linejoin:round;paint-order:stroke;pointer-events:none}.edge-label[data-label-fallback]{font-weight:700;fill:#334155}
-@media(max-width:600px){.flow-graph{padding:32px 24px}.flow-graph .card-row{flex-direction:column;gap:80px;margin-bottom:80px}.flow-graph .card-row:last-child{margin-bottom:0}.flow-graph .architecture-card{flex:1 1 auto;min-width:0}}
+.flow-graph{padding:32px 28px}.flow-graph .card-row{margin-bottom:calc(92px + var(--flow-extra-spacing,0px))}.flow-graph .card-row:last-child{margin-bottom:0}.edge-label{font:11px system-ui,sans-serif;fill:#45556c;stroke:#fff;stroke-width:4px;stroke-linejoin:round;paint-order:stroke;pointer-events:none}.edge-label[data-label-fallback]{font-weight:700;fill:#334155}
+@media(max-width:600px){.flow-graph{padding:32px 24px}.flow-graph .card-row{flex-direction:column;gap:calc(80px + var(--flow-extra-spacing,0px));margin-bottom:calc(80px + var(--flow-extra-spacing,0px))}.flow-graph .card-row:last-child{margin-bottom:0}.flow-graph .architecture-card{flex:1 1 auto;min-width:0}}
 
 /* Practical examples are explanatory text, not additional diagram cards. */
 .practical-example {
@@ -63,3 +63,16 @@ h1{font-size:clamp(1.75rem,3.8vw,3rem);line-height:1.15;letter-spacing:-.03em}
 .related-sections{max-width:82ch;margin:20px 0}.related-sections h2{font-size:1rem;margin:0}.related-sections ul{margin:.5rem 0;padding-left:1.2rem}.related-sections a{color:#205eaa;overflow-wrap:anywhere;text-underline-offset:.18em}
 
 .export-svg{display:block;margin:0 0 12px auto;padding:7px 12px;color:#205eaa;background:#fff;border:1px solid #cbd5e1;border-radius:4px;font:inherit;font-size:.85rem;cursor:pointer}.export-svg:hover{background:#f5f8fc}.export-svg:focus-visible{outline:3px solid #185abc;outline-offset:3px}.structure-diagram{display:flow-root}
+
+/* Keep decorative connector paint within the measured diagram; text remains readable. */
+.flow-lines{overflow:hidden}
+.flow-graph,.edge-list,.architecture-card{min-width:0;max-width:100%}
+.edge-list li,.architecture-card strong,.architecture-card span,.architecture-card small{overflow-wrap:anywhere;word-break:break-word}
+@media(max-width:600px){.flow-graph .card-row{min-width:0;max-width:100%}.flow-graph .architecture-card{width:100%}}
+
+/* Bound intrinsic text and flex sizing on narrow viewports without clipping content. */
+@media(max-width:600px){
+  .documentation-layout main{overflow-wrap:anywhere;word-break:break-word}
+  .tabs a,.mobile-header strong{min-width:0}
+  .edge-list{padding-inline-start:24px}
+}

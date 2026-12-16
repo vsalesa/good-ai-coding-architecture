@@ -37,8 +37,8 @@
     Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value));
     return node;
   }
-  function draw() {
-    if (flow.hidden) return;
+  function drawAtSpacing(extra) {
+    graph.style.setProperty("--flow-extra-spacing", extra+"px");
     svg.replaceChildren();
     const bounds = graph.getBoundingClientRect();
     const defs = element("defs", {});
@@ -61,13 +61,23 @@
       path.append(title);svg.append(path);
       labels.push({path,edge,index});
     });
+    let complete=true;
     labels.forEach(({path,edge,index})=>{
       const text=element("text",{"class":"edge-label","text-anchor":"middle",
         "dominant-baseline":"middle","data-edge-label":index+1});
       text.textContent=edge.dataset.label;
       svg.append(text);
-      window.GDEFlow.placeLabel(text,path,occupied,bounds.width,bounds.height,index);
+      if (!window.GDEFlow.placeLabel(text,path,occupied,bounds.width,bounds.height,index)) complete=false;
     });
+    return complete;
+  }
+  function draw() {
+    if (flow.hidden) return;
+    // Prefer compact diagrams; expand vertical routing space only if the full
+    // semantic labels cannot fit. Bounded and deterministic across redraws.
+    for (const extra of [0,32,64,112,176]) {
+      if (drawAtSpacing(extra)) break;
+    }
   }
   document.querySelectorAll("[data-export]").forEach(button => {
     button.addEventListener("click", () => {
@@ -88,6 +98,19 @@
   }
   window.addEventListener("hashchange",switchView);
   window.addEventListener("resize",draw);
-  if (typeof ResizeObserver !== "undefined") new ResizeObserver(draw).observe(graph);
+  // Observe width changes only; adaptive row spacing changes height itself.
+  // Defer writes outside the observer delivery cycle.
+  if (typeof ResizeObserver !== "undefined") {
+    let observedWidth = -1;
+    let pending = false;
+    new ResizeObserver(entries => {
+      const width = entries[0].contentRect.width;
+      if (width === observedWidth) return;
+      observedWidth = width;
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => { pending = false; draw(); });
+    }).observe(graph);
+  }
   switchView();
 })();

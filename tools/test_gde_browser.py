@@ -111,8 +111,79 @@ def scenario(engine, options, base, label):
     expect(page).to_have_url(base + "quality.html#doc-final")
     expect(page.locator("#doc-final")).to_be_visible()
     expect(page.locator("#structure")).to_be_hidden()
+    audit_chapter_flows(page, base, label)
     assert not errors, errors
     context.close()
+
+
+def audit_chapter_flows(page, base, label):
+    """Report label fidelity for every chapter, not just the small GVE graph."""
+    page.goto(base + "index.html#structure")
+    chapters = page.locator(".chapter-sidebar a[data-chapter]").evaluate_all(
+        "(links) => [...new Set(links.map(a => a.href.split('#')[0]))]"
+    )
+    assert len(chapters) >= 19
+    fallback = []
+    geometry_reports = []
+    total = 0
+    for url in chapters:
+        page.goto(url + "#flow")
+        graph = page.locator("#flow .flow-graph")
+        if not graph.count():
+            continue
+        expect(graph).to_be_visible()
+        edges = page.locator("#flow li[data-source]")
+        labels = page.locator("svg.flow-lines text[data-edge-label]")
+        expect(labels).to_have_count(edges.count())
+        total += edges.count()
+        for index in range(edges.count()):
+            text = labels.nth(index)
+            expected = edges.nth(index).get_attribute("data-label")
+            if text.get_attribute("data-label-fallback"):
+                fallback.append((url, expected))
+            else:
+                assert text.text_content() == expected
+        geometry = graph.evaluate("""graph => {
+            const bounds = graph.getBoundingClientRect();
+            const cards = [...graph.querySelectorAll('.architecture-card')].map(card => {
+                const r = card.getBoundingClientRect();
+                return {x:r.left-bounds.left,y:r.top-bounds.top,w:r.width,h:r.height};
+            });
+            const paths = [...graph.querySelectorAll('path[data-edge]')];
+            const samples = paths.map(path => {
+                const length = path.getTotalLength();
+                const n = Math.max(1, Math.ceil(length / 4));
+                return Array.from({length:n+1}, (_,i) => path.getPointAtLength(length*i/n));
+            });
+            const intrusions = samples.flatMap((points,i) =>
+                cards.flatMap((c,j) => points.some(p => p.x>c.x+2 && p.x<c.x+c.w-2 &&
+                    p.y>c.y+2 && p.y<c.y+c.h-2) ? [[i+1,j+1]] : []));
+            return {edges:paths.length, intrusions};
+        }""")
+        geometry_reports.append((url.split("/")[-1], geometry))
+        if geometry["intrusions"]:
+            capture(page, label + "-geometry-" + url.split("/")[-1].split(".")[0])
+        viewport = page.evaluate("""() => ({
+            inner: innerWidth, root: document.documentElement.scrollWidth,
+            body: document.body.scrollWidth,
+            offenders: Array.from(document.querySelectorAll('body *')).flatMap(el => {
+                const r = el.getBoundingClientRect();
+                if (!r.width || !r.height || (r.right <= innerWidth && r.left >= 0)) return [];
+                const s = getComputedStyle(el);
+                return [{tag: el.tagName, cls: el.getAttribute('class'), id: el.id,
+                         left: Math.round(r.left * 100) / 100, right: Math.round(r.right * 100) / 100,
+                         width: Math.round(r.width * 100) / 100, scroll: el.scrollWidth,
+                         overflow: s.overflowX, text: el.textContent.trim().slice(0, 100)}];
+            }).sort((a,b) => b.right-a.right).slice(0, 16)
+        })""")
+        if viewport["root"] > viewport["inner"]:
+            capture(page, label + "-overflow-" + url.split("/")[-1].split(".")[0])
+            raise AssertionError((url, viewport))
+    print(f"{label}: sampled edge/card geometry: {geometry_reports}", flush=True)
+    assert total >= 100, (label, total)
+    print(f"{label}: {total-len(fallback)}/{total} full labels; numbered fallbacks: {fallback}", flush=True)
+    # No silent regressions: the existing dense overview is included in the audit.
+    assert not fallback, (label, fallback)
 
 
 def run(base):

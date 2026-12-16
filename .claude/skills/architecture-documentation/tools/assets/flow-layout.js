@@ -30,14 +30,16 @@ window.GDEFlow = (() => {
   function placeLabel(text,path,occupied,width,height,index) {
     const size=text.getBBox(), length=path.getTotalLength();
     const margin=4;
-    for (const fraction of [.5,.35,.65,.2,.8,.1,.9]) {
+    for (const fraction of [.5,.4,.6,.3,.7,.2,.8,.1,.9,.05,.95]) {
       const p=path.getPointAtLength(length*fraction);
-      for (const dy of [-10,12,-23,25]) {
-        const x=Math.max(size.width/2+margin,Math.min(width-size.width/2-margin,p.x));
+      for (const [dx,dy] of [[0,-10],[0,12],[-12,-10],[12,-10],[-12,12],[12,12],
+                              [0,-23],[0,25],[-24,-23],[24,-23],[-24,25],[24,25]]) {
+        const x=Math.max(size.width/2+margin,Math.min(width-size.width/2-margin,p.x+dx));
         const y=p.y+dy;
         const rect={x:x-size.width/2-margin,y:y-size.height/2-margin,
                     width:size.width+2*margin,height:size.height+2*margin};
-        if(rect.y<0 || rect.y+rect.height>height || occupied.some(b=>overlap(rect,b))) continue;
+        if(rect.x<0 || rect.x+rect.width>width || rect.y<0 || rect.y+rect.height>height ||
+           occupied.some(b=>overlap(rect,b))) continue;
         text.setAttribute("x",x);text.setAttribute("y",y);
         occupied.push(rect);return true;
       }
