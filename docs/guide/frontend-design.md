@@ -30,3 +30,7 @@ Automatic candidate obligations cover JavaScript/TypeScript web, static web and 
 At finish, the workflow reruns every distinct approved check mapped to the five design categories against the final project inventory. A check must exit successfully and must not mutate inventoried files. The runner binds each receipt to the SHA-256 digest of that inventory and stores the receipts in workflow state. The independent completion check rejects missing, unsuccessful or stale receipts. Projects without a design contract retain their existing completion path.
 
 These receipts attest to execution metadata, not visual correctness or screenshot authenticity. The current mechanism does not cryptographically authenticate workflow state against a malicious local writer, enforce category-specific command semantics, or guarantee device coverage. Those require additional controls. Use approved checks that actually exercise the required platforms and preserve inspectable artifacts. Final reruns incur additional execution cost.
+
+## Documentation synchronization
+
+Update the canonical atlas source when architecture changes. The feature-branch synchronization workflow regenerates the derived atlas and runs its tests. The full CI must pass on the resulting revision before integration. The documentation build records its source revision, Graphviz version and SHA-256 manifest. Publication is a separate acceptance criterion: verify the deployed revision and public desktop and mobile navigation before declaring completion.
