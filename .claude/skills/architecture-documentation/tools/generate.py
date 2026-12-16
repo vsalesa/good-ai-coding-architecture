@@ -44,7 +44,7 @@ def generate(model, project_root, output, source_base_url=None):
                            f'<a href="{model["root"]}.html#structure">Open architecture atlas</a>\n'
                            f'<meta http-equiv="refresh" content="0;url={model["root"]}.html#structure">\n') if model["root"] != "index" else files["index.html"]
     files["README.md"] = markdown(model, nodes)
-    for asset in ("atlas.css", "flow-layout.js", "atlas.js"):
+    for asset in ("atlas.css", "flow-layout.js", "svg-export.js", "atlas.js"):
         files[asset] = (HERE / "assets" / asset).read_text(encoding="utf-8")
     files["manifest.json"] = json.dumps({key: hashlib.sha256(value.encode("utf-8")).hexdigest()
                                          for key, value in sorted(files.items())}, indent=2) + "\n"
