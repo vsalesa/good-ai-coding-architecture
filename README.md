@@ -278,3 +278,7 @@ tests/                  Automated regression suite
 The engine retains the `.claude/engineering/` location for compatibility; it is model- and harness-independent. Existing human-owned decisions, policy and baseline are preserved. Other conflicting kit files are refused; review and merge manually when upgrading. Local hooks are guardrails, not security boundaries. Protect policies, test configuration and CI separately; run independent checks before acceptance. The bundled validator is deliberately starter-scope: JSX/Vue, semantic architecture, i18n resource validity, circular dependencies and complexity require stack-native tooling. File-length findings are review signals, not mechanical splitting mandates.
 
 Native model execution is not proven by simulated events. Review all scripts, pin reviewed versions and verify hooks against your host before relying on them. See [evaluation and limitations](docs/evaluation.md).
+
+### UI/UX architecture
+
+The [UI/UX and design systems chapter](docs/architecture/ui-ux.md) covers design-system discovery, sealed contracts, specialist skills, platform-aware interaction and visual verification. The [published atlas chapter](https://vsalesa.github.io/good-ai-coding-architecture/architecture/ui-ux.html) becomes available after deployment.
