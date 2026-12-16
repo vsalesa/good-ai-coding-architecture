@@ -1,8 +1,8 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T12:53:14.050Z. Repository: vsalesa/good-ai-coding-architecture.
-Active documentation branch: feature/gde-flow-fidelity (PR #7). Functional PR #8 merged in main at a18971a.
-Last implementation commit before this checkpoint: 923b8c7.
+Updated (UTC, ISO 8601): 2026-12-16T12:56:14.907Z. Repository: vsalesa/good-ai-coding-architecture.
+Active documentation branch: feature/gde-label-placement. PR #7 merged on main at f915a39; functional PR #8 remains integrated.
+Last implementation commit before this checkpoint: f915a39.
 
 ## Resume procedure
 Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.
@@ -18,15 +18,15 @@ Read this file, inspect current branch HEAD and compare with main. Inspect CI an
 - 0d3b5ba: reject duplicate mapped visual receipts even for non-quantitative checks.
 
 ## Current pending work (authoritative; historical entries below are audit history)
-0. GDE replaces original atlas only after full parity and maintainer acceptance. Keep /architecture/gde/ staging. PR #6 public verification succeeded. Current flow/export head 923b8c7 passed GAICA tests (49789925154) and documentation/browser checks (49789925128), plus Linux/Windows portable jobs (49789925134); macOS cancelled. Reconciled PR #8 and #7 via merge of main into the documentation branch: verify exact new head CI, including macOS, before integrating PR #7. Then verify public Pages and inspect dense flows, direct transition labels, deeper semantic subgraphs, visual SVG export, full mobile parity and distribution. Do not cut over prematurely.
+0. GDE replaces original atlas only after full parity and maintainer acceptance. Keep /architecture/gde/ staging. PR #7 merged at f915a39 after exact head c479972 passed GAICA 49801236620, docs 49801236782 and portable 49801236646 (Linux/Windows/macOS). Post-merge Pages 49801514087 and GAICA 49801513871 were in progress; portable 49801514053 succeeded. New branch expands label search and retries with bounded adaptive spacing; all-chapter browser audit requires zero numbered fallbacks. Exact new head tests pending. Next verify post-merge Pages, new branch CI, correct any failed labels, inspect visual edge crossings, deeper semantic subgraphs, mobile UX, SVG export and distribution. Never replace original route without acceptance.
 1. Portable collector profile validated on Linux, Windows and macOS, integrated in main.
 2. Functional PR #8 merged at a18971a; post-merge GAICA tests 49790167003, portable 49790166544 and public Pages build/deploy/verify 49790166518 all succeeded. Includes independent Ed25519 verification, SQLite single-use challenge ledger and reviewed acceptance contract derivation. Continue independently controlled measurement runner, isolation, signer/key custody, trusted inventory and external mandatory gate. Do not equate signed evidence with independent measurement or local COMPLETE with external acceptance.
 3. Complete planning integration, generalize verification across domains and implement progressive removal of human supervision.
 4. Update documentation and skills/routing as applicable, validate, integrate into main and verify live GitHub Pages for each stable increment.
-5. After functional roadmap, reconcile and resume refactor/repository-architecture (checkpoint c1e4fc9); reorganize Python, tests, configuration, tools, resources, docs, imports and governance checks. Workflow Studio remains deferred.
+5. After functional roadmap, reconcile and resume refactor/repository-architecture (checkpoint c1e4fc9); reorganize Python, tests, configuration, tools, resources, docs, imports and governance checks. Workflow Studio is explicitly out of scope per user instruction (2026-12-16); do not implement it.
 
 ## Current limitations
-Main a18971a public Pages build/deploy/verify 49790166518 succeeded; original atlas unchanged. PR #7 prior head 923b8c7 passed browser and documentation checks but macOS cancelled; new merged branch CI has not yet run. SVG export geometry/font wrapping depends on viewport/browser and font availability; links require hosted atlas access; no prebuilt server-side SVG yet. Examples are illustrative, not test results. Dense flow labels may still require numbered references. Independent signatures require trusted keys, protected ledger storage and genuine independent measurements; rollback resistance, runner isolation and mandatory acceptance gate are absent. Python flags are not OS sandboxing or dependency attestation.
+Main f915a39 post-merge public verification pending at checkpoint; original atlas unchanged. PR #7 head c479972 all CI green including macOS. New label placement/audit not executed yet. SVG export geometry/font wrapping depends on viewport/browser and font availability; links require hosted atlas access; no prebuilt server-side SVG yet. Examples are illustrative, not test results. Dense generic flows may still require numbered references; canonical audit now rejects these. Independent signatures require trusted keys, protected ledger storage and genuine independent measurements; rollback resistance, runner isolation and mandatory acceptance gate are absent. Python flags are not OS sandboxing or dependency attestation.
 
 ## User preferences
 Continue without repeatedly asking permission for routine development. Modular code, no unnecessary inline/hardcoded logic. Maintain documentation and mobile UX (Android/iOS look and feel). Report completed/pending/next, actual evidence and blockers. 
@@ -99,3 +99,5 @@ Git is the source of truth. A new chat needs only the repository URL and instruc
 - 1ff0da6 through 0903bfc: trusted sealed-artifact expectation adapter, strict quantitative coverage and provenance, negative tests, installed/full protocol documentation, real end-to-end signature and ledger test. CI baseline 02440e2 confirmed 125 tests on Python 3.12 including all ten attestation tests, plus Python 3.10 and browser/docs jobs. Current adapter requires externally pinned reviewed bundle and inventory; not live capture. Next check current CI and continue independent runner, avoiding conflicting HANDOFF edits with PR #7.
 
 - 923b8c7: synchronized SVG export browser assertions with completed hash-based view transition. GAICA/docs passed; portable macOS cancelled. Reconcile main's independent evidence changes without altering the original atlas or replacing the staging route; validate exact resulting merge head.
+
+- f915a39: PR #7 integrated after all exact-head workflows passed (including macOS). User reconfirmed all remaining GAICA roadmaps except Workflow Studio. Bounded label placement expansion and full-chapter desktop/mobile coverage added on feature/gde-label-placement; CI and visual acceptance pending.

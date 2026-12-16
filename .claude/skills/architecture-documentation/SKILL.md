@@ -61,3 +61,7 @@ Provide an illustrative practical example for every canonical component and ever
 ## Standalone diagram export
 
 The generated Structure and Flow screens expose SVG download actions. Export uses the currently rendered viewport geometry and shared semantic card styles, preserves directed paths, labels, and component links, and emits native SVG without scripts or foreignObject. If dense flows use numbered label fallbacks, include their transition legend. Links resolve back to the original hosted atlas; offline diagrams remain readable but navigation requires access to that origin. The exported SVG geometry is viewport/font dependent, unlike the byte-reproducible canonical HTML generation. Verify both exported modes in Chromium and WebKit; do not claim server-side SVG generation or pixel-identical rendering across fonts.
+
+## Dense-flow acceptance
+
+The trusted renderer may increase inter-row spacing in bounded steps to fit full semantic transition labels. Audit every chapter flow in desktop Chromium/WebKit and the corresponding mobile devices. Canonical migration acceptance requires every directed transition to display its original label rather than a numbered fallback. Generic payloads retain the accessible numbered fallback only when bounded placement cannot fit; this fails canonical migration acceptance. Do not equate label count with visual clarity: inspect complex edge crossings and actual screenshots before cutover.

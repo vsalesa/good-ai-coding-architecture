@@ -111,8 +111,42 @@ def scenario(engine, options, base, label):
     expect(page).to_have_url(base + "quality.html#doc-final")
     expect(page.locator("#doc-final")).to_be_visible()
     expect(page.locator("#structure")).to_be_hidden()
+    audit_chapter_flows(page, base, label)
     assert not errors, errors
     context.close()
+
+
+def audit_chapter_flows(page, base, label):
+    """Report label fidelity for every chapter, not just the small GVE graph."""
+    page.goto(base + "index.html#structure")
+    chapters = page.locator(".chapter-sidebar a[data-chapter]").evaluate_all(
+        "(links) => [...new Set(links.map(a => a.href.split('#')[0]))]"
+    )
+    assert len(chapters) >= 19
+    fallback = []
+    total = 0
+    for url in chapters:
+        page.goto(url + "#flow")
+        graph = page.locator("#flow .flow-graph")
+        if not graph.count():
+            continue
+        expect(graph).to_be_visible()
+        edges = page.locator("#flow li[data-source]")
+        labels = page.locator("svg.flow-lines text[data-edge-label]")
+        expect(labels).to_have_count(edges.count())
+        total += edges.count()
+        for index in range(edges.count()):
+            text = labels.nth(index)
+            expected = edges.nth(index).get_attribute("data-label")
+            if text.get_attribute("data-label-fallback"):
+                fallback.append((url, expected))
+            else:
+                assert text.text_content() == expected
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), url
+    assert total >= 100, (label, total)
+    print(f"{label}: {total-len(fallback)}/{total} full labels; numbered fallbacks: {fallback}", flush=True)
+    # No silent regressions: the existing dense overview is included in the audit.
+    assert not fallback, (label, fallback)
 
 
 def run(base):
