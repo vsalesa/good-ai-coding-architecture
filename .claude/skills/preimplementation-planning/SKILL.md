@@ -5,7 +5,7 @@ description: Generate and present an evidence-based visual architecture change r
 
 # A report before implementation
 
-Strict policy: use the [controller reference](../../engineering/references/executable-workflow.md) instead of the legacy standalone report commands below. The entire candidate matrix must pass `workflow.py plan` first; `seal` produces the report and bundle, and the human approves both hashes. Each slice must declare executable `check_ids` and, for tool-driven methods, `operation_ids`.
+Strict policy: use the [controller reference](../../engineering/references/executable-workflow.md) instead of the legacy standalone report commands below. The entire candidate matrix and [per-candidate evidence](../../engineering/references/candidate-evidence.md) must pass `workflow.py plan` first; `seal` produces the report and bundle, and the human approves both hashes. Each slice must declare executable `check_ids` and, for tool-driven methods, `operation_ids`.
 
 Prerequisites: architecture-discovery (or architecture-audit + existing-project discovery), skill-discovery, deterministic-tooling, architecture-selection and scaffolding. Perform approved read-only specialist research via Superpowers when available. Do not skip the specialist search merely because an existing decision or memory exists.
 

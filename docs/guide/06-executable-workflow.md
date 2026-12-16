@@ -1,6 +1,6 @@
 # 06 · Executable workflow and mandatory candidate review
 
-GAICA 0.6 adds a persistent controller to the existing routed skills. The controller is deterministic; the researcher is not. It does not choose an architecture, search the internet, judge a paper, install skills or prove that a citation is true. It ensures that every required catalogue entry is accounted for, that decisions and the plan are sealed before edits, and that operations/checks follow the approved sequence.
+GAICA 0.6 introduced a persistent controller to the existing routed skills. The controller is deterministic; the researcher is not. It does not choose an architecture, search the internet, judge a paper, install skills or prove that a citation is true. It ensures that every required catalogue entry is accounted for, that decisions and the plan are sealed before edits, and that operations/checks follow the approved sequence.
 
 ![Workflow gates and responsibilities](diagrams/executable-workflow.png)
 
@@ -43,24 +43,17 @@ python3 .claude/engineering/workflow.py status
 
 For existing projects, detected profiles are always included. For greenfield/ZIP projects, explicitly declare the intended profiles (see `toolbox.json`); detection alone cannot infer all stacks or future project types. Confirm them with the human. The queue includes cross-stack architecture, GoF design, data/API, quality, discovery and scaffold options; detected/selected stacks add native patterns, tools and scaffolds. Agent profiles add **every individual candidate** across the 16 agent research families, including RAG, orchestration, MAST, UI, protocols and evaluation. The catalogue is a baseline, not a claim that every tool in existence is covered. Investigate emerging alternatives and add them to the plan's research/options; catalogue updates require reviewed reinitialization.
 
-The controller creates `.hms-state/workflow/evaluation.json`. The harness reads the candidates and performs research using available search and approved specialist skills (including Superpowers where installed). Each item has a stable ID, group, candidate and catalogue reference. Complete only the decision/source/reason/next_action fields. For example, the following shows fields only, **not actual research or a full row**:
+The controller creates `.hms-state/workflow/evaluation.json`. The harness reads the candidates and performs research using available search and approved specialist skills (including Superpowers where installed). Each item has a stable ID, group, candidate and catalogue reference. Complete decision, source, reason, next_action, structured argument and evidence fields.
 
-```json
-{
-  "decision": "NOT_APPLICABLE",
-  "source": "Existing CLI-only requirements, architecture discovery notes",
-  "reason": "No generated user interface is required for this task.",
-  "next_action": ""
-}
-```
+**GAICA v0.7 requires a hard evidence gate for every candidate**, including REJECT, DEFER and NOT_APPLICABLE. Rework requires real file anchors from the initial project inventory, precise line ranges for text and a structured argument; greenfield requires a structured rationale with an explicit premise/basis, analysis, trade-off and conclusion. Existing implementation files cannot opt out by declaring greenfield. See [07 · Mandatory candidate evidence](07-candidate-evidence.md) for complete valid/invalid examples.
 
-Choices are APPLY, EVALUATE, REJECT, DEFER and NOT_APPLICABLE. APPLY and EVALUATE require a next action. Use EVALUATE for a proposed experiment with its criteria; do not imply that it has been run. A local requirement or source path may justify a non-applicable option. Applicable external claims need verified, identifiable sources and release/version evidence as available. Mark uncertainty honestly; do not invent URLs, research or test results.
+Choices are APPLY, EVALUATE, REJECT, DEFER and NOT_APPLICABLE. APPLY and EVALUATE require a next action. Use EVALUATE for a proposed experiment with its criteria; do not imply that it has been run. Applicable external claims need verified, identifiable sources and release/version evidence as available. Mark uncertainty honestly; do not invent URLs, research or test results.
 
 ```bash
 python3 .claude/engineering/workflow.py plan
 ```
 
-If any candidate is missing, duplicated, renamed, undecided, lacks evidence/justification or needs an action, the transition is refused. No percentage threshold or optional research array can bypass this. Use `status` for remaining candidates and validation errors. The exact evaluated matrix is frozen for the planning phase.
+If any candidate is missing, duplicated, renamed, undecided, lacks evidence/justification or needs an action, the transition is refused. No percentage threshold or optional research array can bypass this. Use `status` for remaining candidates and validation errors. The exact evaluated matrix and controller-generated evidence receipts are frozen for the planning phase. Inspect `.hms-state/audit/candidate-evidence.json`. A changed baseline or changed evaluation invalidates sealing.
 
 ## 3. Plan, report and human approval
 
@@ -84,7 +77,7 @@ Paths are exact relative file names or directory prefixes ending in `/`; no glob
 python3 .claude/engineering/workflow.py seal
 ```
 
-The controller emits the exact human decision fields and writes a versionable task bundle and visual Markdown report under `.claude/engineering/workflow/tasks/<task-id>/`. The report includes all candidate rows and argv definitions. The **human**, not the harness, changes `decision.json` to match the reviewed architecture, scaffold, mode, task ID, bundle SHA-256 and report SHA-256, with actual reviewer identity. The controller cannot self-approve. Altering the sealed bundle, report or pinned engine/policies invalidates approval.
+The controller emits the exact human decision fields and writes a versionable task bundle and visual Markdown report under `.claude/engineering/workflow/tasks/<task-id>/`. The report includes all candidate rows, structured arguments, verified initial file/line citations and SHA-256 receipts, coverage counts and argv definitions. The **human**, not the harness, changes `decision.json` to match the reviewed architecture, scaffold, mode, task ID, bundle SHA-256 and report SHA-256, with actual reviewer identity. The controller cannot self-approve. Altering the sealed bundle, report or pinned engine/policies invalidates approval.
 
 ## 4. Execute and verify
 
@@ -106,7 +99,7 @@ For a new model or compacted conversation, start with `status`, not memory. Comm
 
 - Fresh installations enable `require_workflow`. Earlier installs preserve human-owned policy: review/merge updated engine, skills and templates, then explicitly enable it.
 - Native hooks and the portable bridge can deny supported direct edit requests. Unrecognized patch schemas fail closed. Shell/API tools can have arbitrary side effects; post-tool/final inventory is a detective control, not a sandbox. Ignored paths, external systems and transient changes are outside its proof.
-- Research completeness is structural, not epistemic: nonempty strings do not prove external searches, relevance or factual accuracy. Human review and independently designed tests are essential.
+- Research completeness is structural, not epistemic: generated receipts verify baseline bytes and line ranges, not whether the agent interpreted those lines correctly. Structured arguments do not prove external searches, relevance or factual accuracy. Human review and independently designed tests are essential.
 - Receipts are local evidence, not tamper-proof attestations. Protect the controller, policy, approvals, checks and CI with independent repository permissions/review; enforce required CI before merge. A runner that can rewrite the gate is not an independent trust boundary.
 - A read-only session can pause without finishing. Do not claim a partially executed plan is complete. Native live-model compliance depends on host callback support; the tests exercise simulated payloads and actual local subprocess checks.
 

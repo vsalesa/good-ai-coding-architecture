@@ -1,4 +1,4 @@
-# Good AI Coding Architecture (GAICA) — v0.6
+# Good AI Coding Architecture (GAICA) — v0.7
 
 **Build software that a human can understand, maintain, test and extend after the AI has gone.**
 
@@ -94,7 +94,7 @@ This imports the setup guidance for existing skill managers. Ask your agent to r
 
 For multiple profiles, repeat `--harness` or use `--harness all`. Install only what you use to avoid duplicate skill discovery. See the [complete installation and compatibility guide](docs/harnesses.md), including custom paths and callbacks.
 
-## Enforced workflow (v0.6)
+## Enforced workflow (v0.7)
 
 New installations enable the strict workflow by default. The harness independently researches relevant options; the controller generates the required catalogue and refuses to progress if any individual candidate is missing or unjustified. It does **not** substitute a deterministic algorithm for technical judgement.
 
@@ -107,6 +107,12 @@ python3 .claude/engineering/workflow.py plan
 python3 .claude/engineering/workflow.py seal
 # start C1 → apply C1 (if required) → verify C1 → repeat → finish
 ```
+
+### Mandatory evidence for every option
+
+The controller fixes `rework` or `greenfield` mode at initialization from the initial inventory (a new project containing only brief/metadata files can explicitly declare `--mode greenfield`). Every decision, including NOT_APPLICABLE, requires a structured, candidate-specific argument. For rework, every candidate also requires at least one real, inventoried project-file anchor: exact line range for text, whole-file fingerprint with an explicit limitation for non-text/oversized artifacts. GAICA generates SHA-256 receipts from original file bytes, rejects missing/imaginary/out-of-range anchors and freezes the evidence before planning. It does not merely accept the harness's claimed hash or prove the interpretation is correct.
+
+See [the evidence examples and gate](docs/guide/07-candidate-evidence.md).
 
 ![Strict executable architecture workflow](docs/guide/diagrams/executable-workflow.svg)
 
@@ -192,7 +198,7 @@ The new-install policy requires the approved report path and SHA-256; a report e
 
 ## Documentation
 
-- [Illustrated field manual: install through advanced team operation](docs/guide/README.md) — six detailed guides with editable DOT/PlantUML sources and SVG/PNG diagrams.
+- [Illustrated field manual: install through advanced team operation](docs/guide/README.md) — seven detailed guides with editable DOT/PlantUML sources and SVG/PNG diagrams.
 
 - [How-to: from installation to human handover](docs/how-to.md)
 - [Distribution: Claude plugin, npx, skills CLI and manual setup](docs/distribution.md)

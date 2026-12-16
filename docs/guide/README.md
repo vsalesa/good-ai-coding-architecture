@@ -1,4 +1,4 @@
-# Good AI Coding Architecture — illustrated field manual (v0.6)
+# Good AI Coding Architecture — illustrated field manual (v0.7)
 
 A practical guide to configure, plan, develop, audit, rework and operate maintainable software with AI coding agents. This series complements the top-level README, installed skills and independent gate. The examples are illustrative except where they explicitly identify executed fixture evidence.
 
@@ -12,6 +12,7 @@ A practical guide to configure, plan, develop, audit, rework and operate maintai
 | 5 | [04 · Design agentic AI systems](04-agentic-systems.md) | Select model/runtime/RAG/CLI/protocol/UI/eval stack from 16 research families |
 | 6 | [05 · Team operation and advanced adoption](05-team-operation.md) | Maturity levels, team controls, independent evidence, upgrades and recovery |
 | 7 | [06 · Executable workflow](06-executable-workflow.md) | Deterministic exhaustive option validation, approval, ordered execution and receipts |
+| 8 | [07 · Mandatory candidate evidence](07-candidate-evidence.md) | Baseline file citations and structured greenfield arguments; evidence generation and validation |
 
 ## Diagram pack
 

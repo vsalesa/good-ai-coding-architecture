@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from configure import collect
+from workflow_evidence import evaluate, ARGUMENT_FIELDS, text
 
 CORE = Path(__file__).parent
 AGENT = "AI agents / RAG"
@@ -73,11 +74,13 @@ def build(root, profiles=()):
             "catalog_sha256": digest([GENERAL, SCAFFOLDS, toolbox, tracks])}
 
 
-def validate(queue, evaluations):
+def validate(queue, evaluations, *, mode, initial, root=None, evidence_cache=None):
     if not isinstance(evaluations, list):
         raise ValueError("Evaluation must be an array")
     expected = {row["id"]: row for row in queue}
     actual = {}
+    arguments = set()
+    cache = {} if evidence_cache is None else evidence_cache
     for row in evaluations:
         identity = row["id"]
         if identity not in expected or identity in actual:
@@ -88,12 +91,19 @@ def validate(queue, evaluations):
         if row.get("decision") not in OUTCOMES:
             raise ValueError(f"Missing/invalid decision: {identity} {row['candidate']}")
         for key in ("source", "reason"):
-            if not isinstance(row.get(key), str) or not row[key].strip():
-                raise ValueError(f"Missing {key}: {identity} {row['candidate']}")
-        if row["decision"] in {"APPLY", "EVALUATE"} and (
-                not isinstance(row.get("next_action"), str) or not row["next_action"].strip()):
-            raise ValueError(f"Selected candidate needs an action: {identity}")
-        actual[identity] = {**row, "next_action": row.get("next_action", "")}
+            text(row.get(key), f"{key}: {identity} {row['candidate']}")
+        if row["decision"] in {"APPLY", "EVALUATE"}:
+            text(row.get("next_action"), f"selected candidate action: {identity}")
+        try:
+            argument, evidence = evaluate(row, mode, initial, root, cache)
+        except (ValueError, KeyError, TypeError, OSError) as exc:
+            raise ValueError(f"{identity} {row['candidate']}: {exc}") from exc
+        signature = tuple(" ".join(argument[k].casefold().split()) for k in ARGUMENT_FIELDS)
+        if signature in arguments:
+            raise ValueError(f"Copied argument; give a candidate-specific argument: {identity} {row['candidate']}")
+        arguments.add(signature)
+        actual[identity] = {**row, "argument": argument, "evidence": evidence,
+                            "next_action": row.get("next_action", "")}
     if missing := expected.keys() - actual.keys():
         raise ValueError(f"Missing {len(missing)} candidates; e.g. {sorted(missing)[:5]}")
     return [actual[row["id"]] for row in queue]

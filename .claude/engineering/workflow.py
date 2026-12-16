@@ -17,12 +17,14 @@ import quality
 import scorecard
 from quality import CONFIG, read_json
 from workflow_catalog import build, digest, validate
+from workflow_evidence import ARGUMENT_FIELDS, project_mode, report_rows
 from workflow_scope import DRAFTS, changes, covers, inventory, valid_scope
 
 WORK = Path(CONFIG) / "workflow"
 STATE = WORK / "state.json"
 DRAFT = Path(".hms-state/workflow/evaluation.json")
 PLAN = Path(".hms-state/audit/plan.json")
+EVIDENCE = Path(".hms-state/audit/candidate-evidence.json")
 PHASES = {"DISCOVERY", "PLANNING", "APPROVAL", "READY", "EXECUTING", "VALIDATION", "COMPLETE"}
 
 
@@ -99,19 +101,24 @@ def commands(policy, key):
     return result
 
 
-def init(root, policy, selected, restart):
+def init(root, policy, selected, restart, requested_mode="auto"):
     if (root / STATE).exists() and load(root)["phase"] != "COMPLETE" and not restart:
         raise ValueError("Active task exists. Resume it; --restart invalidates its approval.")
     catalogue = build(root, selected)
-    state = {"task": uuid.uuid4().hex, "phase": "DISCOVERY", "catalogue": catalogue,
-             "initial": inventory(root, policy), "before": scorecard.capture(root),
+    initial = inventory(root, policy)
+    mode = project_mode(initial, requested_mode)
+    state = {"task": uuid.uuid4().hex, "phase": "DISCOVERY", "catalogue": catalogue, "mode": mode,
+             "initial": initial, "before": scorecard.capture(root),
              "initial_governance": governance(root),
              "completed": [], "active": None}
     write(root / STATE, state)
-    write(root / DRAFT, [{**row, "decision": "", "source": "", "reason": "", "next_action": ""}
+    write(root / DRAFT, [{**row, "decision": "", "source": "", "reason": "", "next_action": "",
+                         "argument": {"basis": "", **dict.fromkeys(ARGUMENT_FIELDS, "")}, "evidence": []}
                          for row in catalogue["queue"]])
+    write(root / EVIDENCE, {"task": state["task"], "mode": mode, "status": "PENDING"})
     return {"task": state["task"], "phase": state["phase"], "candidates": len(catalogue["queue"]),
-            "profiles": catalogue["profiles"], "evaluation": DRAFT.as_posix(), "plan": PLAN.as_posix()}
+            "profiles": catalogue["profiles"], "mode": mode, "evaluation": DRAFT.as_posix(), "plan": PLAN.as_posix(),
+            "evidence_rule": "initial file anchors + argument" if mode == "rework" else "structured design argument"}
 
 
 def validate_plan(plan, policy):
@@ -138,16 +145,24 @@ def checked_discovery(root, state, policy):
     catalogue = build(root, state["catalogue"]["profiles"])
     if catalogue != state["catalogue"]:
         raise ValueError("Catalog/profile detection changed; restart discovery")
-    return catalogue, validate(catalogue["queue"], read_json(root / DRAFT))
+    mode = state.get("mode")
+    if project_mode(state["initial"], mode) != mode:
+        raise ValueError("Evidence mode missing or changed; restart discovery")
+    return catalogue, validate(catalogue["queue"], read_json(root / DRAFT),
+                               mode=mode, initial=state["initial"], root=root)
 
 
 def plan_phase(root, state, policy):
     if state["phase"] != "DISCOVERY":
         raise ValueError("Only DISCOVERY can enter PLANNING")
     catalogue, evaluations = checked_discovery(root, state, policy)
+    write(root / EVIDENCE, {"task": state["task"], "mode": state["mode"], "status": "CAPTURED",
+                            "evaluation_sha256": digest(evaluations), "evaluation": evaluations})
     state.update(phase="PLANNING", evaluation_sha256=digest(evaluations))
     write(root / STATE, state)
-    return {"phase": "PLANNING", "evaluated": len(evaluations), "plan": PLAN.as_posix()}
+    return {"phase": "PLANNING", "evaluated": len(evaluations), "mode": state["mode"],
+            "evidence": EVIDENCE.as_posix(), "anchors": sum(len(r["evidence"]) for r in evaluations),
+            "plan": PLAN.as_posix()}
 
 
 def seal(root, state, policy, source):
@@ -158,7 +173,9 @@ def seal(root, state, policy, source):
         raise ValueError("Candidate decisions changed after discovery; restart for review")
     plan = read_json(source)
     validate_plan(plan, policy)
-    bundle = {"task": state["task"], "catalogue": catalogue, "evaluation": evaluations,
+    if plan["mode"] != state["mode"]:
+        raise ValueError("Structured plan mode must match the initial evidence mode")
+    bundle = {"task": state["task"], "catalogue": catalogue, "evaluation": evaluations, "mode": state["mode"],
               "plan": plan, "before": state["before"], "initial": state["initial"],
               "governance": governance(root)}
     bundle_path, report = paths(root, state)
@@ -166,6 +183,16 @@ def seal(root, state, policy, source):
     report.write_text(plan_report.render(plan, bundle["before"]) + "\n## Mandatory candidate decisions\n\n"
         + "\n".join(plan_report.table(["Group", "Candidate", "Decision", "Source", "Reason", "Next action"],
             [[r[k] for k in ("group", "candidate", "decision", "source", "reason", "next_action")] for r in evaluations]))
+        + f"\n## Evidence mode: {state['mode']}\n\n"
+        + f"Structured arguments: {len(evaluations)}/{len(catalogue['queue'])}; "
+          f"options with file anchors: {sum(bool(r['evidence']) for r in evaluations)}/{len(evaluations)}.\n\n"
+        + "\n".join(plan_report.table(["Candidate", "Basis", "Premise", "Analysis", "Trade-off", "Conclusion"],
+            [[r["candidate"], r["argument"]["basis"], *[r["argument"][k] for k in ARGUMENT_FIELDS]] for r in evaluations]))
+        + "\n## Verified initial file citations\n\n"
+        + "SHA-256 receipts are generated from the inventoried bytes, not supplied by the agent. "
+          "Observations and interpretations remain human-reviewable claims.\n\n"
+        + "\n".join(plan_report.table(["Candidate", "File / lines", "Observation", "Original file SHA-256", "Span SHA-256 / limitation"],
+            list(report_rows(evaluations))))
         + "\n## Executable sequence\n\n"
         + "\n".join(plan_report.table(["Step", "Operations", "Checks"],
             [[s["id"], ", ".join(s.get("operation_ids", [])), ", ".join(s["check_ids"])] for s in plan["changes"]]))
@@ -199,7 +226,10 @@ def approved_bundle(root, state, decision):
         raise ValueError("Workflow policy/engine/catalog changed after sealing; restart and obtain approval")
     if any(decision.get(k) != bundle["plan"][k] for k in ("mode", "architecture", "scaffold")):
         raise ValueError("Approval does not match the sealed architecture/scaffold/mode")
-    validate(bundle["catalogue"]["queue"], bundle["evaluation"])
+    if bundle.get("mode") != state.get("mode") or bundle["plan"]["mode"] != bundle.get("mode"):
+        raise ValueError("Sealed evidence mode mismatch; restart using current controller")
+    validate(bundle["catalogue"]["queue"], bundle["evaluation"],
+             mode=bundle["mode"], initial=bundle["initial"])
     validate_plan(bundle["plan"], read_json(root / CONFIG / "policy.json"))
     return bundle
 
@@ -363,14 +393,32 @@ def execute(root, state, policy, decision, action, step_id):
 
 def status(root, state, policy, decision):
     result = {"task": state["task"], "phase": state["phase"], "profiles": state["catalogue"]["profiles"],
-              "completed": [r["id"] for r in state["completed"]], "active": state["active"]}
+              "completed": [r["id"] for r in state["completed"]], "active": state["active"],
+              "mode": state.get("mode")}
     if state["phase"] == "DISCOVERY":
         rows = read_json(root / DRAFT, [])
-        decided = {r.get("id") for r in rows if r.get("decision") and r.get("source") and r.get("reason")}
+        # Check each row's full evidence, not merely whether a decision was entered.
+        by_id = {}
+        for row in rows:
+            if isinstance(row, dict):
+                by_id.setdefault(row.get("id"), []).append(row)
+        decided = set()
+        errors = {}
+        cache = {}
+        for candidate in state["catalogue"]["queue"]:
+            identity = candidate["id"]
+            try:
+                validate([candidate], by_id.get(identity, []), mode=state.get("mode"),
+                         initial=state["initial"], root=root, evidence_cache=cache)
+                decided.add(identity)
+            except (ValueError, KeyError, TypeError, OSError) as exc:
+                errors[identity] = str(exc)
+        result["evidence_errors"] = errors
         result["remaining"] = [r for r in state["catalogue"]["queue"] if r["id"] not in decided]
         result["next"] = "Complete candidate decisions, then run plan to validate the matrix."
         try:
-            validate(state["catalogue"]["queue"], rows)
+            validate(state["catalogue"]["queue"], rows, mode=state.get("mode"),
+                     initial=state["initial"], root=root)
         except (ValueError, KeyError, TypeError) as exc:
             result["validation_error"] = str(exc)
     elif state["phase"] == "PLANNING":
@@ -395,6 +443,8 @@ def main():
     parser.add_argument("step", nargs="?")
     parser.add_argument("--profile", action="append", default=[])
     parser.add_argument("--restart", action="store_true")
+    parser.add_argument("--mode", choices=("auto", "greenfield", "rework"), default="auto",
+                        help="Initial evidence mode; existing project artifacts cannot opt into greenfield")
     parser.add_argument("--plan", type=Path)
     args = parser.parse_args()
     root = args.root.resolve()
@@ -406,7 +456,7 @@ def main():
         else:
             with locked(root):
                 if args.action == "init":
-                    result = init(root, policy, args.profile, args.restart)
+                    result = init(root, policy, args.profile, args.restart, args.mode)
                 else:
                     state = load(root)
                     result = (plan_phase(root, state, policy) if args.action == "plan"

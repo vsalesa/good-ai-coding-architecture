@@ -30,6 +30,7 @@ class WorkflowTests(unittest.TestCase):
              "from pathlib import Path; Path('result.txt').write_text('generated')"]}]
         workflow.write(self.core / "policy.json", self.policy)
         self.plan = json.loads((KIT / "examples/preimplementation-plan.json").read_text())
+        self.plan["mode"] = "greenfield"
         self.plan["changes"][0].update(paths=["page.html"], check_ids=["test"])
         self.plan["changes"][1].update(paths=["result.txt"], check_ids=["test"], operation_ids=["generate"])
 
@@ -46,8 +47,18 @@ class WorkflowTests(unittest.TestCase):
 
     def fill(self):
         draft = quality.read_json(self.root / workflow.DRAFT)
+        state = workflow.load(self.root)
         for row in draft:
-            row.update(decision="NOT_APPLICABLE", reason="Fixture scope only", source="fixture")
+            row.update(decision="NOT_APPLICABLE", reason="Fixture scope only", source="fixture",
+                       argument={"basis": "OBSERVED_PROJECT" if state["mode"] == "rework" else "REQUIREMENT",
+                                 "premise": "The fixture only needs to create a page.",
+                                 "analysis": f"{row['candidate']} in {row['group']} is not needed for this fixture.",
+                                 "tradeoff": "Introducing new dependencies would require extra testing.",
+                                 "conclusion": "Keep the fixture intentionally minimal."})
+            if state["mode"] == "rework":
+                name = next(p for p, h in state["initial"].items() if p != ".gitignore" and not h.startswith("link:"))
+                row["evidence"] = [{"kind": "lines", "path": name, "start_line": 1, "end_line": 1,
+                                    "observation": "The fixture provides a preexisting project artifact."}]
         workflow.write(self.root / workflow.DRAFT, draft)
         return draft
 
@@ -137,6 +148,102 @@ class WorkflowTests(unittest.TestCase):
         self.plan["changes"][0]["check_ids"] = []
         workflow.write(self.root / workflow.PLAN, self.plan)
         self.assertIn("executable check", self.cli("seal", ok=False)["reason"])
+
+    def test_existing_option_evidence_is_mandatory_and_verified(self):
+        import hashlib
+        artifact = self.root / "page.html"
+        artifact.write_bytes(b"old page\nlegacy text\n")
+        self.cli("init", "--mode", "greenfield", ok=False)
+        self.assertEqual(self.cli("init")["mode"], "rework")
+        original = self.fill()
+        invalid = copy.deepcopy(original)
+        invalid[0]["evidence"] = []
+        workflow.write(self.root / workflow.DRAFT, invalid)
+        self.assertIn("initial project file", self.cli("plan", ok=False)["reason"])
+        self.assertTrue(self.cli("status")["remaining"])
+        invalid = copy.deepcopy(original)
+        invalid[0]["evidence"][0]["path"] = "imaginary.py"
+        workflow.write(self.root / workflow.DRAFT, invalid)
+        self.assertIn("initial project file", self.cli("plan", ok=False)["reason"])
+        invalid = copy.deepcopy(original)
+        invalid[0]["evidence"][0].update(end_line=999)
+        workflow.write(self.root / workflow.DRAFT, invalid)
+        self.assertIn("span", self.cli("plan", ok=False)["reason"])
+        invalid = copy.deepcopy(original)
+        invalid[0]["evidence"][0].update(kind="file")
+        workflow.write(self.root / workflow.DRAFT, invalid)
+        self.assertIn("exact line", self.cli("plan", ok=False)["reason"])
+        original[0]["evidence"][0]["receipt"] = {"file_sha256": "fabricated"}
+        workflow.write(self.root / workflow.DRAFT, original)
+        result = self.cli("plan")
+        self.assertEqual(result["anchors"], len(original))
+        proof = quality.read_json(self.root / workflow.EVIDENCE)["evaluation"][0]["evidence"][0]["receipt"]
+        self.assertEqual(proof["file_sha256"], hashlib.sha256(artifact.read_bytes()).hexdigest())
+        self.assertEqual(proof["span_sha256"], hashlib.sha256(b"old page\n").hexdigest())
+        workflow.write(self.root / workflow.PLAN, self.plan)
+        self.assertIn("mode", self.cli("seal", ok=False)["reason"])
+        self.plan["mode"] = "rework"
+        workflow.write(self.root / workflow.PLAN, self.plan)
+        decision = self.cli("seal")["human_decision_fields"]
+        decision["approved_by"] = "fixture human"
+        self.approve(decision)
+        self.cli("start", "C1")
+        artifact.write_text("ok")
+        self.assertEqual(self.cli("verify", "C1")["phase"], "READY")
+        # Old evidence stays historically valid after an approved change.
+        self.assertIsNone(quality.approval_problem(self.root, self.policy, decision))
+
+    def test_greenfield_requires_argument_not_faked_project_evidence(self):
+        self.assertEqual(self.cli("init")["mode"], "greenfield")
+        original = self.fill()
+        invalid = copy.deepcopy(original)
+        invalid[0]["argument"]["analysis"] = "TBD"
+        workflow.write(self.root / workflow.DRAFT, invalid)
+        self.assertIn("argument.analysis", self.cli("plan", ok=False)["reason"])
+        invalid = copy.deepcopy(original)
+        invalid[1]["argument"] = invalid[0]["argument"]
+        workflow.write(self.root / workflow.DRAFT, invalid)
+        self.assertIn("Copied argument", self.cli("plan", ok=False)["reason"])
+        invalid = copy.deepcopy(original)
+        invalid[0]["argument"]["basis"] = "OBSERVED_PROJECT"
+        workflow.write(self.root / workflow.DRAFT, invalid)
+        self.assertIn("argument basis", self.cli("plan", ok=False)["reason"])
+        self.assertEqual(self.cli("init", "--restart", "--mode", "greenfield")["mode"], "greenfield")
+        self.fill()
+        self.assertEqual(self.cli("plan")["phase"], "PLANNING")
+
+    def test_file_anchors_reject_escape_and_symlink(self):
+        target = self.root / "real.txt"
+        target.write_text("actual file")
+        (self.root / "alias.txt").symlink_to(target)
+        self.cli("init")
+        original = self.fill()
+        for path in ("../outside.txt", "/etc/passwd", "alias.txt", ".gitignore"):
+            invalid = copy.deepcopy(original)
+            invalid[0]["evidence"][0]["path"] = path
+            workflow.write(self.root / workflow.DRAFT, invalid)
+            self.cli("plan", ok=False)
+
+    def test_binary_receipt_and_source_changed_before_seal(self):
+        image = self.root / "artifact.bin"
+        image.write_bytes(b"\x00\xffdocument")
+        self.cli("init")
+        rows = self.fill()
+        for row in rows:
+            row["evidence"][0] = {"kind": "file", "path": "artifact.bin",
+                                   "observation": "The original fixture is a binary artifact; content not interpreted."}
+        workflow.write(self.root / workflow.DRAFT, rows)
+        self.cli("plan")
+        evidence = quality.read_json(self.root / workflow.EVIDENCE)["evaluation"][0]["evidence"][0]
+        self.assertIn(evidence["receipt"]["limitation"], {"BINARY", "NON_UTF8"})
+        image.write_bytes(b"modified")
+        self.assertIn("Files changed", self.cli("seal", ok=False)["reason"])
+
+    def test_brief_only_explicit_greenfield(self):
+        (self.root / "README.md").write_text("The proposed app is not implemented.")
+        self.assertEqual(self.cli("init", "--mode", "greenfield")["mode"], "greenfield")
+        self.fill()
+        self.cli("plan")
 
 
 if __name__ == "__main__":
