@@ -48,5 +48,39 @@ class DesignContractTests(unittest.TestCase):
         design_contract.validate({"design_contract": self.contract}, self.rows)
 
 
+class DesignCheckTests(unittest.TestCase):
+    def setUp(self):
+        self.ids = list(design_contract.CHECK_CATEGORIES)
+        self.policy = {"commands": [{"id": key} for key in self.ids]}
+        self.plan = {"design_contract": {"verification_checks": {key: [key] for key in self.ids}},
+                     "changes": [{"check_ids": self.ids.copy()}]}
+
+    def test_all_categories_scheduled(self):
+        design_contract.validate_checks(self.plan, self.policy)
+
+    def test_missing_category(self):
+        del self.plan["design_contract"]["verification_checks"]["accessibility"]
+        with self.assertRaises(ValueError):
+            design_contract.validate_checks(self.plan, self.policy)
+
+    def test_unapproved_check(self):
+        self.policy["commands"].pop()
+        with self.assertRaises(ValueError):
+            design_contract.validate_checks(self.plan, self.policy)
+
+    def test_unscheduled_check(self):
+        self.plan["changes"][0]["check_ids"].pop()
+        with self.assertRaises(ValueError):
+            design_contract.validate_checks(self.plan, self.policy)
+
+    def test_empty_check_list(self):
+        self.plan["design_contract"]["verification_checks"]["interaction"] = []
+        with self.assertRaises(ValueError):
+            design_contract.validate_checks(self.plan, self.policy)
+
+    def test_non_frontend(self):
+        design_contract.validate_checks({}, {})
+
+
 if __name__ == "__main__":
     unittest.main()
