@@ -16,6 +16,9 @@ class IntegrationTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         subprocess.run([sys.executable,str(KIT/"install.py"),"--target",str(self.root),"--enable-hooks"],check=True,capture_output=True)
         self.config = self.root/".claude/engineering"
+        policy = json.loads((self.config/"policy.json").read_text())
+        policy["require_workflow"] = False  # legacy approval-only hook contract
+        (self.config/"policy.json").write_text(json.dumps(policy))
 
     def hook(self,event, **kwargs):
         data={"hook_event_name":event,"session_id":"fixture","cwd":str(self.root)}

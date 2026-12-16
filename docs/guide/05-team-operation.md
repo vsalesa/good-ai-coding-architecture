@@ -1,5 +1,7 @@
 # 05 · Team operation and advanced adoption
 
+> **GAICA v0.6:** for fresh installations, follow the [strict executable workflow](06-executable-workflow.md) for mandatory candidate decisions, sealed approvals and ordered slices. Standalone approval/report examples below describe the legacy approval-only gate; research and architecture guidance still applies.
+
 [Field manual index](README.md) | [Previous: agentic systems](04-agentic-systems.md)
 
 ## 1. Maturity ladder

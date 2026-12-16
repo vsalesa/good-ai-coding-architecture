@@ -88,7 +88,9 @@
         "B1"
       ],
       "verification": "Command and expected result",
-      "rollback": "Specific rollback point"
+      "rollback": "Specific rollback point",
+      "check_ids": [],
+      "operation_ids": []
     }
   ],
   "targets": [

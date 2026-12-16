@@ -1,5 +1,7 @@
 # 02 · Configure and select architecture before planning
 
+> **GAICA v0.6:** for fresh installations, follow the [strict executable workflow](06-executable-workflow.md) for mandatory candidate decisions, sealed approvals and ordered slices. Standalone approval/report examples below describe the legacy approval-only gate; research and architecture guidance still applies.
+
 [Field manual index](README.md) | [Previous: installation](01-install-and-use.md) | [Next: apply and rework](03-apply-rework-enforce.md)
 
 ![Configuration dossier](diagrams/configure.png)

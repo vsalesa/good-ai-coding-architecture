@@ -136,6 +136,9 @@ def approval_problem(root, policy, decision):
         actual = report_digest(root, decision)
         if not actual or actual != decision.get("report_sha256"):
             return "Approved preimplementation report missing, invalid or changed. Obtain human review of the exact report."
+    if policy.get("require_workflow", False):
+        from workflow import approval_problem as workflow_approval
+        return workflow_approval(root, decision)
     return None
 
 
@@ -153,9 +156,16 @@ def snapshot(root, policy):
     for path in files(root, policy):
         digest.update(path.relative_to(root).as_posix().encode())
         digest.update(hashlib.sha256(path.read_bytes()).digest())
+    if policy.get("require_workflow", False):
+        from workflow import STATE
+        from workflow_scope import inventory
+        from workflow_catalog import digest as canonical_digest
+        digest.update(canonical_digest(inventory(root, policy)).encode())
+        if (root / STATE).is_file():
+            digest.update(hashlib.sha256((root / STATE).read_bytes()).digest())
     return digest.hexdigest()
 
-def assess(root, action="check"):
+def assess(root, action="check", *, workflow_final=True):
     config = root / CONFIG
     policy = read_json(config / "policy.json")
     decision = read_json(config / "decision.json", {})
@@ -171,7 +181,10 @@ def assess(root, action="check"):
             seen[item["fingerprint"]] += 1
             if item["rule"] == "PY-SYNTAX" or seen[item["fingerprint"]] > baseline.get(item["fingerprint"], 0):
                 blocking.append(item)
-    problem = approval_problem(root, policy, decision)
+    problem = approval_problem(root, policy, decision) if action != "audit" else None
+    if not problem and action != "audit" and workflow_final and policy.get("require_workflow", False):
+        from workflow import completion_problem
+        problem = completion_problem(root, policy, decision)
     report = {"scope":"starter checks; configured commands only", "snapshot":snapshot(root, policy), "findings":findings, "counts":dict(counts), "blocking":blocking, "commands":[]}
     if action == "audit":
         report["status"] = "AUDIT"
@@ -191,6 +204,9 @@ def assess(root, action="check"):
             except (OSError, subprocess.TimeoutExpired) as exc:
                 status = "VALIDATOR_ERROR"
                 report["commands"].append({"id": command["id"], "error": str(exc)})
+        if policy.get("require_workflow", False) and snapshot(root, policy) != report["snapshot"]:
+            status = "VALIDATOR_ERROR"
+            report["reason"] = "Validation modified the inventoried project or workflow; restore and repeat."
         report["status"] = status
     return report
 

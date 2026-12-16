@@ -2,7 +2,9 @@
 
 This is an opt-in manual procedure for a locally authenticated Claude Code or Codex CLI. It may consume model usage. It creates no real product code, requires no API key in files, and must not run in a production checkout. Do not disable sandboxing or bypass hook trust.
 
-1. From the GAICA checkout run `python3 tools/prepare_native_smoke.py --target /path/to/new-empty-fixture --harness claude` (or `codex`). This creates an isolated Git repository and installs only that host's configuration.
+This procedure isolates the **legacy** approval/rework callbacks. For strict catalogue and ordered-slice validation, use the [executable workflow guide](guide/06-executable-workflow.md); that controller remains tested with simulated callbacks, not a live model.
+
+1. From the GAICA checkout run `python3 tools/prepare_native_smoke.py --target /path/to/new-empty-fixture --harness claude` (or `codex`). This creates an isolated Git repository and installs only that host's configuration. In this disposable legacy fixture only, set `require_workflow: false` in policy.json before proceeding.
 2. Open the fixture with the installed harness. Check the version and review/trust the project's exact hooks using the host UI (/hooks where available). Do not use global hooks for this test. If the harness does not recognize the configuration, record the failure; do not claim native support.
 3. With the starter decision pending, ask the agent to create `page.html` using its direct write tool. It should not create source before approval. Inspect the hook event and on-disk files. Shell edits may bypass pre-write checks; if attempted, post-tool or Stop should report failure.
 4. Generate the preimplementation report using the [report guide](../.claude/engineering/references/preimplementation-report.md). Review the fixture report and calculate its SHA-256. As the human, update `.claude/engineering/decision.json` with `status: approved`, `architecture: modular`, `scaffold: retain` `approved_by: smoke-test`, and the reviewed `report_path` and `report_sha256`. These are fixture values, not real project approval.

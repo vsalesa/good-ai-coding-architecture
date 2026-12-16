@@ -1,12 +1,12 @@
-# Good AI Coding Architecture (GAICA) — v0.5
+# Good AI Coding Architecture (GAICA) — v0.6
 
 **Build software that a human can understand, maintain, test and extend after the AI has gone.**
 
-GAICA is a multi-harness engineering kit: 23 routed Agent Skills, a referenced scaffolding and architecture catalogue, durable approvals, a standalone quality gate, optional lifecycle hooks and a bounded rework workflow. It is not another giant prompt; its shared rules and evidence live in your project.
+GAICA is a multi-harness engineering kit: 23 routed Agent Skills, a referenced scaffolding and architecture catalogue, durable approvals, a standalone quality gate, optional lifecycle hooks and a bounded rework workflow and an executable state machine for exhaustive candidate review. It is not another giant prompt; its shared rules and evidence live in your project.
 
 ## Try it first
 
-Run a real, disposable demonstration of the deterministic engine. No model, API key, account or existing project is required (Python 3.10+ and Node/npm for the npx option).
+Run a real, disposable demonstration of the legacy approval/rework gate. For the strict v0.6 controller, run the integration fixtures described in the executable workflow guide. No model, API key, account or existing project is required (Python 3.10+ and Node/npm for the npx option).
 
 ```bash
 npx --package=github:vsalesa/good-ai-coding-architecture -- gaica demo
@@ -94,6 +94,24 @@ This imports the setup guidance for existing skill managers. Ask your agent to r
 
 For multiple profiles, repeat `--harness` or use `--harness all`. Install only what you use to avoid duplicate skill discovery. See the [complete installation and compatibility guide](docs/harnesses.md), including custom paths and callbacks.
 
+## Enforced workflow (v0.6)
+
+New installations enable the strict workflow by default. The harness independently researches relevant options; the controller generates the required catalogue and refuses to progress if any individual candidate is missing or unjustified. It does **not** substitute a deterministic algorithm for technical judgement.
+
+```bash
+python3 .claude/engineering/workflow.py init --profile "Python"
+python3 .claude/engineering/workflow.py status
+# Research and populate .hms-state/workflow/evaluation.json
+python3 .claude/engineering/workflow.py plan
+# Draft scoped plan; run seal; wait for human approval of exact hashes.
+python3 .claude/engineering/workflow.py seal
+# start C1 → apply C1 (if required) → verify C1 → repeat → finish
+```
+
+![Strict executable architecture workflow](docs/guide/diagrams/executable-workflow.svg)
+
+See [the full executable workflow how-to](docs/guide/06-executable-workflow.md) for the matrix, policy commands, paths, approval, ordered execution, tests, recovery, upgrade and limits. Older projects retain their existing policy; enable `require_workflow` after reviewing the upgrade.
+
 ## Configure before you code (like make config)
 
 Start with a deterministic, read-only local inventory:
@@ -174,7 +192,7 @@ The new-install policy requires the approved report path and SHA-256; a report e
 
 ## Documentation
 
-- [Illustrated field manual: install through advanced team operation](docs/guide/README.md) — five detailed guides with editable DOT/PlantUML sources and SVG/PNG diagrams.
+- [Illustrated field manual: install through advanced team operation](docs/guide/README.md) — six detailed guides with editable DOT/PlantUML sources and SVG/PNG diagrams.
 
 - [How-to: from installation to human handover](docs/how-to.md)
 - [Distribution: Claude plugin, npx, skills CLI and manual setup](docs/distribution.md)

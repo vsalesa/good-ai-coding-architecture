@@ -1,0 +1,22 @@
+digraph GAICA {
+  graph [rankdir=TB, bgcolor="white", fontname="Helvetica", pad=.25, nodesep=.35, ranksep=.35];
+  node [shape=box, style="rounded,filled", fillcolor="#E9F0FA", color="#285176", fontname="Helvetica", margin=".15,.09"];
+  edge [fontname="Helvetica", fontsize=10, color="#526373"];
+  init [label="INIT\nDetect + declare profiles; pin candidate queue"];
+  research [label="DISCOVERY · harness researches\nEvery candidate: decision + source + reason", fillcolor="#FFF1D6", color="#B77820"];
+  check [shape=diamond, label="Exact queue\ncomplete?", fillcolor="#E9F0FA"];
+  plan [label="PLANNING · harness proposes\nArchitecture, scoped steps, operations, checks", fillcolor="#FFF1D6", color="#B77820"];
+  seal [label="SEAL\nValidate and hash bundle + report"];
+  approve [shape=diamond, label="Human approves\nexact hashes?", fillcolor="#E9F6EB", color="#39794D"];
+  step [label="EXECUTING\nStart next approved slice; apply tools"];
+  verify [shape=diamond, label="Scope + checks\npass?", fillcolor="#E9F0FA"];
+  rework [label="Bounded rework / human replan", fillcolor="#FCE6E6", color="#A94444"];
+  remaining [shape=diamond,label="More slices?"];
+  finish [label="VALIDATION\nIndependent quality gate"];
+  complete [label="COMPLETE\nPersist receipts; CI checks exact state", fillcolor="#E9F6EB", color="#39794D"];
+  init -> research -> check; check -> research [label="missing/invalid"]; check -> plan [label="yes"];
+  plan -> seal -> approve; approve -> research [label="revise / restart"]; approve -> step [label="yes"];
+  step -> verify; verify -> rework [label="no"]; rework -> step [label="retry within scope"];
+  verify -> remaining [label="yes"]; remaining -> step [label="yes"]; remaining -> finish [label="no"];
+  finish -> complete [label="pass"]; finish -> rework [label="fail: replan"];
+}

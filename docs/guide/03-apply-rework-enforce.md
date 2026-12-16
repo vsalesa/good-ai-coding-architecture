@@ -1,5 +1,7 @@
 # 03 · Apply, audit, rework and enforce
 
+> **GAICA v0.6:** for fresh installations, follow the [strict executable workflow](06-executable-workflow.md) for mandatory candidate decisions, sealed approvals and ordered slices. Standalone approval/report examples below describe the legacy approval-only gate; research and architecture guidance still applies.
+
 [Field manual index](README.md) | [Previous: configure](02-configure-and-plan.md) | [Next: agentic systems](04-agentic-systems.md)
 
 ![Governance and independent enforcement](diagrams/gate.png)

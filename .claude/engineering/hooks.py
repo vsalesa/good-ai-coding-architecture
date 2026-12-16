@@ -73,6 +73,10 @@ def handle(data):
     decision = read_json(ROOT / CONFIG / "decision.json", {})
     problem = approval_problem(ROOT, policy, decision)
     state = read_json(statefile,{})
+    strict = policy.get("require_workflow", False)
+    if strict:
+        import workflow
+        from workflow_scope import DRAFTS, protected
     current = snapshot(ROOT, policy)
     if not state:
         state = {"start_snapshot": current, "attempts": 0, "status": "OPEN"}
@@ -87,6 +91,12 @@ def handle(data):
         summary = route(data.get("prompt","")) + " Approved decision: " + ("approved" if not problem else "pending/incomplete") + ". Session gate state: " + unresolved + ". Prior unresolved local sessions: " + ", ".join(other[:5]) + ". Inspect relevant evidence; do not assume completion."
         if state.get("report", {}).get("status") and unresolved in {"REWORK_REQUIRED", "BLOCKED"}:
             summary += "\n" + message(state["report"])
+        if strict:
+            try:
+                progress = workflow.status(ROOT, workflow.load(ROOT), policy, decision)
+                summary += f" Workflow phase: {progress['phase']}. Next: {progress.get('next', progress.get('blocked', 'inspect status'))}."
+            except (OSError, ValueError, KeyError, TypeError):
+                summary += " Start with python3 .claude/engineering/workflow.py init (select intended profiles for greenfield)."
         emit(event,summary)
         return 0
     if event == "ConfigChange":
@@ -96,18 +106,53 @@ def handle(data):
         tool = data.get("tool_name","")
         payload = data.get("tool_input",{})
         raw = payload.get("file_path")
+        if strict and tool == "apply_patch":
+            patch = payload.get("patch") or payload.get("input")
+            prefixes = ("*** Add File: ", "*** Update File: ", "*** Delete File: ", "*** Move to: ")
+            names = [line[len(prefix):] for line in patch.splitlines() for prefix in prefixes
+                     if line.startswith(prefix)] if isinstance(patch, str) else []
+            if not names or not patch.startswith("*** Begin Patch"):
+                print("Unrecognized patch schema; supply explicit paths or use approved operations.", file=sys.stderr)
+                return 2
+            for name in names:
+                dest = (ROOT / name).resolve()
+                if not dest.is_relative_to(ROOT):
+                    print("Patch escapes project", file=sys.stderr)
+                    return 2
+                rel = dest.relative_to(ROOT).as_posix()
+                refusal = "Protected governance" if protected(rel) else workflow.write_problem(ROOT, policy, decision, rel)
+                if refusal:
+                    print(refusal, file=sys.stderr)
+                    return 2
+            # Prospective content checks for arbitrary patches are not implemented;
+            # independent post-tool and final validators inspect persisted state.
+            return 0
+        if strict and tool in {"Write", "Edit", "MultiEdit"} and not raw:
+            print("Strict workflow needs a path-aware edit; use approved operations or path-aware tools.", file=sys.stderr)
+            return 2
         if (tool == "apply_patch" or (tool in {"Write", "Edit", "MultiEdit"} and not raw)) and problem:
             print(problem + " Approve before applying patches.", file=sys.stderr)
             return 2
         if tool in {"Write","Edit","MultiEdit"} and raw:
             candidate = Path(raw)
             path = (candidate if candidate.is_absolute() else ROOT / candidate).resolve()
+            if strict and not path.is_relative_to(ROOT):
+                print("Write escapes project", file=sys.stderr)
+                return 2
             if path.is_relative_to(ROOT):
                 rel = path.relative_to(ROOT).as_posix()
                 if rel.startswith((".claude/engineering/", ".claude/skills/", ".agents/skills/", ".opencode/skills/", ".github/workflows/", ".cursor/rules/")) or rel in {".claude/settings.json", ".codex/hooks.json", "CLAUDE.md", "AGENTS.md", "GEMINI.md", ".github/copilot-instructions.md"}:
                     print("Governance changes require human review/edit. Request approval outside this tool.",file=sys.stderr)
                     return 2
-                if path.suffix.lower() in SOURCE and problem and rel != ".hms-state/audit/plan.json":
+                if strict:
+                    if protected(rel):
+                        print("Governance changes require human review/edit.", file=sys.stderr)
+                        return 2
+                    refusal = workflow.write_problem(ROOT, policy, decision, rel)
+                    if refusal:
+                        print(refusal, file=sys.stderr)
+                        return 2
+                if path.suffix.lower() in SOURCE and problem and rel != ".hms-state/audit/plan.json" and not (strict and (rel in DRAFTS or rel.startswith(".hms-state/audit/"))):
                     print(problem + " Run discovery and obtain human approval before source writes.",file=sys.stderr)
                     return 2
                 if path.suffix.lower() in SOURCE:
@@ -128,16 +173,17 @@ def handle(data):
         state["last_seen"] = current
         # Audit is cheap and read-only; full configured commands run at Stop.
         report = assess(ROOT,"audit")
-        if report["blocking"] or problem:
+        violation = workflow.runtime_problem(ROOT, policy, decision) if strict else None
+        if report["blocking"] or problem or violation:
             state["status"] = "REWORK_REQUIRED"
             state["report"] = report
-            if problem:
-                report["reason"] = problem
+            if problem or violation:
+                report["reason"] = violation or problem
             emit(event,message(report))
         save(statefile,state)
         return 0
     if event in {"Stop","SubagentStop","TaskCompleted"}:
-        if current == state["start_snapshot"] and state["status"] not in {"REWORK_REQUIRED","BLOCKED"} and not any(unresolved_sessions(statefile)):
+        if current == state["start_snapshot"] and state["status"] not in {"REWORK_REQUIRED","BLOCKED"} and not any(unresolved_sessions(statefile)) and not (strict and event == "TaskCompleted" and (ROOT / workflow.STATE).exists()):
             return 0
         report = assess(ROOT,"check")
         state["report"] = report

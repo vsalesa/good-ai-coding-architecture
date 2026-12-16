@@ -92,6 +92,9 @@ class HarnessTests(unittest.TestCase):
 
     def test_portable_bridge_denial_and_rework(self):
         self.install("--harness", "generic")
+        policy = json.loads((self.core/"policy.json").read_text())
+        policy["require_workflow"] = False  # legacy bridge contract
+        (self.core/"policy.json").write_text(json.dumps(policy))
         self.assertEqual(self.bridge("start")["decision"], "continue")
         self.assertEqual(self.bridge("pre_tool", tool_name="Write",
             tool_input={"file_path":"page.html","content":"<style>p{color:red}</style>"})["decision"], "deny")

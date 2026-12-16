@@ -12,3 +12,5 @@ Record task objective, acceptance criteria, selected routes, decisions, files, t
 On restart/compaction: compare current files with last evidence, re-run affected validation, resume unresolved corrective task, and re-inject concise applicable rules. Never trust a stale pass or conversation summary. If policies conflict, stop and request a decision.
 
 Optional hook adapter supplies short context reminders and persists gate/rework state per session. It cannot guarantee that memory is read or that every tool obeys. External CI and protected policy reviews are essential. Do not modify policy/gate files to satisfy the gate.
+
+With strict workflow enabled, run `python3 .claude/engineering/workflow.py status` before resuming; the active task, frozen candidate matrix, ordered plan and last command receipts supersede conversational memory. Do not initiate a new task to evade a failed slice.

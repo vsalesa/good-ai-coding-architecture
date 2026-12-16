@@ -44,7 +44,11 @@ def callback(root, event, expected, session="demo-1", **payload):
 
 def demonstrate(root):
     python(KIT / "install.py", "--target", root, "--harness", "generic", check=True)
-    print("Installed GAICA in a disposable fixture (no live model).")
+    policy_path = root / CORE / "policy.json"
+    policy = json.loads(policy_path.read_text())
+    policy["require_workflow"] = False  # demonstrate the legacy approval/rework gate in isolation
+    policy_path.write_text(json.dumps(policy))
+    print("Installed GAICA in a disposable legacy-gate fixture (no live model).")
     callback(root, "start", "continue")
     check(root, "BLOCKED")
     proposal = {"tool_name": "Write", "tool_input": {"file_path": "page.html", "content": BAD}}

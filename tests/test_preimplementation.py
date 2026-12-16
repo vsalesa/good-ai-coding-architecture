@@ -67,6 +67,8 @@ class PreimplementationTests(unittest.TestCase):
         self.assertIn("Planned changes by execution method", report.read_text())
         decision = {"status":"approved","architecture":"modular","scaffold":"retain","approved_by":"fixture"}
         policy = json.loads((self.core / "policy.json").read_text())
+        policy["require_workflow"] = False  # isolate legacy report digest behavior
+        (self.core / "policy.json").write_text(json.dumps(policy))
         self.assertIsNotNone(quality.approval_problem(self.root, policy, decision))
         decision.update(report_path=report.name, report_sha256=hashlib.sha256(report.read_bytes()).hexdigest())
         (self.core / "decision.json").write_text(json.dumps(decision))

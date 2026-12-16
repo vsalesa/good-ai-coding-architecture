@@ -5,6 +5,8 @@ description: Generate and present an evidence-based visual architecture change r
 
 # A report before implementation
 
+Strict policy: use the [controller reference](../../engineering/references/executable-workflow.md) instead of the legacy standalone report commands below. The entire candidate matrix must pass `workflow.py plan` first; `seal` produces the report and bundle, and the human approves both hashes. Each slice must declare executable `check_ids` and, for tool-driven methods, `operation_ids`.
+
 Prerequisites: architecture-discovery (or architecture-audit + existing-project discovery), skill-discovery, deterministic-tooling, architecture-selection and scaffolding. Perform approved read-only specialist research via Superpowers when available. Do not skip the specialist search merely because an existing decision or memory exists.
 
 1. Capture the original scorecard outside source: `python3 .claude/engineering/scorecard.py capture`. Preserve the original behavior contract and baseline evidence. Do not change application sources to obtain a better report.

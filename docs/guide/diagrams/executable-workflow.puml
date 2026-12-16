@@ -1,0 +1,30 @@
+@startuml
+start
+:Initialize profile-specific candidate queue;
+repeat
+  :Harness researches and records decisions;
+repeat while (Missing or invalid candidate?) is (yes)
+:Harness drafts scoped plan;
+:Seal report and bundle;
+if (Human approves exact hashes?) then (yes)
+  repeat
+    :Start next slice;
+    :Apply approved deterministic operations;
+    repeat
+      :Run approved executable checks;
+      if (Scope or check fails?) then (yes)
+        :Bounded rework or human replan;
+      endif
+    repeat while (Verification not passed?) is (retry)
+  repeat while (More slices?) is (yes)
+  :Independent final quality gate;
+  if (Pass?) then (yes)
+    :Complete and persist receipts;
+  else (no)
+    :Block and request replan;
+  endif
+else (no)
+  :Block implementation; review and reseal;
+endif
+stop
+@enduml
