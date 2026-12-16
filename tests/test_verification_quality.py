@@ -199,7 +199,7 @@ class CollectorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
             script = root / "collector.py"
-            script.write_text('print(\'GAICA_METRICS={"count": 0}\')\n', encoding="utf-8")
+            script.write_text('print(\'GAICA_METRICS {"count": 0}\')\n', encoding="utf-8")
             python = Path(sys.executable).resolve()
             entry = {"path": "collector.py", "sha256": digest_file(script),
                      "interpreter": {"profile": "python-isolated", "path": str(python),
