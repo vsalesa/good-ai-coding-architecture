@@ -1,5 +1,6 @@
 """Project the existing canonical GAICA atlas into the generic GDE contract."""
 import argparse
+from copy import deepcopy
 import json
 from pathlib import Path
 import re
@@ -99,7 +100,9 @@ def build_model(atlas, layout):
         status = "reference" if pid == "agent-systems" and node["id"] not in {"gaica", "persist"} else "implemented"
         components[cid] = dict(id=cid, name=node["label"], description=node["detail"],
                                type=node["kind"], status=status, parent=pid,
-                               sources=sources(target), sections=relevant_sections)
+                               sources=sources(target), sections=relevant_sections,
+                               related_sections=[{"component": target, "section": section["id"]}
+                                                 for section in relevant_sections])
 
     for pid, page in pages.items():
         diagram = page["diagram"]
@@ -130,12 +133,35 @@ def build_model(atlas, layout):
                 components=list(components.values()))
 
 
+def attach_examples(atlas, layout, component_examples, section_examples):
+    """Fail closed if any canonical component or authored section lacks its example."""
+    atlas, layout = deepcopy(atlas), deepcopy(layout)
+    authored = [*atlas["pages"], *(n for n in layout["extensions"]["components"]
+                                  if n.get("sections"))]
+    if set(section_examples) != {p["id"] for p in authored}:
+        raise ValueError("Section example chapter coverage mismatch")
+    for page in authored:
+        examples = section_examples[page["id"]]
+        if set(examples) != {s["id"] for s in page["sections"]}:
+            raise ValueError("Section example coverage mismatch: " + page["id"])
+        for section in page["sections"]:
+            section["example"] = examples[section["id"]]
+    model = build_model(atlas, layout)
+    if set(component_examples) != {n["id"] for n in model["components"]}:
+        raise ValueError("Component example coverage mismatch")
+    for node in model["components"]:
+        node["example"] = component_examples[node["id"]]
+    return model
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "docs/architecture/gde")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    model = build_model(read_json(SOURCE / "atlas.json"), read_json(SOURCE / "gde-layout.json"))
+    model = attach_examples(read_json(SOURCE / "atlas.json"), read_json(SOURCE / "gde-layout.json"),
+                            read_json(SOURCE / "gde-component-examples.json"),
+                            read_json(SOURCE / "gde-section-examples.json"))
     files = generate(model, ROOT, args.output, "https://github.com/vsalesa/good-ai-coding-architecture/blob/main")
     if args.check:
         drift = [name for name, value in files.items() if not (args.output / name).is_file()

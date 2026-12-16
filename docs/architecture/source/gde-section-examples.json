@@ -1,0 +1,136 @@
+{
+  "index": {
+    "reading": "A team wants to add an export button to an existing app. Follow Discovery to establish the baseline, Planning to select the approach, Approval to authorize the changes, and Quality to test the result.",
+    "contract": "The agent proposes CSV export. A human authorizes the architecture and scope; the controller enforces the approved files and the test runner checks the actual output rather than accepting the agent's claim.",
+    "navigation": "Open the verification card from either Structure or Flow, read the metric contract, then use the chapter menu to return to Planning. Both diagrams lead to the same component identity.",
+    "quickstart": "In a disposable project, initialize a task to extract a reusable date formatter. Complete the candidate evaluation, seal the plan, obtain approval and verify the ordered implementation slice before finishing."
+  },
+  "installation": {
+    "distribution": "A team using Codex can run the reviewed npx installer in dry-run mode; a Claude Code team may use the plugin setup. Both choose the same underlying project-local engineering engine.",
+    "projection": "Install GAICA in a small Python repository and inspect the proposed .agents/skills and .claude/engineering files before applying. The installer adapts instruction locations to the selected harness.",
+    "limits": "Installing the skills on a laptop does not enable a global security boundary. A repository maintainer must separately enable and test the optional hooks and CI gate."
+  },
+  "routing": {
+    "router": "A request to change a mobile login screen activates frontend design and verification skills; a database migration request activates the applicable data and architecture research instead.",
+    "specialists": "Before choosing a React component library, inspect the existing package manifest, available specialist skills and native accessibility tools, and record which options are applicable.",
+    "superpowers": "If an available Superpowers brainstorming skill helps clarify a complex feature, use its guidance during research but still complete GAICA's required evidence and approval phases.",
+    "handover": "After extracting a service, provide the new module's responsibility, interface, test command and deployment notes so a developer can maintain it without the original chat."
+  },
+  "lifecycle": {
+    "phases": "A task moves from DISCOVERY to PLANNING, then APPROVAL. Only after approval can its first slice enter EXECUTING; verification moves it to READY or VALIDATION.",
+    "interfaces": "Run workflow.py status to inspect the persisted phase and next permitted action after reopening the project. A fresh chat need not reconstruct the state from conversation history.",
+    "invariants": "Attempting to start slice B before slice A has a successful receipt is rejected; the controller does not treat the agent's assurance as a replacement for recorded completion.",
+    "decision-policy": "In critical autonomy mode, an agent may select a routine implementation detail under the configured policy, but cannot skip the final sealed approval or reorder slices."
+  },
+  "discovery": {
+    "inventory": "An existing web app contains source modules, a package manifest and tests. Capture the initial inventory and scorecard before any edits, so subsequent changes can be compared against that baseline.",
+    "audit": "Inspect the current authentication routes and existing tests before extracting a service; record how a valid and invalid login behaves so the migration preserves those contracts.",
+    "research": "Compare a native package migration tool, an existing AST codemod and a manual approach; save evidence of applicability instead of choosing the first familiar tool.",
+    "outputs": "For a Python service migration, retain the initial file inventory, detected stack, candidate queue and evidence obligations. Planning should not start from an undocumented guess."
+  },
+  "catalogue": {
+    "sources": "A TypeScript project activates general architecture candidates and detected web-stack candidates. The builder creates stable candidate IDs instead of relying on the model to remember every option.",
+    "options": "For a small API, assess layered architecture, modular monolith and microservices against the deployment constraints. Record a supported decision for each candidate.",
+    "extension": "If discovery finds a framework-specific migration assistant not listed in the default catalogue, register it as a discovered option and evaluate it before sealing.",
+    "gate": "If the evaluation lacks one required candidate row, validation blocks progression even when the remaining rows are plausible; add the missing supported decision."
+  },
+  "evidence": {
+    "rework": "An existing controller mixes SQL and HTTP concerns. Capture the file path, relevant lines and fingerprint as evidence for considering a repository boundary; recapture if that file changes.",
+    "greenfield": "For a new offline task tracker, explain why a local database satisfies offline requirements and why a remote-only architecture does not; no invented pre-existing source file is needed.",
+    "examples": "A reviewed project with one deployment unit may justify APPLY for modular monolith and REJECT for microservices because independently deployed services add operational cost.",
+    "freeze": "If an evidence file changes between evaluation and sealing, its previous fingerprint no longer matches. Refresh the evidence and regenerate the dossier before asking for approval."
+  },
+  "automation": {
+    "assessment": "For a rename across 30 TypeScript files, assess whether the existing language server or codemod can perform the change deterministically before proposing repeated manual edits.",
+    "persistence": "If a recurring report transformation has no suitable tool, record a candidate for a reusable script with inputs, outputs, tests and a clear owner rather than inventing a one-off command each time.",
+    "promotion": "After a human reviews a tested import-normalization script, promote it as a reusable tool with an explicit invocation contract; future tasks can evaluate it for reuse.",
+    "apply": "An approved codemod can run in a deterministic slice; a subjective visual choice remains a harness task with separate acceptance checks."
+  },
+  "planning": {
+    "draft": "A validated catalogue and automation backlog generate a draft that names the architecture, affected paths and missing decisions. The draft is a starting point, not permission to edit.",
+    "slices": "Split an API refactor into extracting a repository, migrating one route and removing duplication. Give each slice its own permitted paths and executable checks.",
+    "dossier": "For an export feature, the reviewer sees a concise plan, the candidate decisions and evidence pages instead of having to infer architecture choices from chat.",
+    "review": "Inspect the proposed file scope, test commands and rejected alternatives before sealing. If a database migration is missing, revise the plan before approval.",
+    "decision-review": "A routine naming choice may be delegated, while a change from local storage to a cloud database requires an explicit reviewed decision under the configured policy."
+  },
+  "approval": {
+    "seal": "After approving a plan to edit two modules, changing the sealed bundle or its report invalidates the recorded digest; the revised task needs another review.",
+    "human": "The reviewer examines the architecture and report and records approval against the exact task and hashes. The coding agent must not write its own authorization.",
+    "validate": "Before applying a slice, approved_bundle() compares the current bundle and governance with the recorded approval. A changed policy prevents reuse of the old approval.",
+    "limits": "An approval JSON file is not proof of reviewer identity if the agent can rewrite it. A protected external approval record is needed for adversarial assurance.",
+    "autonomy": "A project may delegate low-impact local implementation decisions while retaining human approval of high-impact architecture decisions and the final sealed bundle."
+  },
+  "execution": {
+    "slices": "Start a slice that may edit src/export.py and its tests. A modification to an unrelated authentication module is outside the approved scope and blocks progression.",
+    "automatic": "An approved deterministic rename command runs through apply; its receipt and changed files are checked against the sealed operation and path scope.",
+    "manual": "The harness implements a new error message where no suitable deterministic operation exists, then runs the same approved behavior checks as an automated slice.",
+    "failure": "If a contract test fails, inspect the recorded command output, correct the allowed files and retry within the configured budget. Exhaustion requires intervention or replanning."
+  },
+  "provisioning": {
+    "policy": "Register an exact reviewed formatter package version and its approved source in policy instead of asking the agent to execute an arbitrary install script.",
+    "preview": "Before approval, inspect the generated argv and managed destination for a proposed npm tool, including the no-install-scripts behavior and expected version.",
+    "managed": "An approved HTTPS download is placed in a managed directory only if its bytes match the reviewed SHA-256 and size ceiling; the recipe does not execute the downloaded file.",
+    "security": "A pinned package name and version do not pin every transitive dependency. A higher-assurance deployment needs independent dependency review and isolation."
+  },
+  "quality": {
+    "rules": "A newly introduced inline HTML event handler is reported by the configured starter scanner. Moving the behavior to a module removes that finding but does not prove the UI works.",
+    "contracts": "For a JSON API migration, compare request and response schemas, status codes and failure cases with characterization tests before and after the change.",
+    "scorecards": "A refactor reduces a 900-line module to three smaller modules. Compare baseline and final findings under the same policy and verify behavior before calling this an improvement.",
+    "final": "After every planned slice passes, finish reruns the mapped checks and verifies the final inventory. If a check writes to a tracked file, final acceptance is blocked.",
+    "frontend": "A login form's approved design contract maps keyboard interaction, responsive layout and accessibility to executable checks. The final receipts must refer to the current inventory.",
+    "metrics": "An approved accessibility collector reports GAICA_METRICS {\"violations\":0}. A maximum of zero passes; a report of one violation fails regardless of a successful process exit."
+  },
+  "integration": {
+    "events": "A supported pre-tool hook consults the current workflow before a protected action. A stop hook can detect outstanding violations and request rework.",
+    "bridge": "A custom coding harness calls the project-local harness API and handles its returned allow or block result; it need not duplicate the workflow logic.",
+    "coverage": "A harness that does not invoke a configured hook may bypass that preventive check. A separately executed CI gate provides detective coverage, not an absolute sandbox.",
+    "resume": "After restarting the editor, the persisted violation record still blocks a completion request until the relevant checks pass; changing chats does not clear it."
+  },
+  "state": {
+    "paths": "A sealed task directory retains bundle.json and report.md, while state.json records the phase and completed slices. A new session can inspect these project-local artifacts.",
+    "lineage": "A candidate decision's evidence becomes part of the reviewed plan; its approved bundle digest and later verification receipts establish a chain of references.",
+    "durability": "If a session ends after slice A, inspect status on restart and continue with the permitted slice B rather than rerunning the whole task or inventing a new approval.",
+    "privacy": "Do not store an API token in candidate evidence or a command transcript. Use a sanitized reference and keep credentials in the project's approved secret management."
+  },
+  "agent-systems": {
+    "runtime": "When researching an agent that triages support tickets, compare a graph-based coordinator with a simpler sequential pipeline; document why each fits or does not fit the requirements.",
+    "knowledge": "A proposed RAG assistant retrieves the relevant product manual section before answering. Evaluate retrieval precision and context budget rather than assuming a larger prompt is better.",
+    "protocols": "For a proposed calendar assistant, compare a typed MCP tool interface with direct API calls and document authorization boundaries; this is a target-system choice, not a GAICA runtime claim.",
+    "ui": "A proposed agentic application sends a declarative card describing a ticket and available actions; a trusted UI renderer displays it without executing model-supplied JavaScript.",
+    "evaluation": "Before deploying a proposed autonomous ticket agent, test malformed tool inputs, unauthorized changes, incorrect retrieval and escalation behavior with reviewed acceptance criteria."
+  },
+  "ci": {
+    "ci": "A PR changes workflow.py; Linux CI runs unit and integration tests on Python 3.10 and 3.12 and verifies generated documentation before integration.",
+    "native": "In an opt-in disposable fixture, a real harness attempts an unauthorized edit. Capture whether its actual hook integration blocks the action, rather than relying on a simulated callback alone.",
+    "matrix": "Test a normal approved slice, a rejected out-of-scope change, an interrupted task and a failed final metric. Preserve the observed exit results and artifacts.",
+    "limits": "A local repository workflow can be changed by someone with write permission. Production release enforcement needs a protected CI identity and independently controlled policy.",
+    "public-verification": "After merging a documentation increment, compare the deployed revision and file manifest with the reviewed source and run desktop/mobile browser checks against the public URL."
+  },
+  "recovery": {
+    "triage": "If a command returns BLOCKED, inspect workflow.py status, the active slice and Git diff before changing files. Identify the specific failed invariant.",
+    "research": "A required candidate lacks evidence. Return to the permitted research/planning phase, complete the row and regenerate the plan rather than deleting the obligation.",
+    "approval": "A sealed report digest differs from its approval record. Stop execution, investigate the change and obtain a fresh approval for the revised dossier.",
+    "apply": "An approved test command fails because a fixture is missing. Correct the fixture only if its path is authorized, rerun the check and respect the retry budget.",
+    "resume": "A new coding session reads HANDOFF and the persisted workflow state, confirms current Git and CI status, then resumes the next allowed action without guessing."
+  },
+  "ui-ux": {
+    "discovery": "For an internal dashboard, compare the existing design tokens, a suitable component library and native mobile requirements before selecting a design system.",
+    "contract": "Seal the chosen typography, spacing, color roles, component patterns and responsive rules, together with the executable checks that will validate them.",
+    "skills": "A frontend task routes to design-system selection, accessibility and platform-aware implementation skills; an agentic UI task also evaluates its declarative interface requirements.",
+    "mobile": "On a narrow phone, replace a wide sidebar with a touch-accessible chapter drawer and verify that the same content and navigation remain reachable.",
+    "verification": "Test a dialog with keyboard focus, escape dismissal, mobile viewport and screenshot comparison. An exit code alone is not proof that the visual result is acceptable.",
+    "publication": "A changed navigation component is accepted only after local browser tests and the deployed documentation's desktop/mobile checks pass for the intended revision."
+  },
+  "gve": {
+    "contract": "Set an approved maximum of zero accessibility violations and a minimum coverage of 90. A collector must return the exact required metric IDs; the evaluator applies the agreed thresholds.",
+    "collection": "A reviewed Python collector reports a numeric violation count. Its script and explicit interpreter are checked against pinned fingerprints; the process output is parsed rather than trusted as prose.",
+    "acceptance": "A successful receipt from yesterday's inventory cannot satisfy today's final gate because its inventory and sealed-task bindings differ.",
+    "future": "In a planned high-assurance deployment, a protected runner measures an immutable artifact and signs its own evidence; an independent verifier checks the trusted key and one-time challenge before reducing supervision."
+  },
+  "gde": {
+    "contract": "To document a data pipeline, supply component IDs, types, descriptions, layers, flow edges and examples in JSON. Do not write SVG or invent a new stylesheet.",
+    "generation": "The same validation card is rendered in a structural layer and a directed flow; clicking either opens the same detail page and preserves the selected perspective.",
+    "integration": "The GAICA adapter imports the existing Quality chapter's text and diagrams, adds examples, and generates the staged GDE route. Publication must not remove the original route before parity is accepted.",
+    "limits": "A dense graph may need numbered transition references where labels cannot fit without overlap. Check the browser output and refine the trusted renderer rather than supplying arbitrary styling in the model."
+  }
+}
