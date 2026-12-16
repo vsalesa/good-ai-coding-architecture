@@ -38,7 +38,9 @@ jobs:
       - name: Test Android and iOS mobile browser layouts
         env:
           GAICA_SCREENSHOT_DIR: mobile-screenshots
-        run: python tools/test_mobile_atlas.py
+        run: |
+          python tools/test_mobile_atlas.py
+          python tools/test_gde_browser.py
       - name: Save mobile visual evidence
         if: always()
         uses: actions/upload-artifact@v4
