@@ -109,3 +109,29 @@ class CollectorTests(unittest.TestCase):
         for extra in (receipts[0], None, {}, {"id": []}):
             with self.subTest(extra=extra), self.assertRaises(ValueError):
                 validate_receipts(plan, receipts + [extra], inventory)
+
+    def test_approved_command_binding(self):
+        from design_contract import CHECK_CATEGORIES
+        from visual_evidence import validate_receipts
+        from workflow_catalog import digest
+        inventory = {"file": "fingerprint"}
+        plan = {"design_contract": {
+            "verification_checks": {key: [key] for key in CHECK_CATEGORIES}}}
+        pool = {key: {"id": key, "argv": ["check", key]} for key in CHECK_CATEGORIES}
+        receipts = [{"id": key, "exit_code": 0,
+                     "inventory_sha256": digest(inventory),
+                     "command_sha256": digest(pool[key])} for key in CHECK_CATEGORIES]
+        validate_receipts(plan, receipts, inventory, pool)
+        key = CHECK_CATEGORIES[0]
+        changed = {**pool, key: {**pool[key], "argv": ["different"]}}
+        with self.assertRaises(ValueError):
+            validate_receipts(plan, receipts, inventory, changed)
+        for invalid in ("missing", "incorrect"):
+            altered = [dict(row) for row in receipts]
+            if invalid == "missing":
+                del altered[0]["command_sha256"]
+            else:
+                altered[0]["command_sha256"] = "incorrect"
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                validate_receipts(plan, altered, inventory, pool)
+        validate_receipts(plan, receipts, inventory)
