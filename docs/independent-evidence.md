@@ -54,6 +54,19 @@ The adapter checks the bundle hash and task against the protected review, the po
 
 The operator must obtain the inventory independently and approve the review record outside the agent's mutable workspace. This tool validates supplied snapshots, not the live filesystem or the identity of the human approver. It does not execute collectors, issue signatures or enforce a release gate. The resulting template is the input to challenge issuance below.
 
+## Protected artifact snapshot capture
+
+On an independently controlled host, materialize the reviewed final artifact as an ordinary, immutable directory containing exactly the inventoried regular files, preserving executable mode bits. Do not mount the agent's mutable checkout. Do not include secrets, Git metadata, governance files or build caches unless they are deliberately part of the reviewed inventory. The capture tool does not read Git configuration, ignore patterns or agent-controlled exclusion rules. It hashes every regular file and fails on symlinks, reparse points, hardlinks, special files, filesystem crossings, ambiguous portable names, or detected changes during capture. Limits are 100,000 directory entries, 1 GiB of file contents, and 64 directory levels. Empty directories are not represented in the existing GAICA file-inventory digest; use a different artifact contract if those or other metadata matter.
+
+```bash
+python .claude/engineering/trusted_snapshot.py --root /protected/artifact \
+  --expected-sha256 REVIEWED_INVENTORY_SHA256 > /trusted/final-inventory.json
+```
+
+The digest is the same canonical JSON file-inventory digest used by the local workflow, but this capture has a closed-world scope. Materialize the exact reviewed artifact on a compatible platform: executable mode fingerprints can differ across OS/filesystems. An extra ignored file or a changed byte fails verification. The operator can also replace `--inventory /trusted/final-inventory.json` in the contract export command with `--snapshot /protected/artifact` to capture and compare directly against the protected review. Capture alone does not create approval; an independent reviewer must establish the expected digest.
+
+The directory and its ancestors, runtime and host must be protected from concurrent untrusted writes. Metadata checks are defense in depth, not race-free confinement or proof that a process measured the captured bytes. Snapshot creation, OS-level execution isolation, dependency provenance, key custody and external release enforcement remain separate responsibilities.
+
 ## One-time acceptance ledger
 
 The operator starts with a trusted expectation template that omits the challenge field. The issuer creates a cryptographically random challenge, records the expected contract digest, and sets a bounded expiry (one hour by default, maximum 24 hours).
