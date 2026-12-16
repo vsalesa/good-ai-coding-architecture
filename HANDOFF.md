@@ -2,7 +2,7 @@
 
 Updated: 2026-12-16. Repository: vsalesa/good-ai-coding-architecture.
 Active branch: feature/verification-quality. Last known main: bd0a7cc.
-Last implementation commit before this checkpoint: 0d3b5ba.
+Last implementation commit before this checkpoint: 2ecbdb4.
 
 ## Resume procedure
 Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.
@@ -18,7 +18,7 @@ Read this file, inspect current branch HEAD and compare with main. Inspect CI an
 - 0d3b5ba: reject duplicate mapped visual receipts even for non-quantitative checks.
 
 ## Pending, in order
-1. Add regression tests for duplicate legacy visual receipts and malformed receipts; inspect compatibility with workflow receipt history.
+1. Regression tests for duplicate legacy and malformed receipts added in 2ecbdb4; still inspect compatibility with workflow receipt history and execute tests.
 2. Inspect finish/workflow runner and receipt persistence. Bind receipts to approved command/configuration and final inventory; prevent stale/replayed evidence. Define trusted collector boundary; hashes alone do not authenticate measurements. Avoid claims of tamper resistance without an independent trust anchor.
 3. Add adversarial and end-to-end tests, including exit_code=0 with failing metrics. Preserve legacy contracts unless a deliberate migration is documented.
 4. Run full test suite and CI; fix failures. Review changes and integrate into main only after validation.
