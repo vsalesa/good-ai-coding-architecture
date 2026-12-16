@@ -79,3 +79,28 @@ def validate_checks(plan, policy):
                     or not isinstance(fingerprint, str)
                     or re.fullmatch(r"[0-9a-f]{64}", fingerprint) is None):
                 raise ValueError("Invalid collector path or SHA-256: " + identity)
+
+
+def verify_collector_files(root, plan, policy):
+    """Check declared collector bytes and explicit argv binding; not attestation."""
+    from hashlib import sha256
+    from pathlib import Path
+    provenance = (plan.get("design_contract") or {}).get("collector_provenance")
+    if provenance is None:
+        return
+    validate_checks(plan, policy)
+    root = Path(root).resolve()
+    commands = {row["id"]: row for row in policy.get("commands", [])}
+    for identity, entry in provenance.items():
+        relative = entry["path"]
+        candidate = root
+        for part in relative.split("/"):
+            candidate = candidate / part
+            if candidate.is_symlink():
+                raise ValueError("Symlinked collector path: " + identity)
+        if not candidate.is_file() or not candidate.resolve().is_relative_to(root):
+            raise ValueError("Missing or external collector: " + identity)
+        if relative not in commands[identity].get("argv", []):
+            raise ValueError("Collector path not explicitly present in argv: " + identity)
+        if sha256(candidate.read_bytes()).hexdigest() != entry["sha256"]:
+            raise ValueError("Collector fingerprint mismatch: " + identity)
