@@ -84,7 +84,7 @@ def markdown(model, nodes):
         lines += ["## " + node["name"], "", node["description"], "",
                   f'[{node["status"]} · Open interactive detail]({href(node["id"], "structure")})', ""]
         if node.get("example"):
-            lines += ["**Practical example:** " + node["example"], ""]
+            lines += ["**Practical example:** " + escape(node["example"], quote=False), ""]
         for link in node.get("related_sections", []):
             target = nodes[link["component"]]
             section = next(s for s in target["sections"] if s["id"] == link["section"])
@@ -99,6 +99,6 @@ def markdown(model, nodes):
         for section in node.get("sections", []):
             lines += ["", "### " + section["title"], "", *section["paragraphs"]]
             if section.get("example"):
-                lines += ["", "**Practical example:** " + section["example"]]
+                lines += ["", "**Practical example:** " + escape(section["example"], quote=False)]
         lines += [""]
     return "\n".join(lines)
