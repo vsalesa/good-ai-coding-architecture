@@ -1,8 +1,8 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T08:00:17.078Z. Repository: vsalesa/good-ai-coding-architecture.
+Updated (UTC, ISO 8601): 2026-12-16T08:00:56.680Z. Repository: vsalesa/good-ai-coding-architecture.
 Active branch: feature/verification-quality. Last known main: bd0a7cc.
-Last implementation commit before this checkpoint: e611f9d.
+Last implementation commit before this checkpoint: bda4b46.
 
 ## Resume procedure
 Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.
@@ -49,3 +49,5 @@ Every checkpoint must update the UTC ISO 8601 timestamp above and the last imple
 - 1cd2e26: docs/verification-trust-model.md documents trust boundary, migration and independent attestation requirements. Reviewed workflow context call sites and governance sealing. Last code commit remains 5b6a97a. Next implement reviewed collector provenance and isolation policy, integrate doc navigation, run CI and verify Pages. No deployment verified.
 
 - e611f9d: optional collector_provenance schema validates exact metric collector coverage, relative canonical paths and SHA-256 syntax. Schema only: runtime file hash, command-to-path binding, symlink rejection and isolation still pending; do not claim provenance enforcement. Next implement runtime checks and tests, then CI and Pages.
+
+- 06cd6d1 / bda4b46: verify declared collector file SHA-256, reject symlink components, require explicit argv token, enforce before/after final checks and completion. Explicit argv membership is not proof of execution; cwd, interpreter, dependencies, races and isolation remain unresolved. Next regression tests, verify command schema/cwd semantics and CI, update docs/navigation and Pages. No tests run.
