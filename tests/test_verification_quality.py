@@ -135,3 +135,22 @@ class CollectorTests(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 validate_receipts(plan, altered, inventory, pool)
         validate_receipts(plan, receipts, inventory)
+
+    def test_workflow_context_binding(self):
+        from design_contract import CHECK_CATEGORIES
+        from visual_evidence import validate_receipts
+        from workflow_catalog import digest
+        inventory = {"file": "fingerprint"}
+        plan = {"design_contract": {
+            "verification_checks": {key: [key] for key in CHECK_CATEGORIES}}}
+        context = {"task": "task-a", "bundle_sha256": "bundle-a"}
+        receipts = [{"id": key, "exit_code": 0,
+                     "inventory_sha256": digest(inventory),
+                     "context_sha256": digest(context)} for key in CHECK_CATEGORIES]
+        validate_receipts(plan, receipts, inventory, context=context)
+        for changed in ({"task": "task-b"}, {"bundle_sha256": "bundle-b"}):
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                validate_receipts(plan, receipts, inventory, context={**context, **changed})
+        del receipts[0]["context_sha256"]
+        with self.assertRaises(ValueError):
+            validate_receipts(plan, receipts, inventory, context=context)
