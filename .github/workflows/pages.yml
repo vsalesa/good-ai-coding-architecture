@@ -36,6 +36,8 @@ jobs:
           path: docs
   deploy:
     needs: build
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-24.04
     permissions:
       pages: write
@@ -47,3 +49,31 @@ jobs:
       - name: Deploy validated documentation
         id: deployment
         uses: actions/deploy-pages@v4
+  verify:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify published revision and file integrity
+        env:
+          GAICA_PUBLIC_URL: ${{ needs.deploy.outputs.page_url }}
+        run: python tools/verify_published_docs.py --base-url "$GAICA_PUBLIC_URL"
+      - run: python -m pip install playwright==1.62.0
+      - run: python -m playwright install --with-deps chromium webkit
+      - name: Verify public desktop and mobile experience
+        env:
+          GAICA_PUBLIC_URL: ${{ needs.deploy.outputs.page_url }}
+          GAICA_SCREENSHOT_DIR: public-screenshots
+        run: python tools/test_mobile_atlas.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-atlas-screenshots
+          path: public-screenshots
+          if-no-files-found: warn
