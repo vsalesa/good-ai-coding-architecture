@@ -124,6 +124,7 @@ def audit_chapter_flows(page, base, label):
     )
     assert len(chapters) >= 19
     fallback = []
+    geometry_reports = []
     total = 0
     for url in chapters:
         page.goto(url + "#flow")
@@ -142,6 +143,26 @@ def audit_chapter_flows(page, base, label):
                 fallback.append((url, expected))
             else:
                 assert text.text_content() == expected
+        geometry = graph.evaluate("""graph => {
+            const bounds = graph.getBoundingClientRect();
+            const cards = [...graph.querySelectorAll('.architecture-card')].map(card => {
+                const r = card.getBoundingClientRect();
+                return {x:r.left-bounds.left,y:r.top-bounds.top,w:r.width,h:r.height};
+            });
+            const paths = [...graph.querySelectorAll('path[data-edge]')];
+            const samples = paths.map(path => {
+                const length = path.getTotalLength();
+                const n = Math.max(1, Math.ceil(length / 4));
+                return Array.from({length:n+1}, (_,i) => path.getPointAtLength(length*i/n));
+            });
+            const intrusions = samples.flatMap((points,i) =>
+                cards.flatMap((c,j) => points.some(p => p.x>c.x+2 && p.x<c.x+c.w-2 &&
+                    p.y>c.y+2 && p.y<c.y+c.h-2) ? [[i+1,j+1]] : []));
+            return {edges:paths.length, intrusions};
+        }""")
+        geometry_reports.append((url.split("/")[-1], geometry))
+        if geometry["intrusions"]:
+            capture(page, label + "-geometry-" + url.split("/")[-1].split(".")[0])
         viewport = page.evaluate("""() => ({
             inner: innerWidth, root: document.documentElement.scrollWidth,
             body: document.body.scrollWidth,
@@ -158,6 +179,7 @@ def audit_chapter_flows(page, base, label):
         if viewport["root"] > viewport["inner"]:
             capture(page, label + "-overflow-" + url.split("/")[-1].split(".")[0])
             raise AssertionError((url, viewport))
+    print(f"{label}: sampled edge/card geometry: {geometry_reports}", flush=True)
     assert total >= 100, (label, total)
     print(f"{label}: {total-len(fallback)}/{total} full labels; numbered fallbacks: {fallback}", flush=True)
     # No silent regressions: the existing dense overview is included in the audit.
