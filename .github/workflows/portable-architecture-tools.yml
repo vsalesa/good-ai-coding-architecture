@@ -1,0 +1,23 @@
+name: Portable GAICA architecture tools
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  portable:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test collector execution and provenance
+        run: python -m unittest discover -s tests -p test_verification_quality.py
+      - name: Test declarative documentation generation
+        run: python -m unittest discover -s tests -p test_architecture_documentation.py
