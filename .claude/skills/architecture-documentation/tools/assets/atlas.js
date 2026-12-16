@@ -96,32 +96,29 @@
     });
     draw();
   }
-  // An explicit perspective click should start the selected view, even when
-  // the diagram was hidden when the browser resolved the fragment.
+  // A fragment may have been hidden when the browser resolved navigation.
+  // Align the target after switching views, including history traversal.
+  function alignFragment() {
+    const hash = location.hash;
+    if (!["#structure", "#flow", "#read"].includes(hash) && !hash.startsWith("#doc-")) return;
+    requestAnimationFrame(() => {
+      if (location.hash !== hash) return;
+      const target = document.getElementById(hash.slice(1));
+      if (target) target.scrollIntoView({block:"start",behavior:"auto"});
+    });
+  }
   tabs.forEach(tab => tab.addEventListener("click", event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
         event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    const hash = tab.hash;
-    if (location.hash !== hash) location.hash = hash;
-    switchView();
-    requestAnimationFrame(() => {
-      if (location.hash === hash) {
-        document.querySelector(hash).scrollIntoView({block:"start",behavior:"auto"});
-      }
-    });
+    // Changing the fragment creates one native history entry. Re-clicking
+    // the selected tab instead repositions it without adding an entry.
+    if (location.hash === tab.hash) alignFragment();
+    else location.hash = tab.hash;
   }));
   window.addEventListener("hashchange", () => {
     switchView();
-    if (location.hash.startsWith("#doc-")) {
-      const hash = location.hash;
-      requestAnimationFrame(() => {
-        if (location.hash === hash) {
-          const target = document.getElementById(hash.slice(1));
-          if (target) target.scrollIntoView({block:"start",behavior:"auto"});
-        }
-      });
-    }
+    alignFragment();
   });
   window.addEventListener("resize",draw);
   // Observe width changes only; adaptive row spacing changes height itself.

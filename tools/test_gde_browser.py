@@ -151,6 +151,18 @@ def assert_perspective_scroll(page, base):
     page.go_forward()
     expect(page).to_have_url(base + "gve.html#flow")
     visible_below_tabs("#flow .architecture-card")
+    # Perspective navigation must not rely on the browser restoring a
+    # position calculated before the hidden diagram was revealed.
+    page.evaluate("history.scrollRestoration = 'manual'")
+    try:
+        page.go_back()
+        expect(page).to_have_url(base + "gve.html#doc-future")
+        visible_below_tabs("#doc-future h2")
+        page.go_forward()
+        expect(page).to_have_url(base + "gve.html#flow")
+        visible_below_tabs("#flow .architecture-card")
+    finally:
+        page.evaluate("history.scrollRestoration = 'auto'")
     # A same-hash click must scroll back from prose without a new history entry.
     page.locator("#doc-future h2").scroll_into_view_if_needed()
     previous = page.evaluate("history.length")
