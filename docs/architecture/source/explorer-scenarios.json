@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "scenarios": [
+    {
+      "id": "responsive-settings",
+      "title": "Add a responsive settings page",
+      "description": "Illustrative walkthrough; not a runtime trace or executed evidence.",
+      "entry": "route",
+      "steps": [
+        {
+          "id": "route",
+          "component": "routing-router",
+          "kind": "non-deterministic",
+          "title": "Identify applicable frontend skills",
+          "files": [
+            "routes.json"
+          ],
+          "action": "Inspect domain_flows",
+          "expected": "Candidate skills and evidence",
+          "failure": "Missing evidence: remain in discovery",
+          "next": "draft"
+        },
+        {
+          "id": "draft",
+          "component": "planning-draft",
+          "kind": "deterministic",
+          "title": "Generate the plan template",
+          "files": [
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "workflow.py plan",
+          "expected": "Draft with explicit missing fields",
+          "failure": "Invalid prerequisites: stop",
+          "next": "design"
+        },
+        {
+          "id": "design",
+          "component": "planning-draft",
+          "kind": "non-deterministic",
+          "title": "Choose design and populate the draft",
+          "files": [
+            "plan.json"
+          ],
+          "action": "No fixed command; agent research and reasoning",
+          "expected": "Proposed design and bounded slices",
+          "failure": "Unresolved choice: request review",
+          "next": "seal"
+        },
+        {
+          "id": "seal",
+          "component": "approval-seal",
+          "kind": "deterministic",
+          "title": "Validate and seal the plan",
+          "files": [
+            "bundle.json",
+            "report.md"
+          ],
+          "action": "workflow.py seal",
+          "expected": "Sealed review artifacts",
+          "failure": "Invalid plan: reject",
+          "next": "approve"
+        },
+        {
+          "id": "approve",
+          "component": "human-reviewer",
+          "kind": "human",
+          "title": "Review and approve the exact bundle",
+          "files": [
+            "decision.json"
+          ],
+          "action": "Human review; no automatic approval",
+          "expected": "Matching task and artifact digests",
+          "failure": "Missing or stale approval: block",
+          "next": "implement"
+        },
+        {
+          "id": "implement",
+          "component": "quality-checks",
+          "kind": "non-deterministic",
+          "title": "Implement the approved responsive settings slice",
+          "files": [
+            "Approved project paths"
+          ],
+          "action": "Agent editing tools",
+          "expected": "Candidate implementation",
+          "failure": "Out-of-scope change: stop and review",
+          "next": "verify"
+        },
+        {
+          "id": "verify",
+          "component": "quality-checks",
+          "kind": "deterministic",
+          "title": "Run reviewed checks for C1",
+          "files": [
+            "policy.json",
+            "plan.json"
+          ],
+          "action": "workflow.py verify C1",
+          "expected": "Successful check receipts",
+          "failure": "Failed check: do not advance",
+          "next": "gate"
+        },
+        {
+          "id": "gate",
+          "component": "quality-gate",
+          "kind": "deterministic",
+          "title": "Evaluate the final gate",
+          "files": [
+            "report.md",
+            "sealed evidence"
+          ],
+          "action": "quality.py check",
+          "expected": "Gate result",
+          "failure": "Invalid approval or receipt: BLOCKED",
+          "next": null
+        }
+      ]
+    }
+  ]
+}
