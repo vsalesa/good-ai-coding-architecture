@@ -118,20 +118,29 @@ def desktop_scenario(engine, base):
     expect(page.locator("aside")).to_be_visible()
     expect(page.locator(".app-tabs")).to_be_hidden()
     expect(page.locator(".reader")).to_be_visible()
+    capture(page, engine.browser_type.name + "-desktop")
     page.close()
 
 
+def run_scenarios(base):
+    with sync_playwright() as pw:
+        for name, device in [("chromium", "Pixel 7"), ("webkit", "iPhone 13")]:
+            with getattr(pw, name).launch() as engine:
+                mobile_scenario(engine, pw.devices[device], base, name)
+                desktop_scenario(engine, base)
+                print(f"{name}: {device} mobile and desktop passed", flush=True)
+
+
 def main():
+    public_base = os.environ.get("GAICA_PUBLIC_URL")
+    if public_base:
+        run_scenarios(public_base.rstrip("/") + "/architecture/index.html")
+        return
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=DOCS)) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         base = f"http://127.0.0.1:{server.server_port}/"
         try:
-            with sync_playwright() as pw:
-                for name, device in [("chromium", "Pixel 7"), ("webkit", "iPhone 13")]:
-                    with getattr(pw, name).launch() as engine:
-                        mobile_scenario(engine, pw.devices[device], base, name)
-                        desktop_scenario(engine, base)
-                        print(f"{name}: {device} mobile and desktop passed", flush=True)
+            run_scenarios(base)
         finally:
             server.shutdown()
 
