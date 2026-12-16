@@ -45,6 +45,14 @@
       "runtime": {
         "status": "not-bound",
         "requires_live_policy": true
+      },
+      "walkthrough": {
+        "prepare": "Define qué información mostrar y a quién.",
+        "agent": "Propón una estructura mínima y revisa el plan.",
+        "check": "Abre la página y comprueba enlaces y navegación.",
+        "if_blocked": "Pide al agente que explique el bloqueo y las alternativas antes de continuar.",
+        "approval": "Revisa el plan cuando la política aplicable lo exija; la simulación no autoriza cambios.",
+        "status": "illustrative"
       }
     },
     {
@@ -90,6 +98,14 @@
       "runtime": {
         "status": "not-bound",
         "requires_live_policy": true
+      },
+      "walkthrough": {
+        "prepare": "Describe el problema y quién lo tiene.",
+        "agent": "Propón una versión mínima y criterios de éxito.",
+        "check": "Revisa que el plan resuelva el problema sin añadir extras.",
+        "if_blocked": "Pide al agente que explique el bloqueo y las alternativas antes de continuar.",
+        "approval": "Revisa el plan cuando la política aplicable lo exija; la simulación no autoriza cambios.",
+        "status": "illustrative"
       }
     },
     {
@@ -135,6 +151,14 @@
       "runtime": {
         "status": "not-bound",
         "requires_live_policy": true
+      },
+      "walkthrough": {
+        "prepare": "Define cómo añadir, completar y eliminar tareas.",
+        "agent": "Propón almacenamiento según los dispositivos necesarios.",
+        "check": "Crea una tarea, complétala y recarga la página.",
+        "if_blocked": "Pide al agente que explique el bloqueo y las alternativas antes de continuar.",
+        "approval": "Revisa el plan cuando la política aplicable lo exija; la simulación no autoriza cambios.",
+        "status": "illustrative"
       }
     },
     {
@@ -180,6 +204,14 @@
       "runtime": {
         "status": "not-bound",
         "requires_live_policy": true
+      },
+      "walkthrough": {
+        "prepare": "Identifica la pantalla y el comportamiento esperado.",
+        "agent": "Localiza el componente y limita el cambio.",
+        "check": "Pulsa el botón y comprueba su efecto y acceso por teclado.",
+        "if_blocked": "Pide al agente que explique el bloqueo y las alternativas antes de continuar.",
+        "approval": "Revisa el plan cuando la política aplicable lo exija; la simulación no autoriza cambios.",
+        "status": "illustrative"
       }
     },
     {
@@ -225,6 +257,14 @@
       "runtime": {
         "status": "not-bound",
         "requires_live_policy": true
+      },
+      "walkthrough": {
+        "prepare": "Indica los colores deseados o una referencia.",
+        "agent": "Identifica los estilos compartidos y revisa contraste.",
+        "check": "Comprueba las pantallas afectadas y estados de interacción.",
+        "if_blocked": "Pide al agente que explique el bloqueo y las alternativas antes de continuar.",
+        "approval": "Revisa el plan cuando la política aplicable lo exija; la simulación no autoriza cambios.",
+        "status": "illustrative"
       }
     },
     {
@@ -270,6 +310,14 @@
       "runtime": {
         "status": "not-bound",
         "requires_live_policy": true
+      },
+      "walkthrough": {
+        "prepare": "Indica qué pantalla falla y en qué dispositivo.",
+        "agent": "Revisa estilos y propone cambios acotados.",
+        "check": "Comprueba móvil y escritorio sin desplazamiento horizontal.",
+        "if_blocked": "Pide al agente que explique el bloqueo y las alternativas antes de continuar.",
+        "approval": "Revisa el plan cuando la política aplicable lo exija; la simulación no autoriza cambios.",
+        "status": "illustrative"
       }
     },
     {
@@ -315,6 +363,14 @@
       "runtime": {
         "status": "not-bound",
         "requires_live_policy": true
+      },
+      "walkthrough": {
+        "prepare": "Describe los pasos que reproducen el fallo.",
+        "agent": "Investiga la causa antes de modificar código.",
+        "check": "Repite los pasos y verifica que no haya regresiones.",
+        "if_blocked": "Pide al agente que explique el bloqueo y las alternativas antes de continuar.",
+        "approval": "Revisa el plan cuando la política aplicable lo exija; la simulación no autoriza cambios.",
+        "status": "illustrative"
       }
     },
     {
@@ -360,6 +416,14 @@
       "runtime": {
         "status": "not-bound",
         "requires_live_policy": true
+      },
+      "walkthrough": {
+        "prepare": "Define qué contenido debe encontrarse.",
+        "agent": "Propón filtrado local o consulta remota según los datos.",
+        "check": "Busca resultados existentes, inexistentes y una consulta vacía.",
+        "if_blocked": "Pide al agente que explique el bloqueo y las alternativas antes de continuar.",
+        "approval": "Revisa el plan cuando la política aplicable lo exija; la simulación no autoriza cambios.",
+        "status": "illustrative"
       }
     },
     {
@@ -405,6 +469,14 @@
       "runtime": {
         "status": "not-bound",
         "requires_live_policy": true
+      },
+      "walkthrough": {
+        "prepare": "Indica qué datos deben persistir y quién accede.",
+        "agent": "Compara almacenamiento local y remoto, incluyendo privacidad.",
+        "check": "Guarda datos y comprueba su recuperación tras reiniciar.",
+        "if_blocked": "Pide al agente que explique el bloqueo y las alternativas antes de continuar.",
+        "approval": "Revisa el plan cuando la política aplicable lo exija; la simulación no autoriza cambios.",
+        "status": "illustrative"
       }
     },
     {
@@ -450,6 +522,14 @@
       "runtime": {
         "status": "not-bound",
         "requires_live_policy": true
+      },
+      "walkthrough": {
+        "prepare": "Identifica archivos difíciles de mantener.",
+        "agent": "Propón una separación gradual sin cambiar comportamiento.",
+        "check": "Ejecuta las pruebas antes y después de reorganizar.",
+        "if_blocked": "Pide al agente que explique el bloqueo y las alternativas antes de continuar.",
+        "approval": "Revisa el plan cuando la política aplicable lo exija; la simulación no autoriza cambios.",
+        "status": "illustrative"
       }
     },
     {
@@ -495,6 +575,14 @@
       "runtime": {
         "status": "not-bound",
         "requires_live_policy": true
+      },
+      "walkthrough": {
+        "prepare": "Describe el aspecto deseado y aporta referencias si existen.",
+        "agent": "Evalúa convenciones y sistemas de diseño aplicables.",
+        "check": "Revisa contraste, coherencia visual y navegación.",
+        "if_blocked": "Pide al agente que explique el bloqueo y las alternativas antes de continuar.",
+        "approval": "Revisa el plan cuando la política aplicable lo exija; la simulación no autoriza cambios.",
+        "status": "illustrative"
       }
     },
     {
@@ -540,6 +628,14 @@
       "runtime": {
         "status": "not-bound",
         "requires_live_policy": true
+      },
+      "walkthrough": {
+        "prepare": "Define los comportamientos que deben funcionar.",
+        "agent": "Identifica comprobaciones existentes y faltantes.",
+        "check": "Revisa resultados reales y errores pendientes.",
+        "if_blocked": "Pide al agente que explique el bloqueo y las alternativas antes de continuar.",
+        "approval": "Revisa el plan cuando la política aplicable lo exija; la simulación no autoriza cambios.",
+        "status": "illustrative"
       }
     },
     {
@@ -585,6 +681,14 @@
       "runtime": {
         "status": "not-bound",
         "requires_live_policy": true
+      },
+      "walkthrough": {
+        "prepare": "Indica las rutas permitidas o excluidas.",
+        "agent": "Incorpora restricciones al plan antes de editar.",
+        "check": "Revisa el diff y comprueba que respeta los límites.",
+        "if_blocked": "Pide al agente que explique el bloqueo y las alternativas antes de continuar.",
+        "approval": "Revisa el plan cuando la política aplicable lo exija; la simulación no autoriza cambios.",
+        "status": "illustrative"
       }
     },
     {
@@ -630,6 +734,14 @@
       "runtime": {
         "status": "not-bound",
         "requires_live_policy": true
+      },
+      "walkthrough": {
+        "prepare": "Indica qué decisiones rutinarias puedes delegar.",
+        "agent": "Explica los modos disponibles y sus límites.",
+        "check": "Comprueba que las aprobaciones obligatorias siguen vigentes.",
+        "if_blocked": "Pide al agente que explique el bloqueo y las alternativas antes de continuar.",
+        "approval": "Revisa el plan cuando la política aplicable lo exija; la simulación no autoriza cambios.",
+        "status": "illustrative"
       }
     },
     {
@@ -675,6 +787,14 @@
       "runtime": {
         "status": "not-bound",
         "requires_live_policy": true
+      },
+      "walkthrough": {
+        "prepare": "Solicita el resumen del plan y sus riesgos.",
+        "agent": "Presenta los cambios y evidencias exactos para revisión.",
+        "check": "Aprueba solo si entiendes el alcance; si no, pide aclaraciones.",
+        "if_blocked": "Pide al agente que explique el bloqueo y las alternativas antes de continuar.",
+        "approval": "Revisa el plan cuando la política aplicable lo exija; la simulación no autoriza cambios.",
+        "status": "illustrative"
       }
     },
     {
@@ -720,6 +840,14 @@
       "runtime": {
         "status": "not-bound",
         "requires_live_policy": true
+      },
+      "walkthrough": {
+        "prepare": "Describe qué resultado es incorrecto.",
+        "agent": "Investiga el cambio y propone una corrección acotada.",
+        "check": "Repite la verificación fallida y revisa el diff.",
+        "if_blocked": "Pide al agente que explique el bloqueo y las alternativas antes de continuar.",
+        "approval": "Revisa el plan cuando la política aplicable lo exija; la simulación no autoriza cambios.",
+        "status": "illustrative"
       }
     },
     {
@@ -765,6 +893,14 @@
       "runtime": {
         "status": "not-bound",
         "requires_live_policy": true
+      },
+      "walkthrough": {
+        "prepare": "Identifica el repositorio y el último checkpoint.",
+        "agent": "Contrasta estado guardado, cambios actuales y verificaciones.",
+        "check": "Confirma el punto de reanudación sin perder cambios.",
+        "if_blocked": "Pide al agente que explique el bloqueo y las alternativas antes de continuar.",
+        "approval": "Revisa el plan cuando la política aplicable lo exija; la simulación no autoriza cambios.",
+        "status": "illustrative"
       }
     },
     {
@@ -810,6 +946,14 @@
       "runtime": {
         "status": "not-bound",
         "requires_live_policy": true
+      },
+      "walkthrough": {
+        "prepare": "Identifica el asistente de destino.",
+        "agent": "Comprueba compatibilidad e instrucciones de instalación.",
+        "check": "Verifica que el nuevo asistente reconoce el estado y las reglas.",
+        "if_blocked": "Pide al agente que explique el bloqueo y las alternativas antes de continuar.",
+        "approval": "Revisa el plan cuando la política aplicable lo exija; la simulación no autoriza cambios.",
+        "status": "illustrative"
       }
     },
     {
@@ -855,6 +999,14 @@
       "runtime": {
         "status": "not-bound",
         "requires_live_policy": true
+      },
+      "walkthrough": {
+        "prepare": "Identifica si la aplicación requiere servidor.",
+        "agent": "Propón alojamiento y pasos de publicación para revisión.",
+        "check": "Comprueba la URL pública y las funciones principales.",
+        "if_blocked": "Pide al agente que explique el bloqueo y las alternativas antes de continuar.",
+        "approval": "Revisa el plan cuando la política aplicable lo exija; la simulación no autoriza cambios.",
+        "status": "illustrative"
       }
     },
     {
@@ -900,6 +1052,14 @@
       "runtime": {
         "status": "not-bound",
         "requires_live_policy": true
+      },
+      "walkthrough": {
+        "prepare": "Indica quién leerá la documentación.",
+        "agent": "Inspecciona el proyecto y propone estructura y ejemplos.",
+        "check": "Comprueba instrucciones, enlaces y correspondencia con el código.",
+        "if_blocked": "Pide al agente que explique el bloqueo y las alternativas antes de continuar.",
+        "approval": "Revisa el plan cuando la política aplicable lo exija; la simulación no autoriza cambios.",
+        "status": "illustrative"
       }
     }
   ]
