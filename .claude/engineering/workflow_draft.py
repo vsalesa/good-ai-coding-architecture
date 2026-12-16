@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import json
-from design_contract import FIELDS
+from design_contract import FIELDS, CHECK_CATEGORIES
 from pathlib import Path
 
 
@@ -44,5 +44,6 @@ def generate(mode, evaluations):
                         "verification": "", "rollback": "", "check_ids": [], "operation_ids": []}]
     plan["targets"] = [{"metric": "", "target": "", "verification": ""}]
     if any(r["group"] in {"frontend/design_systems", "discovered/design_systems"} for r in evaluations):
-        plan["design_contract"] = {"candidate_id": "", **dict.fromkeys(FIELDS, ""), "exceptions": []}
+        plan["design_contract"] = {"candidate_id": "", **dict.fromkeys(FIELDS, ""), "exceptions": [],
+                                   "verification_checks": {key: [] for key in CHECK_CATEGORIES}}
     return plan
