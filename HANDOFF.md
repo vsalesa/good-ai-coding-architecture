@@ -1,8 +1,8 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T08:15:15.645Z. Repository: vsalesa/good-ai-coding-architecture.
-Active branch: feature/verification-quality. Last known main: bd0a7cc.
-Last implementation commit before this checkpoint: 9de7648.
+Updated (UTC, ISO 8601): 2026-12-16T10:02:39.551Z. Repository: vsalesa/good-ai-coding-architecture.
+Active branch: feature/portable-collectors. Last known main: 8a6329a.
+Last implementation commit before this checkpoint: 212c7ba.
 
 ## Resume procedure
 Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.
@@ -18,15 +18,14 @@ Read this file, inspect current branch HEAD and compare with main. Inspect CI an
 - 0d3b5ba: reject duplicate mapped visual receipts even for non-quantitative checks.
 
 ## Current pending work (authoritative; historical entries below are audit history)
-1. Atlas synchronization completed and validated by CI on e986b0c; verify final mobile job conclusion and published revision after merge.
-2. Check exact current PR head and CI conclusions; resolve failures.
-3. Implement explicit portable collector execution profiles, including interpreter identity and dependency limitations, with regression tests.
-4. Design and implement independent evidence authentication and verifier isolation; do not claim hashes provide attestation.
-5. Update documentation and skills/routing as applicable, validate, integrate into main and verify live GitHub Pages. Publish validated increments when appropriate.
-6. Keep HANDOFF discoverable after merge. Workflow Studio is deferred.
+1. Validate isolated Python collector profile via PR CI; add native Windows CI coverage and review runtime path handling. Direct profile retained.
+2. Design and implement independent evidence authentication and verifier isolation; hashes alone are not attestation.
+3. Complete planning integration, generalize verification across domains and implement progressive removal of human supervision.
+4. Update documentation and skills/routing as applicable, validate, integrate into main and verify live GitHub Pages for each stable increment.
+5. After functional roadmap, reconcile and resume refactor/repository-architecture (checkpoint c1e4fc9); reorganize Python, tests, configuration, tools, resources, docs, imports and governance checks. Workflow Studio remains deferred.
 
 ## Current limitations
-CI on e986b0c: documentation build, generator verification, navigation, integrity manifest, Python 3.10/3.12 and Android/iOS test steps passed. Mobile job cleanup still in progress at observation. No live deployment verified.
+Main merge 8a6329a: tests run 49753691485 and publication run 49753691615 succeeded. Public served revision not independently checked. Current branch implements host-specific pinned Python profile but has no CI evidence yet. Isolation flags are not OS sandboxing or dependency attestation.
 
 ## User preferences
 Continue without repeatedly asking permission for routine development. Modular code, no unnecessary inline/hardcoded logic. Maintain documentation and mobile UX (Android/iOS look and feel). Report completed/pending/next, actual evidence and blockers. 
@@ -73,3 +72,5 @@ Git is the source of truth. A new chat needs only the repository URL and instruc
 - 5f97526 / 9de7648: synchronized quality Markdown and HTML using exact canonical generator formatting via connector, without running generator. Next run official --check and CI; correct any drift. No deployment verified.
 
 - CI runs 49751198417 and 49751198435 validate e986b0c; generated atlas consistency confirmed by official check. Next verify mobile job completion and PR merge readiness.
+
+- 9b5ada4 / 99e0876 / b523b44 / 1cda72b / 212c7ba: modular pinned interpreter profile, design contract integration, positive and negative regression tests, trust model update. CI pending.
