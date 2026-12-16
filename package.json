@@ -1,6 +1,6 @@
 {
   "name": "good-ai-coding-architecture",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "description": "Install shared architecture skills and independent quality gates for multiple coding harnesses.",
   "repository": {
@@ -21,7 +21,8 @@
     "examples/",
     "docs/",
     "tools/demo_quality_gate.py",
-    "tools/prepare_native_smoke.py"
+    "tools/prepare_native_smoke.py",
+    "tools/check_native_smoke.py"
   ],
   "scripts": {"demo": "node cli/gaica.cjs demo"}
 }

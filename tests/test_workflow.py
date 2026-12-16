@@ -55,6 +55,8 @@ class WorkflowTests(unittest.TestCase):
                                  "analysis": f"{row['candidate']} in {row['group']} is not needed for this fixture.",
                                  "tradeoff": "Introducing new dependencies would require extra testing.",
                                  "conclusion": "Keep the fixture intentionally minimal."})
+            row["automation"] = {"status": "NOT_APPLICABLE", "existing_tool": "", "decision": "NOT_APPLICABLE",
+                                 "reason": "The fixture rejects this option and requires no automation.", "proposal": {}}
             if state["mode"] == "rework":
                 name = next(p for p, h in state["initial"].items() if p != ".gitignore" and not h.startswith("link:"))
                 row["evidence"] = [{"kind": "lines", "path": name, "start_line": 1, "end_line": 1,
@@ -244,6 +246,125 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(self.cli("init", "--mode", "greenfield")["mode"], "greenfield")
         self.fill()
         self.cli("plan")
+
+    def test_paginated_dossier_is_complete_and_page_tamper_blocks(self):
+        import dossier_report
+        self.cli("init", "--profile", "Python", "--profile", "AI agents / RAG")
+        self.fill()
+        self.cli("plan")
+        draft = quality.read_json(self.root / workflow.PLAN)
+        self.assertEqual(draft["mode"], "greenfield")
+        self.assertEqual(draft["title"], "")
+        self.assertTrue(draft["options"])
+        self.assertIn("title", self.cli("seal", ok=False)["reason"])
+        workflow.write(self.root / workflow.PLAN, self.plan)
+        result = self.cli("seal")
+        self.assertGreater(result["report_pages"], 20)
+        decision = result["human_decision_fields"]
+        decision["approved_by"] = "fixture human"
+        self.approve(decision)
+        report = self.root / decision["report_path"]
+        bundle = quality.read_json(report.parent / "bundle.json")
+        manifest = bundle["dossier"]
+        self.assertEqual(len(manifest["pages"]) + 1, result["report_pages"])
+        candidates = [p for p in manifest["pages"] if p["kind"] == "candidates"]
+        self.assertTrue(all(1 <= len(p["candidate_ids"]) <= dossier_report.PAGE_SIZE for p in candidates))
+        self.assertEqual(sum(len(p["candidate_ids"]) for p in candidates), len(bundle["evaluation"]))
+        self.assertIn("Candidate research directory", report.read_text())
+        page = report.parent / candidates[0]["path"]
+        original = page.read_bytes()
+        self.assertIn("Structured argument", original.decode())
+        self.assertIn("Contents", original.decode())
+        baseline = quality.snapshot(self.root, self.policy)
+        page.write_bytes(original + b"\nmodified")
+        self.assertNotEqual(baseline, quality.snapshot(self.root, self.policy))
+        self.assertIn("Dossier page changed", self.cli("start", "C1", ok=False)["reason"])
+        page.unlink()
+        self.assertIsNotNone(quality.approval_problem(self.root, self.policy, decision))
+        page.write_bytes(original)
+        extra = page.parent / "999-extra.md"
+        extra.write_text("unreviewed")
+        self.assertIsNotNone(quality.approval_problem(self.root, self.policy, decision))
+        extra.unlink()
+        self.assertIsNone(quality.approval_problem(self.root, self.policy, decision))
+
+    def test_discovered_tool_requires_persistence_assessment(self):
+        self.cli("init")
+        registered = self.cli("add-option", "--name", "Novel tool", "--reference", "research fixture")
+        identity = registered["registered"]["id"]
+        rows = self.fill()
+        row = next(r for r in rows if r["id"] == identity)
+        row["decision"] = "EVALUATE"
+        row["next_action"] = "Characterize repeated operations"
+        workflow.write(self.root / workflow.DRAFT, rows)
+        self.assertIn("Selected tool/scaffold", self.cli("plan", ok=False)["reason"])
+        row["automation"] = {"status": "NONE", "decision": "PERSIST", "existing_tool": "",
+                             "reason": "A bounded operation can be extracted from the model.", "proposal": {}}
+        workflow.write(self.root / workflow.DRAFT, rows)
+        self.assertIn("Persistence requires", self.cli("plan", ok=False)["reason"])
+        row["automation"]["proposal"] = {
+            "artifact_type": "CLI", "bounded_task": "Parse validated records",
+            "contract": "JSON input and strict normalized JSON output",
+            "fixtures": "Golden valid and malformed records",
+            "promotion_criteria": "All approved golden and regression fixtures pass",
+            "human_oversight": "Human approves contract and release; retain fallback"}
+        workflow.write(self.root / workflow.DRAFT, rows)
+        refreshed_policy = copy.deepcopy(self.policy)
+        refreshed_policy["operations"].append({"id": "second", "argv": [sys.executable, "-V"]})
+        workflow.write(self.core / "policy.json", refreshed_policy)
+        self.cli("configure-tools")
+        result = self.cli("plan")
+        self.assertEqual(result["persistence_proposals"], 1)
+        self.assertEqual(quality.read_json(self.root / workflow.BACKLOG)["proposals"][0]["id"], identity)
+        self.cli("add-option", "--name", "Too late", "--reference", "fixture", ok=False)
+
+    def test_run_approved_pauses_manual_then_finishes_deterministic_slice(self):
+        decision = self.seal()
+        self.cli("run", ok=False)
+        self.approve(decision)
+        blocked = self.cli("run")
+        self.assertEqual(blocked["status"], "MANUAL_REQUIRED")
+        self.assertEqual(blocked["step"], "C1")
+        self.assertFalse((self.root / "result.txt").exists())
+        self.cli("start", "C1")
+        (self.root / "page.html").write_text("ok")
+        self.cli("verify", "C1")
+        self.assertEqual(self.cli("run")["phase"], "COMPLETE")
+        self.assertEqual((self.root / "result.txt").read_text(), "generated")
+
+    def test_provision_recipe_is_reviewed_and_download_receipt_verified(self):
+        import hashlib
+        import tool_operations
+        payload = b"fixture-tool-binary"
+        recipe = {"id": "fixture-download", "kind": "https-download", "url": "https://example.invalid/tool",
+                  "filename": "tool.bin", "sha256": hashlib.sha256(payload).hexdigest()}
+        self.policy["operations"].append(recipe)
+        self.policy["commands"].append({"id": "download-check", "argv": [sys.executable, "-c",
+             f"from pathlib import Path; import sys; assert Path(sys.argv[1]).read_bytes() == {payload!r}",
+             "@gaica-tool:fixture-download/tool.bin"]})
+        workflow.write(self.core / "policy.json", self.policy)
+        step = copy.deepcopy(self.plan["changes"][0])
+        step.update(id="P1", title="Provision fixture tool", method="provision", paths=[],
+                    tools=["T1"], operation_ids=["fixture-download"], check_ids=["download-check"])
+        self.plan["changes"].insert(0, step)
+        self.plan["changes"][1]["depends_on"] = ["P1"]
+        decision = self.seal()
+        destination = self.root / tool_operations.destination(recipe)
+        self.assertFalse(destination.exists())
+        self.cli("start", "P1", ok=False)
+        self.approve(decision)
+        # Seed verified cache after approval; integration exercises actual local hash checks
+        # without attempting a network call to the intentionally invalid domain.
+        destination.mkdir(parents=True)
+        target = destination / "tool.bin"
+        target.write_bytes(payload)
+        self.cli("start", "P1")
+        self.cli("apply", "P1")
+        target.write_bytes(b"tampered")
+        self.assertIn("artifact changed", self.cli("verify", "P1", ok=False)["reason"])
+        target.write_bytes(payload)
+        self.cli("verify", "P1")
+        self.assertEqual(self.cli("run")["status"], "MANUAL_REQUIRED")
 
 
 if __name__ == "__main__":

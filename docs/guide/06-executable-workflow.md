@@ -15,7 +15,7 @@ GAICA 0.6 introduced a persistent controller to the existing routed skills. The 
 
 ## 1. Configure the project
 
-Install the kit, enable the compatible hooks where supported, and configure stack-native commands in `.claude/engineering/policy.json` **before** initialization. The human reviews all commands, dependencies, executable/template provenance and side effects. Keep commands deterministic and noninteractive where possible; use argument arrays, not shell interpolation. For example, an existing Python project with pytest and Ruff installed:
+Install the kit, enable the compatible hooks where supported, and configure stack-native commands in `.claude/engineering/policy.json` **before** initialization, or refresh human-reviewed command/operation definitions before sealing using `workflow.py configure-tools` (v0.8). The human reviews all commands, dependencies, executable/template provenance and side effects. Keep commands deterministic and noninteractive where possible; use argument arrays, not shell interpolation. For example, an existing Python project with pytest and Ruff installed:
 
 ```json
 {
@@ -30,7 +30,7 @@ Install the kit, enable the compatible hooks where supported, and configure stac
 }
 ```
 
-Merge these fields into the installed policy; do not replace the other safeguards. The snippets are examples, not a prescription to install these tools. Verification commands must not change inventoried project files. Generator outputs must fit the approved scope. A policy change after initialization requires a new discovery/approval cycle.
+Merge these fields into the installed policy; do not replace the other safeguards. The snippets are examples, not a prescription to install these tools. Verification commands must not change inventoried project files. Generator outputs must fit the approved scope. A non-tool policy change after initialization requires a new discovery/approval cycle. Tool definitions alone can be refreshed before sealing using configure-tools; no installation occurs during research.
 
 ## 2. Deterministic discovery queue
 
@@ -41,13 +41,13 @@ python3 .claude/engineering/workflow.py init --profile "Python" --profile "AI ag
 python3 .claude/engineering/workflow.py status
 ```
 
-For existing projects, detected profiles are always included. For greenfield/ZIP projects, explicitly declare the intended profiles (see `toolbox.json`); detection alone cannot infer all stacks or future project types. Confirm them with the human. The queue includes cross-stack architecture, GoF design, data/API, quality, discovery and scaffold options; detected/selected stacks add native patterns, tools and scaffolds. Agent profiles add **every individual candidate** across the 16 agent research families, including RAG, orchestration, MAST, UI, protocols and evaluation. The catalogue is a baseline, not a claim that every tool in existence is covered. Investigate emerging alternatives and add them to the plan's research/options; catalogue updates require reviewed reinitialization.
+For existing projects, detected profiles are always included. For greenfield/ZIP projects, explicitly declare the intended profiles (see `toolbox.json`); detection alone cannot infer all stacks or future project types. Confirm them with the human. The queue includes cross-stack architecture, GoF design, data/API, quality, discovery and scaffold options; detected/selected stacks add native patterns, tools and scaffolds. Agent profiles add **every individual candidate** across the 16 agent research families, including RAG, orchestration, MAST, UI, protocols and evaluation. The catalogue is a baseline, not a claim that every tool in existence is covered. Register newly discovered alternatives with `workflow.py add-option` before planning. They receive the same evidence and automation review; changing the base catalogue requires reviewed reinitialization.
 
 The controller creates `.hms-state/workflow/evaluation.json`. The harness reads the candidates and performs research using available search and approved specialist skills (including Superpowers where installed). Each item has a stable ID, group, candidate and catalogue reference. Complete decision, source, reason, next_action, structured argument and evidence fields.
 
 **GAICA v0.7 requires a hard evidence gate for every candidate**, including REJECT, DEFER and NOT_APPLICABLE. Rework requires real file anchors from the initial project inventory, precise line ranges for text and a structured argument; greenfield requires a structured rationale with an explicit premise/basis, analysis, trade-off and conclusion. Existing implementation files cannot opt out by declaring greenfield. See [07 · Mandatory candidate evidence](07-candidate-evidence.md) for complete valid/invalid examples.
 
-Choices are APPLY, EVALUATE, REJECT, DEFER and NOT_APPLICABLE. APPLY and EVALUATE require a next action. Use EVALUATE for a proposed experiment with its criteria; do not imply that it has been run. Applicable external claims need verified, identifiable sources and release/version evidence as available. Mark uncertainty honestly; do not invent URLs, research or test results.
+The v0.8 automation assessment is also mandatory: assess existing deterministic capabilities, partial automation, or a proposed progressively persisted capability with contract and evaluation. See [08 · Deterministic apply and persistence](08-deterministic-apply-and-persistence.md). Choices are APPLY, EVALUATE, REJECT, DEFER and NOT_APPLICABLE. APPLY and EVALUATE require a next action. Use EVALUATE for a proposed experiment with its criteria; do not imply that it has been run. Applicable external claims need verified, identifiable sources and release/version evidence as available. Mark uncertainty honestly; do not invent URLs, research or test results.
 
 ```bash
 python3 .claude/engineering/workflow.py plan
@@ -57,7 +57,7 @@ If any candidate is missing, duplicated, renamed, undecided, lacks evidence/just
 
 ## 3. Plan, report and human approval
 
-Only after the matrix passes, populate `.hms-state/audit/plan.json` from the installed preimplementation plan template, including actual discovery evidence, architecture diagrams, alternatives, approved method, contracts, path scopes, risks and rollback. For each change, add `check_ids` and `operation_ids`, referring to the reviewed policy definitions. A manual change can use an empty operation list; any generator/codemod/migration/formatter/contract generation/tool check requires actual approved operations.
+Only after the matrix passes, complete the automatically generated `.hms-state/audit/plan.json`, including actual discovery evidence, architecture diagrams, alternatives, approved method, contracts, path scopes, risks and rollback. For each change, add `check_ids` and `operation_ids`, referring to the reviewed policy definitions. A manual change can use an empty operation list; any generator/codemod/migration/formatter/contract generation/tool check requires actual approved operations.
 
 Example slice fields (merge with the complete template):
 
@@ -77,7 +77,7 @@ Paths are exact relative file names or directory prefixes ending in `/`; no glob
 python3 .claude/engineering/workflow.py seal
 ```
 
-The controller emits the exact human decision fields and writes a versionable task bundle and visual Markdown report under `.claude/engineering/workflow/tasks/<task-id>/`. The report includes all candidate rows, structured arguments, verified initial file/line citations and SHA-256 receipts, coverage counts and argv definitions. The **human**, not the harness, changes `decision.json` to match the reviewed architecture, scaffold, mode, task ID, bundle SHA-256 and report SHA-256, with actual reviewer identity. The controller cannot self-approve. Altering the sealed bundle, report or pinned engine/policies invalidates approval.
+The controller emits the exact human decision fields and writes a versionable task bundle and visual Markdown report under `.claude/engineering/workflow/tasks/<task-id>/`. The dossier is paginated: report.md is a navigable executive index with links to thematic pages and the candidate directory; at most eight options per candidate page. It includes all structured arguments, initial evidence receipts, automation assessment and coverage. The bundle manifest pins every page by hash. The **human**, not the harness, changes `decision.json` to match the reviewed architecture, scaffold, mode, task ID, bundle SHA-256 and report SHA-256, with actual reviewer identity. The controller cannot self-approve. Altering the sealed bundle, report or pinned engine/policies invalidates approval.
 
 ## 4. Execute and verify
 
@@ -91,7 +91,7 @@ python3 .claude/engineering/workflow.py finish
 python3 .claude/engineering/quality.py check
 ```
 
-The controller runs commands via Python subprocess with reviewed argv, timeout and captured result; it refuses out-of-order steps, missing operations, scope violations, unsuccessful checks and validation-induced file changes. It records file inventory and command receipts per slice. Failures do not advance the state; correct within the approved scope and bounded retry budget. Partial failed generator output must be restored before retrying. If a final gate fails after every slice passed, or the needed fix changes approved scope/tools/architecture, preserve evidence and ask the human to approve a replan. Use `init --restart` only after review; it issues a new task ID and does not inherit approval. Existing task bundles remain available.
+After approval, v0.8 `workflow.py run` executes nonmanual slices sequentially and stops at manual work. Dedicated provision slices install or download reviewed tools in local managed storage. See guide 08. The controller runs commands via Python subprocess with reviewed argv, timeout and captured result; it refuses out-of-order steps, missing operations, scope violations, unsuccessful checks and validation-induced file changes. It records file inventory and command receipts per slice. Failures do not advance the state; correct within the approved scope and bounded retry budget. Partial failed generator output must be restored before retrying. If a final gate fails after every slice passed, or the needed fix changes approved scope/tools/architecture, preserve evidence and ask the human to approve a replan. Use `init --restart` only after review; it issues a new task ID and does not inherit approval. Existing task bundles remain available.
 
 For a new model or compacted conversation, start with `status`, not memory. Commit the tracked task state, sealed bundle, report and decision for the independent CI gate. Do not commit credentials, private research or sensitive command logs: review/redact the configured command outputs before running them, and protect the repository appropriately. The draft matrix lives in ignored local state, but sealed decisions and receipts are versionable.
 

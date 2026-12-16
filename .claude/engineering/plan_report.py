@@ -110,13 +110,13 @@ def validate(plan):
             text_list(change[field], field)
         if change["risk"] not in {"low", "medium", "high"}:
             raise ValueError("Invalid risk")
-        if not change["paths"] or not change["contracts"]:
+        if (not change["paths"] and change["method"] != "provision") or not change["contracts"]:
             raise ValueError("Each change needs affected paths and behavior contracts")
         if not set(change["depends_on"]) <= seen or not set(change["contracts"]) <= contracts.keys():
             raise ValueError("Unknown or forward dependency/contract")
         if not set(change["tools"]) <= tools.keys():
             raise ValueError("Unknown deterministic tool")
-        if change["method"] not in {"generator", "codemod", "migration", "formatter", "contract generation", "tool check", "manual"}:
+        if change["method"] not in {"generator", "codemod", "migration", "formatter", "contract generation", "tool check", "manual", "provision"}:
             raise ValueError("Unknown change method")
         if change["method"] != "manual" and not change["tools"]:
             raise ValueError("Tool-driven change requires tool IDs")

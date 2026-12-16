@@ -14,3 +14,5 @@ For new code AND rework, search for official or approved deterministic tools bef
 - Validate reproducibility, idempotence where expected, output diff, API/behavior parity, tests/build/linters and scope. Stop rather than silently fall back to hand editing on a tool failure; document the issue and seek approval for a changed approach when material.
 
 The report must include the tool selection ledger and per-change method, tool/operation or manual exception reason. Tool use is not evidence of architectural correctness.
+
+Under strict v0.8 policy, register newly discovered candidates through add-option and record the mandatory automation/persistence assessment. Prefer approved managed provisioning recipes and the existing run controller instead of creating installer or orchestration code. For a missing deterministic capability, explicitly evaluate a bounded reusable artifact and tests, or document why human/harness reasoning must remain. Read the [deterministic apply reference](../../engineering/references/deterministic-apply.md). Never automatically implement a persistence proposal or remove human oversight on an untested hypothesis.

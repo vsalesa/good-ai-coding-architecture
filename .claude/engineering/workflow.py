@@ -13,11 +13,15 @@ import tempfile
 import uuid
 
 import plan_report
+import dossier_report
+import workflow_draft
+import tool_operations
 import quality
 import scorecard
 from quality import CONFIG, read_json
-from workflow_catalog import build, digest, validate
-from workflow_evidence import ARGUMENT_FIELDS, project_mode, report_rows
+from workflow_catalog import build, digest, validate, draft_row, extension, effective_catalogue
+from automation_assessment import backlog
+from workflow_evidence import project_mode
 from workflow_scope import DRAFTS, changes, covers, inventory, valid_scope
 
 WORK = Path(CONFIG) / "workflow"
@@ -25,6 +29,7 @@ STATE = WORK / "state.json"
 DRAFT = Path(".hms-state/workflow/evaluation.json")
 PLAN = Path(".hms-state/audit/plan.json")
 EVIDENCE = Path(".hms-state/audit/candidate-evidence.json")
+BACKLOG = Path(".hms-state/audit/automation-backlog.json")
 PHASES = {"DISCOVERY", "PLANNING", "APPROVAL", "READY", "EXECUTING", "VALIDATION", "COMPLETE"}
 
 
@@ -86,17 +91,24 @@ def load(root):
 
 def paths(root, state):
     base = WORK / "tasks" / state["task"]
-    return root / base / "bundle.json", root / base / "report.md"
+    folder = root / base
+    bundle, report = folder / "bundle.json", folder / "report.md"
+    for path in (bundle, report, *folder.parents, folder):
+        if path != root and path.is_relative_to(root) and path.is_symlink():
+            raise ValueError("Symlinked workflow dossier path")
+    return bundle, report
 
 
 def commands(policy, key):
     rows = policy.get(key, [])
     result = {}
     for row in rows:
-        identity, argv = row["id"], row["argv"]
-        if (not isinstance(identity, str) or not identity or identity in result
-                or not isinstance(argv, list) or not argv or not all(isinstance(a, str) and a for a in argv)):
+        identity = row["id"]
+        if not isinstance(identity, str) or not identity or identity in result:
             raise ValueError(f"Invalid or duplicate {key} command")
+        if key == "commands" and row.get("kind", "command") != "command":
+            raise ValueError("Verification commands may not provision tools")
+        tool_operations.validate(row)
         result[identity] = row
     return result
 
@@ -109,13 +121,12 @@ def init(root, policy, selected, restart, requested_mode="auto"):
     mode = project_mode(initial, requested_mode)
     state = {"task": uuid.uuid4().hex, "phase": "DISCOVERY", "catalogue": catalogue, "mode": mode,
              "initial": initial, "before": scorecard.capture(root),
-             "initial_governance": governance(root),
-             "completed": [], "active": None}
+             "initial_governance": governance(root), "initial_policy": policy,
+             "extensions": [], "completed": [], "active": None}
     write(root / STATE, state)
-    write(root / DRAFT, [{**row, "decision": "", "source": "", "reason": "", "next_action": "",
-                         "argument": {"basis": "", **dict.fromkeys(ARGUMENT_FIELDS, "")}, "evidence": []}
-                         for row in catalogue["queue"]])
+    write(root / DRAFT, [draft_row(row) for row in catalogue["queue"]])
     write(root / EVIDENCE, {"task": state["task"], "mode": mode, "status": "PENDING"})
+    write(root / BACKLOG, {"task": state["task"], "status": "PENDING", "proposals": []})
     return {"task": state["task"], "phase": state["phase"], "candidates": len(catalogue["queue"]),
             "profiles": catalogue["profiles"], "mode": mode, "evaluation": DRAFT.as_posix(), "plan": PLAN.as_posix(),
             "evidence_rule": "initial file anchors + argument" if mode == "rework" else "structured design argument"}
@@ -124,6 +135,7 @@ def init(root, policy, selected, restart, requested_mode="auto"):
 def validate_plan(plan, policy):
     plan_report.validate(plan)
     tests, operations = commands(policy, "commands"), commands(policy, "operations")
+    provisioned = set()
     for step in plan["changes"]:
         if not all(valid_scope(path) for path in step["paths"]):
             raise ValueError(f"Invalid relative path scope for {step['id']}; use exact paths or directories ending /")
@@ -135,6 +147,26 @@ def validate_plan(plan, policy):
                 raise ValueError(f"{step['id']} needs at least one approved executable check")
         if step["method"] != "manual" and not step.get("operation_ids"):
             raise ValueError(f"{step['id']} needs approved executable operation_ids")
+        recipes = [operations[i].get("kind", "command") for i in step.get("operation_ids", [])]
+        if step["method"] == "provision":
+            if step["paths"] or not recipes or any(k not in tool_operations.KINDS for k in recipes):
+                raise ValueError("Provision slices must have no application paths and use only approved provisioning recipes")
+        elif any(k in tool_operations.KINDS for k in recipes):
+            raise ValueError("Tool provisioning requires its own approved provision slice")
+        for identity in step.get("operation_ids", []):
+            row = operations[identity]
+            if row.get("kind") in tool_operations.KINDS:
+                provisioned.add(identity)
+            elif not tool_operations.references(row["argv"], operations) <= provisioned:
+                raise ValueError("Managed tool must be provisioned in an earlier approved slice")
+        for identity in step["check_ids"]:
+            if not tool_operations.references(tests[identity]["argv"], operations) <= provisioned:
+                raise ValueError("Managed tool check must follow a provision slice")
+    for row in tests.values():
+        if not tool_operations.references(row["argv"], operations) <= provisioned:
+            raise ValueError("Final managed-tool checks require approved provisioning")
+
+
 
 
 def checked_discovery(root, state, policy):
@@ -148,8 +180,47 @@ def checked_discovery(root, state, policy):
     mode = state.get("mode")
     if project_mode(state["initial"], mode) != mode:
         raise ValueError("Evidence mode missing or changed; restart discovery")
+    catalogue = effective_catalogue(catalogue, state.get("extensions", []))
     return catalogue, validate(catalogue["queue"], read_json(root / DRAFT),
                                mode=mode, initial=state["initial"], root=root)
+
+
+def configure_tools(root, state, policy):
+    """Refresh only human-reviewed operations/checks before sealing without losing research."""
+    if state["phase"] not in {"DISCOVERY", "PLANNING"}:
+        raise ValueError("Tool definitions cannot change after sealing; restart and obtain approval")
+    baseline = state.get("initial_policy")
+    stable = lambda value: {k: v for k, v in value.items() if k not in {"operations", "commands"}}
+    if not isinstance(baseline, dict) or stable(baseline) != stable(policy):
+        raise ValueError("Only operations/checks may be refreshed; other policy changes require restart")
+    if inventory(root, policy) != state["initial"]:
+        raise ValueError("Project files changed; restart or restore original inventory")
+    updated = governance(root)
+    policy_name = f"{CONFIG}/policy.json"
+    if {k: v for k, v in updated.items() if k != policy_name} != {
+            k: v for k, v in state["initial_governance"].items() if k != policy_name}:
+        raise ValueError("Non-policy governance changed; restart required")
+    commands(policy, "commands")
+    definitions = commands(policy, "operations")
+    state.update(initial_policy=policy, initial_governance=updated, before=scorecard.capture(root))
+    write(root / STATE, state)
+    return {"phase": state["phase"], "operations": {identity: tool_operations.preview(row)
+                                                    for identity, row in definitions.items()},
+            "notice": "No tools installed; exact definitions still require human approval of sealed dossier."}
+
+
+def add_option(root, state, group, name, reference):
+    if state["phase"] != "DISCOVERY":
+        raise ValueError("Newly found options must be registered before planning")
+    candidate = extension(group, name, reference)
+    extras = state.setdefault("extensions", [])
+    effective_catalogue(state["catalogue"], [*extras, candidate])
+    draft = read_json(root / DRAFT)
+    draft.append(draft_row(candidate))
+    write(root / DRAFT, draft)
+    extras.append(candidate)
+    write(root / STATE, state)
+    return {"phase": "DISCOVERY", "registered": candidate, "evaluation": DRAFT.as_posix()}
 
 
 def plan_phase(root, state, policy):
@@ -158,11 +229,14 @@ def plan_phase(root, state, policy):
     catalogue, evaluations = checked_discovery(root, state, policy)
     write(root / EVIDENCE, {"task": state["task"], "mode": state["mode"], "status": "CAPTURED",
                             "evaluation_sha256": digest(evaluations), "evaluation": evaluations})
+    write(root / PLAN, workflow_draft.generate(state["mode"], evaluations))
+    write(root / BACKLOG, {"task": state["task"], "status": "PROPOSED", "proposals": backlog(evaluations)})
     state.update(phase="PLANNING", evaluation_sha256=digest(evaluations))
     write(root / STATE, state)
     return {"phase": "PLANNING", "evaluated": len(evaluations), "mode": state["mode"],
             "evidence": EVIDENCE.as_posix(), "anchors": sum(len(r["evidence"]) for r in evaluations),
-            "plan": PLAN.as_posix()}
+            "plan": PLAN.as_posix(), "automation_backlog": BACKLOG.as_posix(),
+            "persistence_proposals": len(backlog(evaluations))}
 
 
 def seal(root, state, policy, source):
@@ -179,32 +253,14 @@ def seal(root, state, policy, source):
               "plan": plan, "before": state["before"], "initial": state["initial"],
               "governance": governance(root)}
     bundle_path, report = paths(root, state)
+    bundle["dossier"] = dossier_report.write_dossier(report, plan, bundle["before"], evaluations, policy)
     write(bundle_path, bundle)
-    report.write_text(plan_report.render(plan, bundle["before"]) + "\n## Mandatory candidate decisions\n\n"
-        + "\n".join(plan_report.table(["Group", "Candidate", "Decision", "Source", "Reason", "Next action"],
-            [[r[k] for k in ("group", "candidate", "decision", "source", "reason", "next_action")] for r in evaluations]))
-        + f"\n## Evidence mode: {state['mode']}\n\n"
-        + f"Structured arguments: {len(evaluations)}/{len(catalogue['queue'])}; "
-          f"options with file anchors: {sum(bool(r['evidence']) for r in evaluations)}/{len(evaluations)}.\n\n"
-        + "\n".join(plan_report.table(["Candidate", "Basis", "Premise", "Analysis", "Trade-off", "Conclusion"],
-            [[r["candidate"], r["argument"]["basis"], *[r["argument"][k] for k in ARGUMENT_FIELDS]] for r in evaluations]))
-        + "\n## Verified initial file citations\n\n"
-        + "SHA-256 receipts are generated from the inventoried bytes, not supplied by the agent. "
-          "Observations and interpretations remain human-reviewable claims.\n\n"
-        + "\n".join(plan_report.table(["Candidate", "File / lines", "Observation", "Original file SHA-256", "Span SHA-256 / limitation"],
-            list(report_rows(evaluations))))
-        + "\n## Executable sequence\n\n"
-        + "\n".join(plan_report.table(["Step", "Operations", "Checks"],
-            [[s["id"], ", ".join(s.get("operation_ids", [])), ", ".join(s["check_ids"])] for s in plan["changes"]]))
-        + "\n## Approved executable command definitions\n\n"
-        + "\n".join(plan_report.table(["Role", "ID", "argv", "Timeout (s)"],
-            [[role, c["id"], json.dumps(c["argv"]), c.get("timeout", 120)]
-             for role in ("operations", "commands") for c in policy.get(role, [])]))
-        + "\n", encoding="utf-8")
     state["phase"] = "APPROVAL"
     state["bundle_sha256"] = sha(bundle_path)
     write(root / STATE, state)
-    return {"phase": "APPROVAL", "human_decision_fields": {
+    return {"phase": "APPROVAL", "report_pages": 1 + len(bundle["dossier"]["pages"]),
+            "candidate_pages": sum(p["kind"] == "candidates" for p in bundle["dossier"]["pages"]),
+            "human_decision_fields": {
         "status": "approved", "mode": plan["mode"], "architecture": plan["architecture"],
         "scaffold": plan["scaffold"], "approved_by": "HUMAN REVIEWER",
         "workflow_task_id": state["task"], "workflow_sha256": sha(bundle_path),
@@ -228,10 +284,23 @@ def approved_bundle(root, state, decision):
         raise ValueError("Approval does not match the sealed architecture/scaffold/mode")
     if bundle.get("mode") != state.get("mode") or bundle["plan"]["mode"] != bundle.get("mode"):
         raise ValueError("Sealed evidence mode mismatch; restart using current controller")
+    dossier_report.verify(report, bundle.get("dossier"), bundle["evaluation"])
     validate(bundle["catalogue"]["queue"], bundle["evaluation"],
              mode=bundle["mode"], initial=bundle["initial"])
     validate_plan(bundle["plan"], read_json(root / CONFIG / "policy.json"))
     return bundle
+
+
+def dossier_snapshot(root):
+    """Include actual sealed artifacts in the independent quality snapshot."""
+    try:
+        state = load(root)
+        if state["phase"] in {"DISCOVERY", "PLANNING"}:
+            return "NO_SEALED_DOSSIER"
+        bundle, report = paths(root, state)
+        return digest({"bundle": sha(bundle), "files": dossier_report.actual_hashes(report)})
+    except (OSError, ValueError, KeyError, TypeError):
+        return "MISSING_OR_INVALID_DOSSIER"
 
 
 def approval_problem(root, decision):
@@ -307,6 +376,11 @@ def runtime_problem(root, policy, decision):
                 return "Files or governance changed during discovery; restore or restart before sealing."
             return None
         if state["phase"] == "APPROVAL" and inventory(root, policy) == state["initial"]:
+            bundle_file, report = paths(root, state)
+            if sha(bundle_file) != state.get("bundle_sha256"):
+                raise ValueError("Sealed bundle changed before approval")
+            bundle = read_json(bundle_file)
+            dossier_report.verify(report, bundle.get("dossier"), bundle["evaluation"])
             return None  # human review may legitimately be pending
         bundle = approved_bundle(root, state, decision)
         boundary(root, state, bundle, policy)
@@ -327,15 +401,13 @@ def completion_problem(root, policy, decision):
     return None
 
 
-def run_commands(root, pool, ids):
+def run_commands(root, pool, ids, recipes=None):
     results = []
     for identity in ids:
         cmd = pool[identity]
         try:
-            proc = subprocess.run(cmd["argv"], cwd=root, shell=False, capture_output=True,
-                                  text=True, timeout=cmd.get("timeout", 120), errors="replace")
-            row = {"id": identity, "exit_code": proc.returncode, "output": (proc.stdout + proc.stderr)[-3000:]}
-        except (OSError, subprocess.TimeoutExpired) as exc:
+            row = {"id": identity, **tool_operations.execute(root, cmd, recipes)}
+        except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
             row = {"id": identity, "error": str(exc)}
         results.append(row)
         if row.get("exit_code") != 0:
@@ -343,8 +415,18 @@ def run_commands(root, pool, ids):
     return results
 
 
+
+def check_provisioned(root, state, policy):
+    pool = commands(policy, "operations")
+    receipts = [r for step in state["completed"] for r in step["operations"]]
+    if state.get("active"):
+        receipts.extend(state["active"]["operations"])
+    for row in receipts:
+        tool_operations.check_receipt(root, pool[row["id"]], row)
+
 def execute(root, state, policy, decision, action, step_id):
     bundle = approved_bundle(root, state, decision)
+    check_provisioned(root, state, policy)
     step, current = boundary(root, state, bundle, policy)
     if action == "start":
         if state["phase"] not in {"APPROVAL", "READY"} or not step or step["id"] != step_id:
@@ -360,18 +442,21 @@ def execute(root, state, policy, decision, action, step_id):
             ids = step.get("operation_ids", [])
             if not ids or active["operations"]:
                 raise ValueError("No unapplied deterministic operations")
-            receipts = run_commands(root, commands(policy, "operations"), ids)
+            receipts = run_commands(root, commands(policy, "operations"), ids, commands(policy, "operations"))
         else:
             if [r["id"] for r in active["operations"]] != step.get("operation_ids", []):
                 raise ValueError("Run approved operations before verification")
-            receipts = run_commands(root, commands(policy, "commands"), step["check_ids"])
+            receipts = run_commands(root, commands(policy, "commands"), step["check_ids"], commands(policy, "operations"))
         active["last_attempt"] = receipts
         active["attempts"] += 1
         write(root / STATE, state)
+        approved_bundle(root, state, decision)  # commands must not change sealed pages or governance
         _, after = boundary(root, state, bundle, policy, allow_operation=(action == "apply"))
         if any(r.get("exit_code") != 0 for r in receipts):
             raise ValueError("Command failed; inspect last_attempt, rework and retry within budget")
         if action == "apply":
+            for receipt in receipts:
+                tool_operations.check_receipt(root, commands(policy, "operations")[receipt["id"]], receipt)
             active["operations"] = receipts
             active["attempts"] = 0
         else:
@@ -386,9 +471,34 @@ def execute(root, state, policy, decision, action, step_id):
         result = quality.assess(root, "check", workflow_final=False)
         if result["status"] != "PASS" or inventory(root, policy) != current:
             raise ValueError("Independent final quality gate failed or files changed: " + result["status"])
+        approved_bundle(root, state, decision)
         state.update(phase="COMPLETE", final=digest(current))
     write(root / STATE, state)
     return {"phase": state["phase"], "task": state["task"], "completed": [x["id"] for x in state["completed"]]}
+
+
+def run_approved(root, policy, decision):
+    """Execute the existing approved operations and checks; never generate product code."""
+    while True:
+        state = load(root)
+        bundle = approved_bundle(root, state, decision)
+        step, _ = boundary(root, state, bundle, policy)
+        if state["phase"] == "COMPLETE":
+            return {"phase": "COMPLETE", "completed": [r["id"] for r in state["completed"]]}
+        if state["phase"] == "VALIDATION":
+            return execute(root, state, policy, decision, "finish", None)
+        if not step:
+            raise ValueError("No ordered step available")
+        if step["method"] == "manual":
+            return {"phase": state["phase"], "status": "MANUAL_REQUIRED", "step": step["id"],
+                    "next": "Start the manual slice, implement within its approved scope, verify, then resume run."}
+        if state["phase"] in {"APPROVAL", "READY"}:
+            execute(root, state, policy, decision, "start", step["id"])
+            state = load(root)
+        if not state["active"]["operations"]:
+            execute(root, state, policy, decision, "apply", step["id"])
+            state = load(root)
+        execute(root, state, policy, decision, "verify", step["id"])
 
 
 def status(root, state, policy, decision):
@@ -405,7 +515,8 @@ def status(root, state, policy, decision):
         decided = set()
         errors = {}
         cache = {}
-        for candidate in state["catalogue"]["queue"]:
+        queue = effective_catalogue(state["catalogue"], state.get("extensions", []))["queue"]
+        for candidate in queue:
             identity = candidate["id"]
             try:
                 validate([candidate], by_id.get(identity, []), mode=state.get("mode"),
@@ -414,10 +525,10 @@ def status(root, state, policy, decision):
             except (ValueError, KeyError, TypeError, OSError) as exc:
                 errors[identity] = str(exc)
         result["evidence_errors"] = errors
-        result["remaining"] = [r for r in state["catalogue"]["queue"] if r["id"] not in decided]
+        result["remaining"] = [r for r in queue if r["id"] not in decided]
         result["next"] = "Complete candidate decisions, then run plan to validate the matrix."
         try:
-            validate(state["catalogue"]["queue"], rows, mode=state.get("mode"),
+            validate(queue, rows, mode=state.get("mode"),
                      initial=state["initial"], root=root)
         except (ValueError, KeyError, TypeError) as exc:
             result["validation_error"] = str(exc)
@@ -439,24 +550,36 @@ def status(root, state, policy, decision):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish"))
+    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools"))
     parser.add_argument("step", nargs="?")
     parser.add_argument("--profile", action="append", default=[])
     parser.add_argument("--restart", action="store_true")
     parser.add_argument("--mode", choices=("auto", "greenfield", "rework"), default="auto",
                         help="Initial evidence mode; existing project artifacts cannot opt into greenfield")
     parser.add_argument("--plan", type=Path)
+    parser.add_argument("--group", default="tools")
+    parser.add_argument("--name")
+    parser.add_argument("--reference")
     args = parser.parse_args()
     root = args.root.resolve()
     try:
         policy = read_json(root / CONFIG / "policy.json")
         decision = read_json(root / CONFIG / "decision.json", {})
-        if args.action == "status":
+        if args.action == "tools":
+            result = {"operations": {identity: tool_operations.preview(row)
+                                     for identity, row in commands(policy, "operations").items()}}
+        elif args.action == "status":
             result = status(root, load(root), policy, decision)
         else:
             with locked(root):
                 if args.action == "init":
                     result = init(root, policy, args.profile, args.restart, args.mode)
+                elif args.action == "run":
+                    result = run_approved(root, policy, decision)
+                elif args.action == "configure-tools":
+                    result = configure_tools(root, load(root), policy)
+                elif args.action == "add-option":
+                    result = add_option(root, load(root), args.group, args.name, args.reference)
                 else:
                     state = load(root)
                     result = (plan_phase(root, state, policy) if args.action == "plan"

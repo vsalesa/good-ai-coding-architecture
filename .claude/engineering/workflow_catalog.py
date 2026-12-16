@@ -7,6 +7,7 @@ from pathlib import Path
 
 from configure import collect
 from workflow_evidence import evaluate, ARGUMENT_FIELDS, text
+from automation_assessment import assess, blank
 
 CORE = Path(__file__).parent
 AGENT = "AI agents / RAG"
@@ -74,6 +75,35 @@ def build(root, profiles=()):
             "catalog_sha256": digest([GENERAL, SCAFFOLDS, toolbox, tracks])}
 
 
+def draft_row(candidate):
+    return {**candidate, "decision": "", "source": "", "reason": "", "next_action": "",
+            "argument": {"basis": "", **dict.fromkeys(ARGUMENT_FIELDS, "")}, "evidence": [],
+            "automation": blank()}
+
+
+def extension(group, name, reference):
+    if group not in {"tools", "skills", "scaffolds", "patterns", "protocols"}:
+        raise ValueError("Discovered option group must be tools, skills, scaffolds, patterns or protocols")
+    name = text(name, "discovered candidate name")
+    reference = text(reference, "discovered candidate reference")
+    group = "discovered/" + group
+    return {"id": digest([group, name])[:16], "group": group, "candidate": name, "reference": reference}
+
+
+def effective_catalogue(catalogue, extensions):
+    queue = list(catalogue["queue"])
+    names = {r["candidate"].casefold() for r in queue}
+    for row in extensions:
+        group = row["group"]
+        if not group.startswith("discovered/") or row != extension(group.split("/", 1)[1], row["candidate"], row["reference"]):
+            raise ValueError("Discovered candidate identity invalid")
+        if row["candidate"].casefold() in names:
+            raise ValueError("Discovered candidate already exists in the catalogue")
+        queue.append(row)
+        names.add(row["candidate"].casefold())
+    return {**catalogue, "queue": queue}
+
+
 def validate(queue, evaluations, *, mode, initial, root=None, evidence_cache=None):
     if not isinstance(evaluations, list):
         raise ValueError("Evaluation must be an array")
@@ -96,13 +126,14 @@ def validate(queue, evaluations, *, mode, initial, root=None, evidence_cache=Non
             text(row.get("next_action"), f"selected candidate action: {identity}")
         try:
             argument, evidence = evaluate(row, mode, initial, root, cache)
+            automation = assess(row)
         except (ValueError, KeyError, TypeError, OSError) as exc:
             raise ValueError(f"{identity} {row['candidate']}: {exc}") from exc
         signature = tuple(" ".join(argument[k].casefold().split()) for k in ARGUMENT_FIELDS)
         if signature in arguments:
             raise ValueError(f"Copied argument; give a candidate-specific argument: {identity} {row['candidate']}")
         arguments.add(signature)
-        actual[identity] = {**row, "argument": argument, "evidence": evidence,
+        actual[identity] = {**row, "argument": argument, "evidence": evidence, "automation": automation,
                             "next_action": row.get("next_action", "")}
     if missing := expected.keys() - actual.keys():
         raise ValueError(f"Missing {len(missing)} candidates; e.g. {sorted(missing)[:5]}")

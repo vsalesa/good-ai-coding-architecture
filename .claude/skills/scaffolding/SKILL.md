@@ -14,3 +14,5 @@ Use decision record and [tool catalogue](../../engineering/references/scaffoldin
 5. Configure quality-enforcement and tests before feature expansion.
 
 For new modules use framework-native generators where they fit approved architecture. Reject templates baking in unneeded infrastructure, inline resources or opaque custom frameworks. When upgrading Copier/templates, stage conflicts and verify behavior before merging. Never blindly regenerate the whole application.
+
+In the strict workflow, use dedicated approved provision slices for pinned pip/npm scaffolders or HTTPS hash-verified tool artifacts; use the existing generator through declared argv and managed tool references. Use the [deterministic apply reference](../../engineering/references/deterministic-apply.md). No provisioning before human approval.

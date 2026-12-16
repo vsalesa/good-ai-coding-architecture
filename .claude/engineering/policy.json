@@ -16,7 +16,7 @@
   "max_rework": 3,
   "commands": [],
   "python_forbidden_imports": [],
-  "required_commands_note": "Human-reviewed executable checks and deterministic operations are required for strict workflow slices; argv arrays, no shell interpolation.",
+  "required_commands_note": "Human-reviewed checks and deterministic operations are required for strict slices. Use argv arrays or managed pip-install/npm-install/https-download recipes; no shell interpolation.",
   "html_ui_literals": true,
   "require_preimplementation_report": true,
   "require_workflow": true,

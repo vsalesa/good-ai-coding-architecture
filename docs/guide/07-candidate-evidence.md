@@ -1,4 +1,6 @@
-# 07 · Evidence-first architecture decisions (GAICA v0.7)
+# 07 · Evidence-first architecture decisions (GAICA v0.7+)
+
+**v0.8 extension:** each row also needs the automation assessment described in [guide 08](08-deterministic-apply-and-persistence.md), including the explicit persistence feasibility check when no deterministic tool exists. The examples below show only the evidence/argument fields; complete the automation object too.
 
 Superpowers Brainstorming can help discover intent and compare approaches. GAICA complements that conversational work with a deterministic requirement: **every option must produce an evidence-backed decision before architecture planning is allowed.**
 

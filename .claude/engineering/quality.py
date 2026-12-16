@@ -157,10 +157,11 @@ def snapshot(root, policy):
         digest.update(path.relative_to(root).as_posix().encode())
         digest.update(hashlib.sha256(path.read_bytes()).digest())
     if policy.get("require_workflow", False):
-        from workflow import STATE
+        from workflow import STATE, dossier_snapshot
         from workflow_scope import inventory
         from workflow_catalog import digest as canonical_digest
         digest.update(canonical_digest(inventory(root, policy)).encode())
+        digest.update(dossier_snapshot(root).encode())
         if (root / STATE).is_file():
             digest.update(hashlib.sha256((root / STATE).read_bytes()).digest())
     return digest.hexdigest()
@@ -197,11 +198,17 @@ def assess(root, action="check", *, workflow_final=True):
         status = "PASS"
         for command in policy.get("commands", []):
             try:
-                result = subprocess.run(command["argv"], cwd=root, capture_output=True, text=True, timeout=command.get("timeout",120), shell=False)
-                report["commands"].append({"id":command["id"], "exit_code":result.returncode, "output":(result.stdout + result.stderr)[-3000:]})
-                if result.returncode and status == "PASS":
+                if policy.get("require_workflow", False):
+                    from workflow import commands as approved_commands
+                    from tool_operations import execute as execute_tool
+                    result = execute_tool(root, command, approved_commands(policy, "operations"))
+                else:
+                    process = subprocess.run(command["argv"], cwd=root, capture_output=True, text=True, timeout=command.get("timeout",120), shell=False)
+                    result = {"exit_code": process.returncode, "output": (process.stdout + process.stderr)[-3000:]}
+                report["commands"].append({"id": command["id"], **result})
+                if result["exit_code"] and status == "PASS":
                     status = "FAIL"
-            except (OSError, subprocess.TimeoutExpired) as exc:
+            except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
                 status = "VALIDATOR_ERROR"
                 report["commands"].append({"id": command["id"], "error": str(exc)})
         if policy.get("require_workflow", False) and snapshot(root, policy) != report["snapshot"]:

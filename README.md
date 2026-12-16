@@ -1,4 +1,4 @@
-# Good AI Coding Architecture (GAICA) — v0.7
+# Good AI Coding Architecture (GAICA) — v0.8
 
 **Build software that a human can understand, maintain, test and extend after the AI has gone.**
 
@@ -28,6 +28,8 @@ Gate: PASS
 ```
 
 The demo uses real Python validators and simulated lifecycle events. It removes its temporary project afterward; it does not prove that a live model or native hook integration is compliant. The full output and interpretation are in the [quality gate walkthrough](examples/quality-gate-demo.md).
+
+For opt-in tests with a real agent, see [live-agent testing in GitHub Actions](docs/live-agent-testing.md) and the [manual Codex smoke template](examples/live-codex-smoke.yml). No API credentials or billable live trial are enabled by default.
 
 ## Install in your project
 
@@ -94,7 +96,7 @@ This imports the setup guidance for existing skill managers. Ask your agent to r
 
 For multiple profiles, repeat `--harness` or use `--harness all`. Install only what you use to avoid duplicate skill discovery. See the [complete installation and compatibility guide](docs/harnesses.md), including custom paths and callbacks.
 
-## Enforced workflow (v0.7)
+## Enforced workflow (v0.8)
 
 New installations enable the strict workflow by default. The harness independently researches relevant options; the controller generates the required catalogue and refuses to progress if any individual candidate is missing or unjustified. It does **not** substitute a deterministic algorithm for technical judgement.
 
@@ -105,7 +107,8 @@ python3 .claude/engineering/workflow.py status
 python3 .claude/engineering/workflow.py plan
 # Draft scoped plan; run seal; wait for human approval of exact hashes.
 python3 .claude/engineering/workflow.py seal
-# start C1 → apply C1 (if required) → verify C1 → repeat → finish
+# After human approval: execute approved deterministic slices until manual work or completion
+python3 .claude/engineering/workflow.py run
 ```
 
 ### Mandatory evidence for every option
@@ -113,6 +116,14 @@ python3 .claude/engineering/workflow.py seal
 The controller fixes `rework` or `greenfield` mode at initialization from the initial inventory (a new project containing only brief/metadata files can explicitly declare `--mode greenfield`). Every decision, including NOT_APPLICABLE, requires a structured, candidate-specific argument. For rework, every candidate also requires at least one real, inventoried project-file anchor: exact line range for text, whole-file fingerprint with an explicit limitation for non-text/oversized artifacts. GAICA generates SHA-256 receipts from original file bytes, rejects missing/imaginary/out-of-range anchors and freezes the evidence before planning. It does not merely accept the harness's claimed hash or prove the interpretation is correct.
 
 See [the evidence examples and gate](docs/guide/07-candidate-evidence.md).
+
+### Deterministic apply and progressive persistence
+
+Register newly discovered tools without dropping required catalogue entries. Every candidate must assess existing deterministic capabilities or whether a repeatable operation can be externalized into a reusable, testable artifact. The controller generates the draft plan, candidate evidence, persistence backlog, and a linked dossier with at most eight options per research page. Its manifest verifies **every** page at approval and execution.
+
+Approved provisioning recipes install pinned Python/npm packages into managed project-local environments or download HTTPS artifacts with SHA-256 verification. Use `workflow.py tools` for a nonexecuting preview and `workflow.py configure-tools` to refresh human-reviewed definitions before sealing. `workflow.py run` then executes and verifies approved deterministic slices, pausing at manual work. No bespoke tool-install scripts or report code are required from the harness.
+
+See [the deterministic apply, dossier and progressive persistence guide](docs/guide/08-deterministic-apply-and-persistence.md).
 
 ![Strict executable architecture workflow](docs/guide/diagrams/executable-workflow.svg)
 
@@ -198,7 +209,7 @@ The new-install policy requires the approved report path and SHA-256; a report e
 
 ## Documentation
 
-- [Illustrated field manual: install through advanced team operation](docs/guide/README.md) — seven detailed guides with editable DOT/PlantUML sources and SVG/PNG diagrams.
+- [Illustrated field manual: install through advanced team operation](docs/guide/README.md) — eight detailed guides with editable DOT/PlantUML sources and SVG/PNG diagrams.
 
 - [How-to: from installation to human handover](docs/how-to.md)
 - [Distribution: Claude plugin, npx, skills CLI and manual setup](docs/distribution.md)
