@@ -8,7 +8,7 @@ This is a portable specification, not an implemented schema or test runner.
 - Subsystems: canonical component ID, ordered named layers (each with distinct ID/title), component references, explicit flow nodes and edges. Group titles must not duplicate component titles. Parent/child names must differ. Shared components may occur in multiple views by reference.
 - Flow edges: source, target, transition kind, optional condition; include failure/blocked paths where implemented. A flow occurrence may reference a canonical component multiple times if the behavior requires it.
 - Type tokens: human (purple), agent/LLM (ochre), knowledge (teal), deterministic engine/tool (blue), verification/gate (rose), artifact/state/infrastructure (slate). Adapt actual palette to project design system while maintaining contrast, text labels and consistent semantics.
-- Status: implemented, in-progress, planned; use explicit text and optionally a dashed outline for future elements. Do not rely on color alone.
+- Status: implemented, in-progress, planned, reference (a documented external or conceptual candidate, not an implemented or promised capability); use explicit text and optionally a dashed outline for future elements. Do not rely on color alone.
 
 ## Acceptance checks
 
