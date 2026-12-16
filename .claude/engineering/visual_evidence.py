@@ -3,7 +3,7 @@ from workflow_catalog import digest
 from design_contract import CHECK_CATEGORIES
 
 
-def validate_receipts(plan, receipts, inventory, approved_commands=None):
+def validate_receipts(plan, receipts, inventory, approved_commands=None, context=None):
     """Require successful receipts for every mapped check on the final inventory.
 
     Receipts must originate from the trusted workflow runner, not agent input.
@@ -28,6 +28,8 @@ def validate_receipts(plan, receipts, inventory, approved_commands=None):
             if identity in seen:
                 raise ValueError("Duplicate visual receipt: " + identity)
             seen.add(identity)
+            if context is not None and row.get("context_sha256") != digest(context):
+                raise ValueError("Visual receipt workflow context mismatch: " + identity)
             if approved_commands is not None:
                 if identity not in approved_commands or row.get("command_sha256") != digest(approved_commands[identity]):
                     raise ValueError("Visual receipt command mismatch: " + identity)
