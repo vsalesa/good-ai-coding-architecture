@@ -5,7 +5,7 @@ GAICA distinguishes quantitative acceptance, receipt binding and collector authe
 ## Current implementation
 Final visual receipts bind the inventory, approved command configuration, task UUID and sealed workflow bundle using SHA-256. The workflow checks these bindings at finish and completion. Duplicate mapped receipts are rejected. Governance sealing covers policy, engine modules, skills and CI workflow files.
 
-Optional `collector_provenance` covers every metric collector with a canonical project-relative path and SHA-256. The runner verifies the file before and after final checks and at completion, rejects symlink components, and requires `argv[0]` to be exactly `./` followed by the declared path. This is a direct-execution profile, not a portable interpreter profile. It does not pin shebang interpreters or transitive dependencies, prevent races, or authenticate output.
+Optional `collector_provenance` covers every metric collector with a canonical project-relative path and SHA-256. The runner verifies the file before and after final checks and at completion, rejects symlink components, and requires `argv[0]` to be exactly `./` followed by the declared path. The legacy direct-execution profile remains supported. An optional interpreter entry now supports an explicit `python-isolated` profile: pin the canonical absolute interpreter path and SHA-256, with argv beginning exactly `[interpreter, "-I", "-S", "./collector.py"]` (substitute the reviewed script path). No PATH lookup or unreviewed interpreter flags. The contract is host-specific and must be approved again when the runtime path or binary changes. Python isolation flags reduce ambient import configuration, not OS permissions. Neither profile pins transitive dependencies, prevents races, or authenticates output.
 
 ## Trust boundary
 The local runner and its state are trusted by the current design. A command may emit fabricated GAICA_METRICS values; a writer with access to receipt state may recompute hashes. Neither case is prevented by digest binding alone. Do not describe this as cryptographic attestation or adversarial tamper resistance.
@@ -17,7 +17,7 @@ Use reviewed collectors with pinned executable/script and dependency provenance,
 Existing completed workflows whose visual receipts lack command_sha256 or context_sha256 require a new approved verification workflow; do not backfill hashes onto old evidence. Direct validator calls without optional binding context retain legacy behavior.
 
 ## Status
-Implementation under review on feature/verification-quality. CI at c2b886a passed Python 3.10/3.12 unit and integration jobs and documentation build/navigation/integrity jobs. Live Pages publication is not yet verified.
+The initial verification engine was integrated in main at 8a6329a; post-merge tests and Pages publication workflows succeeded. The interpreter profile is under development on feature/portable-collectors; CI and native Windows behavior remain to be verified.
 
 ## Reusable verification engine
 The metric protocol, threshold evaluator and evidence binding are intended as shared infrastructure across domain skills. Each domain supplies its own reviewed collectors, criteria and acceptance thresholds. UI/UX is the initial integration; security, data, backend and documentation profiles are prospective extensions, not implemented integrations.
