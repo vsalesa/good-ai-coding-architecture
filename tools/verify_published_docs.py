@@ -24,6 +24,15 @@ def verify(base, root, revision):
         if not name.startswith("./") or name in manifest:
             raise ValueError("Invalid manifest entry")
         manifest[name] = checksum
+    expected_names = {"./" + file.relative_to(root).as_posix()
+                      for file in root.rglob("*") if file.is_file()
+                      and file.name != "SHA256SUMS"}
+    expected_names.update({"./source-revision.txt", "./graphviz-version.txt"})
+    if set(manifest) != expected_names:
+        raise ValueError("Manifest file set differs from expected publication")
+    for name in ("source-revision.txt", "graphviz-version.txt"):
+        if hashlib.sha256(fetch(name)).hexdigest() != manifest["./" + name]:
+            raise ValueError(f"Published metadata differs: {name}")
     for file in sorted(root.rglob("*")):
         if not file.is_file() or file.name == "SHA256SUMS":
             continue
