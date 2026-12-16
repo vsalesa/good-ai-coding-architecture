@@ -1,0 +1,75 @@
+"""Exercise the declarative documentation CLI as a standalone tool."""
+import copy
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = ROOT / ".claude/skills/architecture-documentation"
+TOOL = SKILL / "tools/generate.py"
+
+
+class DocumentationTests(unittest.TestCase):
+    def setUp(self):
+        self.model = json.loads((SKILL / "examples/minimal.json").read_text(encoding="utf-8"))
+
+    def invoke(self, folder, model, *args):
+        source = folder / "model.json"
+        source.write_text(json.dumps(model), encoding="utf-8")
+        return subprocess.run([sys.executable, str(TOOL), str(source),
+                               "--project-root", str(ROOT), "--output", str(folder / "atlas"), *args],
+                              capture_output=True, text=True, timeout=30)
+
+    def test_generation_and_drift(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            result = self.invoke(folder, self.model)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            atlas = folder / "atlas"
+            html = (atlas / "index.html").read_text(encoding="utf-8")
+            self.assertIn('href="processor.html#structure"', html)
+            self.assertIn('href="processor.html#flow"', html)
+            self.assertEqual(html.count("Perform the authorized operation."), 2)
+            before = {p.name: p.read_bytes() for p in atlas.iterdir()}
+            result = self.invoke(folder, self.model)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(before, {p.name: p.read_bytes() for p in atlas.iterdir()})
+            self.assertEqual(self.invoke(folder, self.model, "--check").returncode, 0)
+            (atlas / "index.html").write_text("changed", encoding="utf-8")
+            self.assertNotEqual(self.invoke(folder, self.model, "--check").returncode, 0)
+
+    def test_invalid_contracts_fail_closed(self):
+        def changed(fn):
+            model = copy.deepcopy(self.model)
+            fn(model)
+            return model
+        bad = [
+            changed(lambda m: m["components"][1].update(name="Group 1")),
+            changed(lambda m: m["components"][1].update(name=m["components"][2]["name"])),
+            changed(lambda m: m["components"][1].update(description="")),
+            changed(lambda m: m["components"][1].update(parent="request")),
+            changed(lambda m: m["components"][1].update(style="arbitrary")),
+            changed(lambda m: m["components"][0]["flow"]["edges"][0].update(target="missing")),
+            changed(lambda m: m["components"][0]["layers"][0].update(members=["missing"])),
+            changed(lambda m: m["components"][1].update(status="implemented")),
+            changed(lambda m: m["components"][1].update(sources=["../secret"])),
+            changed(lambda m: m["components"][0].pop("flow")),
+        ]
+        for model in bad:
+            with self.subTest(model=model), tempfile.TemporaryDirectory() as temp:
+                folder = Path(temp)
+                self.assertNotEqual(self.invoke(folder, model).returncode, 0)
+                self.assertFalse((folder / "atlas").exists())
+
+    def test_escaped_description(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            self.model["components"][1]["description"] = '<script>alert(1)</script>'
+            result = self.invoke(folder, self.model)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            html = (folder / "atlas/index.html").read_text(encoding="utf-8")
+            self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", html)
+            self.assertNotIn("<script>alert(1)</script>", html)
