@@ -1,8 +1,8 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T10:59:28.254Z. Repository: vsalesa/good-ai-coding-architecture.
-Active branch: feature/gde-atlas-parity. Last known main: 9c06138.
-Last implementation commit before this checkpoint: ffbd113.
+Updated (UTC, ISO 8601): 2026-12-16T11:07:56.125Z. Repository: vsalesa/good-ai-coding-architecture.
+Active branch: feature/gde-flow-fidelity. Last known main: 359ae7d.
+Last implementation commit before this checkpoint: bd8efe0.
 
 ## Resume procedure
 Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.
@@ -18,7 +18,7 @@ Read this file, inspect current branch HEAD and compare with main. Inspect CI an
 - 0d3b5ba: reject duplicate mapped visual receipts even for non-quantitative checks.
 
 ## Current pending work (authoritative; historical entries below are audit history)
-0. PRIORITY: GDE is intended to replace the old atlas, not remain a diagrams-only adjunct. Keep /architecture/gde/ as the staging route and preserve /architecture/ until maintainer acceptance. Restore ALL substantive text, section navigation, desktop sidebar, mobile drawer and reading experience, source links, and original labeled arrow semantics, with no feature regression. This branch adds canonical text sections, full reader and chapter shell, GVE/GDE explanatory sections, content parity tests and browser checks. Next verify CI, fix failures, review live GDE in desktop/mobile, restore original Graphviz-style labeled arrow routing, enrich component details, meaningful group drill-down, exact source anchors, standalone SVG export, mobile app parity, distribution and cutover checks. Do not cut over prematurely.
+0. PRIORITY: GDE replaces the original atlas only after full parity and maintainer acceptance. Keep /architecture/gde/ staging. PR #6 restored original text, reader, chapter sidebar and drawer; all three PR pipelines passed and merge 359ae7d succeeded. Current branch adds deterministic flow-layout geometry, directed spline/gutter arrows and visible original transition labels; dense layouts may still fall back to numbered references. Browser tests added. Next verify current CI, fix failures, inspect actual desktop/mobile flow rendering, improve connector overlap and label fidelity, enrich component details, meaningful group drill-down, exact source anchors, standalone SVG export, mobile app parity, distribution and cutover checks. Do not cut over prematurely.
 1. Portable collector and GDE tests passed Linux/Windows/macOS on dbc9428 and b6af384; PR #5 merged to main 9c06138. Continue independent evidence work once GDE parity increment is stable.
 2. Design and implement independent evidence authentication and verifier isolation; hashes alone are not attestation.
 3. Complete planning integration, generalize verification across domains and implement progressive removal of human supervision.
@@ -26,7 +26,7 @@ Read this file, inspect current branch HEAD and compare with main. Inspect CI an
 5. After functional roadmap, reconcile and resume refactor/repository-architecture (checkpoint c1e4fc9); reorganize Python, tests, configuration, tools, resources, docs, imports and governance checks. Workflow Studio remains deferred.
 
 ## Current limitations
-Main merge 9c06138: PR #5 all three CI workflows passed; post-merge GAICA tests passed (49779813990). Pages run 49779813993 build/deploy succeeded but public verifier failed because it did not regenerate GDE before comparing the manifest file set. Fix in 7bfb415 regenerates expected files; not yet verified. New parity changes pending CI. No claim of complete documentation or browser parity. Python flags are not OS sandboxing or dependency attestation.
+PR #6 all three CI workflows passed (49780799757, 49780799682, 49780799694); merged as 359ae7d. Pages run 49781942913 was in progress at start of this batch; verify exact published revision before claiming public success. Current flow fidelity changes untested. Python flags are not OS sandboxing or dependency attestation.
 
 ## User preferences
 Continue without repeatedly asking permission for routine development. Modular code, no unnecessary inline/hardcoded logic. Maintain documentation and mobile UX (Android/iOS look and feel). Report completed/pending/next, actual evidence and blockers. 
@@ -85,3 +85,5 @@ Git is the source of truth. A new chat needs only the repository URL and instruc
 - 88677ad through 87342b8: numbered flow connectors, shared palette, mode-preserving breadcrumbs, terminal JS guard, browser acceptance in Chromium/WebKit mobile and desktop, CI/Pages integration. CI evidence at dbc9428 passed all three pipelines. Current browser checks pending; no deployment yet.
 
 - c40d405 through ffbd113: full-text sections in generic JSON model, original chapter prose and relevant component sections, chapter sidebar/mobile drawer, reading mode and GVE/GDE detail, public verifier regeneration fix, content/browser regression tests. User insists on full replacement only after parity and original arrow semantics; staging route remains. Current branch not merged.
+
+- b5a3fc9 through bd8efe0: modular deterministic flow geometry, visible edge labels, original directed arrow style and responsive connector gutters, browser assertions. Dense graph label fallback remains; not yet visually reviewed or tested. Staging route unchanged.
