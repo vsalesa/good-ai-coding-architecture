@@ -73,3 +73,17 @@ class DocumentationTests(unittest.TestCase):
             html = (folder / "atlas/index.html").read_text(encoding="utf-8")
             self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", html)
             self.assertNotIn("<script>alert(1)</script>", html)
+
+    def test_published_source_links_and_terminal_anchors(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            self.model["components"][1].update(status="implemented", sources=["README.md"])
+            result = self.invoke(folder, self.model, "--source-base-url",
+                                 "https://example.org/repository/blob/main")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            html = (folder / "atlas/request.html").read_text(encoding="utf-8")
+            self.assertIn('href="https://example.org/repository/blob/main/README.md"', html)
+            self.assertIn('id="structure"', html)
+            self.assertIn('id="flow"', html)
+            result = self.invoke(folder, self.model, "--source-base-url", "javascript:alert(1)")
+            self.assertNotEqual(result.returncode, 0, result.stderr)
