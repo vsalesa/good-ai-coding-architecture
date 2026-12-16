@@ -3,7 +3,19 @@
   const tabs = document.querySelectorAll(".tabs a");
   const structure = document.getElementById("structure");
   const flow = document.getElementById("flow");
-  if (!structure || !flow) return;
+  function preserveBreadcrumbMode() {
+    const mode = location.hash === "#flow" ? "flow" : "structure";
+    document.querySelectorAll(".breadcrumbs a").forEach(link => {
+      const target = new URL(link.href);
+      target.hash = mode;
+      link.href = target.href;
+    });
+  }
+  if (!structure || !flow || !flow.querySelector(".flow-graph")) {
+    preserveBreadcrumbMode();
+    window.addEventListener("hashchange", preserveBreadcrumbMode);
+    return;
+  }
   const graph = flow.querySelector(".flow-graph");
   const svg = graph.querySelector("svg");
   const ns = "http://www.w3.org/2000/svg";
@@ -48,11 +60,7 @@
   function switchView() {
     const flowMode = location.hash === "#flow";
     structure.hidden = flowMode; flow.hidden = !flowMode;
-    document.querySelectorAll(".breadcrumbs a").forEach(link => {
-      const target = new URL(link.href);
-      target.hash = flowMode ? "flow" : "structure";
-      link.href = target.href;
-    });
+    preserveBreadcrumbMode();
     tabs.forEach(tab => {
       if (tab.hash === (flowMode?"#flow":"#structure")) tab.setAttribute("aria-current","true");
       else tab.removeAttribute("aria-current");
