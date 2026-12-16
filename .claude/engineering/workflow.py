@@ -430,6 +430,7 @@ def completion_problem(root, policy, decision):
         step, current = boundary(root, state, bundle, policy)
         if state["phase"] != "COMPLETE" or step is not None or state.get("final") != digest(current):
             return "Workflow incomplete; run status, execute remaining slices and finish."
+        visual_evidence.validate_receipts(bundle["plan"], state.get("visual_receipts"), current)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return str(exc)
     return None
