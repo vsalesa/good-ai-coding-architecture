@@ -1,0 +1,589 @@
+{
+  "schema_version": 1,
+  "layers": {
+    "index": [
+      [
+        "Human oversight and authorization",
+        [
+          "person",
+          "autonomy-policy",
+          "approve",
+          "recover"
+        ]
+      ],
+      [
+        "Harness and specialist capabilities",
+        [
+          "host",
+          "agent",
+          "ui-ux"
+        ]
+      ],
+      [
+        "Research and planning responsibilities",
+        [
+          "discover",
+          "catalog",
+          "evidence",
+          "automation",
+          "plan"
+        ]
+      ],
+      [
+        "Lifecycle control interfaces",
+        [
+          "controller",
+          "hooks"
+        ]
+      ],
+      [
+        "Implementation capabilities",
+        [
+          "execute",
+          "tools"
+        ]
+      ],
+      [
+        "Assurance and documentation services",
+        [
+          "quality",
+          "ci"
+        ]
+      ],
+      [
+        "Durability and distribution infrastructure",
+        [
+          "state",
+          "install"
+        ]
+      ]
+    ],
+    "installation": [
+      [
+        "Distribution channels",
+        [
+          "claude",
+          "npm",
+          "zip"
+        ]
+      ],
+      [
+        "Installation mechanism",
+        [
+          "installer"
+        ]
+      ],
+      [
+        "Projected engineering capabilities",
+        [
+          "skill",
+          "engine",
+          "adapter",
+          "ci"
+        ]
+      ]
+    ],
+    "routing": [
+      [
+        "Intent and classification",
+        [
+          "intent",
+          "router"
+        ]
+      ],
+      [
+        "Specialist research capabilities",
+        [
+          "research",
+          "sp",
+          "agent",
+          "core"
+        ]
+      ],
+      [
+        "Engineering handover obligations",
+        [
+          "plan",
+          "handover"
+        ]
+      ]
+    ],
+    "lifecycle": [
+      [
+        "Initialization and research phases",
+        [
+          "init",
+          "discovery",
+          "planning"
+        ]
+      ],
+      [
+        "Authorization boundary",
+        [
+          "approval"
+        ]
+      ],
+      [
+        "Implementation and continuation phases",
+        [
+          "execution",
+          "ready"
+        ]
+      ],
+      [
+        "Terminal lifecycle outcomes",
+        [
+          "validation",
+          "complete",
+          "recovery"
+        ]
+      ]
+    ],
+    "discovery": [
+      [
+        "Repository inspection inputs",
+        [
+          "repo"
+        ]
+      ],
+      [
+        "Baseline inspection mechanisms",
+        [
+          "collect",
+          "audit",
+          "skills"
+        ]
+      ],
+      [
+        "Discovery records and obligations",
+        [
+          "inventory",
+          "catalog",
+          "evidence"
+        ]
+      ]
+    ],
+    "catalogue": [
+      [
+        "Candidate knowledge sources",
+        [
+          "general",
+          "toolbox",
+          "agent"
+        ]
+      ],
+      [
+        "Catalogue construction mechanisms",
+        [
+          "builder",
+          "extension"
+        ]
+      ],
+      [
+        "Evaluation and coverage controls",
+        [
+          "matrix",
+          "validation"
+        ]
+      ],
+      [
+        "Planning obligations",
+        [
+          "automation",
+          "plan"
+        ]
+      ]
+    ],
+    "evidence": [
+      [
+        "Candidate evidence inputs",
+        [
+          "row",
+          "mode"
+        ]
+      ],
+      [
+        "Mode-specific evidence sources",
+        [
+          "file",
+          "brief",
+          "argument"
+        ]
+      ],
+      [
+        "Candidate integrity controls",
+        [
+          "hash",
+          "valid"
+        ]
+      ],
+      [
+        "Frozen research artifacts",
+        [
+          "receipt",
+          "dossier"
+        ]
+      ]
+    ],
+    "automation": [
+      [
+        "Capability assessment inputs",
+        [
+          "row",
+          "exists",
+          "none"
+        ]
+      ],
+      [
+        "Automation disposition options",
+        [
+          "reuse",
+          "persist",
+          "manual"
+        ]
+      ],
+      [
+        "Promotion and persistence records",
+        [
+          "backlog",
+          "promote",
+          "plan"
+        ]
+      ]
+    ],
+    "planning": [
+      [
+        "Reviewed research inputs",
+        [
+          "matrix",
+          "backlog",
+          "policy"
+        ]
+      ],
+      [
+        "Plan construction responsibilities",
+        [
+          "draft",
+          "humanagent"
+        ]
+      ],
+      [
+        "Plan validation and decision review",
+        [
+          "validate",
+          "review"
+        ]
+      ],
+      [
+        "Approval-ready reporting",
+        [
+          "renderer",
+          "approve"
+        ]
+      ]
+    ],
+    "approval": [
+      [
+        "Authorization inputs and sealing",
+        [
+          "plan",
+          "seal",
+          "autonomy"
+        ]
+      ],
+      [
+        "Reviewable authorization artifacts",
+        [
+          "bundle",
+          "pages",
+          "decision"
+        ]
+      ],
+      [
+        "Human authorization responsibility",
+        [
+          "person"
+        ]
+      ],
+      [
+        "Execution authorization outcomes",
+        [
+          "gate",
+          "execute",
+          "recover"
+        ]
+      ]
+    ],
+    "execution": [
+      [
+        "Approved slice boundaries",
+        [
+          "approval",
+          "start",
+          "method"
+        ]
+      ],
+      [
+        "Slice implementation mechanisms",
+        [
+          "apply",
+          "manual"
+        ]
+      ],
+      [
+        "Slice acceptance and progression",
+        [
+          "verify",
+          "receipt",
+          "next",
+          "fail"
+        ]
+      ]
+    ],
+    "provisioning": [
+      [
+        "Tool research and recipe contract",
+        [
+          "research",
+          "policy",
+          "preview",
+          "approval"
+        ]
+      ],
+      [
+        "Managed acquisition mechanisms",
+        [
+          "pip",
+          "npm",
+          "https"
+        ]
+      ],
+      [
+        "Provisioned runtime and verification",
+        [
+          "tool",
+          "cmd",
+          "verify"
+        ]
+      ]
+    ],
+    "quality": [
+      [
+        "Project quality inputs",
+        [
+          "files",
+          "state",
+          "visual"
+        ]
+      ],
+      [
+        "Executable quality controls",
+        [
+          "rules",
+          "checks",
+          "gate"
+        ]
+      ],
+      [
+        "Quality evidence and disposition",
+        [
+          "score",
+          "ci",
+          "fail"
+        ]
+      ]
+    ],
+    "integration": [
+      [
+        "Harness event interfaces",
+        [
+          "host",
+          "generic"
+        ]
+      ],
+      [
+        "Event adaptation and routing",
+        [
+          "adapter",
+          "hooks"
+        ]
+      ],
+      [
+        "Enforcement and persistence services",
+        [
+          "workflow",
+          "quality",
+          "state"
+        ]
+      ],
+      [
+        "Independent integration outcomes",
+        [
+          "hostresult",
+          "ci"
+        ]
+      ]
+    ],
+    "state": [
+      [
+        "Research state records",
+        [
+          "initial",
+          "draft",
+          "evidence",
+          "plan"
+        ]
+      ],
+      [
+        "Authorization state records",
+        [
+          "bundle",
+          "decision",
+          "state"
+        ]
+      ],
+      [
+        "Operational state and recovery",
+        [
+          "tools",
+          "final",
+          "resume"
+        ]
+      ]
+    ],
+    "agent-systems": [
+      [
+        "Agent architecture research inputs",
+        [
+          "gaica",
+          "user"
+        ]
+      ],
+      [
+        "Target-system interface and reasoning candidates",
+        [
+          "ui",
+          "runtime",
+          "memory"
+        ]
+      ],
+      [
+        "Target-system integration and assurance candidates",
+        [
+          "tools",
+          "peers",
+          "guard"
+        ]
+      ],
+      [
+        "Capability promotion objective",
+        [
+          "persist"
+        ]
+      ]
+    ],
+    "ci": [
+      [
+        "Release validation inputs",
+        [
+          "commit",
+          "fixture"
+        ]
+      ],
+      [
+        "Deterministic and native validation mechanisms",
+        [
+          "tests",
+          "agent",
+          "judge"
+        ]
+      ],
+      [
+        "Release evidence and accountability",
+        [
+          "results",
+          "review"
+        ]
+      ]
+    ],
+    "recovery": [
+      [
+        "Failure inspection entrypoints",
+        [
+          "failure",
+          "status"
+        ]
+      ],
+      [
+        "Failure-specific remediation",
+        [
+          "discover",
+          "approval",
+          "apply"
+        ]
+      ],
+      [
+        "Bounded continuation decisions",
+        [
+          "limit",
+          "resume",
+          "new"
+        ]
+      ],
+      [
+        "Verified recovery record",
+        [
+          "done"
+        ]
+      ]
+    ],
+    "ui-ux": [
+      [
+        "Design research and selection",
+        [
+          "discovery",
+          "contract",
+          "skills"
+        ]
+      ],
+      [
+        "Platform-aware implementation responsibilities",
+        [
+          "mobile",
+          "verification"
+        ]
+      ],
+      [
+        "Frontend publication acceptance",
+        [
+          "publication"
+        ]
+      ]
+    ]
+  },
+  "overview_components": {
+    "person": "human-reviewer",
+    "host": "routing",
+    "install": "installation",
+    "controller": "lifecycle",
+    "discover": "discovery",
+    "catalog": "catalogue",
+    "evidence": "evidence",
+    "automation": "automation",
+    "plan": "planning",
+    "approve": "approval",
+    "execute": "execution",
+    "tools": "provisioning",
+    "quality": "quality",
+    "hooks": "integration",
+    "state": "state",
+    "agent": "agent-systems",
+    "ci": "ci",
+    "recover": "recovery",
+    "autonomy-policy": "decision-ownership",
+    "ui-ux": "ui-ux"
+  },
+  "shared_nodes": {
+    "state/tools": "provisioning/tool"
+  }
+}
