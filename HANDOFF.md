@@ -1,8 +1,8 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T10:02:39.551Z. Repository: vsalesa/good-ai-coding-architecture.
+Updated (UTC, ISO 8601): 2026-12-16T10:24:02.091Z. Repository: vsalesa/good-ai-coding-architecture.
 Active branch: feature/portable-collectors. Last known main: 8a6329a.
-Last implementation commit before this checkpoint: 212c7ba.
+Last implementation commit before this checkpoint: 415bb55.
 
 ## Resume procedure
 Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.
@@ -18,6 +18,7 @@ Read this file, inspect current branch HEAD and compare with main. Inspect CI an
 - 0d3b5ba: reject duplicate mapped visual receipts even for non-quantitative checks.
 
 ## Current pending work (authoritative; historical entries below are audit history)
+0. User-approved documentation design: reusable architecture-documentation skill and routing committed. Implement its canonical clickable top-down structural and flow atlas views using shared ArchitectureCard rendering in every meaningful subsystem; validate semantic identities, links, descriptions, flow truth, responsive behavior and publish. Preserve this pattern as a reusable documentation capability for arbitrary projects.
 1. Validate isolated Python collector profile via PR CI; add native Windows CI coverage and review runtime path handling. Direct profile retained.
 2. Design and implement independent evidence authentication and verifier isolation; hashes alone are not attestation.
 3. Complete planning integration, generalize verification across domains and implement progressive removal of human supervision.
@@ -74,3 +75,5 @@ Git is the source of truth. A new chat needs only the repository URL and instruc
 - CI runs 49751198417 and 49751198435 validate e986b0c; generated atlas consistency confirmed by official check. Next verify mobile job completion and PR merge readiness.
 
 - 9b5ada4 / 99e0876 / b523b44 / 1cda72b / 212c7ba: modular pinned interpreter profile, design contract integration, positive and negative regression tests, trust model update. CI pending.
+
+- 969c388 / a8e630e / f8bdbf2 / 24e4207 / 415bb55: reusable architecture-documentation skill, model/acceptance contract AD-01 through AD-10, route triggers, main router and human-handover references. Skill is committed; atlas renderer and automated checks not yet implemented. CI pending for this head.
