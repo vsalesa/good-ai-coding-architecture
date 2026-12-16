@@ -47,6 +47,8 @@ class DocumentationTests(unittest.TestCase):
             fn(model)
             return model
         bad = [
+            changed(lambda m: m["components"][1].update(related_sections=[{"component":"missing","section":"details"}])),
+            changed(lambda m: m["components"][1].update(related_sections=[{"component":m["root"],"section":"missing"}])),
             changed(lambda m: m["components"][1].update(example="TODO")),
             changed(lambda m: m["components"][1].update(sections=[{"id":"test","title":"Test","paragraphs":["Text"],"example":""}])),
             changed(lambda m: m["components"][1].update(name="Group 1")),
@@ -121,6 +123,9 @@ class DocumentationTests(unittest.TestCase):
                 for example in sections.values():
                     self.assertIn(escape(example, quote=True), html)
             self.assertEqual(len(list(output.glob("*.html"))), len(examples))
+            leaf = (output / "quality-gate.html").read_text(encoding="utf-8")
+            self.assertIn('href="quality.html#doc-final"', leaf)
+            self.assertIn("Read in context", leaf)
             for name in ("gve.html", "gde.html"):
                 self.assertTrue((output / name).is_file())
             sys.path.insert(0, str(ROOT / "tools"))
