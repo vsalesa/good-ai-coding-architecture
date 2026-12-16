@@ -59,5 +59,9 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y graphviz
       - name: Verify generated architecture documentation
         run: python tools/build_architecture_docs.py --check
+      - name: Build and verify declarative architecture atlas
+        run: |
+          python tools/build_gde_atlas.py
+          python tools/build_gde_atlas.py --check
       - name: Audit internal atlas navigation
         run: python tools/check_atlas_links.py
