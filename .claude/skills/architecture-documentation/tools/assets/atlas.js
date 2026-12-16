@@ -45,29 +45,28 @@
     const marker = element("marker", {id:"arrow",markerWidth:8,markerHeight:8,refX:7,refY:4,orient:"auto"});
     marker.append(element("path",{d:"M0 0 L8 4 L0 8 Z",fill:"#64748b"}));
     defs.append(marker);svg.append(defs);
-    const cards = new Map(Array.from(graph.querySelectorAll("[data-node]"), n => [n.dataset.node,n]));
-    flow.querySelectorAll("[data-source]").forEach((edge, index) => {
-      const a = cards.get(edge.dataset.source).getBoundingClientRect();
-      const b = cards.get(edge.dataset.target).getBoundingClientRect();
-      const x1 = a.left+a.width/2-bounds.left, x2 = b.left+b.width/2-bounds.left;
-      const down = b.top >= a.bottom;
-      const y1 = (down?a.bottom:a.top)-bounds.top;
-      const y2 = (down?b.top:b.bottom)-bounds.top;
-      const mid = (y1+y2)/2;
-      const d = down ? "M"+x1+" "+y1+" V"+mid+" H"+x2+" V"+y2
-                     : "M"+x1+" "+y1+" H4 V"+y2+" H"+x2;
-      const path = element("path",{d,fill:"none",stroke:"#64748b","stroke-width":1.5,"marker-end":"url(#arrow)","data-edge":index+1});
-      const title = element("title",{});
-      title.textContent = edge.textContent.trim();
-      path.append(title); svg.append(path);
-      // Numbered transition markers map to the accessible ordered edge list.
-      const x = down ? (x1+x2)/2 : 12;
-      const y = mid;
-      const label = element("g",{"class":"edge-marker"});
-      label.append(element("circle",{cx:x,cy:y,r:9}));
-      const text = element("text",{x,y:y+3,"text-anchor":"middle"});
-      text.textContent = index+1;
-      label.append(text); svg.append(label);
+    const cards = new Map(Array.from(graph.querySelectorAll("[data-node]"), n => {
+      const r=n.getBoundingClientRect();
+      return [n.dataset.node,{x:r.left-bounds.left,y:r.top-bounds.top,width:r.width,height:r.height}];
+    }));
+    const boxes=Array.from(cards.values());
+    const occupied=boxes.slice();
+    const labels=[];
+    flow.querySelectorAll("[data-source]").forEach((edge,index) => {
+      const d=window.GDEFlow.geometry(cards.get(edge.dataset.source),cards.get(edge.dataset.target),boxes,bounds.width,index);
+      const path=element("path",{d,fill:"none",stroke:"#718096","stroke-width":1.5,
+        "marker-end":"url(#arrow)","data-edge":index+1});
+      const title=element("title",{});
+      title.textContent=edge.dataset.label;
+      path.append(title);svg.append(path);
+      labels.push({path,edge,index});
+    });
+    labels.forEach(({path,edge,index})=>{
+      const text=element("text",{"class":"edge-label","text-anchor":"middle",
+        "dominant-baseline":"middle","data-edge-label":index+1});
+      text.textContent=edge.dataset.label;
+      svg.append(text);
+      window.GDEFlow.placeLabel(text,path,occupied,bounds.width,bounds.height,index);
     });
   }
   function switchView() {
