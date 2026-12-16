@@ -154,3 +154,39 @@ class CollectorTests(unittest.TestCase):
         del receipts[0]["context_sha256"]
         with self.assertRaises(ValueError):
             validate_receipts(plan, receipts, inventory, context=context)
+
+    def test_pinned_collector_files(self):
+        import tempfile
+        from hashlib import sha256
+        from design_contract import CHECK_CATEGORIES, verify_collector_files
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            collector = root / "collector"
+            collector.write_bytes(b"reviewed collector")
+            rules = [{"id": "count", "operator": "max", "threshold": 0}]
+            plan = {"changes": [{"check_ids": ["collector"]}], "design_contract": {
+                "verification_checks": {key: ["collector"] for key in CHECK_CATEGORIES},
+                "metric_criteria": {key: {"collector": rules} for key in CHECK_CATEGORIES},
+                "collector_provenance": {"collector": {
+                    "path": "collector", "sha256": sha256(collector.read_bytes()).hexdigest()}}}}
+            command = {"id": "collector", "argv": ["./collector"], "capture_metrics": True}
+            policy = {"commands": [command]}
+            verify_collector_files(root, plan, policy)
+            command["argv"] = ["echo", "collector"]
+            with self.assertRaises(ValueError):
+                verify_collector_files(root, plan, policy)
+            command["argv"] = ["./collector"]
+            collector.write_bytes(b"changed")
+            with self.assertRaises(ValueError):
+                verify_collector_files(root, plan, policy)
+            collector.unlink()
+            with self.assertRaises(ValueError):
+                verify_collector_files(root, plan, policy)
+            target = root / "target"
+            target.write_bytes(b"reviewed collector")
+            try:
+                collector.symlink_to(target)
+            except (OSError, NotImplementedError):
+                return
+            with self.assertRaises(ValueError):
+                verify_collector_files(root, plan, policy)
