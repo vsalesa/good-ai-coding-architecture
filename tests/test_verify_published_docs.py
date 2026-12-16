@@ -36,6 +36,11 @@ class PublicationTests(unittest.TestCase):
             "SHA256SUMS": (hashlib.sha256(b"hello").hexdigest() + "  ./index.html\n").encode(),
             "index.html": b"hello",
         }
+        self.files["graphviz-version.txt"] = b"dot version\n"
+        self.files["SHA256SUMS"] = b"".join(
+            (hashlib.sha256(self.files[name]).hexdigest() + "  ./" + name + "\n").encode()
+            for name in ("index.html", "source-revision.txt", "graphviz-version.txt")
+        )
 
     def fetch(self, url, timeout):
         name = url.split("?")[0].removeprefix(self.base)
@@ -59,7 +64,7 @@ class PublicationTests(unittest.TestCase):
             self.check()
 
     def test_manifest_mismatch(self):
-        self.files["SHA256SUMS"] = b"bad  ./index.html\n"
+        self.files["SHA256SUMS"] = self.files["SHA256SUMS"].replace(hashlib.sha256(b"hello").hexdigest().encode(), b"bad")
         with self.assertRaisesRegex(ValueError, "Manifest differs"):
             self.check()
 
@@ -67,3 +72,18 @@ class PublicationTests(unittest.TestCase):
         self.files["SHA256SUMS"] *= 2
         with self.assertRaisesRegex(ValueError, "Invalid manifest"):
             self.check()
+
+    def test_missing_manifest_entry(self):
+        self.files["SHA256SUMS"] = self.files["SHA256SUMS"].splitlines(keepends=True)[0]
+        with self.assertRaisesRegex(ValueError, "file set"):
+            self.check()
+
+    def test_corrupted_metadata(self):
+        self.files["graphviz-version.txt"] = b"changed"
+        with self.assertRaisesRegex(ValueError, "Published metadata"):
+            self.check()
+
+    def test_external_redirect(self):
+        with patch("tools.verify_published_docs.urlopen", return_value=Response("https://other.test/", b"abc")):
+            with self.assertRaisesRegex(ValueError, "Unexpected response"):
+                verify(self.base, self.root, "abc")
