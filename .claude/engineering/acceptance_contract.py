@@ -92,14 +92,22 @@ def build_template(review, bundle_bytes, policy_bytes, inventory_bytes):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("review", "bundle", "policy", "inventory"):
+    for name in ("review", "bundle", "policy"):
         parser.add_argument("--" + name, required=True, type=Path)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--inventory", type=Path)
+    source.add_argument("--snapshot", type=Path, help="Protected immutable artifact directory")
     args = parser.parse_args()
     try:
-        template = build_template(load_json(bounded_read(args.review, MAX_JSON_BYTES)),
-                                  bounded_read(args.bundle, MAX_JSON_BYTES),
-                                  bounded_read(args.policy, MAX_JSON_BYTES),
-                                  bounded_read(args.inventory, MAX_JSON_BYTES))
+        review = load_json(bounded_read(args.review, MAX_JSON_BYTES))
+        if args.snapshot is not None:
+            from trusted_snapshot import verify_snapshot
+            inventory = json.dumps(verify_snapshot(args.snapshot, review["inventory_sha256"]),
+                                   ensure_ascii=False).encode("utf-8")
+        else:
+            inventory = bounded_read(args.inventory, MAX_JSON_BYTES)
+        template = build_template(review, bounded_read(args.bundle, MAX_JSON_BYTES),
+                                  bounded_read(args.policy, MAX_JSON_BYTES), inventory)
         print(json.dumps(template, sort_keys=True))
         return 0
     except (OSError, ValueError, TypeError, KeyError) as error:
