@@ -86,7 +86,8 @@ def preview(row):
     validate(row)
     kind = row.get("kind", "command")
     if kind == "command":
-        return {"kind": "command", "argv": row["argv"], "timeout": row.get("timeout", 120)}
+        return {"kind": "command", "argv": row["argv"], "timeout": row.get("timeout", 120),
+                "capture_metrics": row.get("capture_metrics", False)}
     output = destination(row).as_posix()
     return {**row, "destination": output, "path_reference": f"@gaica-tool:{row['id']}",
             **({"python_reference": f"@gaica-python:{row['id']}"} if kind == "pip-install" else {}),
