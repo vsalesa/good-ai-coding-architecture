@@ -33,7 +33,7 @@ def validate(model, project_root=None):
     require(isinstance(model["components"], list) and model["components"], "Missing components")
     nodes, names, groups = {}, set(), set()
     for node in model["components"]:
-        fields(node, ("id", "name", "description", "type", "status", "parent", "sources"), ("layers", "flow", "sections"))
+        fields(node, ("id", "name", "description", "type", "status", "parent", "sources"), ("layers", "flow", "sections", "example"))
         key, name = node["id"], node["name"]
         require(isinstance(key, str) and IDENTIFIER.fullmatch(key) and key not in nodes, "Duplicate or invalid ID")
         require(meaningful(name) and name_key(name) not in names, "Duplicate or placeholder name")
@@ -48,10 +48,14 @@ def validate(model, project_root=None):
                 root = Path(project_root).resolve()
                 candidate = root / ref
                 require(candidate.is_file() and candidate.resolve().is_relative_to(root), "Missing or external source: " + ref)
+        if "example" in node:
+            require(meaningful(node["example"]), "Invalid component example: " + key)
         section_ids = set()
         require(isinstance(node.get("sections", []), list), "Invalid documentation sections")
         for section in node.get("sections", []):
-            fields(section, ("id", "title", "paragraphs"))
+            fields(section, ("id", "title", "paragraphs"), ("example",))
+            if "example" in section:
+                require(meaningful(section["example"]), "Invalid section example: " + key)
             sid = section["id"]
             require(isinstance(sid, str) and IDENTIFIER.fullmatch(sid) and sid not in section_ids,
                     "Invalid or duplicate documentation section ID")
