@@ -39,6 +39,14 @@ Include missing and duplicate options, invalid or changed evidence, tampered dos
 
 Use least-privilege runner permissions, pinned reviewed actions, secret-bearing jobs only on trusted/manual triggers and bounded usage. Require an independent result, not a screenshot or self-reported pass. Native hook firing must be observed in the host trace. One smoke is an observation—not proof of general enforcement.
 
+
+<a id="public-verification"></a>
+## Public documentation acceptance
+
+The Pages workflow audits internal atlas HTML links before deployment. After deployment, a separate verification job compares the public revision, manifest membership and published bytes with the checkout, then runs the existing Chromium and WebKit desktop and mobile scenarios against the public URL. Screenshots are retained as evidence.
+
+A successful deployment is not acceptance until verification passes. External references, exhaustive browser navigation and physical device behavior remain outside automated coverage.
+
 ## Implementation and further reading
 
 - [.github/workflows/ci.yml](../../.github/workflows/ci.yml)
@@ -47,3 +55,7 @@ Use least-privilege runner permissions, pinned reviewed actions, secret-bearing 
 - [examples/live-codex-smoke.yml](../../examples/live-codex-smoke.yml)
 - [tools/prepare_native_smoke.py](../../tools/prepare_native_smoke.py)
 - [tools/check_native_smoke.py](../../tools/check_native_smoke.py)
+- [tools/verify_published_docs.py](../../tools/verify_published_docs.py)
+- [tools/check_atlas_links.py](../../tools/check_atlas_links.py)
+- [tools/test_mobile_atlas.py](../../tools/test_mobile_atlas.py)
+- [.github/workflows/pages.yml](../../.github/workflows/pages.yml)

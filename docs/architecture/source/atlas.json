@@ -2795,6 +2795,14 @@
           "paragraphs": [
             "Use least-privilege runner permissions, pinned reviewed actions, secret-bearing jobs only on trusted/manual triggers and bounded usage. Require an independent result, not a screenshot or self-reported pass. Native hook firing must be observed in the host trace. One smoke is an observation—not proof of general enforcement."
           ]
+        },
+        {
+          "id": "public-verification",
+          "title": "Public documentation acceptance",
+          "paragraphs": [
+            "The Pages workflow audits internal atlas HTML links before deployment. After deployment, a separate verification job compares the public revision, manifest membership and published bytes with the checkout, then runs the existing Chromium and WebKit desktop and mobile scenarios against the public URL. Screenshots are retained as evidence.",
+            "A successful deployment is not acceptance until verification passes. External references, exhaustive browser navigation and physical device behavior remain outside automated coverage."
+          ]
         }
       ],
       "references": [
@@ -2803,7 +2811,11 @@
         "docs/native-smoke-test.md",
         "examples/live-codex-smoke.yml",
         "tools/prepare_native_smoke.py",
-        "tools/check_native_smoke.py"
+        "tools/check_native_smoke.py",
+        "tools/verify_published_docs.py",
+        "tools/check_atlas_links.py",
+        "tools/test_mobile_atlas.py",
+        ".github/workflows/pages.yml"
       ],
       "diagram": {
         "nodes": [
