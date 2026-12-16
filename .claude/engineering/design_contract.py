@@ -42,3 +42,21 @@ def validate_checks(plan, policy):
         if (not isinstance(ids, list) or not ids or any(not isinstance(i, str) for i in ids)
                 or len(ids) != len(set(ids)) or not set(ids) <= approved & scheduled):
             raise ValueError("Missing approved scheduled design check: " + category)
+
+
+    criteria = contract.get("metric_criteria")
+    if criteria is not None:
+        from verification_quality import evaluate
+        if not isinstance(criteria, dict) or set(criteria) != set(CHECK_CATEGORIES):
+            raise ValueError("Metric criteria must cover all design categories")
+        collectors = {row["id"]: row for row in policy.get("commands", [])}
+        for category, checks in criteria.items():
+            if not isinstance(checks, dict) or not checks or not set(checks) <= set(mapping[category]):
+                raise ValueError("Metric criteria must use mapped checks: " + category)
+            for identity, rules in checks.items():
+                if collectors[identity].get("capture_metrics") is not True:
+                    raise ValueError("Metric collector must enable capture_metrics: " + identity)
+                if not isinstance(rules, list) or not all(isinstance(rule, dict) for rule in rules):
+                    raise ValueError("Invalid metric criteria")
+                evaluate(rules, {rule.get("id"): 0 for rule in rules
+                                 if isinstance(rule.get("id"), str)})
