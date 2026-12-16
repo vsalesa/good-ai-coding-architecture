@@ -18,6 +18,10 @@ def assert_svg_export(page, mode, base, check_download):
     from xml.etree import ElementTree as ET
 
     ns = {"s": "http://www.w3.org/2000/svg"}
+    expect(page.locator("#" + mode)).to_be_visible()
+    expect(page.locator('.tabs a[href="#' + mode + '"]')).to_have_attribute("aria-current", "true")
+    diagram = "#flow .flow-graph" if mode == "flow" else "#structure .structure-diagram"
+    expect(page.locator(diagram)).to_be_visible()
     content = page.evaluate("(mode) => window.GDEExport.build(mode)", mode)
     root = ET.fromstring(content)
     assert root.tag == "{http://www.w3.org/2000/svg}svg"
