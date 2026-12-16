@@ -60,6 +60,8 @@ def page(model, node, nodes, source_prefix):
                  '<a href="#flow">Flow</a></nav><section id="structure" class="view">'
                  + structure(node, nodes) + '</section><section id="flow" class="view">'
                  + flow(node, nodes) + '</section>')
+    else:
+        views = '<span id="structure"></span><span id="flow"></span>'
     title = esc(node["name"])
     return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
