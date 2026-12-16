@@ -13,6 +13,7 @@ Human maintainability takes precedence over agent convenience. If the target pro
 - AI agent, RAG, LLM or multi-agent project: load ai-agent-architecture during configuration, before architecture selection and preimplementation-planning.
 - Any memory/context reset: persistent-enforcement, then recover the unfinished route.
 - Failed gate: code-rework and quality-enforcement; repeat verification. Do not silently relax the gate.
+- Architecture documentation, diagrams or atlas: load architecture-documentation; use the same canonical model for clickable structural and flow views.
 - No code changes: read-only discovery/review; no unnecessary write gates.
 
 Mandatory: inspect before writing. For new architectural tasks, discover stack-related skills and recommend necessary installations before planning; use approved Superpowers specialists and deterministic tools first. Present the visual preimplementation report and wait for human approval before structural changes. Recover the report and approval after context resets. New projects and significant changes require exact final human approval; the autonomy policy determines which design choices require a separate question. Preserve the approved ADR and policy version. Prefer established scaffolds, idiomatic framework capabilities and cohesive modules. Run independent validators and actual tests/build; disclose missing checks. The human can stop work; preserve incomplete state. A model's own assertion is not evidence.
