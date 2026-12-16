@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 · Quality gate, modularity and scorecards | GAICA Architecture</title>
+<link rel="stylesheet" href="architecture.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="layout">
+<aside><a class="brand" href="index.html">GAICA<span>Architecture atlas · v0.8.0</span></a>
+<nav aria-label="Architecture components"><ul><li><a  href="index.html">GAICA architecture atlas</a></li><li><a  href="installation.html">01 · Installation and deployment</a></li><li><a  href="routing.html">02 · Skill routing and harness responsibilities</a></li><li><a  href="lifecycle.html">03 · Executable lifecycle</a></li><li><a  href="discovery.html">04 · Discovery, audit and configuration</a></li><li><a  href="catalogue.html">05 · Exhaustive candidate catalogue</a></li><li><a  href="evidence.html">06 · Candidate evidence and provenance</a></li><li><a  href="automation.html">07 · Deterministic-first and progressive persistence</a></li><li><a  href="planning.html">08 · Structured plan and preimplementation dossier</a></li><li><a  href="approval.html">09 · Sealing, manifest and human approval</a></li><li><a  href="execution.html">10 · Ordered apply and verification</a></li><li><a  href="provisioning.html">11 · Tool provisioning and deterministic transformations</a></li><li><a aria-current="page" href="quality.html">12 · Quality gate, modularity and scorecards</a></li><li><a  href="integration.html">13 · Hooks, portable bridge and enforcement</a></li><li><a  href="state.html">14 · State, persistence and data lineage</a></li><li><a  href="agent-systems.html">15 · Designing AI agent systems</a></li><li><a  href="ci.html">16 · Continuous integration and acceptance</a></li><li><a  href="recovery.html">17 · Failure modes, rework and resumption</a></li></ul></nav>
+<a class="repo" href="https://github.com/vsalesa/good-ai-coding-architecture">Project repository</a>
+</aside>
+<main id="main">
+<header><p class="eyebrow"><a href="index.html">Architecture atlas</a> / quality</p>
+<h1>12 · Quality gate, modularity and scorecards</h1><p class="lead">The independent gate evaluates real project files and approved executable checks. Architectural judgement and behavior need more than starter rules.</p></header>
+<figure class="quality"><div class="diagram" tabindex="0" aria-label="Scrollable interactive architecture diagram"><svg role="group" aria-label="12 · Quality gate, modularity and scorecards — linked architecture diagram" viewBox="0.00 0.00 631.18 419.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.84 403.84)">
+<title>architecture</title>
+<!-- files&#45;&gt;rules -->
+<g id="edge1" class="edge">
+<title>files&#45;&gt;rules</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M176.08,-332.84C161.04,-317.66 142.11,-298.55 126.27,-282.56"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="127.69,-280.52 121.02,-277.27 124.21,-283.96 127.69,-280.52"/>
+<text text-anchor="middle" x="163.5" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">scan</text>
+</g>
+<!-- files&#45;&gt;checks -->
+<g id="edge2" class="edge">
+<title>files&#45;&gt;checks</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M229.16,-332.84C244.34,-317.66 263.45,-298.55 279.44,-282.56"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="281.52,-283.95 284.73,-277.27 278.05,-280.48 281.52,-283.95"/>
+<text text-anchor="middle" x="279" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">execute</text>
+</g>
+<!-- rules&#45;&gt;gate -->
+<g id="edge3" class="edge">
+<title>rules&#45;&gt;gate</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M147.31,-221.97C178.94,-206.08 219.25,-185.84 252.01,-169.38"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="253.3,-171.48 258.46,-166.14 251.1,-167.1 253.3,-171.48"/>
+<text text-anchor="middle" x="229" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">findings</text>
+</g>
+<!-- rules&#45;&gt;score -->
+<g id="edge6" class="edge">
+<title>rules&#45;&gt;score</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M94.5,-221.84C94.5,-207.32 94.5,-189.2 94.5,-173.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="96.95,-173.27 94.5,-166.27 92.05,-173.27 96.95,-173.27"/>
+<text text-anchor="middle" x="114.5" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">measure</text>
+</g>
+<!-- checks&#45;&gt;gate -->
+<g id="edge4" class="edge">
+<title>checks&#45;&gt;gate</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M311.5,-221.84C311.5,-207.32 311.5,-189.2 311.5,-173.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="313.95,-173.27 311.5,-166.27 309.05,-173.27 313.95,-173.27"/>
+<text text-anchor="middle" x="327" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">results</text>
+</g>
+<!-- state&#45;&gt;gate -->
+<g id="edge5" class="edge">
+<title>state&#45;&gt;gate</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M466.61,-221.97C436.85,-206.15 398.97,-186.01 368.09,-169.59"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="368.94,-167.27 361.61,-166.14 366.64,-171.59 368.94,-167.27"/>
+<text text-anchor="middle" x="449.5" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">authorization</text>
+</g>
+<!-- gate&#45;&gt;ci -->
+<g id="edge7" class="edge">
+<title>gate&#45;&gt;ci</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M288.51,-110.84C275.53,-95.79 259.22,-76.88 245.51,-60.98"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="247.01,-58.97 240.58,-55.27 243.3,-62.17 247.01,-58.97"/>
+<text text-anchor="middle" x="294" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">acceptance</text>
+</g>
+<!-- gate&#45;&gt;fail -->
+<g id="edge8" class="edge">
+<title>gate&#45;&gt;fail</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M334.49,-110.84C347.47,-95.79 363.78,-76.88 377.49,-60.98"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="379.7,-62.17 382.42,-55.27 375.99,-58.97 379.7,-62.17"/>
+<text text-anchor="middle" x="395" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">blocked / failed</text>
+</g>
+<!-- files -->
+<g id="node1" class="node">
+<title>files</title>
+<g id="a_node1"><a xlink:href="state.html" xlink:title="Current project files — open documentation" target="_top">
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M273.5,-388C273.5,-388 131.5,-388 131.5,-388 125.5,-388 119.5,-382 119.5,-376 119.5,-376 119.5,-345 119.5,-345 119.5,-339 125.5,-333 131.5,-333 131.5,-333 273.5,-333 273.5,-333 279.5,-333 285.5,-339 285.5,-345 285.5,-345 285.5,-376 285.5,-376 285.5,-382 279.5,-388 273.5,-388"/>
+<text text-anchor="middle" x="202.5" y="-363.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Current project files</text>
+<text text-anchor="middle" x="202.5" y="-350.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">tracked scope / text</text>
+</a>
+</g>
+</g>
+<!-- rules -->
+<g id="node2" class="node">
+<title>rules</title>
+<g id="a_node2"><a xlink:href="quality.html#rules" xlink:title="Starter rule scanner — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M177,-277C177,-277 12,-277 12,-277 6,-277 0,-271 0,-265 0,-265 0,-234 0,-234 0,-228 6,-222 12,-222 12,-222 177,-222 177,-222 183,-222 189,-228 189,-234 189,-234 189,-265 189,-265 189,-271 183,-277 177,-277"/>
+<text text-anchor="middle" x="94.5" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Starter rule scanner</text>
+<text text-anchor="middle" x="94.5" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">inline / literals / boundaries</text>
+</a>
+</g>
+</g>
+<!-- checks -->
+<g id="node3" class="node">
+<title>checks</title>
+<g id="a_node3"><a xlink:href="quality.html#contracts" xlink:title="Approved executable checks — open documentation" target="_top">
+<path fill="#e0f4e9" stroke="#41866a" stroke-width="1.3" d="M399.5,-277C399.5,-277 223.5,-277 223.5,-277 217.5,-277 211.5,-271 211.5,-265 211.5,-265 211.5,-234 211.5,-234 211.5,-228 217.5,-222 223.5,-222 223.5,-222 399.5,-222 399.5,-222 405.5,-222 411.5,-228 411.5,-234 411.5,-234 411.5,-265 411.5,-265 411.5,-271 405.5,-277 399.5,-277"/>
+<text text-anchor="middle" x="311.5" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Approved executable checks</text>
+<text text-anchor="middle" x="311.5" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">tests / lint / contracts</text>
+</a>
+</g>
+</g>
+<!-- state -->
+<g id="node4" class="node">
+<title>state</title>
+<g id="a_node4"><a xlink:href="approval.html" xlink:title="Workflow &amp; approval — open documentation" target="_top">
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M587.5,-277C587.5,-277 445.5,-277 445.5,-277 439.5,-277 433.5,-271 433.5,-265 433.5,-265 433.5,-234 433.5,-234 433.5,-228 439.5,-222 445.5,-222 445.5,-222 587.5,-222 587.5,-222 593.5,-222 599.5,-228 599.5,-234 599.5,-234 599.5,-265 599.5,-265 599.5,-271 593.5,-277 587.5,-277"/>
+<text text-anchor="middle" x="516.5" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Workflow &amp; approval</text>
+<text text-anchor="middle" x="516.5" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">integrity / completion</text>
+</a>
+</g>
+</g>
+<!-- gate -->
+<g id="node5" class="node">
+<title>gate</title>
+<g id="a_node5"><a xlink:href="quality.html#final" xlink:title="Independent quality gate — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M389,-166C389,-166 234,-166 234,-166 228,-166 222,-160 222,-154 222,-154 222,-123 222,-123 222,-117 228,-111 234,-111 234,-111 389,-111 389,-111 395,-111 401,-117 401,-123 401,-123 401,-154 401,-154 401,-160 395,-166 389,-166"/>
+<text text-anchor="middle" x="311.5" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Independent quality gate</text>
+<text text-anchor="middle" x="311.5" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">PASS / blocked / fail</text>
+</a>
+</g>
+</g>
+<!-- score -->
+<g id="node6" class="node">
+<title>score</title>
+<g id="a_node6"><a xlink:href="quality.html#scorecards" xlink:title="Before/after scorecard — open documentation" target="_top">
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M165.5,-166C165.5,-166 23.5,-166 23.5,-166 17.5,-166 11.5,-160 11.5,-154 11.5,-154 11.5,-123 11.5,-123 11.5,-117 17.5,-111 23.5,-111 23.5,-111 165.5,-111 165.5,-111 171.5,-111 177.5,-117 177.5,-123 177.5,-123 177.5,-154 177.5,-154 177.5,-160 171.5,-166 165.5,-166"/>
+<text text-anchor="middle" x="94.5" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Before/after scorecard</text>
+<text text-anchor="middle" x="94.5" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">raw / effective findings</text>
+</a>
+</g>
+</g>
+<!-- ci -->
+<g id="node7" class="node">
+<title>ci</title>
+<g id="a_node7"><a xlink:href="ci.html" xlink:title="Independent CI — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M288.5,-55C288.5,-55 146.5,-55 146.5,-55 140.5,-55 134.5,-49 134.5,-43 134.5,-43 134.5,-12 134.5,-12 134.5,-6 140.5,0 146.5,0 146.5,0 288.5,0 288.5,0 294.5,0 300.5,-6 300.5,-12 300.5,-12 300.5,-43 300.5,-43 300.5,-49 294.5,-55 288.5,-55"/>
+<text text-anchor="middle" x="217.5" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Independent CI</text>
+<text text-anchor="middle" x="217.5" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">gate outside harness</text>
+</a>
+</g>
+</g>
+<!-- fail -->
+<g id="node8" class="node">
+<title>fail</title>
+<g id="a_node8"><a xlink:href="recovery.html" xlink:title="Rework / intervention — open documentation" target="_top">
+<path fill="#f3e8ff" stroke="#8554b2" stroke-width="1.3" d="M476.5,-55C476.5,-55 334.5,-55 334.5,-55 328.5,-55 322.5,-49 322.5,-43 322.5,-43 322.5,-12 322.5,-12 322.5,-6 328.5,0 334.5,0 334.5,0 476.5,0 476.5,0 482.5,0 488.5,-6 488.5,-12 488.5,-12 488.5,-43 488.5,-43 488.5,-49 482.5,-55 476.5,-55"/>
+<text text-anchor="middle" x="405.5" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Rework / intervention</text>
+<text text-anchor="middle" x="405.5" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">not a pass</text>
+</a>
+</g>
+</g>
+</g>
+</svg>
+</div>
+<figcaption>Select any block to open its documentation. On narrow screens, scroll the diagram horizontally.
+<div class="legend-row"><span class="legend human"><i></i>Human decision</span><span class="legend agent"><i></i>Harness research / judgement</span><span class="legend engine"><i></i>GAICA engine</span><span class="legend artifact"><i></i>Persistent artifact</span><span class="legend gate"><i></i>Validation / approval gate</span><span class="legend external"><i></i>External tool / integration</span></div>
+<div class="downloads"><a href="diagrams/quality.svg">Open standalone SVG</a> <a href="diagrams/quality.dot">Edit Graphviz source</a> <a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/docs/architecture/quality.md">GitHub Markdown version</a></div>
+</figcaption></figure>
+<details class="block-list"><summary>Diagram block links (text alternative)</summary><ul><li><a href="state.html">Current project files</a><span>tracked scope / text</span></li><li><a href="quality.html#rules">Starter rule scanner</a><span>inline / literals / boundaries</span></li><li><a href="quality.html#contracts">Approved executable checks</a><span>tests / lint / contracts</span></li><li><a href="approval.html">Workflow &amp; approval</a><span>integrity / completion</span></li><li><a href="quality.html#final">Independent quality gate</a><span>PASS / blocked / fail</span></li><li><a href="quality.html#scorecards">Before/after scorecard</a><span>raw / effective findings</span></li><li><a href="ci.html">Independent CI</a><span>gate outside harness</span></li><li><a href="recovery.html">Rework / intervention</a><span>not a pass</span></li></ul></details>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#rules">Starter enforcement</a></li><li><a href="#contracts">Behavior and architecture tests</a></li><li><a href="#scorecards">Before/after evidence</a></li><li><a href="#final">Final gate</a></li></ul></nav>
+<section id="rules"><h2>Starter enforcement</h2><p>quality.py scans supported text files for selected baseline violations such as inline HTML event handlers/styles, literal UI text and configured Python forbidden imports. File/function line thresholds are review signals rather than universal design limits. Blocking findings have fingerprints; baseline/legacy handling must be reviewed. Externalizing text, styles, assets and configuration supports maintenance but cannot be reduced to one universal regex.</p></section><section id="contracts"><h2>Behavior and architecture tests</h2><p>Use native lint/format/check tools, unit/integration/contract tests, type checking and characterisation fixtures. Add dependency-boundary or architecture tests where appropriate (e.g. import restrictions or module boundaries). For an existing UI preserve visible behaviors, accessibility and navigation as contracts. For API migration test requests, schemas and errors. Store approved check IDs in each slice.</p></section><section id="scorecards"><h2>Before/after evidence</h2><p>scorecard captures scanned file counts/lines, raw and effective blocking findings, review findings and largest files along with inventory and configuration. Compare compatible baseline and end snapshots; changes in rule/policy scope can invalidate comparisons. A smaller file count or fewer lines is not proof of maintainability, and a baseline scan does not execute behavior tests.</p></section><section id="final"><h2>Final gate</h2><p>Strict check verifies human approval, sealed workflow, completion and inventory/receipts as applicable, applies starter checks and runs configured commands when appropriate. finish invokes independent assess without requiring COMPLETE yet, verifies stable inventory and approved dossier, then writes the final digest. CI should invoke the standalone check independently of the agent&#x27;s claim. Validator exceptions/failures are not passes.</p></section>
+<section id="sources"><h2>Implementation and further reading</h2><p>Inspect the actual implementation and documented constraints in the repository.</p><ul class="sources"><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/engineering/quality.py"><code>.claude/engineering/quality.py</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/engineering/scorecard.py"><code>.claude/engineering/scorecard.py</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/engineering/policy.json"><code>.claude/engineering/policy.json</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/skills/modular-development/SKILL.md"><code>.claude/skills/modular-development/SKILL.md</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/skills/resource-externalization/SKILL.md"><code>.claude/skills/resource-externalization/SKILL.md</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/skills/verification/SKILL.md"><code>.claude/skills/verification/SKILL.md</code></a></li></ul></section>
+<nav class="pager" aria-label="Next and previous components"><a href="provisioning.html">Previous: 11 · Tool provisioning and deterministic transformations</a><a href="integration.html">Next: 13 · Hooks, portable bridge and enforcement</a></nav>
+<footer>GAICA architecture atlas · v0.8.0 · generated from the checked-in documentation source.</footer>
+</main></div>
+</body></html>

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 · Deterministic-first and progressive persistence | GAICA Architecture</title>
+<link rel="stylesheet" href="architecture.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="layout">
+<aside><a class="brand" href="index.html">GAICA<span>Architecture atlas · v0.8.0</span></a>
+<nav aria-label="Architecture components"><ul><li><a  href="index.html">GAICA architecture atlas</a></li><li><a  href="installation.html">01 · Installation and deployment</a></li><li><a  href="routing.html">02 · Skill routing and harness responsibilities</a></li><li><a  href="lifecycle.html">03 · Executable lifecycle</a></li><li><a  href="discovery.html">04 · Discovery, audit and configuration</a></li><li><a  href="catalogue.html">05 · Exhaustive candidate catalogue</a></li><li><a  href="evidence.html">06 · Candidate evidence and provenance</a></li><li><a aria-current="page" href="automation.html">07 · Deterministic-first and progressive persistence</a></li><li><a  href="planning.html">08 · Structured plan and preimplementation dossier</a></li><li><a  href="approval.html">09 · Sealing, manifest and human approval</a></li><li><a  href="execution.html">10 · Ordered apply and verification</a></li><li><a  href="provisioning.html">11 · Tool provisioning and deterministic transformations</a></li><li><a  href="quality.html">12 · Quality gate, modularity and scorecards</a></li><li><a  href="integration.html">13 · Hooks, portable bridge and enforcement</a></li><li><a  href="state.html">14 · State, persistence and data lineage</a></li><li><a  href="agent-systems.html">15 · Designing AI agent systems</a></li><li><a  href="ci.html">16 · Continuous integration and acceptance</a></li><li><a  href="recovery.html">17 · Failure modes, rework and resumption</a></li></ul></nav>
+<a class="repo" href="https://github.com/vsalesa/good-ai-coding-architecture">Project repository</a>
+</aside>
+<main id="main">
+<header><p class="eyebrow"><a href="index.html">Architecture atlas</a> / automation</p>
+<h1>07 · Deterministic-first and progressive persistence</h1><p class="lead">Prefer existing, repeatable machine-executable mechanisms over ad hoc generation; do not pretend exploratory reasoning is deterministic.</p></header>
+<figure class="automation"><div class="diagram" tabindex="0" aria-label="Scrollable interactive architecture diagram"><svg role="group" aria-label="07 · Deterministic-first and progressive persistence — linked architecture diagram" viewBox="0.00 0.00 533.68 575.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.84 559.84)">
+<title>architecture</title>
+<!-- row&#45;&gt;exists -->
+<g id="edge1" class="edge">
+<title>row&#45;&gt;exists</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M172.28,-488.84C158.5,-473.66 141.14,-454.55 126.62,-438.56"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="128.33,-436.8 121.81,-433.27 124.7,-440.1 128.33,-436.8"/>
+<text text-anchor="middle" x="172.5" y="-458.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">capability</text>
+</g>
+<!-- row&#45;&gt;none -->
+<g id="edge2" class="edge">
+<title>row&#45;&gt;none</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M221.21,-488.84C235.27,-473.66 252.98,-454.55 267.79,-438.56"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="269.74,-440.07 272.7,-433.27 266.14,-436.74 269.74,-440.07"/>
+<text text-anchor="middle" x="278.5" y="-458.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">no capability</text>
+</g>
+<!-- exists&#45;&gt;reuse -->
+<g id="edge3" class="edge">
+<title>exists&#45;&gt;reuse</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M97.5,-377.71C97.5,-344.52 97.5,-287.93 97.5,-251.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="99.95,-251.24 97.5,-244.24 95.05,-251.24 99.95,-251.24"/>
+<text text-anchor="middle" x="110" y="-347.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">reuse</text>
+</g>
+<!-- none&#45;&gt;persist -->
+<g id="edge4" class="edge">
+<title>none&#45;&gt;persist</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M347.4,-377.87C356.87,-371.28 366.11,-363.6 373.5,-355 380.04,-347.38 385.29,-337.92 389.35,-328.8"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="391.65,-329.65 392.11,-322.25 387.14,-327.75 391.65,-329.65"/>
+<text text-anchor="middle" x="396" y="-347.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">extract</text>
+</g>
+<!-- none&#45;&gt;manual -->
+<g id="edge5" class="edge">
+<title>none&#45;&gt;manual</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M286.58,-377.94C284.07,-370.63 281.77,-362.62 280.5,-355 274.65,-319.98 276.61,-279.24 279.28,-251.25"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="281.74,-251.28 280.01,-244.07 276.86,-250.79 281.74,-251.28"/>
+<text text-anchor="middle" x="324.5" y="-347.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">keep human/model</text>
+</g>
+<!-- reuse&#45;&gt;plan -->
+<g id="edge8" class="edge">
+<title>reuse&#45;&gt;plan</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M115.84,-188.71C138.84,-155.1 178.26,-97.51 203.05,-61.3"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="205.26,-62.4 207.19,-55.24 201.22,-59.64 205.26,-62.4"/>
+<text text-anchor="middle" x="189" y="-136.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">operation</text>
+</g>
+<!-- persist&#45;&gt;backlog -->
+<g id="edge6" class="edge">
+<title>persist&#45;&gt;backlog</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M400.5,-266.68C400.5,-240.73 400.5,-201.32 400.5,-173.25"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="402.95,-173.02 400.5,-166.02 398.05,-173.02 402.95,-173.02"/>
+<text text-anchor="middle" x="421" y="-214.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">generate</text>
+</g>
+<!-- manual&#45;&gt;plan -->
+<g id="edge9" class="edge">
+<title>manual&#45;&gt;plan</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M275.19,-188.71C264.85,-155.38 247.2,-98.46 235.95,-62.21"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="238.21,-61.2 233.79,-55.24 233.53,-62.65 238.21,-61.2"/>
+<text text-anchor="middle" x="284.5" y="-136.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">manual</text>
+</g>
+<!-- backlog&#45;&gt;promote -->
+<g id="edge7" class="edge">
+<title>backlog&#45;&gt;promote</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M404.41,-110.84C406.56,-96.19 409.25,-77.87 411.55,-62.24"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="413.98,-62.55 412.57,-55.27 409.13,-61.84 413.98,-62.55"/>
+<text text-anchor="middle" x="435" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">future work</text>
+</g>
+<!-- backlog&#45;&gt;plan -->
+<g id="edge10" class="edge">
+<title>backlog&#45;&gt;plan</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M357.69,-110.84C332.49,-95.14 300.53,-75.23 274.35,-58.93"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="275.41,-56.7 268.17,-55.08 272.82,-60.86 275.41,-56.7"/>
+<text text-anchor="middle" x="337" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">proposal</text>
+</g>
+<!-- row -->
+<g id="node1" class="node">
+<title>row</title>
+<g id="a_node1"><a xlink:href="catalogue.html" xlink:title="Every candidate — open documentation" target="_top">
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M267.5,-544C267.5,-544 125.5,-544 125.5,-544 119.5,-544 113.5,-538 113.5,-532 113.5,-532 113.5,-501 113.5,-501 113.5,-495 119.5,-489 125.5,-489 125.5,-489 267.5,-489 267.5,-489 273.5,-489 279.5,-495 279.5,-501 279.5,-501 279.5,-532 279.5,-532 279.5,-538 273.5,-544 267.5,-544"/>
+<text text-anchor="middle" x="196.5" y="-519.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Every candidate</text>
+<text text-anchor="middle" x="196.5" y="-506.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">automation status</text>
+</a>
+</g>
+</g>
+<!-- exists -->
+<g id="node2" class="node">
+<title>exists</title>
+<g id="a_node2"><a xlink:href="automation.html#assessment" xlink:title="Existing / partial — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M170.5,-433C170.5,-433 24.5,-433 24.5,-433 18.5,-433 12.5,-427 12.5,-421 12.5,-421 12.5,-390 12.5,-390 12.5,-384 18.5,-378 24.5,-378 24.5,-378 170.5,-378 170.5,-378 176.5,-378 182.5,-384 182.5,-390 182.5,-390 182.5,-421 182.5,-421 182.5,-427 176.5,-433 170.5,-433"/>
+<text text-anchor="middle" x="97.5" y="-408.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Existing / partial</text>
+<text text-anchor="middle" x="97.5" y="-395.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">identify exact capability</text>
+</a>
+</g>
+</g>
+<!-- none -->
+<g id="node3" class="node">
+<title>none</title>
+<g id="a_node3"><a xlink:href="automation.html#persistence" xlink:title="No existing tool — open documentation" target="_top">
+<path fill="#fff4dc" stroke="#b98123" stroke-width="1.3" d="M378,-433C378,-433 217,-433 217,-433 211,-433 205,-427 205,-421 205,-421 205,-390 205,-390 205,-384 211,-378 217,-378 217,-378 378,-378 378,-378 384,-378 390,-384 390,-390 390,-390 390,-421 390,-421 390,-427 384,-433 378,-433"/>
+<text text-anchor="middle" x="297.5" y="-408.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">No existing tool</text>
+<text text-anchor="middle" x="297.5" y="-395.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">bounded&#45;task assessment</text>
+</a>
+</g>
+</g>
+<!-- reuse -->
+<g id="node4" class="node">
+<title>reuse</title>
+<g id="a_node4"><a xlink:href="provisioning.html" xlink:title="REUSE — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M183,-244C183,-244 12,-244 12,-244 6,-244 0,-238 0,-232 0,-232 0,-201 0,-201 0,-195 6,-189 12,-189 12,-189 183,-189 183,-189 189,-189 195,-195 195,-201 195,-201 195,-232 195,-232 195,-238 189,-244 183,-244"/>
+<text text-anchor="middle" x="97.5" y="-219.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">REUSE</text>
+<text text-anchor="middle" x="97.5" y="-206.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">reviewed recipe / command</text>
+</a>
+</g>
+</g>
+<!-- persist -->
+<g id="node5" class="node">
+<title>persist</title>
+<g id="a_node5"><a xlink:href="automation.html#persistence" xlink:title="PERSIST — open documentation" target="_top">
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M471.5,-322C471.5,-322 329.5,-322 329.5,-322 323.5,-322 317.5,-316 317.5,-310 317.5,-310 317.5,-279 317.5,-279 317.5,-273 323.5,-267 329.5,-267 329.5,-267 471.5,-267 471.5,-267 477.5,-267 483.5,-273 483.5,-279 483.5,-279 483.5,-310 483.5,-310 483.5,-316 477.5,-322 471.5,-322"/>
+<text text-anchor="middle" x="400.5" y="-297.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">PERSIST</text>
+<text text-anchor="middle" x="400.5" y="-284.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">contract + fixtures</text>
+</a>
+</g>
+</g>
+<!-- manual -->
+<g id="node6" class="node">
+<title>manual</title>
+<g id="a_node6"><a xlink:href="execution.html#manual" xlink:title="HARNESS / DEFER — open documentation" target="_top">
+<path fill="#f3e8ff" stroke="#8554b2" stroke-width="1.3" d="M354.5,-244C354.5,-244 212.5,-244 212.5,-244 206.5,-244 200.5,-238 200.5,-232 200.5,-232 200.5,-201 200.5,-201 200.5,-195 206.5,-189 212.5,-189 212.5,-189 354.5,-189 354.5,-189 360.5,-189 366.5,-195 366.5,-201 366.5,-201 366.5,-232 366.5,-232 366.5,-238 360.5,-244 354.5,-244"/>
+<text text-anchor="middle" x="283.5" y="-219.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">HARNESS / DEFER</text>
+<text text-anchor="middle" x="283.5" y="-206.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">document reason</text>
+</a>
+</g>
+</g>
+<!-- backlog -->
+<g id="node7" class="node">
+<title>backlog</title>
+<g id="a_node7"><a xlink:href="automation.html#promotion" xlink:title="Persistence backlog — open documentation" target="_top">
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M471.5,-166C471.5,-166 329.5,-166 329.5,-166 323.5,-166 317.5,-160 317.5,-154 317.5,-154 317.5,-123 317.5,-123 317.5,-117 323.5,-111 329.5,-111 329.5,-111 471.5,-111 471.5,-111 477.5,-111 483.5,-117 483.5,-123 483.5,-123 483.5,-154 483.5,-154 483.5,-160 477.5,-166 471.5,-166"/>
+<text text-anchor="middle" x="400.5" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Persistence backlog</text>
+<text text-anchor="middle" x="400.5" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">proposed, not built</text>
+</a>
+</g>
+</g>
+<!-- promote -->
+<g id="node8" class="node">
+<title>promote</title>
+<g id="a_node8"><a xlink:href="automation.html#promotion" xlink:title="Human&#45;led promotion — open documentation" target="_top">
+<path fill="#f3e8ff" stroke="#8554b2" stroke-width="1.3" d="M490,-55C490,-55 343,-55 343,-55 337,-55 331,-49 331,-43 331,-43 331,-12 331,-12 331,-6 337,0 343,0 343,0 490,0 490,0 496,0 502,-6 502,-12 502,-12 502,-43 502,-43 502,-49 496,-55 490,-55"/>
+<text text-anchor="middle" x="416.5" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Human&#45;led promotion</text>
+<text text-anchor="middle" x="416.5" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">separate test / approval</text>
+</a>
+</g>
+</g>
+<!-- plan -->
+<g id="node9" class="node">
+<title>plan</title>
+<g id="a_node9"><a xlink:href="planning.html" xlink:title="Scoped plan — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M296.5,-55C296.5,-55 154.5,-55 154.5,-55 148.5,-55 142.5,-49 142.5,-43 142.5,-43 142.5,-12 142.5,-12 142.5,-6 148.5,0 154.5,0 154.5,0 296.5,0 296.5,0 302.5,0 308.5,-6 308.5,-12 308.5,-12 308.5,-43 308.5,-43 308.5,-49 302.5,-55 296.5,-55"/>
+<text text-anchor="middle" x="225.5" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Scoped plan</text>
+<text text-anchor="middle" x="225.5" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">explicit decision</text>
+</a>
+</g>
+</g>
+</g>
+</svg>
+</div>
+<figcaption>Select any block to open its documentation. On narrow screens, scroll the diagram horizontally.
+<div class="legend-row"><span class="legend human"><i></i>Human decision</span><span class="legend agent"><i></i>Harness research / judgement</span><span class="legend engine"><i></i>GAICA engine</span><span class="legend artifact"><i></i>Persistent artifact</span><span class="legend gate"><i></i>Validation / approval gate</span><span class="legend external"><i></i>External tool / integration</span></div>
+<div class="downloads"><a href="diagrams/automation.svg">Open standalone SVG</a> <a href="diagrams/automation.dot">Edit Graphviz source</a> <a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/docs/architecture/automation.md">GitHub Markdown version</a></div>
+</figcaption></figure>
+<details class="block-list"><summary>Diagram block links (text alternative)</summary><ul><li><a href="catalogue.html">Every candidate</a><span>automation status</span></li><li><a href="automation.html#assessment">Existing / partial</a><span>identify exact capability</span></li><li><a href="automation.html#persistence">No existing tool</a><span>bounded-task assessment</span></li><li><a href="provisioning.html">REUSE</a><span>reviewed recipe / command</span></li><li><a href="automation.html#persistence">PERSIST</a><span>contract + fixtures</span></li><li><a href="execution.html#manual">HARNESS / DEFER</a><span>document reason</span></li><li><a href="automation.html#promotion">Persistence backlog</a><span>proposed, not built</span></li><li><a href="automation.html#promotion">Human-led promotion</a><span>separate test / approval</span></li><li><a href="planning.html">Scoped plan</a><span>explicit decision</span></li></ul></details>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#assessment">Assess every option</a></li><li><a href="#persistence">When no deterministic mechanism exists</a></li><li><a href="#promotion">Progressive decoupling model</a></li><li><a href="#apply">Apply consequence</a></li></ul></nav>
+<section id="assessment"><h2>Assess every option</h2><p>Automation status is EXISTING, PARTIAL, NONE or NOT_APPLICABLE. Disposition is REUSE, PERSIST, HARNESS, DEFER or NOT_APPLICABLE. EXISTING/PARTIAL require a named existing tool; NONE cannot claim an existing tool. REUSE is valid only when existing capability is present. A selected tool/scaffold cannot evade deterministic capability assessment by marking it not applicable.</p></section><section id="persistence"><h2>When no deterministic mechanism exists</h2><p>Evaluate whether a bounded repeated activity can be externalized into a CLI, library, codemod, generator, validator, workflow, ruleset, test fixture, retrieval index or reusable skill. PERSIST requires artifact type, bounded task, contract, fixtures, promotion criteria and human oversight. The controller generates a backlog with PROPOSED_NOT_IMPLEMENTED, not executable commands or claims of reliability.</p></section><section id="promotion"><h2>Progressive decoupling model</h2><p>A recommended future team practice is to observe repeated model work, define typed inputs/outputs, implement a reusable artifact in a separately approved slice, test it with representative and holdout cases, measure regressions, and promote only with human review. Keep fallback/review for uncertainty. This is the progressive removal of human/model scaffolding; GAICA records the opportunity but does not automatically implement or promote it.</p></section><section id="apply"><h2>Apply consequence</h2><p>For repeatable work choose a reviewed native generator or codemod rather than generate bespoke scripts. Register pinned operations and checks, inspect dry-run/preview, and request approval. Manual work is appropriate when no suitable artifact exists; explain scope, rollback and test. A reusable skill is not necessarily a deterministic executable.</p></section>
+<section id="sources"><h2>Implementation and further reading</h2><p>Inspect the actual implementation and documented constraints in the repository.</p><ul class="sources"><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/engineering/automation_assessment.py"><code>.claude/engineering/automation_assessment.py</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/engineering/workflow_draft.py"><code>.claude/engineering/workflow_draft.py</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/skills/deterministic-tooling/SKILL.md"><code>.claude/skills/deterministic-tooling/SKILL.md</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/docs/guide/08-deterministic-apply-and-persistence.md"><code>docs/guide/08-deterministic-apply-and-persistence.md</code></a></li></ul></section>
+<nav class="pager" aria-label="Next and previous components"><a href="evidence.html">Previous: 06 · Candidate evidence and provenance</a><a href="planning.html">Next: 08 · Structured plan and preimplementation dossier</a></nav>
+<footer>GAICA architecture atlas · v0.8.0 · generated from the checked-in documentation source.</footer>
+</main></div>
+</body></html>

@@ -1,0 +1,24 @@
+// Generated from source/atlas.json. Edit the atlas source, then rebuild.
+digraph architecture {
+  graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.30", ranksep="0.64", outputorder="edgesfirst"];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, fontcolor="#18283c", penwidth=1.3, margin="0.20,0.12", width=2.3, height=0.76];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#718096", fontcolor="#45556c", arrowsize=0.7, penwidth=1.15];
+  "host" [label="Harness lifecycle\nnative events", fillcolor="#fff4dc", color="#b98123", URL="../integration.html#events", target="_top", tooltip="Harness lifecycle — open documentation"];
+  "generic" [label="Custom harness\nportable event JSON", fillcolor="#e0f4e9", color="#41866a", URL="../integration.html#bridge", target="_top", tooltip="Custom harness — open documentation"];
+  "adapter" [label="harness_api.py\nnormalize event / response", fillcolor="#e0efff", color="#3973bd", URL="../integration.html#bridge", target="_top", tooltip="harness_api.py — open documentation"];
+  "hooks" [label="hooks.py\nroute / pre / post / stop", fillcolor="#e0efff", color="#3973bd", URL="../integration.html#events", target="_top", tooltip="hooks.py — open documentation"];
+  "workflow" [label="Workflow controller\nscope / approval", fillcolor="#ffe7e8", color="#be5360", URL="../lifecycle.html", target="_top", tooltip="Workflow controller — open documentation"];
+  "quality" [label="Quality validator\nprospective / current scan", fillcolor="#ffe7e8", color="#be5360", URL="../quality.html", target="_top", tooltip="Quality validator — open documentation"];
+  "state" [label="Persistent violations\nresume / compact", fillcolor="#edf2f7", color="#667a94", URL="../state.html", target="_top", tooltip="Persistent violations — open documentation"];
+  "hostresult" [label="Host decision\ndeny / blocked / rework", fillcolor="#fff4dc", color="#b98123", URL="../integration.html#coverage", target="_top", tooltip="Host decision — open documentation"];
+  "ci" [label="Independent gate\nnot dependent on hooks", fillcolor="#ffe7e8", color="#be5360", URL="../ci.html", target="_top", tooltip="Independent gate — open documentation"];
+  "host" -> "hooks" [label="native"];
+  "generic" -> "adapter" [label="JSON"];
+  "adapter" -> "hooks" [label="event"];
+  "hooks" -> "workflow" [label="validate"];
+  "hooks" -> "quality" [label="scan"];
+  "hooks" -> "state" [label="persist"];
+  "workflow" -> "hostresult" [label="result"];
+  "quality" -> "hostresult" [label="result"];
+  "quality" -> "ci" [label="standalone"];
+}

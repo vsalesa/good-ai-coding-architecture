@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 · Ordered apply and verification | GAICA Architecture</title>
+<link rel="stylesheet" href="architecture.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="layout">
+<aside><a class="brand" href="index.html">GAICA<span>Architecture atlas · v0.8.0</span></a>
+<nav aria-label="Architecture components"><ul><li><a  href="index.html">GAICA architecture atlas</a></li><li><a  href="installation.html">01 · Installation and deployment</a></li><li><a  href="routing.html">02 · Skill routing and harness responsibilities</a></li><li><a  href="lifecycle.html">03 · Executable lifecycle</a></li><li><a  href="discovery.html">04 · Discovery, audit and configuration</a></li><li><a  href="catalogue.html">05 · Exhaustive candidate catalogue</a></li><li><a  href="evidence.html">06 · Candidate evidence and provenance</a></li><li><a  href="automation.html">07 · Deterministic-first and progressive persistence</a></li><li><a  href="planning.html">08 · Structured plan and preimplementation dossier</a></li><li><a  href="approval.html">09 · Sealing, manifest and human approval</a></li><li><a aria-current="page" href="execution.html">10 · Ordered apply and verification</a></li><li><a  href="provisioning.html">11 · Tool provisioning and deterministic transformations</a></li><li><a  href="quality.html">12 · Quality gate, modularity and scorecards</a></li><li><a  href="integration.html">13 · Hooks, portable bridge and enforcement</a></li><li><a  href="state.html">14 · State, persistence and data lineage</a></li><li><a  href="agent-systems.html">15 · Designing AI agent systems</a></li><li><a  href="ci.html">16 · Continuous integration and acceptance</a></li><li><a  href="recovery.html">17 · Failure modes, rework and resumption</a></li></ul></nav>
+<a class="repo" href="https://github.com/vsalesa/good-ai-coding-architecture">Project repository</a>
+</aside>
+<main id="main">
+<header><p class="eyebrow"><a href="index.html">Architecture atlas</a> / execution</p>
+<h1>10 · Ordered apply and verification</h1><p class="lead">Execute the reviewed plan, not an improvised sequence of edits. Scope and inventory are checked at each controller boundary.</p></header>
+<figure class="execution"><div class="diagram" tabindex="0" aria-label="Scrollable interactive architecture diagram"><svg role="group" aria-label="10 · Ordered apply and verification — linked architecture diagram" viewBox="0.00 0.00 414.18 752.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.84 736.84)">
+<title>architecture</title>
+<!-- approval&#45;&gt;start -->
+<g id="edge1" class="edge">
+<title>approval&#45;&gt;start</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M182,-665.84C182,-651.32 182,-633.2 182,-617.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="184.45,-617.27 182,-610.27 179.55,-617.27 184.45,-617.27"/>
+<text text-anchor="middle" x="203.5" y="-635.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">approved</text>
+</g>
+<!-- start&#45;&gt;method -->
+<g id="edge2" class="edge">
+<title>start&#45;&gt;method</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M182,-554.84C182,-540.32 182,-522.2 182,-506.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="184.45,-506.27 182,-499.27 179.55,-506.27 184.45,-506.27"/>
+<text text-anchor="middle" x="196" y="-524.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">active</text>
+</g>
+<!-- method&#45;&gt;apply -->
+<g id="edge3" class="edge">
+<title>method&#45;&gt;apply</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M159.01,-443.84C146.03,-428.79 129.72,-409.88 116.01,-393.98"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="117.51,-391.97 111.08,-388.27 113.8,-395.17 117.51,-391.97"/>
+<text text-anchor="middle" x="168" y="-413.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">deterministic</text>
+</g>
+<!-- method&#45;&gt;manual -->
+<g id="edge4" class="edge">
+<title>method&#45;&gt;manual</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M205.48,-443.84C218.85,-428.66 235.68,-409.55 249.76,-393.56"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="251.64,-395.14 254.43,-388.27 247.96,-391.9 251.64,-395.14"/>
+<text text-anchor="middle" x="250" y="-413.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">manual</text>
+</g>
+<!-- apply&#45;&gt;verify -->
+<g id="edge5" class="edge">
+<title>apply&#45;&gt;verify</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M126.65,-332.84C149.31,-317.21 178.01,-297.4 201.6,-281.13"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="203.1,-283.07 207.47,-277.08 200.32,-279.04 203.1,-283.07"/>
+<text text-anchor="middle" x="190" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">success</text>
+</g>
+<!-- apply&#45;&gt;fail -->
+<g id="edge9" class="edge">
+<title>apply&#45;&gt;fail</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M88,-332.96C88,-292.91 88,-217.03 88,-173.15"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="90.45,-173.13 88,-166.13 85.55,-173.13 90.45,-173.13"/>
+<text text-anchor="middle" x="99" y="-247.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">error</text>
+</g>
+<!-- manual&#45;&gt;verify -->
+<g id="edge6" class="edge">
+<title>manual&#45;&gt;verify</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M270.17,-332.84C265.87,-318.19 260.49,-299.87 255.91,-284.24"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="258.18,-283.29 253.86,-277.27 253.48,-284.67 258.18,-283.29"/>
+<text text-anchor="middle" x="293.5" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">reviewed edit</text>
+</g>
+<!-- verify&#45;&gt;receipt -->
+<g id="edge7" class="edge">
+<title>verify&#45;&gt;receipt</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M256.76,-221.84C262.73,-207.06 270.2,-188.54 276.55,-172.82"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="278.85,-173.68 279.2,-166.27 274.3,-171.84 278.85,-173.68"/>
+<text text-anchor="middle" x="279.5" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">pass</text>
+</g>
+<!-- verify&#45;&gt;fail -->
+<g id="edge10" class="edge">
+<title>verify&#45;&gt;fail</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M207.35,-221.84C184.69,-206.21 155.99,-186.4 132.4,-170.13"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="133.68,-168.04 126.53,-166.08 130.9,-172.07 133.68,-168.04"/>
+<text text-anchor="middle" x="183" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">error</text>
+</g>
+<!-- receipt&#45;&gt;next -->
+<g id="edge8" class="edge">
+<title>receipt&#45;&gt;next</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M290,-110.84C290,-96.32 290,-78.2 290,-62.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="292.45,-62.27 290,-55.27 287.55,-62.27 292.45,-62.27"/>
+<text text-anchor="middle" x="309.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">advance</text>
+</g>
+<!-- approval -->
+<g id="node1" class="node">
+<title>approval</title>
+<g id="a_node1"><a xlink:href="approval.html" xlink:title="Approved bundle — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M254.5,-721C254.5,-721 109.5,-721 109.5,-721 103.5,-721 97.5,-715 97.5,-709 97.5,-709 97.5,-678 97.5,-678 97.5,-672 103.5,-666 109.5,-666 109.5,-666 254.5,-666 254.5,-666 260.5,-666 266.5,-672 266.5,-678 266.5,-678 266.5,-709 266.5,-709 266.5,-715 260.5,-721 254.5,-721"/>
+<text text-anchor="middle" x="182" y="-696.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Approved bundle</text>
+<text text-anchor="middle" x="182" y="-683.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">rechecked every action</text>
+</a>
+</g>
+</g>
+<!-- start -->
+<g id="node2" class="node">
+<title>start</title>
+<g id="a_node2"><a xlink:href="execution.html#slices" xlink:title="start next slice — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M253,-610C253,-610 111,-610 111,-610 105,-610 99,-604 99,-598 99,-598 99,-567 99,-567 99,-561 105,-555 111,-555 111,-555 253,-555 253,-555 259,-555 265,-561 265,-567 265,-567 265,-598 265,-598 265,-604 259,-610 253,-610"/>
+<text text-anchor="middle" x="182" y="-585.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">start next slice</text>
+<text text-anchor="middle" x="182" y="-572.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">check scope / order</text>
+</a>
+</g>
+</g>
+<!-- method -->
+<g id="node3" class="node">
+<title>method</title>
+<g id="a_node3"><a xlink:href="execution.html#manual" xlink:title="Slice method — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M255.5,-499C255.5,-499 108.5,-499 108.5,-499 102.5,-499 96.5,-493 96.5,-487 96.5,-487 96.5,-456 96.5,-456 96.5,-450 102.5,-444 108.5,-444 108.5,-444 255.5,-444 255.5,-444 261.5,-444 267.5,-450 267.5,-456 267.5,-456 267.5,-487 267.5,-487 267.5,-493 261.5,-499 255.5,-499"/>
+<text text-anchor="middle" x="182" y="-474.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Slice method</text>
+<text text-anchor="middle" x="182" y="-461.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">deterministic or manual</text>
+</a>
+</g>
+</g>
+<!-- apply -->
+<g id="node4" class="node">
+<title>apply</title>
+<g id="a_node4"><a xlink:href="execution.html#automatic" xlink:title="apply — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M160.5,-388C160.5,-388 15.5,-388 15.5,-388 9.5,-388 3.5,-382 3.5,-376 3.5,-376 3.5,-345 3.5,-345 3.5,-339 9.5,-333 15.5,-333 15.5,-333 160.5,-333 160.5,-333 166.5,-333 172.5,-339 172.5,-345 172.5,-345 172.5,-376 172.5,-376 172.5,-382 166.5,-388 160.5,-388"/>
+<text text-anchor="middle" x="88" y="-363.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">apply</text>
+<text text-anchor="middle" x="88" y="-350.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">approved operation IDs</text>
+</a>
+</g>
+</g>
+<!-- manual -->
+<g id="node5" class="node">
+<title>manual</title>
+<g id="a_node5"><a xlink:href="execution.html#manual" xlink:title="Manual intervention — open documentation" target="_top">
+<path fill="#f3e8ff" stroke="#8554b2" stroke-width="1.3" d="M349,-388C349,-388 207,-388 207,-388 201,-388 195,-382 195,-376 195,-376 195,-345 195,-345 195,-339 201,-333 207,-333 207,-333 349,-333 349,-333 355,-333 361,-339 361,-345 361,-345 361,-376 361,-376 361,-382 355,-388 349,-388"/>
+<text text-anchor="middle" x="278" y="-363.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Manual intervention</text>
+<text text-anchor="middle" x="278" y="-350.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">only approved scope</text>
+</a>
+</g>
+</g>
+<!-- verify -->
+<g id="node6" class="node">
+<title>verify</title>
+<g id="a_node6"><a xlink:href="quality.html" xlink:title="verify — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M317,-277C317,-277 175,-277 175,-277 169,-277 163,-271 163,-265 163,-265 163,-234 163,-234 163,-228 169,-222 175,-222 175,-222 317,-222 317,-222 323,-222 329,-228 329,-234 329,-234 329,-265 329,-265 329,-271 323,-277 317,-277"/>
+<text text-anchor="middle" x="246" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">verify</text>
+<text text-anchor="middle" x="246" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">checks + inventory</text>
+</a>
+</g>
+</g>
+<!-- receipt -->
+<g id="node7" class="node">
+<title>receipt</title>
+<g id="a_node7"><a xlink:href="state.html" xlink:title="Completed slice — open documentation" target="_top">
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M370.5,-166C370.5,-166 209.5,-166 209.5,-166 203.5,-166 197.5,-160 197.5,-154 197.5,-154 197.5,-123 197.5,-123 197.5,-117 203.5,-111 209.5,-111 209.5,-111 370.5,-111 370.5,-111 376.5,-111 382.5,-117 382.5,-123 382.5,-123 382.5,-154 382.5,-154 382.5,-160 376.5,-166 370.5,-166"/>
+<text text-anchor="middle" x="290" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Completed slice</text>
+<text text-anchor="middle" x="290" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">operations / checks / hash</text>
+</a>
+</g>
+</g>
+<!-- next -->
+<g id="node8" class="node">
+<title>next</title>
+<g id="a_node8"><a xlink:href="lifecycle.html" xlink:title="READY / VALIDATION — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M361,-55C361,-55 219,-55 219,-55 213,-55 207,-49 207,-43 207,-43 207,-12 207,-12 207,-6 213,0 219,0 219,0 361,0 361,0 367,0 373,-6 373,-12 373,-12 373,-43 373,-43 373,-49 367,-55 361,-55"/>
+<text text-anchor="middle" x="290" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">READY / VALIDATION</text>
+<text text-anchor="middle" x="290" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">next or finish</text>
+</a>
+</g>
+</g>
+<!-- fail -->
+<g id="node9" class="node">
+<title>fail</title>
+<g id="a_node9"><a xlink:href="recovery.html" xlink:title="Failure / bounded rework — open documentation" target="_top">
+<path fill="#f3e8ff" stroke="#8554b2" stroke-width="1.3" d="M164,-166C164,-166 12,-166 12,-166 6,-166 0,-160 0,-154 0,-154 0,-123 0,-123 0,-117 6,-111 12,-111 12,-111 164,-111 164,-111 170,-111 176,-117 176,-123 176,-123 176,-154 176,-154 176,-160 170,-166 164,-166"/>
+<text text-anchor="middle" x="88" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Failure / bounded rework</text>
+<text text-anchor="middle" x="88" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">restore or replan</text>
+</a>
+</g>
+</g>
+</g>
+</svg>
+</div>
+<figcaption>Select any block to open its documentation. On narrow screens, scroll the diagram horizontally.
+<div class="legend-row"><span class="legend human"><i></i>Human decision</span><span class="legend agent"><i></i>Harness research / judgement</span><span class="legend engine"><i></i>GAICA engine</span><span class="legend artifact"><i></i>Persistent artifact</span><span class="legend gate"><i></i>Validation / approval gate</span><span class="legend external"><i></i>External tool / integration</span></div>
+<div class="downloads"><a href="diagrams/execution.svg">Open standalone SVG</a> <a href="diagrams/execution.dot">Edit Graphviz source</a> <a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/docs/architecture/execution.md">GitHub Markdown version</a></div>
+</figcaption></figure>
+<details class="block-list"><summary>Diagram block links (text alternative)</summary><ul><li><a href="approval.html">Approved bundle</a><span>rechecked every action</span></li><li><a href="execution.html#slices">start next slice</a><span>check scope / order</span></li><li><a href="execution.html#manual">Slice method</a><span>deterministic or manual</span></li><li><a href="execution.html#automatic">apply</a><span>approved operation IDs</span></li><li><a href="execution.html#manual">Manual intervention</a><span>only approved scope</span></li><li><a href="quality.html">verify</a><span>checks + inventory</span></li><li><a href="state.html">Completed slice</a><span>operations / checks / hash</span></li><li><a href="lifecycle.html">READY / VALIDATION</a><span>next or finish</span></li><li><a href="recovery.html">Failure / bounded rework</a><span>restore or replan</span></li></ul></details>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#slices">Slice structure and order</a></li><li><a href="#automatic">Automatic deterministic work</a></li><li><a href="#manual">Manual work or exception</a></li><li><a href="#failure">Failures and retry</a></li></ul></nav>
+<section id="slices"><h2>Slice structure and order</h2><p>A change slice has stable ID, dependency relationships, exact file paths or directories ending /, method, operation IDs, check IDs, contracts and rollback. start opens only the next planned slice. The controller compares current inventory against the initial or last verified snapshot and allows changed paths only in active approved scope. Governance and dossier are separately checked.</p></section><section id="automatic"><h2>Automatic deterministic work</h2><p>run loops through approved slices. For a deterministic slice, start then apply approved operations by ID, record exit/output and validate receipts, then verify approved checks. Once checks pass and did not mutate the inventoried project, commit the completed slice record with inventory and receipts. Continue to the next slice or VALIDATION; finish runs the independent quality gate.</p></section><section id="manual"><h2>Manual work or exception</h2><p>run returns MANUAL_REQUIRED rather than inventing code for a manual slice. A harness/human starts the named slice, changes only the permitted scope and runs verify. If the slice has approved operations they must be applied before verification. Manual does not mean untested, unlimited or outside governance.</p></section><section id="failure"><h2>Failures and retry</h2><p>Inspect last_attempt and exact command output; failed commands do not mark a slice verified. The policy max_rework limits unsuccessful operation/verification attempts (default 3); successful apply resets the counter for verification. A failed operation may have side effects: inspect actual state and recover explicitly, do not assume transactional rollback. Changes outside permitted scope block progress and may require restoration or a newly approved plan.</p></section>
+<section id="sources"><h2>Implementation and further reading</h2><p>Inspect the actual implementation and documented constraints in the repository.</p><ul class="sources"><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/engineering/workflow.py"><code>.claude/engineering/workflow.py</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/engineering/workflow_scope.py"><code>.claude/engineering/workflow_scope.py</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/engineering/tool_operations.py"><code>.claude/engineering/tool_operations.py</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/docs/guide/06-executable-workflow.md"><code>docs/guide/06-executable-workflow.md</code></a></li></ul></section>
+<nav class="pager" aria-label="Next and previous components"><a href="approval.html">Previous: 09 · Sealing, manifest and human approval</a><a href="provisioning.html">Next: 11 · Tool provisioning and deterministic transformations</a></nav>
+<footer>GAICA architecture atlas · v0.8.0 · generated from the checked-in documentation source.</footer>
+</main></div>
+</body></html>

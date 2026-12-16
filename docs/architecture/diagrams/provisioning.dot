@@ -1,0 +1,27 @@
+// Generated from source/atlas.json. Edit the atlas source, then rebuild.
+digraph architecture {
+  graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.30", ranksep="0.64", outputorder="edgesfirst"];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, fontcolor="#18283c", penwidth=1.3, margin="0.20,0.12", width=2.3, height=0.76];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#718096", fontcolor="#45556c", arrowsize=0.7, penwidth=1.15];
+  "research" [label="Tool research\nsource / version / risk", fillcolor="#fff4dc", color="#b98123", URL="../discovery.html#research", target="_top", tooltip="Tool research — open documentation"];
+  "policy" [label="Policy operations\nreviewed structured recipe", fillcolor="#edf2f7", color="#667a94", URL="../provisioning.html#policy", target="_top", tooltip="Policy operations — open documentation"];
+  "preview" [label="tools / configure-tools\npreview + preseal update", fillcolor="#e0efff", color="#3973bd", URL="../provisioning.html#preview", target="_top", tooltip="tools / configure-tools — open documentation"];
+  "approval" [label="Sealed approval\nexact policy hash", fillcolor="#ffe7e8", color="#be5360", URL="../approval.html", target="_top", tooltip="Sealed approval — open documentation"];
+  "pip" [label="pip-install\nmanaged venv", fillcolor="#e0f4e9", color="#41866a", URL="../provisioning.html#managed", target="_top", tooltip="pip-install — open documentation"];
+  "npm" [label="npm-install\nmanaged prefix", fillcolor="#e0f4e9", color="#41866a", URL="../provisioning.html#managed", target="_top", tooltip="npm-install — open documentation"];
+  "https" [label="https-download\nexpected SHA-256", fillcolor="#e0f4e9", color="#41866a", URL="../provisioning.html#managed", target="_top", tooltip="https-download — open documentation"];
+  "tool" [label="Managed tool state\nreceipts + references", fillcolor="#edf2f7", color="#667a94", URL="../state.html", target="_top", tooltip="Managed tool state — open documentation"];
+  "cmd" [label="Command argv\nnative scaffold / codemod", fillcolor="#e0efff", color="#3973bd", URL="../execution.html", target="_top", tooltip="Command argv — open documentation"];
+  "verify" [label="Verification\nscope / behavior", fillcolor="#ffe7e8", color="#be5360", URL="../quality.html", target="_top", tooltip="Verification — open documentation"];
+  "research" -> "policy" [label="register"];
+  "policy" -> "preview" [label="inspect"];
+  "preview" -> "approval" [label="seal"];
+  "approval" -> "pip" [label="approved"];
+  "approval" -> "npm" [label="approved"];
+  "approval" -> "https" [label="approved"];
+  "pip" -> "tool" [label="install"];
+  "npm" -> "tool" [label="install"];
+  "https" -> "tool" [label="download"];
+  "tool" -> "cmd" [label="resolve reference"];
+  "cmd" -> "verify" [label="receipt"];
+}

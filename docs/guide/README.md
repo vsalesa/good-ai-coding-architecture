@@ -15,6 +15,10 @@ A practical guide to configure, plan, develop, audit, rework and operate maintai
 | 8 | [07 · Mandatory candidate evidence](07-candidate-evidence.md) | Baseline file citations and structured greenfield arguments; evidence generation and validation |
 | 9 | [08 · Deterministic apply and persistence](08-deterministic-apply-and-persistence.md) | Paginated dossiers, reusable provisioning recipes, automatic approved slices and progressive externalization |
 
+## Navigable architecture atlas
+
+The [interactive architecture atlas](../architecture/README.md) complements this practical manual with 18 detailed architecture views. Open `../architecture/index.html` from the downloaded repository in a browser to follow links inside each SVG block. Equivalent GitHub-readable component pages and editable diagram sources are included.
+
 ## Diagram pack
 
 Six diagrams are available as editable DOT, equivalent editable PlantUML, rendered SVG and rendered PNG. SVGs are scalable; PNGs can be embedded into reports. The source and [regeneration notes](diagrams/README.md) are included.

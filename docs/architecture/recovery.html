@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17 · Failure modes, rework and resumption | GAICA Architecture</title>
+<link rel="stylesheet" href="architecture.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="layout">
+<aside><a class="brand" href="index.html">GAICA<span>Architecture atlas · v0.8.0</span></a>
+<nav aria-label="Architecture components"><ul><li><a  href="index.html">GAICA architecture atlas</a></li><li><a  href="installation.html">01 · Installation and deployment</a></li><li><a  href="routing.html">02 · Skill routing and harness responsibilities</a></li><li><a  href="lifecycle.html">03 · Executable lifecycle</a></li><li><a  href="discovery.html">04 · Discovery, audit and configuration</a></li><li><a  href="catalogue.html">05 · Exhaustive candidate catalogue</a></li><li><a  href="evidence.html">06 · Candidate evidence and provenance</a></li><li><a  href="automation.html">07 · Deterministic-first and progressive persistence</a></li><li><a  href="planning.html">08 · Structured plan and preimplementation dossier</a></li><li><a  href="approval.html">09 · Sealing, manifest and human approval</a></li><li><a  href="execution.html">10 · Ordered apply and verification</a></li><li><a  href="provisioning.html">11 · Tool provisioning and deterministic transformations</a></li><li><a  href="quality.html">12 · Quality gate, modularity and scorecards</a></li><li><a  href="integration.html">13 · Hooks, portable bridge and enforcement</a></li><li><a  href="state.html">14 · State, persistence and data lineage</a></li><li><a  href="agent-systems.html">15 · Designing AI agent systems</a></li><li><a  href="ci.html">16 · Continuous integration and acceptance</a></li><li><a aria-current="page" href="recovery.html">17 · Failure modes, rework and resumption</a></li></ul></nav>
+<a class="repo" href="https://github.com/vsalesa/good-ai-coding-architecture">Project repository</a>
+</aside>
+<main id="main">
+<header><p class="eyebrow"><a href="index.html">Architecture atlas</a> / recovery</p>
+<h1>17 · Failure modes, rework and resumption</h1><p class="lead">Fail closed at defined controller boundaries, diagnose the actual failure, and preserve the ability to hand off a task without model memory.</p></header>
+<figure class="recovery"><div class="diagram" tabindex="0" aria-label="Scrollable interactive architecture diagram"><svg role="group" aria-label="17 · Failure modes, rework and resumption — linked architecture diagram" viewBox="0.00 0.00 483.18 686.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.84 670.84)">
+<title>architecture</title>
+<!-- failure&#45;&gt;status -->
+<g id="edge1" class="edge">
+<title>failure&#45;&gt;status</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M236.5,-599.84C236.5,-585.32 236.5,-567.2 236.5,-551.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="238.95,-551.27 236.5,-544.27 234.05,-551.27 238.95,-551.27"/>
+<text text-anchor="middle" x="257" y="-569.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">diagnose</text>
+</g>
+<!-- status&#45;&gt;discover -->
+<g id="edge2" class="edge">
+<title>status&#45;&gt;discover</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M198.59,-488.79C179.45,-473.95 156.88,-454.22 140.5,-433 123.8,-411.37 110.5,-383.4 101.68,-361.84"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="103.85,-360.67 98.97,-355.08 99.3,-362.49 103.85,-360.67"/>
+<text text-anchor="middle" x="193" y="-458.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">discovery</text>
+</g>
+<!-- status&#45;&gt;approval -->
+<g id="edge3" class="edge">
+<title>status&#45;&gt;approval</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M276.53,-488.92C295.77,-474.38 317.78,-454.88 332.5,-433 346.89,-411.6 355.83,-383.77 361.07,-362.22"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="363.51,-362.54 362.7,-355.16 358.74,-361.43 363.51,-362.54"/>
+<text text-anchor="middle" x="331" y="-458.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">integrity</text>
+</g>
+<!-- status&#45;&gt;apply -->
+<g id="edge4" class="edge">
+<title>status&#45;&gt;apply</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M236.5,-488.84C236.5,-474.32 236.5,-456.2 236.5,-440.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="238.95,-440.27 236.5,-433.27 234.05,-440.27 238.95,-440.27"/>
+<text text-anchor="middle" x="259" y="-458.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">execution</text>
+</g>
+<!-- discover&#45;&gt;resume -->
+<g id="edge5" class="edge">
+<title>discover&#45;&gt;resume</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M88.94,-299.84C88.69,-278.71 88.78,-248.43 90.5,-222 91.55,-205.92 93.59,-188.16 95.55,-173.25"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="98,-173.45 96.5,-166.18 93.14,-172.79 98,-173.45"/>
+<text text-anchor="middle" x="113.5" y="-247.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">valid draft</text>
+</g>
+<!-- approval&#45;&gt;new -->
+<g id="edge6" class="edge">
+<title>approval&#45;&gt;new</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M364.92,-299.71C361.73,-266.52 356.28,-209.93 352.79,-173.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="355.18,-172.98 352.07,-166.24 350.31,-173.45 355.18,-172.98"/>
+<text text-anchor="middle" x="397.5" y="-247.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">changed intent</text>
+</g>
+<!-- apply&#45;&gt;limit -->
+<g id="edge7" class="edge">
+<title>apply&#45;&gt;limit</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M233.31,-377.82C232.56,-370.44 231.87,-362.42 231.5,-355 230.27,-330.59 230.27,-324.41 231.5,-300 231.76,-294.9 232.16,-289.51 232.63,-284.25"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="235.08,-284.38 233.31,-277.18 230.2,-283.92 235.08,-284.38"/>
+<text text-anchor="middle" x="252" y="-325.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">bounded</text>
+</g>
+<!-- limit&#45;&gt;resume -->
+<g id="edge8" class="edge">
+<title>limit&#45;&gt;resume</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M203.23,-221.84C183.97,-206.4 159.62,-186.88 139.46,-170.73"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="140.89,-168.73 133.9,-166.27 137.83,-172.56 140.89,-168.73"/>
+<text text-anchor="middle" x="195" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">safe retry</text>
+</g>
+<!-- limit&#45;&gt;new -->
+<g id="edge9" class="edge">
+<title>limit&#45;&gt;new</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M264.14,-221.84C280.01,-206.53 300.03,-187.22 316.7,-171.14"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="318.41,-172.89 321.75,-166.27 315.01,-169.36 318.41,-172.89"/>
+<text text-anchor="middle" x="314" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">escalate</text>
+</g>
+<!-- resume&#45;&gt;done -->
+<g id="edge10" class="edge">
+<title>resume&#45;&gt;done</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M100.5,-110.84C100.5,-96.32 100.5,-78.2 100.5,-62.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="102.95,-62.27 100.5,-55.27 98.05,-62.27 102.95,-62.27"/>
+<text text-anchor="middle" x="131.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">verified finish</text>
+</g>
+<!-- failure -->
+<g id="node1" class="node">
+<title>failure</title>
+<g id="a_node1"><a xlink:href="quality.html" xlink:title="Controller / gate failure — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M311.5,-655C311.5,-655 161.5,-655 161.5,-655 155.5,-655 149.5,-649 149.5,-643 149.5,-643 149.5,-612 149.5,-612 149.5,-606 155.5,-600 161.5,-600 161.5,-600 311.5,-600 311.5,-600 317.5,-600 323.5,-606 323.5,-612 323.5,-612 323.5,-643 323.5,-643 323.5,-649 317.5,-655 311.5,-655"/>
+<text text-anchor="middle" x="236.5" y="-630.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Controller / gate failure</text>
+<text text-anchor="middle" x="236.5" y="-617.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">actual reason + receipts</text>
+</a>
+</g>
+</g>
+<!-- status -->
+<g id="node2" class="node">
+<title>status</title>
+<g id="a_node2"><a xlink:href="recovery.html#triage" xlink:title="status + Git diff — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M307.5,-544C307.5,-544 165.5,-544 165.5,-544 159.5,-544 153.5,-538 153.5,-532 153.5,-532 153.5,-501 153.5,-501 153.5,-495 159.5,-489 165.5,-489 165.5,-489 307.5,-489 307.5,-489 313.5,-489 319.5,-495 319.5,-501 319.5,-501 319.5,-532 319.5,-532 319.5,-538 313.5,-544 307.5,-544"/>
+<text text-anchor="middle" x="236.5" y="-519.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">status + Git diff</text>
+<text text-anchor="middle" x="236.5" y="-506.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">inspect persisted state</text>
+</a>
+</g>
+</g>
+<!-- discover -->
+<g id="node3" class="node">
+<title>discover</title>
+<g id="a_node3"><a xlink:href="recovery.html#research" xlink:title="Missing / invalid evidence — open documentation" target="_top">
+<path fill="#fff4dc" stroke="#b98123" stroke-width="1.3" d="M167,-355C167,-355 12,-355 12,-355 6,-355 0,-349 0,-343 0,-343 0,-312 0,-312 0,-306 6,-300 12,-300 12,-300 167,-300 167,-300 173,-300 179,-306 179,-312 179,-312 179,-343 179,-343 179,-349 173,-355 167,-355"/>
+<text text-anchor="middle" x="89.5" y="-330.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Missing / invalid evidence</text>
+<text text-anchor="middle" x="89.5" y="-317.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">correct draft</text>
+</a>
+</g>
+</g>
+<!-- approval -->
+<g id="node4" class="node">
+<title>approval</title>
+<g id="a_node4"><a xlink:href="recovery.html#approval" xlink:title="Hash / scope mismatch — open documentation" target="_top">
+<path fill="#f3e8ff" stroke="#8554b2" stroke-width="1.3" d="M439.5,-355C439.5,-355 295.5,-355 295.5,-355 289.5,-355 283.5,-349 283.5,-343 283.5,-343 283.5,-312 283.5,-312 283.5,-306 289.5,-300 295.5,-300 295.5,-300 439.5,-300 439.5,-300 445.5,-300 451.5,-306 451.5,-312 451.5,-312 451.5,-343 451.5,-343 451.5,-349 445.5,-355 439.5,-355"/>
+<text text-anchor="middle" x="367.5" y="-330.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Hash / scope mismatch</text>
+<text text-anchor="middle" x="367.5" y="-317.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">restore or new review</text>
+</a>
+</g>
+</g>
+<!-- apply -->
+<g id="node5" class="node">
+<title>apply</title>
+<g id="a_node5"><a xlink:href="recovery.html#apply" xlink:title="Command / check error — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M309.5,-433C309.5,-433 163.5,-433 163.5,-433 157.5,-433 151.5,-427 151.5,-421 151.5,-421 151.5,-390 151.5,-390 151.5,-384 157.5,-378 163.5,-378 163.5,-378 309.5,-378 309.5,-378 315.5,-378 321.5,-384 321.5,-390 321.5,-390 321.5,-421 321.5,-421 321.5,-427 315.5,-433 309.5,-433"/>
+<text text-anchor="middle" x="236.5" y="-408.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Command / check error</text>
+<text text-anchor="middle" x="236.5" y="-395.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">inspect side effects</text>
+</a>
+</g>
+</g>
+<!-- limit -->
+<g id="node6" class="node">
+<title>limit</title>
+<g id="a_node6"><a xlink:href="recovery.html#apply" xlink:title="Retry budget / escalation — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M313.5,-277C313.5,-277 159.5,-277 159.5,-277 153.5,-277 147.5,-271 147.5,-265 147.5,-265 147.5,-234 147.5,-234 147.5,-228 153.5,-222 159.5,-222 159.5,-222 313.5,-222 313.5,-222 319.5,-222 325.5,-228 325.5,-234 325.5,-234 325.5,-265 325.5,-265 325.5,-271 319.5,-277 313.5,-277"/>
+<text text-anchor="middle" x="236.5" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Retry budget / escalation</text>
+<text text-anchor="middle" x="236.5" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">human intervention</text>
+</a>
+</g>
+</g>
+<!-- resume -->
+<g id="node7" class="node">
+<title>resume</title>
+<g id="a_node7"><a xlink:href="recovery.html#resume" xlink:title="Resume permitted phase — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M178,-166C178,-166 23,-166 23,-166 17,-166 11,-160 11,-154 11,-154 11,-123 11,-123 11,-117 17,-111 23,-111 23,-111 178,-111 178,-111 184,-111 190,-117 190,-123 190,-123 190,-154 190,-154 190,-160 184,-166 178,-166"/>
+<text text-anchor="middle" x="100.5" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Resume permitted phase</text>
+<text text-anchor="middle" x="100.5" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">same task if valid</text>
+</a>
+</g>
+</g>
+<!-- new -->
+<g id="node8" class="node">
+<title>new</title>
+<g id="a_node8"><a xlink:href="approval.html" xlink:title="Replan / new task — open documentation" target="_top">
+<path fill="#f3e8ff" stroke="#8554b2" stroke-width="1.3" d="M434,-166C434,-166 265,-166 265,-166 259,-166 253,-160 253,-154 253,-154 253,-123 253,-123 253,-117 259,-111 265,-111 265,-111 434,-111 434,-111 440,-111 446,-117 446,-123 446,-123 446,-154 446,-154 446,-160 440,-166 434,-166"/>
+<text text-anchor="middle" x="349.5" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Replan / new task</text>
+<text text-anchor="middle" x="349.5" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">fresh independent approval</text>
+</a>
+</g>
+</g>
+<!-- done -->
+<g id="node9" class="node">
+<title>done</title>
+<g id="a_node9"><a xlink:href="quality.html#final" xlink:title="Verified handover — open documentation" target="_top">
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M171.5,-55C171.5,-55 29.5,-55 29.5,-55 23.5,-55 17.5,-49 17.5,-43 17.5,-43 17.5,-12 17.5,-12 17.5,-6 23.5,0 29.5,0 29.5,0 171.5,0 171.5,0 177.5,0 183.5,-6 183.5,-12 183.5,-12 183.5,-43 183.5,-43 183.5,-49 177.5,-55 171.5,-55"/>
+<text text-anchor="middle" x="100.5" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Verified handover</text>
+<text text-anchor="middle" x="100.5" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">state + tests + risks</text>
+</a>
+</g>
+</g>
+</g>
+</svg>
+</div>
+<figcaption>Select any block to open its documentation. On narrow screens, scroll the diagram horizontally.
+<div class="legend-row"><span class="legend human"><i></i>Human decision</span><span class="legend agent"><i></i>Harness research / judgement</span><span class="legend engine"><i></i>GAICA engine</span><span class="legend artifact"><i></i>Persistent artifact</span><span class="legend gate"><i></i>Validation / approval gate</span><span class="legend external"><i></i>External tool / integration</span></div>
+<div class="downloads"><a href="diagrams/recovery.svg">Open standalone SVG</a> <a href="diagrams/recovery.dot">Edit Graphviz source</a> <a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/docs/architecture/recovery.md">GitHub Markdown version</a></div>
+</figcaption></figure>
+<details class="block-list"><summary>Diagram block links (text alternative)</summary><ul><li><a href="quality.html">Controller / gate failure</a><span>actual reason + receipts</span></li><li><a href="recovery.html#triage">status + Git diff</a><span>inspect persisted state</span></li><li><a href="recovery.html#research">Missing / invalid evidence</a><span>correct draft</span></li><li><a href="recovery.html#approval">Hash / scope mismatch</a><span>restore or new review</span></li><li><a href="recovery.html#apply">Command / check error</a><span>inspect side effects</span></li><li><a href="recovery.html#apply">Retry budget / escalation</a><span>human intervention</span></li><li><a href="recovery.html#resume">Resume permitted phase</a><span>same task if valid</span></li><li><a href="approval.html">Replan / new task</a><span>fresh independent approval</span></li><li><a href="quality.html#final">Verified handover</a><span>state + tests + risks</span></li></ul></details>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#triage">First inspection</a></li><li><a href="#research">Discovery/planning failures</a></li><li><a href="#approval">Approval or integrity failure</a></li><li><a href="#apply">Operation/check failure</a></li><li><a href="#resume">Resume and handover</a></li></ul></nav>
+<section id="triage"><h2>First inspection</h2><p>Run workflow.py status in the target root. Identify active task/phase, next slice and recorded operation or check receipts. Inspect actual inventory and Git diff before changing anything. Do not restart a task, clear state, edit approved hashes or broaden path scopes simply to make a check pass.</p></section><section id="research"><h2>Discovery/planning failures</h2><p>Missing candidate: complete that row, do not delete catalogue entries. Invalid evidence: re-open the actual initial file and supply a valid span or explain legitimate greenfield assumptions; if initial files changed restore baseline or restart and review. Missing automation disposition: choose and justify REUSE/PERSIST/HARNESS/DEFER/NOT_APPLICABLE. Invalid plan: correct scope, order or check IDs before seal.</p></section><section id="approval"><h2>Approval or integrity failure</h2><p>Review reported hash mismatch, governance change or missing/changed dossier page. Restore exact approved files only if this is genuinely the intended plan, otherwise restart discovery/replan and obtain new independent approval. Never forge approval fields or overwrite a sealed report to match new code.</p></section><section id="apply"><h2>Operation/check failure</h2><p>Examine receipt output and actual side effects. Run only a permitted retry after correction/restoration; if the bounded retry limit is reached, stop for human intervention/replan. Out-of-scope change, tool receipt mismatch or verification mutation blocks progression. Use the reviewed rollback strategy; the controller is not a transactional rollback engine.</p></section><section id="resume"><h2>Resume and handover</h2><p>In a new session load the router/resume context, run status, inspect dossier and pending violations and continue the next permitted action. For MANUAL_REQUIRED, explicitly start the approved manual slice, edit scoped files, verify, then resume run. At COMPLETE, share actual changes, remaining risks, executed check results, startup instructions and open persistence proposals. If new work is needed start a new task.</p></section>
+<section id="sources"><h2>Implementation and further reading</h2><p>Inspect the actual implementation and documented constraints in the repository.</p><ul class="sources"><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/engineering/workflow.py"><code>.claude/engineering/workflow.py</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/engineering/hooks.py"><code>.claude/engineering/hooks.py</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/skills/code-rework/SKILL.md"><code>.claude/skills/code-rework/SKILL.md</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/skills/human-handover/SKILL.md"><code>.claude/skills/human-handover/SKILL.md</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/docs/guide/06-executable-workflow.md"><code>docs/guide/06-executable-workflow.md</code></a></li></ul></section>
+<nav class="pager" aria-label="Next and previous components"><a href="ci.html">Previous: 16 · Continuous integration and acceptance</a></nav>
+<footer>GAICA architecture atlas · v0.8.0 · generated from the checked-in documentation source.</footer>
+</main></div>
+</body></html>

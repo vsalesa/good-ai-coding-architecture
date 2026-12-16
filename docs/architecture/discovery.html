@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 · Discovery, audit and configuration | GAICA Architecture</title>
+<link rel="stylesheet" href="architecture.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="layout">
+<aside><a class="brand" href="index.html">GAICA<span>Architecture atlas · v0.8.0</span></a>
+<nav aria-label="Architecture components"><ul><li><a  href="index.html">GAICA architecture atlas</a></li><li><a  href="installation.html">01 · Installation and deployment</a></li><li><a  href="routing.html">02 · Skill routing and harness responsibilities</a></li><li><a  href="lifecycle.html">03 · Executable lifecycle</a></li><li><a aria-current="page" href="discovery.html">04 · Discovery, audit and configuration</a></li><li><a  href="catalogue.html">05 · Exhaustive candidate catalogue</a></li><li><a  href="evidence.html">06 · Candidate evidence and provenance</a></li><li><a  href="automation.html">07 · Deterministic-first and progressive persistence</a></li><li><a  href="planning.html">08 · Structured plan and preimplementation dossier</a></li><li><a  href="approval.html">09 · Sealing, manifest and human approval</a></li><li><a  href="execution.html">10 · Ordered apply and verification</a></li><li><a  href="provisioning.html">11 · Tool provisioning and deterministic transformations</a></li><li><a  href="quality.html">12 · Quality gate, modularity and scorecards</a></li><li><a  href="integration.html">13 · Hooks, portable bridge and enforcement</a></li><li><a  href="state.html">14 · State, persistence and data lineage</a></li><li><a  href="agent-systems.html">15 · Designing AI agent systems</a></li><li><a  href="ci.html">16 · Continuous integration and acceptance</a></li><li><a  href="recovery.html">17 · Failure modes, rework and resumption</a></li></ul></nav>
+<a class="repo" href="https://github.com/vsalesa/good-ai-coding-architecture">Project repository</a>
+</aside>
+<main id="main">
+<header><p class="eyebrow"><a href="index.html">Architecture atlas</a> / discovery</p>
+<h1>04 · Discovery, audit and configuration</h1><p class="lead">Separate observation from interpretation. For an existing codebase, preserve the pre-change baseline before proposing any architecture migration.</p></header>
+<figure class="discovery"><div class="diagram" tabindex="0" aria-label="Scrollable interactive architecture diagram"><svg role="group" aria-label="04 · Discovery, audit and configuration — linked architecture diagram" viewBox="0.00 0.00 385.68 530.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.84 514.84)">
+<title>architecture</title>
+<!-- repo&#45;&gt;collect -->
+<g id="edge1" class="edge">
+<title>repo&#45;&gt;collect</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M120.81,-443.96C112.98,-403.91 98.15,-328.03 89.58,-284.15"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="91.95,-283.53 88.21,-277.13 87.14,-284.47 91.95,-283.53"/>
+<text text-anchor="middle" x="127" y="-358.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">inspect</text>
+</g>
+<!-- repo&#45;&gt;audit -->
+<g id="edge2" class="edge">
+<title>repo&#45;&gt;audit</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M158.54,-443.84C177.37,-428.4 201.18,-408.88 220.9,-392.73"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="222.48,-394.6 226.34,-388.27 219.37,-390.81 222.48,-394.6"/>
+<text text-anchor="middle" x="222.5" y="-413.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">understand</text>
+</g>
+<!-- collect&#45;&gt;inventory -->
+<g id="edge3" class="edge">
+<title>collect&#45;&gt;inventory</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M83,-221.84C83,-207.32 83,-189.2 83,-173.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="85.45,-173.27 83,-166.27 80.55,-173.27 85.45,-173.27"/>
+<text text-anchor="middle" x="90.5" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">init</text>
+</g>
+<!-- collect&#45;&gt;catalog -->
+<g id="edge4" class="edge">
+<title>collect&#45;&gt;catalog</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M128.99,-221.84C156.18,-206.07 190.68,-186.07 218.88,-169.72"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="220.33,-171.71 225.16,-166.08 217.87,-167.47 220.33,-171.71"/>
+<text text-anchor="middle" x="200" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">profiles</text>
+</g>
+<!-- audit&#45;&gt;skills -->
+<g id="edge5" class="edge">
+<title>audit&#45;&gt;skills</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M261.94,-332.84C263.55,-318.19 265.56,-299.87 267.29,-284.24"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="269.72,-284.49 268.05,-277.27 264.85,-283.96 269.72,-284.49"/>
+<text text-anchor="middle" x="287" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">questions</text>
+</g>
+<!-- inventory&#45;&gt;evidence -->
+<g id="edge7" class="edge">
+<title>inventory&#45;&gt;evidence</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M105.75,-110.84C118.59,-95.79 134.72,-76.88 148.29,-60.98"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="150.48,-62.18 153.16,-55.27 146.75,-59 150.48,-62.18"/>
+<text text-anchor="middle" x="156" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">initial files</text>
+</g>
+<!-- skills&#45;&gt;catalog -->
+<g id="edge6" class="edge">
+<title>skills&#45;&gt;catalog</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M271,-221.84C271,-207.32 271,-189.2 271,-173.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="273.45,-173.27 271,-166.27 268.55,-173.27 273.45,-173.27"/>
+<text text-anchor="middle" x="298" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">add options</text>
+</g>
+<!-- catalog&#45;&gt;evidence -->
+<g id="edge8" class="edge">
+<title>catalog&#45;&gt;evidence</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M247.76,-110.84C234.53,-95.66 217.88,-76.55 203.94,-60.56"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="205.78,-58.93 199.33,-55.27 202.08,-62.15 205.78,-58.93"/>
+<text text-anchor="middle" x="248.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">every row</text>
+</g>
+<!-- repo -->
+<g id="node1" class="node">
+<title>repo</title>
+<g id="a_node1"><a xlink:href="discovery.html#audit" xlink:title="Existing project / ZIP — open documentation" target="_top">
+<path fill="#f3e8ff" stroke="#8554b2" stroke-width="1.3" d="M197,-499C197,-499 55,-499 55,-499 49,-499 43,-493 43,-487 43,-487 43,-456 43,-456 43,-450 49,-444 55,-444 55,-444 197,-444 197,-444 203,-444 209,-450 209,-456 209,-456 209,-487 209,-487 209,-493 203,-499 197,-499"/>
+<text text-anchor="middle" x="126" y="-474.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Existing project / ZIP</text>
+<text text-anchor="middle" x="126" y="-461.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">or new brief</text>
+</a>
+</g>
+</g>
+<!-- collect -->
+<g id="node2" class="node">
+<title>collect</title>
+<g id="a_node2"><a xlink:href="discovery.html#inventory" xlink:title="configure.py — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M154,-277C154,-277 12,-277 12,-277 6,-277 0,-271 0,-265 0,-265 0,-234 0,-234 0,-228 6,-222 12,-222 12,-222 154,-222 154,-222 160,-222 166,-228 166,-234 166,-234 166,-265 166,-265 166,-271 160,-277 154,-277"/>
+<text text-anchor="middle" x="83" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">configure.py</text>
+<text text-anchor="middle" x="83" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">local signals</text>
+</a>
+</g>
+</g>
+<!-- audit -->
+<g id="node3" class="node">
+<title>audit</title>
+<g id="a_node3"><a xlink:href="discovery.html#audit" xlink:title="Read&#45;only audit — open documentation" target="_top">
+<path fill="#fff4dc" stroke="#b98123" stroke-width="1.3" d="M330.5,-388C330.5,-388 187.5,-388 187.5,-388 181.5,-388 175.5,-382 175.5,-376 175.5,-376 175.5,-345 175.5,-345 175.5,-339 181.5,-333 187.5,-333 187.5,-333 330.5,-333 330.5,-333 336.5,-333 342.5,-339 342.5,-345 342.5,-345 342.5,-376 342.5,-376 342.5,-382 336.5,-388 330.5,-388"/>
+<text text-anchor="middle" x="259" y="-363.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Read&#45;only audit</text>
+<text text-anchor="middle" x="259" y="-350.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">components / behavior</text>
+</a>
+</g>
+</g>
+<!-- inventory -->
+<g id="node4" class="node">
+<title>inventory</title>
+<g id="a_node4"><a xlink:href="state.html" xlink:title="Inventory + scorecard — open documentation" target="_top">
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M154,-166C154,-166 12,-166 12,-166 6,-166 0,-160 0,-154 0,-154 0,-123 0,-123 0,-117 6,-111 12,-111 12,-111 154,-111 154,-111 160,-111 166,-117 166,-123 166,-123 166,-154 166,-154 166,-160 160,-166 154,-166"/>
+<text text-anchor="middle" x="83" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Inventory + scorecard</text>
+<text text-anchor="middle" x="83" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">baseline / fingerprints</text>
+</a>
+</g>
+</g>
+<!-- skills -->
+<g id="node5" class="node">
+<title>skills</title>
+<g id="a_node5"><a xlink:href="routing.html#specialists" xlink:title="Skill / tool research — open documentation" target="_top">
+<path fill="#fff4dc" stroke="#b98123" stroke-width="1.3" d="M342,-277C342,-277 200,-277 200,-277 194,-277 188,-271 188,-265 188,-265 188,-234 188,-234 188,-228 194,-222 200,-222 200,-222 342,-222 342,-222 348,-222 354,-228 354,-234 354,-234 354,-265 354,-265 354,-271 348,-277 342,-277"/>
+<text text-anchor="middle" x="271" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Skill / tool research</text>
+<text text-anchor="middle" x="271" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">external evidence</text>
+</a>
+</g>
+</g>
+<!-- catalog -->
+<g id="node6" class="node">
+<title>catalog</title>
+<g id="a_node6"><a xlink:href="catalogue.html" xlink:title="Candidate queue — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M342,-166C342,-166 200,-166 200,-166 194,-166 188,-160 188,-154 188,-154 188,-123 188,-123 188,-117 194,-111 200,-111 200,-111 342,-111 342,-111 348,-111 354,-117 354,-123 354,-123 354,-154 354,-154 354,-160 348,-166 342,-166"/>
+<text text-anchor="middle" x="271" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Candidate queue</text>
+<text text-anchor="middle" x="271" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">detected + selected</text>
+</a>
+</g>
+</g>
+<!-- evidence -->
+<g id="node7" class="node">
+<title>evidence</title>
+<g id="a_node7"><a xlink:href="evidence.html" xlink:title="Evidence obligations — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M247,-55C247,-55 105,-55 105,-55 99,-55 93,-49 93,-43 93,-43 93,-12 93,-12 93,-6 99,0 105,0 105,0 247,0 247,0 253,0 259,-6 259,-12 259,-12 259,-43 259,-43 259,-49 253,-55 247,-55"/>
+<text text-anchor="middle" x="176" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Evidence obligations</text>
+<text text-anchor="middle" x="176" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">rework / greenfield</text>
+</a>
+</g>
+</g>
+</g>
+</svg>
+</div>
+<figcaption>Select any block to open its documentation. On narrow screens, scroll the diagram horizontally.
+<div class="legend-row"><span class="legend human"><i></i>Human decision</span><span class="legend agent"><i></i>Harness research / judgement</span><span class="legend engine"><i></i>GAICA engine</span><span class="legend artifact"><i></i>Persistent artifact</span><span class="legend gate"><i></i>Validation / approval gate</span><span class="legend external"><i></i>External tool / integration</span></div>
+<div class="downloads"><a href="diagrams/discovery.svg">Open standalone SVG</a> <a href="diagrams/discovery.dot">Edit Graphviz source</a> <a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/docs/architecture/discovery.md">GitHub Markdown version</a></div>
+</figcaption></figure>
+<details class="block-list"><summary>Diagram block links (text alternative)</summary><ul><li><a href="discovery.html#audit">Existing project / ZIP</a><span>or new brief</span></li><li><a href="discovery.html#inventory">configure.py</a><span>local signals</span></li><li><a href="discovery.html#audit">Read-only audit</a><span>components / behavior</span></li><li><a href="state.html">Inventory + scorecard</a><span>baseline / fingerprints</span></li><li><a href="routing.html#specialists">Skill / tool research</a><span>external evidence</span></li><li><a href="catalogue.html">Candidate queue</a><span>detected + selected</span></li><li><a href="evidence.html">Evidence obligations</a><span>rework / greenfield</span></li></ul></details>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#inventory">Local inventory</a></li><li><a href="#audit">Architecture and behavior audit</a></li><li><a href="#research">External research</a></li><li><a href="#outputs">Expected outputs</a></li></ul></nav>
+<section id="inventory"><h2>Local inventory</h2><p>configure.py collects profile indicators from manifests and files, dependency/tool indicators, local skill paths and stack-specific research queries. It is read-only and does not run application code, install tools, verify installed versions or crawl the Internet. The strict init takes the inventory used for scope/evidence and captures the initial scorecard and governance fingerprints.</p><p>For an extracted ZIP, work in a separate reviewed directory; verify archive contents, initialize a repository where the harness requires it, and select the target root. Avoid accidentally including unrelated personal files or credentials. Directories covered by ignore and policy exclusions are not proof that all filesystem content is monitored.</p></section><section id="audit"><h2>Architecture and behavior audit</h2><p>Map existing components and dependencies, entry points, UI/text/config coupling, data contracts, security and behaviors to preserve. Use AST tools, compiler diagnostics, lint and tests where suitable rather than relying solely on model inspection. Characterization tests establish behavior; a static scorecard alone cannot prove equivalence.</p><p>In greenfield mode document requirements, assumptions and constraints. Auto mode derives from substantive inventory; explicit greenfield cannot bypass existing implementation artifacts. Do not invent a legacy architecture for an empty project.</p></section><section id="research"><h2>External research</h2><p>Identify native framework starters, migrations, codemods, official patterns, tool versions and related skills. For a Python web service, compare uv init/PyPA layout, relevant framework starter, Cookiecutter or Copier; for Java consider Maven Archetypes, Spring Initializr and Gradle Build Init. Select relevant options with citations, source review, tests and trade-offs, not popularity.</p></section><section id="outputs"><h2>Expected outputs</h2><p>Stable project inventory, baseline scorecard, detected/selected profiles, evidence mode, architecture map, behavior contracts, unknowns, candidate queue and research obligations. Discovery must precede application changes; configuration is not authorization to install packages or transform files.</p></section>
+<section id="sources"><h2>Implementation and further reading</h2><p>Inspect the actual implementation and documented constraints in the repository.</p><ul class="sources"><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/engineering/configure.py"><code>.claude/engineering/configure.py</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/engineering/workflow_scope.py"><code>.claude/engineering/workflow_scope.py</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/engineering/scorecard.py"><code>.claude/engineering/scorecard.py</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/skills/architecture-audit/SKILL.md"><code>.claude/skills/architecture-audit/SKILL.md</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/docs/guide/02-configure-and-plan.md"><code>docs/guide/02-configure-and-plan.md</code></a></li></ul></section>
+<nav class="pager" aria-label="Next and previous components"><a href="lifecycle.html">Previous: 03 · Executable lifecycle</a><a href="catalogue.html">Next: 05 · Exhaustive candidate catalogue</a></nav>
+<footer>GAICA architecture atlas · v0.8.0 · generated from the checked-in documentation source.</footer>
+</main></div>
+</body></html>

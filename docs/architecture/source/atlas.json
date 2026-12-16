@@ -1,0 +1,2951 @@
+{
+  "schema_version": 1,
+  "version": "0.8.0",
+  "pages": [
+    {
+      "id": "index",
+      "title": "GAICA architecture atlas",
+      "lead": "How Good AI Coding Architecture v0.8 turns an AI coding request into a documented, human-approved, independently verifiable engineering workflow. Select any block to inspect its responsibilities, interfaces, failure modes and source code.",
+      "sections": [
+        {
+          "id": "reading",
+          "title": "Read the architecture in layers",
+          "paragraphs": [
+            "Start with the context and deployment views. The lifecycle view is the control-flow spine; discovery, catalogue, evidence, automation and planning describe the preimplementation pipeline. Approval is the trust boundary. Execution, provisioning, quality and integration describe the apply pipeline. The state and recovery views explain what survives interruption.",
+            "This atlas documents the repository at v0.8.0. It distinguishes implemented mechanisms from harness responsibilities and recommended deployment practices. A project may use the older standalone quality gate, but new installations default to the strict workflow."
+          ]
+        },
+        {
+          "id": "contract",
+          "title": "The engineering contract",
+          "paragraphs": [
+            "The harness researches alternatives, interprets requirements, selects design trade-offs and handles approved manual work. Local Python code fixes candidate obligations, validates the matrix, captures evidence, generates report pages, enforces ordered slices and checks final results. A human owns the architecture decision and command approval. Independent CI helps detect violations; it does not turn the harness into a security sandbox."
+          ]
+        },
+        {
+          "id": "navigation",
+          "title": "How to use this atlas",
+          "paragraphs": [
+            "Every rectangle in the interactive SVG is a link to the corresponding component or subsection. The numbered navigation is the same architecture library in reading order. Individual SVG and DOT files are available below each diagram. GitHub Markdown readers can use the equivalent text links; open the HTML pages in a browser to activate the SVG links."
+          ]
+        },
+        {
+          "id": "quickstart",
+          "title": "Start a real task",
+          "paragraphs": [
+            "Install into a disposable project first. Run workflow.py init with the intended profile, inspect status, research every required row, run plan, complete the generated plan, review tools, seal, obtain independent human approval and run. Do not copy sample decisions as evidence. Verify against the actual target checkout and its installed policy."
+          ]
+        }
+      ],
+      "references": [
+        "README.md",
+        "docs/guide/06-executable-workflow.md",
+        "docs/guide/08-deterministic-apply-and-persistence.md"
+      ],
+      "diagram": {
+        "nodes": [
+          {
+            "id": "person",
+            "label": "Human reviewer",
+            "detail": "decisions / oversight",
+            "kind": "human",
+            "link": "approval"
+          },
+          {
+            "id": "host",
+            "label": "AI harness",
+            "detail": "skills + research",
+            "kind": "agent",
+            "link": "routing"
+          },
+          {
+            "id": "install",
+            "label": "Install & adapt",
+            "detail": "local shared engine",
+            "kind": "external",
+            "link": "installation"
+          },
+          {
+            "id": "controller",
+            "label": "Workflow controller",
+            "detail": "persistent phase machine",
+            "kind": "engine",
+            "link": "lifecycle"
+          },
+          {
+            "id": "discover",
+            "label": "Discovery & audit",
+            "detail": "read-only inventory",
+            "kind": "engine",
+            "link": "discovery"
+          },
+          {
+            "id": "catalog",
+            "label": "Candidate catalogue",
+            "detail": "complete obligations",
+            "kind": "engine",
+            "link": "catalogue"
+          },
+          {
+            "id": "evidence",
+            "label": "Evidence capture",
+            "detail": "file anchors / arguments",
+            "kind": "artifact",
+            "link": "evidence"
+          },
+          {
+            "id": "automation",
+            "label": "Automation assessment",
+            "detail": "reuse / persistence",
+            "kind": "engine",
+            "link": "automation"
+          },
+          {
+            "id": "plan",
+            "label": "Plan & dossier",
+            "detail": "ordered scoped slices",
+            "kind": "artifact",
+            "link": "planning"
+          },
+          {
+            "id": "approve",
+            "label": "Seal & approval",
+            "detail": "hash-bound human gate",
+            "kind": "gate",
+            "link": "approval"
+          },
+          {
+            "id": "execute",
+            "label": "Apply controller",
+            "detail": "approved operations",
+            "kind": "engine",
+            "link": "execution"
+          },
+          {
+            "id": "tools",
+            "label": "Tool provisioning",
+            "detail": "pinned recipe executor",
+            "kind": "external",
+            "link": "provisioning"
+          },
+          {
+            "id": "quality",
+            "label": "Independent quality",
+            "detail": "checks + scorecard",
+            "kind": "gate",
+            "link": "quality"
+          },
+          {
+            "id": "hooks",
+            "label": "Harness adapters",
+            "detail": "hooks / bridge",
+            "kind": "engine",
+            "link": "integration"
+          },
+          {
+            "id": "state",
+            "label": "Durable project state",
+            "detail": "inventory / receipts",
+            "kind": "artifact",
+            "link": "state"
+          },
+          {
+            "id": "agent",
+            "label": "Agent-system research",
+            "detail": "16 research families",
+            "kind": "agent",
+            "link": "agent-systems"
+          },
+          {
+            "id": "ci",
+            "label": "CI & acceptance",
+            "detail": "deterministic / opt-in model",
+            "kind": "gate",
+            "link": "ci"
+          },
+          {
+            "id": "recover",
+            "label": "Failure & recovery",
+            "detail": "bounded rework",
+            "kind": "human",
+            "link": "recovery"
+          }
+        ],
+        "edges": [
+          {
+            "source": "person",
+            "target": "controller",
+            "label": "goal / review"
+          },
+          {
+            "source": "install",
+            "target": "controller",
+            "label": "project setup"
+          },
+          {
+            "source": "host",
+            "target": "controller",
+            "label": "CLI / events"
+          },
+          {
+            "source": "agent",
+            "target": "catalog",
+            "label": "specialist research"
+          },
+          {
+            "source": "hooks",
+            "target": "controller",
+            "label": "guard"
+          },
+          {
+            "source": "controller",
+            "target": "state",
+            "label": "persist"
+          },
+          {
+            "source": "controller",
+            "target": "discover",
+            "label": "init"
+          },
+          {
+            "source": "controller",
+            "target": "catalog",
+            "label": "require"
+          },
+          {
+            "source": "controller",
+            "target": "evidence",
+            "label": "capture"
+          },
+          {
+            "source": "controller",
+            "target": "automation",
+            "label": "assess"
+          },
+          {
+            "source": "discover",
+            "target": "plan",
+            "label": "baseline"
+          },
+          {
+            "source": "catalog",
+            "target": "plan",
+            "label": "decisions"
+          },
+          {
+            "source": "evidence",
+            "target": "plan",
+            "label": "receipts"
+          },
+          {
+            "source": "automation",
+            "target": "plan",
+            "label": "backlog"
+          },
+          {
+            "source": "plan",
+            "target": "approve",
+            "label": "seal"
+          },
+          {
+            "source": "approve",
+            "target": "execute",
+            "label": "exact approval"
+          },
+          {
+            "source": "execute",
+            "target": "tools",
+            "label": "approved recipe"
+          },
+          {
+            "source": "execute",
+            "target": "quality",
+            "label": "verify / finish"
+          },
+          {
+            "source": "quality",
+            "target": "ci",
+            "label": "independent check"
+          },
+          {
+            "source": "quality",
+            "target": "recover",
+            "label": "failure"
+          }
+        ],
+        "rank": "TB",
+        "ranks": [
+          [
+            "person",
+            "install",
+            "host",
+            "agent"
+          ],
+          [
+            "hooks",
+            "controller",
+            "state"
+          ],
+          [
+            "discover",
+            "catalog",
+            "evidence",
+            "automation"
+          ],
+          [
+            "plan",
+            "approve"
+          ],
+          [
+            "execute",
+            "tools",
+            "quality"
+          ],
+          [
+            "ci",
+            "recover"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "installation",
+      "title": "01 · Installation and deployment",
+      "lead": "Distribute one engine across different coding harnesses instead of maintaining separate implementations.",
+      "sections": [
+        {
+          "id": "distribution",
+          "title": "Distribution paths",
+          "paragraphs": [
+            "Claude plugin registration makes skills discoverable; project-local governance still requires the setup skill or installer. The npx entry point delegates to the Python installer. Git clone or an extracted ZIP invokes install.py directly. The skills manager imports the bootstrap skill only.",
+            "Use a reviewed commit and dry-run the installer against the target. Install only the profiles in use. Review collisions and changes to existing instructions before enabling hooks."
+          ]
+        },
+        {
+          "id": "projection",
+          "title": "Project projection",
+          "paragraphs": [
+            "The installer projects canonical skills, shared engineering files, harness instructions and optional adapters into the target project. The common engine lives under .claude/engineering even for other harnesses. Harness-specific paths are described by harnesses.json. Python 3.10+ is the engine requirement; Node is required for npx.",
+            "Native hook installation is opt-in for supported Claude and Codex profiles. Other profiles receive guidance or a generic JSON event bridge; the host must map and enforce its events. Optional GitHub CI is independent of the model."
+          ]
+        },
+        {
+          "id": "limits",
+          "title": "Deployment boundary",
+          "paragraphs": [
+            "Installing a plugin is not equivalent to turning on project enforcement. Verify the files and require_workflow policy before beginning; review trust prompts from the host. Existing policies are preserved on upgrade. Isolate provisioning and review credentials, permissions and external code."
+          ]
+        }
+      ],
+      "references": [
+        "install.py",
+        "harnesses.json",
+        "cli/gaica.cjs",
+        "docs/distribution.md",
+        "docs/harnesses.md"
+      ],
+      "diagram": {
+        "nodes": [
+          {
+            "id": "claude",
+            "label": "Claude marketplace",
+            "detail": "setup skill",
+            "kind": "agent",
+            "link": "installation#distribution"
+          },
+          {
+            "id": "npm",
+            "label": "npx / CLI",
+            "detail": "Node wrapper",
+            "kind": "external",
+            "link": "installation#distribution"
+          },
+          {
+            "id": "zip",
+            "label": "Git / ZIP",
+            "detail": "Python installer",
+            "kind": "external",
+            "link": "installation#distribution"
+          },
+          {
+            "id": "installer",
+            "label": "install.py",
+            "detail": "dry-run / projection",
+            "kind": "engine",
+            "link": "installation#projection"
+          },
+          {
+            "id": "skill",
+            "label": "Skills + instructions",
+            "detail": "harness paths",
+            "kind": "agent",
+            "link": "routing"
+          },
+          {
+            "id": "engine",
+            "label": "Shared engine",
+            "detail": "policy / controller",
+            "kind": "engine",
+            "link": "lifecycle"
+          },
+          {
+            "id": "adapter",
+            "label": "Optional adapter",
+            "detail": "native / generic",
+            "kind": "engine",
+            "link": "integration"
+          },
+          {
+            "id": "ci",
+            "label": "Optional CI",
+            "detail": "standalone gate",
+            "kind": "gate",
+            "link": "ci"
+          }
+        ],
+        "edges": [
+          {
+            "source": "claude",
+            "target": "installer",
+            "label": "setup"
+          },
+          {
+            "source": "npm",
+            "target": "installer",
+            "label": "delegate"
+          },
+          {
+            "source": "zip",
+            "target": "installer",
+            "label": "invoke"
+          },
+          {
+            "source": "installer",
+            "target": "skill",
+            "label": "copy"
+          },
+          {
+            "source": "installer",
+            "target": "engine",
+            "label": "copy"
+          },
+          {
+            "source": "installer",
+            "target": "adapter",
+            "label": "opt-in"
+          },
+          {
+            "source": "installer",
+            "target": "ci",
+            "label": "opt-in"
+          }
+        ],
+        "rank": "TB"
+      }
+    },
+    {
+      "id": "routing",
+      "title": "02 · Skill routing and harness responsibilities",
+      "lead": "Skills express engineering disciplines and research behaviours; routing is not itself a hard security boundary.",
+      "sections": [
+        {
+          "id": "router",
+          "title": "Route by intent",
+          "paragraphs": [
+            "The primary good-ai-coding-architecture skill is the entry point. routes.json defines always-for-code skills, named flows for new, rework, audit, resume and gate-failure, and trigger terms. New work routes to discovery, selection, scaffolding and planning; rework adds architecture audit and code rework. Both require modularity, verification and human handover."
+          ]
+        },
+        {
+          "id": "specialists",
+          "title": "Discover specialists before planning",
+          "paragraphs": [
+            "The harness inspects local skills, toolkit support, available providers and trusted registries. It searches for stack-specific architectural, testing, migration, domain and security skills, records why each is useful and requests approval before installing external capabilities. Skill discovery is not an implicit permission to execute a downloaded tool."
+          ]
+        },
+        {
+          "id": "superpowers",
+          "title": "Superpowers collaboration",
+          "paragraphs": [
+            "If installed and approved, use brainstorming for requirements and design alternatives; systematic debugging to establish root cause; planning for implementation slices; test-driven development and verification where relevant. Check availability and record actual evidence. GAICA does not bundle, install or guarantee that Superpowers was invoked.",
+            "The agent must not invent a successful brainstorming session. GAICA's deterministic controller and dossier are separate from the external skill's conversational process."
+          ]
+        },
+        {
+          "id": "handover",
+          "title": "Human-maintainable output",
+          "paragraphs": [
+            "Keep components small, separate presentation, logic, configuration, localization and assets, use contracts at boundaries and avoid unnecessary duplication. Document setup, decisions, contracts and how to operate the application without a model. Avoid enforcing a pattern that creates more complexity than it removes."
+          ]
+        }
+      ],
+      "references": [
+        ".claude/engineering/routes.json",
+        ".claude/skills/good-ai-coding-architecture/SKILL.md",
+        ".claude/skills/skill-discovery/SKILL.md",
+        ".claude/engineering/references/superpowers.md"
+      ],
+      "diagram": {
+        "nodes": [
+          {
+            "id": "intent",
+            "label": "User request",
+            "detail": "new / rework / audit",
+            "kind": "human",
+            "link": "routing#router"
+          },
+          {
+            "id": "router",
+            "label": "Primary router",
+            "detail": "routes.json",
+            "kind": "agent",
+            "link": "routing#router"
+          },
+          {
+            "id": "research",
+            "label": "Discovery skills",
+            "detail": "stack + external skills",
+            "kind": "agent",
+            "link": "discovery"
+          },
+          {
+            "id": "sp",
+            "label": "Superpowers",
+            "detail": "if installed / approved",
+            "kind": "external",
+            "link": "routing#superpowers"
+          },
+          {
+            "id": "agent",
+            "label": "Agent specialist",
+            "detail": "if domain matches",
+            "kind": "agent",
+            "link": "agent-systems"
+          },
+          {
+            "id": "core",
+            "label": "Core engineering skills",
+            "detail": "modularity / resources",
+            "kind": "agent",
+            "link": "quality"
+          },
+          {
+            "id": "plan",
+            "label": "Planning / evidence",
+            "detail": "controller obligations",
+            "kind": "engine",
+            "link": "planning"
+          },
+          {
+            "id": "handover",
+            "label": "Verification / handover",
+            "detail": "repeatable human operation",
+            "kind": "gate",
+            "link": "quality"
+          }
+        ],
+        "edges": [
+          {
+            "source": "intent",
+            "target": "router",
+            "label": "classify"
+          },
+          {
+            "source": "router",
+            "target": "research",
+            "label": "research first"
+          },
+          {
+            "source": "router",
+            "target": "sp",
+            "label": "conditional"
+          },
+          {
+            "source": "router",
+            "target": "agent",
+            "label": "conditional"
+          },
+          {
+            "source": "router",
+            "target": "core",
+            "label": "always for code"
+          },
+          {
+            "source": "research",
+            "target": "plan",
+            "label": "evidence"
+          },
+          {
+            "source": "sp",
+            "target": "plan",
+            "label": "design input"
+          },
+          {
+            "source": "agent",
+            "target": "plan",
+            "label": "domain input"
+          },
+          {
+            "source": "core",
+            "target": "plan",
+            "label": "constraints"
+          },
+          {
+            "source": "plan",
+            "target": "handover",
+            "label": "approved work"
+          }
+        ],
+        "rank": "TB"
+      }
+    },
+    {
+      "id": "lifecycle",
+      "title": "03 · Executable lifecycle",
+      "lead": "The strict controller is a persisted phase machine, not a suggestion that the agent may reorder.",
+      "sections": [
+        {
+          "id": "phases",
+          "title": "Phase transitions",
+          "paragraphs": [
+            "DISCOVERY: init stores initial inventory, governance, mode and required candidate queue. The harness completes the evaluation draft. plan accepts only a complete validated matrix and enters PLANNING. seal validates the structured scoped plan and generates the sealed bundle and dossier, entering APPROVAL.",
+            "APPROVAL: successful hash-bound human review permits start of the first slice. EXECUTING: apply approved operation IDs, then verify approved check IDs. A verified slice advances to READY when another slice remains or VALIDATION when all are complete. finish runs the independent final gate and enters COMPLETE.",
+            "run continues existing approved deterministic slices and pauses with MANUAL_REQUIRED if the next slice is manual. Explicit start, apply and verify also operate only on the next/active slice. A failure is not a successful transition; inspect state and receipts. Restart requires a new review."
+          ]
+        },
+        {
+          "id": "interfaces",
+          "title": "CLI and inputs",
+          "paragraphs": [
+            "The controller lives in .claude/engineering/workflow.py; run it from the installed target root. Example: python3 .claude/engineering/workflow.py init --profile Python. status reports task identity, phase, next and blocking state. tools previews recipes; configure-tools refreshes reviewed tool definitions before sealing. add-option records a discovered option. plan and seal are separate boundaries.",
+            "Phase is not an authorization token: approved_bundle checks current decision, task, bundle, report, governance and page manifest; boundary checks inventories and permitted scope. The controller uses atomic JSON replacements and a command lock to avoid concurrent CLI state mutations."
+          ]
+        },
+        {
+          "id": "invariants",
+          "title": "Invariants",
+          "paragraphs": [
+            "Candidate identities, required rows, evidence mode and initial project input remain fixed through planning. Changes cannot silently alter a sealed contract. Operations and checks are named in policy and must be approved and ordered. Verification records successful checks and exact inventory; no inventory mutations are allowed by verification. Final quality checks must pass before completion."
+          ]
+        }
+      ],
+      "references": [
+        ".claude/engineering/workflow.py",
+        ".claude/engineering/workflow_scope.py",
+        "docs/guide/06-executable-workflow.md"
+      ],
+      "diagram": {
+        "nodes": [
+          {
+            "id": "init",
+            "label": "init",
+            "detail": "baseline + mode",
+            "kind": "engine",
+            "link": "discovery"
+          },
+          {
+            "id": "discovery",
+            "label": "DISCOVERY",
+            "detail": "matrix complete?",
+            "kind": "engine",
+            "link": "catalogue"
+          },
+          {
+            "id": "planning",
+            "label": "PLANNING",
+            "detail": "structured plan",
+            "kind": "engine",
+            "link": "planning"
+          },
+          {
+            "id": "approval",
+            "label": "APPROVAL",
+            "detail": "sealed, not yet approved",
+            "kind": "gate",
+            "link": "approval"
+          },
+          {
+            "id": "execution",
+            "label": "EXECUTING",
+            "detail": "start / apply / verify",
+            "kind": "engine",
+            "link": "execution"
+          },
+          {
+            "id": "ready",
+            "label": "READY",
+            "detail": "next ordered slice",
+            "kind": "engine",
+            "link": "execution#slices"
+          },
+          {
+            "id": "validation",
+            "label": "VALIDATION",
+            "detail": "finish: quality gate",
+            "kind": "gate",
+            "link": "quality"
+          },
+          {
+            "id": "complete",
+            "label": "COMPLETE",
+            "detail": "final inventory digest",
+            "kind": "artifact",
+            "link": "state"
+          },
+          {
+            "id": "recovery",
+            "label": "Blocked / failed",
+            "detail": "inspect and replan",
+            "kind": "human",
+            "link": "recovery"
+          }
+        ],
+        "edges": [
+          {
+            "source": "init",
+            "target": "discovery",
+            "label": "initialize"
+          },
+          {
+            "source": "discovery",
+            "target": "planning",
+            "label": "plan"
+          },
+          {
+            "source": "planning",
+            "target": "approval",
+            "label": "seal"
+          },
+          {
+            "source": "approval",
+            "target": "execution",
+            "label": "approved start"
+          },
+          {
+            "source": "execution",
+            "target": "ready",
+            "label": "verified / more"
+          },
+          {
+            "source": "ready",
+            "target": "execution",
+            "label": "next start"
+          },
+          {
+            "source": "execution",
+            "target": "validation",
+            "label": "last verified"
+          },
+          {
+            "source": "validation",
+            "target": "complete",
+            "label": "pass"
+          },
+          {
+            "source": "execution",
+            "target": "recovery",
+            "label": "failed checks"
+          },
+          {
+            "source": "validation",
+            "target": "recovery",
+            "label": "gate blocked"
+          }
+        ],
+        "rank": "TB"
+      }
+    },
+    {
+      "id": "discovery",
+      "title": "04 · Discovery, audit and configuration",
+      "lead": "Separate observation from interpretation. For an existing codebase, preserve the pre-change baseline before proposing any architecture migration.",
+      "sections": [
+        {
+          "id": "inventory",
+          "title": "Local inventory",
+          "paragraphs": [
+            "configure.py collects profile indicators from manifests and files, dependency/tool indicators, local skill paths and stack-specific research queries. It is read-only and does not run application code, install tools, verify installed versions or crawl the Internet. The strict init takes the inventory used for scope/evidence and captures the initial scorecard and governance fingerprints.",
+            "For an extracted ZIP, work in a separate reviewed directory; verify archive contents, initialize a repository where the harness requires it, and select the target root. Avoid accidentally including unrelated personal files or credentials. Directories covered by ignore and policy exclusions are not proof that all filesystem content is monitored."
+          ]
+        },
+        {
+          "id": "audit",
+          "title": "Architecture and behavior audit",
+          "paragraphs": [
+            "Map existing components and dependencies, entry points, UI/text/config coupling, data contracts, security and behaviors to preserve. Use AST tools, compiler diagnostics, lint and tests where suitable rather than relying solely on model inspection. Characterization tests establish behavior; a static scorecard alone cannot prove equivalence.",
+            "In greenfield mode document requirements, assumptions and constraints. Auto mode derives from substantive inventory; explicit greenfield cannot bypass existing implementation artifacts. Do not invent a legacy architecture for an empty project."
+          ]
+        },
+        {
+          "id": "research",
+          "title": "External research",
+          "paragraphs": [
+            "Identify native framework starters, migrations, codemods, official patterns, tool versions and related skills. For a Python web service, compare uv init/PyPA layout, relevant framework starter, Cookiecutter or Copier; for Java consider Maven Archetypes, Spring Initializr and Gradle Build Init. Select relevant options with citations, source review, tests and trade-offs, not popularity."
+          ]
+        },
+        {
+          "id": "outputs",
+          "title": "Expected outputs",
+          "paragraphs": [
+            "Stable project inventory, baseline scorecard, detected/selected profiles, evidence mode, architecture map, behavior contracts, unknowns, candidate queue and research obligations. Discovery must precede application changes; configuration is not authorization to install packages or transform files."
+          ]
+        }
+      ],
+      "references": [
+        ".claude/engineering/configure.py",
+        ".claude/engineering/workflow_scope.py",
+        ".claude/engineering/scorecard.py",
+        ".claude/skills/architecture-audit/SKILL.md",
+        "docs/guide/02-configure-and-plan.md"
+      ],
+      "diagram": {
+        "nodes": [
+          {
+            "id": "repo",
+            "label": "Existing project / ZIP",
+            "detail": "or new brief",
+            "kind": "human",
+            "link": "discovery#audit"
+          },
+          {
+            "id": "collect",
+            "label": "configure.py",
+            "detail": "local signals",
+            "kind": "engine",
+            "link": "discovery#inventory"
+          },
+          {
+            "id": "audit",
+            "label": "Read-only audit",
+            "detail": "components / behavior",
+            "kind": "agent",
+            "link": "discovery#audit"
+          },
+          {
+            "id": "inventory",
+            "label": "Inventory + scorecard",
+            "detail": "baseline / fingerprints",
+            "kind": "artifact",
+            "link": "state"
+          },
+          {
+            "id": "skills",
+            "label": "Skill / tool research",
+            "detail": "external evidence",
+            "kind": "agent",
+            "link": "routing#specialists"
+          },
+          {
+            "id": "catalog",
+            "label": "Candidate queue",
+            "detail": "detected + selected",
+            "kind": "engine",
+            "link": "catalogue"
+          },
+          {
+            "id": "evidence",
+            "label": "Evidence obligations",
+            "detail": "rework / greenfield",
+            "kind": "gate",
+            "link": "evidence"
+          }
+        ],
+        "edges": [
+          {
+            "source": "repo",
+            "target": "collect",
+            "label": "inspect"
+          },
+          {
+            "source": "repo",
+            "target": "audit",
+            "label": "understand"
+          },
+          {
+            "source": "collect",
+            "target": "inventory",
+            "label": "init"
+          },
+          {
+            "source": "collect",
+            "target": "catalog",
+            "label": "profiles"
+          },
+          {
+            "source": "audit",
+            "target": "skills",
+            "label": "questions"
+          },
+          {
+            "source": "skills",
+            "target": "catalog",
+            "label": "add options"
+          },
+          {
+            "source": "inventory",
+            "target": "evidence",
+            "label": "initial files"
+          },
+          {
+            "source": "catalog",
+            "target": "evidence",
+            "label": "every row"
+          }
+        ],
+        "rank": "TB"
+      }
+    },
+    {
+      "id": "catalogue",
+      "title": "05 · Exhaustive candidate catalogue",
+      "lead": "A deterministic queue makes omission visible; a model still has to evaluate applicability and gather trustworthy evidence.",
+      "sections": [
+        {
+          "id": "sources",
+          "title": "Catalogue generation",
+          "paragraphs": [
+            "workflow_catalog.build combines general architecture, design, data contracts, quality and discovery rows, cross-stack tools and scaffolds, and tools/patterns/scaffolds for detected plus explicitly chosen profiles. The AI agents / RAG profile appends the research track candidates. Stable IDs are derived from group and name; the catalogue fingerprint binds the configured source set."
+          ]
+        },
+        {
+          "id": "options",
+          "title": "What is considered",
+          "paragraphs": [
+            "Architecture alternatives include MVC, MVVM, layered, hexagonal/clean, vertical slices, EDA, modular monolith and microservices. Design patterns include Factory, Builder, Singleton, Adapter, Decorator, Facade, Strategy, Observer and Command. Data/API topics include Repository, DTO, CQRS, REST, GraphQL and gRPC. Quality includes SOLID, DRY, KISS and DI. Each is evaluated in context; no pattern is mandatory simply because it appears."
+          ]
+        },
+        {
+          "id": "extension",
+          "title": "Discovery and decisions",
+          "paragraphs": [
+            "The harness can use add-option for new tools, skills, scaffolds, patterns and protocols during discovery. Existing required obligations cannot be removed or renamed. Every row must have exactly one of APPLY, EVALUATE, REJECT, DEFER or NOT_APPLICABLE plus source, reason, structured argument, evidence and automation assessment; APPLY and EVALUATE also need a next action."
+          ]
+        },
+        {
+          "id": "gate",
+          "title": "Validation",
+          "paragraphs": [
+            "The validator rejects missing, duplicate or unknown IDs, changes to group/name/reference, invalid dispositions, missing fields and copied argument signatures. Queue order is deterministic. A rejected or irrelevant option still needs an explanation. This proves structural completeness against the configured catalogue, not exhaustive knowledge of the entire world or semantic correctness of each claim."
+          ]
+        }
+      ],
+      "references": [
+        ".claude/engineering/workflow_catalog.py",
+        ".claude/engineering/toolbox.json",
+        ".claude/engineering/agent-research-tracks.json",
+        ".claude/engineering/references/patterns.md",
+        ".claude/engineering/references/scaffolding.md"
+      ],
+      "diagram": {
+        "nodes": [
+          {
+            "id": "general",
+            "label": "General standards",
+            "detail": "architecture / GoF / data",
+            "kind": "artifact",
+            "link": "catalogue#options"
+          },
+          {
+            "id": "toolbox",
+            "label": "Toolbox + profiles",
+            "detail": "language / native tools",
+            "kind": "artifact",
+            "link": "discovery"
+          },
+          {
+            "id": "agent",
+            "label": "Agent tracks",
+            "detail": "AI agents / RAG",
+            "kind": "artifact",
+            "link": "agent-systems"
+          },
+          {
+            "id": "builder",
+            "label": "Catalogue builder",
+            "detail": "stable IDs + hash",
+            "kind": "engine",
+            "link": "catalogue#sources"
+          },
+          {
+            "id": "extension",
+            "label": "Discovered options",
+            "detail": "append-only obligations",
+            "kind": "agent",
+            "link": "catalogue#extension"
+          },
+          {
+            "id": "matrix",
+            "label": "Evaluation draft",
+            "detail": "one row per candidate",
+            "kind": "artifact",
+            "link": "evidence"
+          },
+          {
+            "id": "validation",
+            "label": "Exact coverage validator",
+            "detail": "missing / duplicate / invalid",
+            "kind": "gate",
+            "link": "catalogue#gate"
+          },
+          {
+            "id": "automation",
+            "label": "Automation disposition",
+            "detail": "every option",
+            "kind": "engine",
+            "link": "automation"
+          },
+          {
+            "id": "plan",
+            "label": "Planning draft",
+            "detail": "validated decisions",
+            "kind": "artifact",
+            "link": "planning"
+          }
+        ],
+        "edges": [
+          {
+            "source": "general",
+            "target": "builder",
+            "label": "general"
+          },
+          {
+            "source": "toolbox",
+            "target": "builder",
+            "label": "profile"
+          },
+          {
+            "source": "agent",
+            "target": "builder",
+            "label": "conditional"
+          },
+          {
+            "source": "builder",
+            "target": "matrix",
+            "label": "required rows"
+          },
+          {
+            "source": "extension",
+            "target": "matrix",
+            "label": "append"
+          },
+          {
+            "source": "matrix",
+            "target": "validation",
+            "label": "evaluate"
+          },
+          {
+            "source": "validation",
+            "target": "automation",
+            "label": "validate"
+          },
+          {
+            "source": "automation",
+            "target": "plan",
+            "label": "complete"
+          }
+        ],
+        "rank": "TB"
+      }
+    },
+    {
+      "id": "evidence",
+      "title": "06 · Candidate evidence and provenance",
+      "lead": "A row is not complete because an agent says it checked an option. GAICA captures verifiable local references and freezes the argument before planning.",
+      "sections": [
+        {
+          "id": "rework",
+          "title": "Rework: anchor to existing artifacts",
+          "paragraphs": [
+            "Each candidate requires at least one substantive inventoried, non-symlink project file. For text, supply a precise range of initial lines (maximum 100 lines per span); the controller reads file bytes, compares SHA-256 to the initial inventory and generates the receipt. Binary/oversized artifacts can use whole-file evidence with an explicit limitation, rather than pretending they have text lines.",
+            "Paths must be safe and inside the target. Missing files, invented lines, bootstrap-only metadata, symlinks or changes to original bytes invalidate capture. File hashes show what was read, not that the interpretation or relevance is correct."
+          ]
+        },
+        {
+          "id": "greenfield",
+          "title": "Greenfield: argument from requirements",
+          "paragraphs": [
+            "Each candidate must include a basis from REQUIREMENT, DESIGN_ASSUMPTION or CONSTRAINT and distinct premise, analysis, tradeoff and conclusion. Rework may also use OBSERVED_PROJECT. Greenfield mode cannot be used to dodge evidence in an existing implementation; a requirements-only repository may explicitly declare greenfield."
+          ]
+        },
+        {
+          "id": "examples",
+          "title": "Illustrative candidate decisions",
+          "paragraphs": [
+            "For a Python CLI rework, a REJECT decision on MVC could cite an actual command entry point that shows no web/UI request lifecycle, explain the maintenance trade-off and conclude that MVC adds coupling. A greenfield web service could APPLY layered architecture on the stated CRUD requirement while rejecting a separate microservice because the deployment constraint favors one process. These are examples of reasoning, not valid copied evidence; the real file/line or real brief must be supplied."
+          ]
+        },
+        {
+          "id": "freeze",
+          "title": "Capture and verification",
+          "paragraphs": [
+            "plan writes candidate-evidence.json with normalized evaluation and its digest, plus the planning draft and automation backlog. seal rechecks discovery and rejects changed candidate decisions; the bundle carries the normalized evaluation and initial inventory. Later verified approvals bind the bundle and the report pages. Remote research URLs are not automatically fetched or semantically verified."
+          ]
+        }
+      ],
+      "references": [
+        ".claude/engineering/workflow_evidence.py",
+        ".claude/engineering/workflow_catalog.py",
+        "docs/guide/07-candidate-evidence.md"
+      ],
+      "diagram": {
+        "nodes": [
+          {
+            "id": "row",
+            "label": "Candidate row",
+            "detail": "source + decision",
+            "kind": "artifact",
+            "link": "catalogue"
+          },
+          {
+            "id": "mode",
+            "label": "Task evidence mode",
+            "detail": "locked at init",
+            "kind": "engine",
+            "link": "discovery#inventory"
+          },
+          {
+            "id": "file",
+            "label": "Rework file span",
+            "detail": "path / exact lines",
+            "kind": "artifact",
+            "link": "evidence#rework"
+          },
+          {
+            "id": "brief",
+            "label": "Greenfield argument",
+            "detail": "requirement / assumption",
+            "kind": "agent",
+            "link": "evidence#greenfield"
+          },
+          {
+            "id": "hash",
+            "label": "Capture & verify",
+            "detail": "actual bytes / initial hash",
+            "kind": "gate",
+            "link": "evidence#rework"
+          },
+          {
+            "id": "argument",
+            "label": "Structured argument",
+            "detail": "premise / analysis / tradeoff",
+            "kind": "agent",
+            "link": "evidence#greenfield"
+          },
+          {
+            "id": "valid",
+            "label": "Row validator",
+            "detail": "both input obligations",
+            "kind": "gate",
+            "link": "catalogue#gate"
+          },
+          {
+            "id": "receipt",
+            "label": "Candidate evidence JSON",
+            "detail": "digest and receipts",
+            "kind": "artifact",
+            "link": "evidence#freeze"
+          },
+          {
+            "id": "dossier",
+            "label": "Seal / report",
+            "detail": "freeze reviewed evidence",
+            "kind": "gate",
+            "link": "approval"
+          }
+        ],
+        "edges": [
+          {
+            "source": "row",
+            "target": "mode",
+            "label": "evaluate"
+          },
+          {
+            "source": "mode",
+            "target": "file",
+            "label": "rework"
+          },
+          {
+            "source": "mode",
+            "target": "brief",
+            "label": "greenfield"
+          },
+          {
+            "source": "file",
+            "target": "hash",
+            "label": "read"
+          },
+          {
+            "source": "hash",
+            "target": "valid",
+            "label": "receipt"
+          },
+          {
+            "source": "brief",
+            "target": "argument",
+            "label": "reason"
+          },
+          {
+            "source": "row",
+            "target": "argument",
+            "label": "all modes"
+          },
+          {
+            "source": "argument",
+            "target": "valid",
+            "label": "argument"
+          },
+          {
+            "source": "valid",
+            "target": "receipt",
+            "label": "plan"
+          },
+          {
+            "source": "receipt",
+            "target": "dossier",
+            "label": "seal"
+          }
+        ],
+        "rank": "TB"
+      }
+    },
+    {
+      "id": "automation",
+      "title": "07 · Deterministic-first and progressive persistence",
+      "lead": "Prefer existing, repeatable machine-executable mechanisms over ad hoc generation; do not pretend exploratory reasoning is deterministic.",
+      "sections": [
+        {
+          "id": "assessment",
+          "title": "Assess every option",
+          "paragraphs": [
+            "Automation status is EXISTING, PARTIAL, NONE or NOT_APPLICABLE. Disposition is REUSE, PERSIST, HARNESS, DEFER or NOT_APPLICABLE. EXISTING/PARTIAL require a named existing tool; NONE cannot claim an existing tool. REUSE is valid only when existing capability is present. A selected tool/scaffold cannot evade deterministic capability assessment by marking it not applicable."
+          ]
+        },
+        {
+          "id": "persistence",
+          "title": "When no deterministic mechanism exists",
+          "paragraphs": [
+            "Evaluate whether a bounded repeated activity can be externalized into a CLI, library, codemod, generator, validator, workflow, ruleset, test fixture, retrieval index or reusable skill. PERSIST requires artifact type, bounded task, contract, fixtures, promotion criteria and human oversight. The controller generates a backlog with PROPOSED_NOT_IMPLEMENTED, not executable commands or claims of reliability."
+          ]
+        },
+        {
+          "id": "promotion",
+          "title": "Progressive decoupling model",
+          "paragraphs": [
+            "A recommended future team practice is to observe repeated model work, define typed inputs/outputs, implement a reusable artifact in a separately approved slice, test it with representative and holdout cases, measure regressions, and promote only with human review. Keep fallback/review for uncertainty. This is the progressive removal of human/model scaffolding; GAICA records the opportunity but does not automatically implement or promote it."
+          ]
+        },
+        {
+          "id": "apply",
+          "title": "Apply consequence",
+          "paragraphs": [
+            "For repeatable work choose a reviewed native generator or codemod rather than generate bespoke scripts. Register pinned operations and checks, inspect dry-run/preview, and request approval. Manual work is appropriate when no suitable artifact exists; explain scope, rollback and test. A reusable skill is not necessarily a deterministic executable."
+          ]
+        }
+      ],
+      "references": [
+        ".claude/engineering/automation_assessment.py",
+        ".claude/engineering/workflow_draft.py",
+        ".claude/skills/deterministic-tooling/SKILL.md",
+        "docs/guide/08-deterministic-apply-and-persistence.md"
+      ],
+      "diagram": {
+        "nodes": [
+          {
+            "id": "row",
+            "label": "Every candidate",
+            "detail": "automation status",
+            "kind": "artifact",
+            "link": "catalogue"
+          },
+          {
+            "id": "exists",
+            "label": "Existing / partial",
+            "detail": "identify exact capability",
+            "kind": "engine",
+            "link": "automation#assessment"
+          },
+          {
+            "id": "none",
+            "label": "No existing tool",
+            "detail": "bounded-task assessment",
+            "kind": "agent",
+            "link": "automation#persistence"
+          },
+          {
+            "id": "reuse",
+            "label": "REUSE",
+            "detail": "reviewed recipe / command",
+            "kind": "engine",
+            "link": "provisioning"
+          },
+          {
+            "id": "persist",
+            "label": "PERSIST",
+            "detail": "contract + fixtures",
+            "kind": "artifact",
+            "link": "automation#persistence"
+          },
+          {
+            "id": "manual",
+            "label": "HARNESS / DEFER",
+            "detail": "document reason",
+            "kind": "human",
+            "link": "execution#manual"
+          },
+          {
+            "id": "backlog",
+            "label": "Persistence backlog",
+            "detail": "proposed, not built",
+            "kind": "artifact",
+            "link": "automation#promotion"
+          },
+          {
+            "id": "promote",
+            "label": "Human-led promotion",
+            "detail": "separate test / approval",
+            "kind": "human",
+            "link": "automation#promotion"
+          },
+          {
+            "id": "plan",
+            "label": "Scoped plan",
+            "detail": "explicit decision",
+            "kind": "gate",
+            "link": "planning"
+          }
+        ],
+        "edges": [
+          {
+            "source": "row",
+            "target": "exists",
+            "label": "capability"
+          },
+          {
+            "source": "row",
+            "target": "none",
+            "label": "no capability"
+          },
+          {
+            "source": "exists",
+            "target": "reuse",
+            "label": "reuse"
+          },
+          {
+            "source": "none",
+            "target": "persist",
+            "label": "extract"
+          },
+          {
+            "source": "none",
+            "target": "manual",
+            "label": "keep human/model"
+          },
+          {
+            "source": "persist",
+            "target": "backlog",
+            "label": "generate"
+          },
+          {
+            "source": "backlog",
+            "target": "promote",
+            "label": "future work"
+          },
+          {
+            "source": "reuse",
+            "target": "plan",
+            "label": "operation"
+          },
+          {
+            "source": "manual",
+            "target": "plan",
+            "label": "manual"
+          },
+          {
+            "source": "backlog",
+            "target": "plan",
+            "label": "proposal"
+          }
+        ],
+        "rank": "TB"
+      }
+    },
+    {
+      "id": "planning",
+      "title": "08 · Structured plan and preimplementation dossier",
+      "lead": "The preimplementation report is a reviewable artifact generated from structured inputs; the harness must complete substantive architecture and behavior decisions before sealing.",
+      "sections": [
+        {
+          "id": "draft",
+          "title": "Deterministic draft",
+          "paragraphs": [
+            "workflow_draft.generate copies selected candidate and architecture decisions into the plan template, including tool choices, patterns and alternatives. It creates placeholders for goal, target/current graph, constraints, contracts, change slices, tests, rollback and skill research. The harness fills these using research, not a second custom report generator. Greenfield current-state text is generated from mode."
+          ]
+        },
+        {
+          "id": "slices",
+          "title": "Plan structure",
+          "paragraphs": [
+            "Describe current and target architecture nodes/edges and their evidence; state goals, non-goals, constraints, unknowns, design choices and alternatives; record specialist skills and Superpowers observations. Define behavior contracts with baseline/test, a dependency-ordered change list with exact paths or directory scopes, method, operation IDs, check IDs, risk, verification and rollback. Every strict slice needs at least one executable check; deterministic slices also require approved operation IDs."
+          ]
+        },
+        {
+          "id": "dossier",
+          "title": "Readable multi-page report",
+          "paragraphs": [
+            "The renderer produces a linked index and thematic pages for architecture, plan, execution, evidence and persistence, with candidate pages capped at eight rows per page. Current and target diagrams, scorecard measures and planned risk/method distributions communicate design and expected work; they are not measured post-change results. Report content comes from one structured plan and normalized candidate rows."
+          ]
+        },
+        {
+          "id": "review",
+          "title": "Review sequence",
+          "paragraphs": [
+            "Inspect the index first, then architecture and major changes, then each candidate evidence page and automation backlog. Check planned commands and risks, check behavioral tests and rollback. Ask questions and revise before seal; after seal, changed assumptions or scope require a new review, not editing an approved report page."
+          ]
+        }
+      ],
+      "references": [
+        ".claude/engineering/workflow_draft.py",
+        ".claude/engineering/plan_report.py",
+        ".claude/engineering/dossier_report.py",
+        ".claude/engineering/templates/preimplementation-plan.json",
+        "examples/preimplementation-report.md"
+      ],
+      "diagram": {
+        "nodes": [
+          {
+            "id": "matrix",
+            "label": "Validated evaluation",
+            "detail": "catalogue + evidence",
+            "kind": "artifact",
+            "link": "evidence"
+          },
+          {
+            "id": "backlog",
+            "label": "Automation backlog",
+            "detail": "reuse / proposals",
+            "kind": "artifact",
+            "link": "automation"
+          },
+          {
+            "id": "draft",
+            "label": "workflow_draft",
+            "detail": "structured template",
+            "kind": "engine",
+            "link": "planning#draft"
+          },
+          {
+            "id": "humanagent",
+            "label": "Harness completes plan",
+            "detail": "design + behavioral contracts",
+            "kind": "agent",
+            "link": "planning#slices"
+          },
+          {
+            "id": "policy",
+            "label": "Reviewed tool policy",
+            "detail": "operations / checks",
+            "kind": "artifact",
+            "link": "provisioning"
+          },
+          {
+            "id": "validate",
+            "label": "Plan validator",
+            "detail": "ordered scopes / checks",
+            "kind": "gate",
+            "link": "planning#slices"
+          },
+          {
+            "id": "renderer",
+            "label": "Dossier renderer",
+            "detail": "index + bounded pages",
+            "kind": "engine",
+            "link": "planning#dossier"
+          },
+          {
+            "id": "approve",
+            "label": "Human review",
+            "detail": "seal + decision",
+            "kind": "human",
+            "link": "approval"
+          }
+        ],
+        "edges": [
+          {
+            "source": "matrix",
+            "target": "draft",
+            "label": "copy choices"
+          },
+          {
+            "source": "backlog",
+            "target": "draft",
+            "label": "inform"
+          },
+          {
+            "source": "draft",
+            "target": "humanagent",
+            "label": "fill"
+          },
+          {
+            "source": "humanagent",
+            "target": "validate",
+            "label": "submit"
+          },
+          {
+            "source": "policy",
+            "target": "validate",
+            "label": "IDs"
+          },
+          {
+            "source": "validate",
+            "target": "renderer",
+            "label": "seal"
+          },
+          {
+            "source": "renderer",
+            "target": "approve",
+            "label": "exact pages"
+          }
+        ],
+        "rank": "TB"
+      }
+    },
+    {
+      "id": "approval",
+      "title": "09 · Sealing, manifest and human approval",
+      "lead": "Authorization refers to the exact sealed task, bundle, index and governance. The integrity checks make changes visible; they are not a cryptographic signature proving the reviewer identity.",
+      "sections": [
+        {
+          "id": "seal",
+          "title": "Seal produces an immutable-by-contract dossier",
+          "paragraphs": [
+            "seal requires PLANNING, validates the plan against policy and the fixed evidence digest, then writes a task directory under .claude/engineering/workflow/tasks/<task-id>/. The bundle contains mode, catalogue, evaluation, plan, baseline, initial inventory, governance hashes and dossier manifest. The index is report.md; linked page files are hashed in the manifest."
+          ]
+        },
+        {
+          "id": "human",
+          "title": "Independent human decision",
+          "paragraphs": [
+            "Review every relevant page and the approved command arrays. The human records the exact returned approval fields in .claude/engineering/decision.json: status, mode, architecture, scaffold, approved_by, workflow_task_id, workflow_sha256, report_path and report_sha256. The harness should not approve its own plan. Use a protected human review process for real assurance."
+          ]
+        },
+        {
+          "id": "validate",
+          "title": "Approval checked at every boundary",
+          "paragraphs": [
+            "approved_bundle compares task, bundle hash, report hash, architecture/scaffold/mode, governance and all dossier pages with the decision and state. Tampered, missing or additional dossier pages or changed governance block the task. Revalidation occurs before operations and after external command execution. Rejected/changed scope must be replanned and approved anew."
+          ]
+        },
+        {
+          "id": "limits",
+          "title": "Trust and threat model",
+          "paragraphs": [
+            "Hashes protect the expected content against unnoticed mismatch inside the controller; anyone with write privileges over controller, decision and repository could attempt to bypass it. Use Git protection, independent CI, restricted credentials and a separate reviewer. Never use GAICA as a filesystem sandbox or as proof of signer identity."
+          ]
+        }
+      ],
+      "references": [
+        ".claude/engineering/workflow.py",
+        ".claude/engineering/dossier_report.py",
+        ".claude/engineering/decision.json",
+        "docs/guide/08-deterministic-apply-and-persistence.md"
+      ],
+      "diagram": {
+        "nodes": [
+          {
+            "id": "plan",
+            "label": "Validated plan",
+            "detail": "frozen evidence digest",
+            "kind": "artifact",
+            "link": "planning"
+          },
+          {
+            "id": "seal",
+            "label": "seal()",
+            "detail": "create bundle and report",
+            "kind": "engine",
+            "link": "approval#seal"
+          },
+          {
+            "id": "bundle",
+            "label": "bundle.json",
+            "detail": "task / governance / manifest",
+            "kind": "artifact",
+            "link": "state"
+          },
+          {
+            "id": "pages",
+            "label": "report.md + pages",
+            "detail": "SHA-256 per page",
+            "kind": "artifact",
+            "link": "planning#dossier"
+          },
+          {
+            "id": "person",
+            "label": "Independent reviewer",
+            "detail": "review design + commands",
+            "kind": "human",
+            "link": "approval#human"
+          },
+          {
+            "id": "decision",
+            "label": "decision.json",
+            "detail": "exact identifiers & hashes",
+            "kind": "artifact",
+            "link": "approval#human"
+          },
+          {
+            "id": "gate",
+            "label": "approved_bundle()",
+            "detail": "check all bindings",
+            "kind": "gate",
+            "link": "approval#validate"
+          },
+          {
+            "id": "execute",
+            "label": "Next permitted slice",
+            "detail": "only after valid approval",
+            "kind": "engine",
+            "link": "execution"
+          },
+          {
+            "id": "recover",
+            "label": "Reject / change",
+            "detail": "replan + new review",
+            "kind": "human",
+            "link": "recovery"
+          }
+        ],
+        "edges": [
+          {
+            "source": "plan",
+            "target": "seal",
+            "label": "validate"
+          },
+          {
+            "source": "seal",
+            "target": "bundle",
+            "label": "write"
+          },
+          {
+            "source": "seal",
+            "target": "pages",
+            "label": "render"
+          },
+          {
+            "source": "bundle",
+            "target": "person",
+            "label": "review"
+          },
+          {
+            "source": "pages",
+            "target": "person",
+            "label": "review"
+          },
+          {
+            "source": "person",
+            "target": "decision",
+            "label": "approve"
+          },
+          {
+            "source": "bundle",
+            "target": "gate",
+            "label": "hash"
+          },
+          {
+            "source": "pages",
+            "target": "gate",
+            "label": "manifest"
+          },
+          {
+            "source": "decision",
+            "target": "gate",
+            "label": "compare"
+          },
+          {
+            "source": "gate",
+            "target": "execute",
+            "label": "valid"
+          },
+          {
+            "source": "gate",
+            "target": "recover",
+            "label": "invalid"
+          }
+        ],
+        "rank": "TB"
+      }
+    },
+    {
+      "id": "execution",
+      "title": "10 · Ordered apply and verification",
+      "lead": "Execute the reviewed plan, not an improvised sequence of edits. Scope and inventory are checked at each controller boundary.",
+      "sections": [
+        {
+          "id": "slices",
+          "title": "Slice structure and order",
+          "paragraphs": [
+            "A change slice has stable ID, dependency relationships, exact file paths or directories ending /, method, operation IDs, check IDs, contracts and rollback. start opens only the next planned slice. The controller compares current inventory against the initial or last verified snapshot and allows changed paths only in active approved scope. Governance and dossier are separately checked."
+          ]
+        },
+        {
+          "id": "automatic",
+          "title": "Automatic deterministic work",
+          "paragraphs": [
+            "run loops through approved slices. For a deterministic slice, start then apply approved operations by ID, record exit/output and validate receipts, then verify approved checks. Once checks pass and did not mutate the inventoried project, commit the completed slice record with inventory and receipts. Continue to the next slice or VALIDATION; finish runs the independent quality gate."
+          ]
+        },
+        {
+          "id": "manual",
+          "title": "Manual work or exception",
+          "paragraphs": [
+            "run returns MANUAL_REQUIRED rather than inventing code for a manual slice. A harness/human starts the named slice, changes only the permitted scope and runs verify. If the slice has approved operations they must be applied before verification. Manual does not mean untested, unlimited or outside governance."
+          ]
+        },
+        {
+          "id": "failure",
+          "title": "Failures and retry",
+          "paragraphs": [
+            "Inspect last_attempt and exact command output; failed commands do not mark a slice verified. The policy max_rework limits unsuccessful operation/verification attempts (default 3); successful apply resets the counter for verification. A failed operation may have side effects: inspect actual state and recover explicitly, do not assume transactional rollback. Changes outside permitted scope block progress and may require restoration or a newly approved plan."
+          ]
+        }
+      ],
+      "references": [
+        ".claude/engineering/workflow.py",
+        ".claude/engineering/workflow_scope.py",
+        ".claude/engineering/tool_operations.py",
+        "docs/guide/06-executable-workflow.md"
+      ],
+      "diagram": {
+        "nodes": [
+          {
+            "id": "approval",
+            "label": "Approved bundle",
+            "detail": "rechecked every action",
+            "kind": "gate",
+            "link": "approval"
+          },
+          {
+            "id": "start",
+            "label": "start next slice",
+            "detail": "check scope / order",
+            "kind": "engine",
+            "link": "execution#slices"
+          },
+          {
+            "id": "method",
+            "label": "Slice method",
+            "detail": "deterministic or manual",
+            "kind": "engine",
+            "link": "execution#manual"
+          },
+          {
+            "id": "apply",
+            "label": "apply",
+            "detail": "approved operation IDs",
+            "kind": "engine",
+            "link": "execution#automatic"
+          },
+          {
+            "id": "manual",
+            "label": "Manual intervention",
+            "detail": "only approved scope",
+            "kind": "human",
+            "link": "execution#manual"
+          },
+          {
+            "id": "verify",
+            "label": "verify",
+            "detail": "checks + inventory",
+            "kind": "gate",
+            "link": "quality"
+          },
+          {
+            "id": "receipt",
+            "label": "Completed slice",
+            "detail": "operations / checks / hash",
+            "kind": "artifact",
+            "link": "state"
+          },
+          {
+            "id": "next",
+            "label": "READY / VALIDATION",
+            "detail": "next or finish",
+            "kind": "engine",
+            "link": "lifecycle"
+          },
+          {
+            "id": "fail",
+            "label": "Failure / bounded rework",
+            "detail": "restore or replan",
+            "kind": "human",
+            "link": "recovery"
+          }
+        ],
+        "edges": [
+          {
+            "source": "approval",
+            "target": "start",
+            "label": "approved"
+          },
+          {
+            "source": "start",
+            "target": "method",
+            "label": "active"
+          },
+          {
+            "source": "method",
+            "target": "apply",
+            "label": "deterministic"
+          },
+          {
+            "source": "method",
+            "target": "manual",
+            "label": "manual"
+          },
+          {
+            "source": "apply",
+            "target": "verify",
+            "label": "success"
+          },
+          {
+            "source": "manual",
+            "target": "verify",
+            "label": "reviewed edit"
+          },
+          {
+            "source": "verify",
+            "target": "receipt",
+            "label": "pass"
+          },
+          {
+            "source": "receipt",
+            "target": "next",
+            "label": "advance"
+          },
+          {
+            "source": "apply",
+            "target": "fail",
+            "label": "error"
+          },
+          {
+            "source": "verify",
+            "target": "fail",
+            "label": "error"
+          }
+        ],
+        "rank": "TB"
+      }
+    },
+    {
+      "id": "provisioning",
+      "title": "11 · Tool provisioning and deterministic transformations",
+      "lead": "Use declared and reviewed recipes to obtain tools and execute known commands. The controller does not need to ask the model to write a package-install script for each tool.",
+      "sections": [
+        {
+          "id": "policy",
+          "title": "Recipe registration",
+          "paragraphs": [
+            "policy.json separates commands (verification) from operations (application). A command declares argv, timeout where appropriate and an ID. Provisioning kinds are pip-install, npm-install and https-download. Recipes have fixed package/version and explicit HTTPS registry/index, or an exact URL, safe filename and expected lowercase SHA-256 for downloaded files. Custom recipe argv is disallowed."
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "Before sealing",
+          "paragraphs": [
+            "Run workflow.py tools to preview exact generated operation intent without execution. Review provenance, package trust, version, registry, artifact hash, transitive dependencies and license. configure-tools accepts reviewed command/operation definitions before sealing. A provisioning slice has no application path scope and cannot also be a normal application modification slice; follow-on commands refer to the managed tool using its recipe ID."
+          ]
+        },
+        {
+          "id": "managed",
+          "title": "Managed execution",
+          "paragraphs": [
+            "pip creates a managed Python environment, npm installs into a managed project-local prefix, HTTPS downloads enforce size/hash constraints; tool state lives under .hms-state/tools. Commands use argv arrays with shell=False, resolving @gaica-python:<id> and @gaica-tool:<id>/<path> against recipes. Receipts and tool presence/hash are checked as implemented. Exact top-level package pins alone do not guarantee transitive dependency reproducibility."
+          ]
+        },
+        {
+          "id": "security",
+          "title": "Limits and alternatives",
+          "paragraphs": [
+            "The engine does not grant network access, bypass a corporate proxy or sandbox a program. Use a trusted package mirror, isolated runner and least privilege; verify package install side effects and credentials. Tool commands may execute untrusted code under their actual OS permissions. If a desired tool lacks a recipe, use an existing reviewed command if suitable, propose a reusable artifact, or retain an explicit manual exception."
+          ]
+        }
+      ],
+      "references": [
+        ".claude/engineering/tool_operations.py",
+        ".claude/engineering/workflow.py",
+        ".claude/engineering/policy.json",
+        "docs/guide/08-deterministic-apply-and-persistence.md"
+      ],
+      "diagram": {
+        "nodes": [
+          {
+            "id": "research",
+            "label": "Tool research",
+            "detail": "source / version / risk",
+            "kind": "agent",
+            "link": "discovery#research"
+          },
+          {
+            "id": "policy",
+            "label": "Policy operations",
+            "detail": "reviewed structured recipe",
+            "kind": "artifact",
+            "link": "provisioning#policy"
+          },
+          {
+            "id": "preview",
+            "label": "tools / configure-tools",
+            "detail": "preview + preseal update",
+            "kind": "engine",
+            "link": "provisioning#preview"
+          },
+          {
+            "id": "approval",
+            "label": "Sealed approval",
+            "detail": "exact policy hash",
+            "kind": "gate",
+            "link": "approval"
+          },
+          {
+            "id": "pip",
+            "label": "pip-install",
+            "detail": "managed venv",
+            "kind": "external",
+            "link": "provisioning#managed"
+          },
+          {
+            "id": "npm",
+            "label": "npm-install",
+            "detail": "managed prefix",
+            "kind": "external",
+            "link": "provisioning#managed"
+          },
+          {
+            "id": "https",
+            "label": "https-download",
+            "detail": "expected SHA-256",
+            "kind": "external",
+            "link": "provisioning#managed"
+          },
+          {
+            "id": "tool",
+            "label": "Managed tool state",
+            "detail": "receipts + references",
+            "kind": "artifact",
+            "link": "state"
+          },
+          {
+            "id": "cmd",
+            "label": "Command argv",
+            "detail": "native scaffold / codemod",
+            "kind": "engine",
+            "link": "execution"
+          },
+          {
+            "id": "verify",
+            "label": "Verification",
+            "detail": "scope / behavior",
+            "kind": "gate",
+            "link": "quality"
+          }
+        ],
+        "edges": [
+          {
+            "source": "research",
+            "target": "policy",
+            "label": "register"
+          },
+          {
+            "source": "policy",
+            "target": "preview",
+            "label": "inspect"
+          },
+          {
+            "source": "preview",
+            "target": "approval",
+            "label": "seal"
+          },
+          {
+            "source": "approval",
+            "target": "pip",
+            "label": "approved"
+          },
+          {
+            "source": "approval",
+            "target": "npm",
+            "label": "approved"
+          },
+          {
+            "source": "approval",
+            "target": "https",
+            "label": "approved"
+          },
+          {
+            "source": "pip",
+            "target": "tool",
+            "label": "install"
+          },
+          {
+            "source": "npm",
+            "target": "tool",
+            "label": "install"
+          },
+          {
+            "source": "https",
+            "target": "tool",
+            "label": "download"
+          },
+          {
+            "source": "tool",
+            "target": "cmd",
+            "label": "resolve reference"
+          },
+          {
+            "source": "cmd",
+            "target": "verify",
+            "label": "receipt"
+          }
+        ],
+        "rank": "TB"
+      }
+    },
+    {
+      "id": "quality",
+      "title": "12 · Quality gate, modularity and scorecards",
+      "lead": "The independent gate evaluates real project files and approved executable checks. Architectural judgement and behavior need more than starter rules.",
+      "sections": [
+        {
+          "id": "rules",
+          "title": "Starter enforcement",
+          "paragraphs": [
+            "quality.py scans supported text files for selected baseline violations such as inline HTML event handlers/styles, literal UI text and configured Python forbidden imports. File/function line thresholds are review signals rather than universal design limits. Blocking findings have fingerprints; baseline/legacy handling must be reviewed. Externalizing text, styles, assets and configuration supports maintenance but cannot be reduced to one universal regex."
+          ]
+        },
+        {
+          "id": "contracts",
+          "title": "Behavior and architecture tests",
+          "paragraphs": [
+            "Use native lint/format/check tools, unit/integration/contract tests, type checking and characterisation fixtures. Add dependency-boundary or architecture tests where appropriate (e.g. import restrictions or module boundaries). For an existing UI preserve visible behaviors, accessibility and navigation as contracts. For API migration test requests, schemas and errors. Store approved check IDs in each slice."
+          ]
+        },
+        {
+          "id": "scorecards",
+          "title": "Before/after evidence",
+          "paragraphs": [
+            "scorecard captures scanned file counts/lines, raw and effective blocking findings, review findings and largest files along with inventory and configuration. Compare compatible baseline and end snapshots; changes in rule/policy scope can invalidate comparisons. A smaller file count or fewer lines is not proof of maintainability, and a baseline scan does not execute behavior tests."
+          ]
+        },
+        {
+          "id": "final",
+          "title": "Final gate",
+          "paragraphs": [
+            "Strict check verifies human approval, sealed workflow, completion and inventory/receipts as applicable, applies starter checks and runs configured commands when appropriate. finish invokes independent assess without requiring COMPLETE yet, verifies stable inventory and approved dossier, then writes the final digest. CI should invoke the standalone check independently of the agent's claim. Validator exceptions/failures are not passes."
+          ]
+        }
+      ],
+      "references": [
+        ".claude/engineering/quality.py",
+        ".claude/engineering/scorecard.py",
+        ".claude/engineering/policy.json",
+        ".claude/skills/modular-development/SKILL.md",
+        ".claude/skills/resource-externalization/SKILL.md",
+        ".claude/skills/verification/SKILL.md"
+      ],
+      "diagram": {
+        "nodes": [
+          {
+            "id": "files",
+            "label": "Current project files",
+            "detail": "tracked scope / text",
+            "kind": "artifact",
+            "link": "state"
+          },
+          {
+            "id": "rules",
+            "label": "Starter rule scanner",
+            "detail": "inline / literals / boundaries",
+            "kind": "engine",
+            "link": "quality#rules"
+          },
+          {
+            "id": "checks",
+            "label": "Approved executable checks",
+            "detail": "tests / lint / contracts",
+            "kind": "external",
+            "link": "quality#contracts"
+          },
+          {
+            "id": "state",
+            "label": "Workflow & approval",
+            "detail": "integrity / completion",
+            "kind": "artifact",
+            "link": "approval"
+          },
+          {
+            "id": "gate",
+            "label": "Independent quality gate",
+            "detail": "PASS / blocked / fail",
+            "kind": "gate",
+            "link": "quality#final"
+          },
+          {
+            "id": "score",
+            "label": "Before/after scorecard",
+            "detail": "raw / effective findings",
+            "kind": "artifact",
+            "link": "quality#scorecards"
+          },
+          {
+            "id": "ci",
+            "label": "Independent CI",
+            "detail": "gate outside harness",
+            "kind": "gate",
+            "link": "ci"
+          },
+          {
+            "id": "fail",
+            "label": "Rework / intervention",
+            "detail": "not a pass",
+            "kind": "human",
+            "link": "recovery"
+          }
+        ],
+        "edges": [
+          {
+            "source": "files",
+            "target": "rules",
+            "label": "scan"
+          },
+          {
+            "source": "files",
+            "target": "checks",
+            "label": "execute"
+          },
+          {
+            "source": "rules",
+            "target": "gate",
+            "label": "findings"
+          },
+          {
+            "source": "checks",
+            "target": "gate",
+            "label": "results"
+          },
+          {
+            "source": "state",
+            "target": "gate",
+            "label": "authorization"
+          },
+          {
+            "source": "rules",
+            "target": "score",
+            "label": "measure"
+          },
+          {
+            "source": "gate",
+            "target": "ci",
+            "label": "acceptance"
+          },
+          {
+            "source": "gate",
+            "target": "fail",
+            "label": "blocked / failed"
+          }
+        ],
+        "rank": "TB"
+      }
+    },
+    {
+      "id": "integration",
+      "title": "13 · Hooks, portable bridge and enforcement",
+      "lead": "Connect lifecycle events to the same project-local validator, while distinguishing guidance, preventive checks and detective checks.",
+      "sections": [
+        {
+          "id": "events",
+          "title": "Lifecycle events",
+          "paragraphs": [
+            "hooks.py handles session start, prompt submit, pre-tool, post-tool, compaction, stop and task completion events as supported by each host. Prompt routing provides skill context; start/resume restores unresolved governance state. Direct recognized write operations can be denied before mutation when approval/scope is missing or prospective content violates the rules. Post-tool and stop checks detect violations and require rework."
+          ]
+        },
+        {
+          "id": "bridge",
+          "title": "Generic integration",
+          "paragraphs": [
+            "harness_api.py maps a portable JSON event (event, stable session_id, tool_name, tool_input, prompt and harness) into the same hook engine. Responses include continue, deny, blocked or rework, message and hook exit code. The adapter does not invent a separate policy. The integrating host must actually enforce the result, map write tools correctly and handle failures."
+          ]
+        },
+        {
+          "id": "coverage",
+          "title": "Coverage and limits",
+          "paragraphs": [
+            "Native Claude/Codex hooks are optional and depend on trust, version and supported hooks. Cursor, Gemini, Copilot, OpenCode or custom environments may use instructions, manual CLI or a bridge where supported. Terminal commands, external programs and unsupported tools cannot be assumed to receive preventative interception. Post-tool checks may detect rather than prevent changes; direct filesystem access is not sandboxed by GAICA."
+          ]
+        },
+        {
+          "id": "resume",
+          "title": "Durable enforcement",
+          "paragraphs": [
+            "The session state preserves unresolved violations across prompts and compaction; strict workflow state has its own persisted task identity and receipts. If a hook reports rework or blocked, do not merely regenerate a success message. Inspect status and follow the recovery path. CI provides an independent gate even when hooks are unavailable or misconfigured."
+          ]
+        }
+      ],
+      "references": [
+        ".claude/engineering/hooks.py",
+        ".claude/engineering/harness_api.py",
+        ".claude/engineering/routes.json",
+        "docs/harnesses.md",
+        ".claude/skills/persistent-enforcement/SKILL.md"
+      ],
+      "diagram": {
+        "nodes": [
+          {
+            "id": "host",
+            "label": "Harness lifecycle",
+            "detail": "native events",
+            "kind": "agent",
+            "link": "integration#events"
+          },
+          {
+            "id": "generic",
+            "label": "Custom harness",
+            "detail": "portable event JSON",
+            "kind": "external",
+            "link": "integration#bridge"
+          },
+          {
+            "id": "adapter",
+            "label": "harness_api.py",
+            "detail": "normalize event / response",
+            "kind": "engine",
+            "link": "integration#bridge"
+          },
+          {
+            "id": "hooks",
+            "label": "hooks.py",
+            "detail": "route / pre / post / stop",
+            "kind": "engine",
+            "link": "integration#events"
+          },
+          {
+            "id": "workflow",
+            "label": "Workflow controller",
+            "detail": "scope / approval",
+            "kind": "gate",
+            "link": "lifecycle"
+          },
+          {
+            "id": "quality",
+            "label": "Quality validator",
+            "detail": "prospective / current scan",
+            "kind": "gate",
+            "link": "quality"
+          },
+          {
+            "id": "state",
+            "label": "Persistent violations",
+            "detail": "resume / compact",
+            "kind": "artifact",
+            "link": "state"
+          },
+          {
+            "id": "hostresult",
+            "label": "Host decision",
+            "detail": "deny / blocked / rework",
+            "kind": "agent",
+            "link": "integration#coverage"
+          },
+          {
+            "id": "ci",
+            "label": "Independent gate",
+            "detail": "not dependent on hooks",
+            "kind": "gate",
+            "link": "ci"
+          }
+        ],
+        "edges": [
+          {
+            "source": "host",
+            "target": "hooks",
+            "label": "native"
+          },
+          {
+            "source": "generic",
+            "target": "adapter",
+            "label": "JSON"
+          },
+          {
+            "source": "adapter",
+            "target": "hooks",
+            "label": "event"
+          },
+          {
+            "source": "hooks",
+            "target": "workflow",
+            "label": "validate"
+          },
+          {
+            "source": "hooks",
+            "target": "quality",
+            "label": "scan"
+          },
+          {
+            "source": "hooks",
+            "target": "state",
+            "label": "persist"
+          },
+          {
+            "source": "workflow",
+            "target": "hostresult",
+            "label": "result"
+          },
+          {
+            "source": "quality",
+            "target": "hostresult",
+            "label": "result"
+          },
+          {
+            "source": "quality",
+            "target": "ci",
+            "label": "standalone"
+          }
+        ],
+        "rank": "TB"
+      }
+    },
+    {
+      "id": "state",
+      "title": "14 · State, persistence and data lineage",
+      "lead": "The persisted record, not model memory, carries the task from discovery through completion and across harness sessions.",
+      "sections": [
+        {
+          "id": "paths",
+          "title": "State locations in an installed project",
+          "paragraphs": [
+            "Governance: .claude/engineering/policy.json, routes.json, toolbox.json, agent-research-tracks.json, engine and installed skills. Human decision: .claude/engineering/decision.json. Strict state: .claude/engineering/workflow/state.json and task directories with bundle.json and report.md/pages. Unsealed evaluation: .hms-state/workflow/evaluation.json. Draft artifacts: .hms-state/audit/plan.json, candidate-evidence.json and automation-backlog.json. Managed tools: .hms-state/tools/."
+          ]
+        },
+        {
+          "id": "lineage",
+          "title": "Lifecycle of evidence",
+          "paragraphs": [
+            "init captures original inventory and scorecard. Candidate rows reference this baseline and are normalized/hashes captured by plan. seal stores the initial inventory, normalized evaluation, plan, governance and report-page manifest in task bundle; decision binds exact hashes. Every successful slice stores its resulting inventory and command receipts in state. finish records final inventory digest."
+          ]
+        },
+        {
+          "id": "durability",
+          "title": "Isolation and resumption",
+          "paragraphs": [
+            "State writes use atomic replacement; workflow CLI commands use a lock directory. A crash may leave a stale lock: inspect process status and files before human removal. New sessions inspect status rather than initializing over an active task. .hms-state is intended for local ephemeral drafts/cache; preserve reviewed dossier and appropriate state/history in version control or controlled storage. Do not assume one lock coordinates arbitrary external processes."
+          ]
+        },
+        {
+          "id": "privacy",
+          "title": "Governance and evidence handling",
+          "paragraphs": [
+            "Review reports, anchors, command output and receipts before sharing or committing: they may expose data, file contents or secrets. Avoid including secrets in source/arguments. Project file inventory is based on policy and tracked/unignored scope, not every file on disk. A task record is evidence of controller activity, not an immutable external audit log."
+          ]
+        }
+      ],
+      "references": [
+        ".claude/engineering/workflow.py",
+        ".claude/engineering/workflow_scope.py",
+        ".claude/engineering/workflow_evidence.py",
+        ".claude/engineering/dossier_report.py",
+        "docs/guide/06-executable-workflow.md"
+      ],
+      "diagram": {
+        "nodes": [
+          {
+            "id": "initial",
+            "label": "Initial inventory",
+            "detail": "file fingerprints / scorecard",
+            "kind": "artifact",
+            "link": "discovery#inventory"
+          },
+          {
+            "id": "draft",
+            "label": "Evaluation JSON",
+            "detail": "local editable draft",
+            "kind": "artifact",
+            "link": "catalogue"
+          },
+          {
+            "id": "evidence",
+            "label": "Captured evidence",
+            "detail": "normalized rows / digest",
+            "kind": "artifact",
+            "link": "evidence#freeze"
+          },
+          {
+            "id": "plan",
+            "label": "Plan + backlog",
+            "detail": "local proposal",
+            "kind": "artifact",
+            "link": "planning"
+          },
+          {
+            "id": "bundle",
+            "label": "Sealed task directory",
+            "detail": "bundle + report pages",
+            "kind": "artifact",
+            "link": "approval#seal"
+          },
+          {
+            "id": "decision",
+            "label": "Human decision",
+            "detail": "exact hashes",
+            "kind": "human",
+            "link": "approval#human"
+          },
+          {
+            "id": "state",
+            "label": "state.json",
+            "detail": "phase / active / completed",
+            "kind": "artifact",
+            "link": "state#paths"
+          },
+          {
+            "id": "tools",
+            "label": "Managed tool state",
+            "detail": "local provisioning",
+            "kind": "artifact",
+            "link": "provisioning"
+          },
+          {
+            "id": "final",
+            "label": "Final inventory digest",
+            "detail": "COMPLETE record",
+            "kind": "artifact",
+            "link": "quality#final"
+          },
+          {
+            "id": "resume",
+            "label": "Resume / recovery",
+            "detail": "inspect retained state",
+            "kind": "engine",
+            "link": "recovery"
+          }
+        ],
+        "edges": [
+          {
+            "source": "initial",
+            "target": "draft",
+            "label": "anchor"
+          },
+          {
+            "source": "draft",
+            "target": "evidence",
+            "label": "plan"
+          },
+          {
+            "source": "evidence",
+            "target": "plan",
+            "label": "draft"
+          },
+          {
+            "source": "plan",
+            "target": "bundle",
+            "label": "seal"
+          },
+          {
+            "source": "bundle",
+            "target": "decision",
+            "label": "review"
+          },
+          {
+            "source": "bundle",
+            "target": "state",
+            "label": "hash"
+          },
+          {
+            "source": "decision",
+            "target": "state",
+            "label": "authorization"
+          },
+          {
+            "source": "tools",
+            "target": "state",
+            "label": "receipts"
+          },
+          {
+            "source": "state",
+            "target": "final",
+            "label": "finish"
+          },
+          {
+            "source": "state",
+            "target": "resume",
+            "label": "status"
+          }
+        ],
+        "rank": "TB"
+      }
+    },
+    {
+      "id": "agent-systems",
+      "title": "15 · Designing AI agent systems",
+      "lead": "Activate the AI agents / RAG profile to extend the research matrix. The following diagram is a target-system decision map, not a claim that GAICA implements every agent runtime or protocol.",
+      "sections": [
+        {
+          "id": "runtime",
+          "title": "Runtime and coordination",
+          "paragraphs": [
+            "Compare deterministic workflows, single-agent baselines, ReAct, planning/execution, agents as tools, handoffs, supervisors and other multi-agent designs. Use MAST failure taxonomy to examine coordination and specification failures. Select complexity only when supported by task metrics. Compare framework-native examples and reference implementations such as LangGraph, Google ADK, OpenAI Agents SDK, Microsoft Agent Framework, Strands, Pydantic AI and OpenHands in their current versions."
+          ]
+        },
+        {
+          "id": "knowledge",
+          "title": "Knowledge, token budget and grounding",
+          "paragraphs": [
+            "Evaluate SQL/FTS/BM25 before dense retrieval; compare hybrid/RRF, rerankers, document-aware chunking, query decomposition, HyDE, Self-RAG/CRAG, RAPTOR, GraphRAG and LightRAG when useful. Consider checkpoints and explicit memory types, context compaction, lazy tool loading, prompt caching/compression, model routing and bounded parallelism. Track task success, cost, latency, retrieved source coverage and claim-level verification. Ground claims, validate structured output, use deterministic domain checks and abstain when evidence is inadequate."
+          ]
+        },
+        {
+          "id": "protocols",
+          "title": "Tool and peer interfaces",
+          "paragraphs": [
+            "Assess native tool_call, REST/OpenAPI, GraphQL, gRPC, MCP and UTCP where appropriate. Compare lightweight MCP-related tools, CLI-Anything, CLI Agent Spec, mcp2cli, MCPorter, mcpc, Code Mode, programmatic tool calling and CodeAct. Review A2A, ACP, CloudEvents, AsyncAPI, CAP/WebMCP drafts and other relevant protocols for the actual compatibility requirement. Catalogue inclusion is a research obligation, not a statement of standard status or maturity; confirm current authoritative sources."
+          ]
+        },
+        {
+          "id": "ui",
+          "title": "Agentic UI and graphs",
+          "paragraphs": [
+            "Compare fixed typed widgets, AG-UI, A2UI, OpenUI Lang, MCP Apps, json-render, CopilotKit and Vercel AI SDK. Use a trusted semantic data layer with Vega-Lite, ECharts or Plotly, or Mermaid/PlantUML/Graphviz for architecture traces and accessible tables. Render validated schemas and do not trust arbitrary model-generated scripts. Preserve data provenance, human confirmation and visual accessibility."
+          ]
+        },
+        {
+          "id": "evaluation",
+          "title": "Security, evaluation and adaptation",
+          "paragraphs": [
+            "Consider least privilege, prompt injection, supply-chain and tool authorization, guardrails, sandboxing and redacted traces. Test deterministic contracts and repeated real-model tasks; choose RAGAS, Inspect AI, promptfoo, SWE-bench, BFCL, tau-bench, AgentDojo or other benchmarks only for the relevant capability. Record OpenTelemetry/Langfuse/Phoenix/MLflow traces where appropriate. Test-driven improvement, Reflexion, DSPy/GEPA and Agent Lightning require holdout evaluation and promotion review. GAICA evaluates these choices; the selected application implements them."
+          ]
+        }
+      ],
+      "references": [
+        ".claude/engineering/agent-research-tracks.json",
+        ".claude/skills/ai-agent-architecture/SKILL.md",
+        ".claude/engineering/references/agent-architecture.md",
+        ".claude/engineering/references/agent-open-source-landscape.md",
+        "docs/guide/04-agentic-systems.md"
+      ],
+      "diagram": {
+        "nodes": [
+          {
+            "id": "gaica",
+            "label": "GAICA research matrix",
+            "detail": "profile + candidate evidence",
+            "kind": "engine",
+            "link": "catalogue"
+          },
+          {
+            "id": "user",
+            "label": "Human / application UI",
+            "detail": "requirements + approvals",
+            "kind": "human",
+            "link": "agent-systems#ui"
+          },
+          {
+            "id": "ui",
+            "label": "Agentic UI / charts",
+            "detail": "AG-UI / A2UI / OpenUI",
+            "kind": "external",
+            "link": "agent-systems#ui"
+          },
+          {
+            "id": "runtime",
+            "label": "Agent runtime",
+            "detail": "ReAct / orchestration / MAST",
+            "kind": "agent",
+            "link": "agent-systems#runtime"
+          },
+          {
+            "id": "memory",
+            "label": "Knowledge and context",
+            "detail": "RAG / state / token budget",
+            "kind": "artifact",
+            "link": "agent-systems#knowledge"
+          },
+          {
+            "id": "tools",
+            "label": "Tools / CLI / protocols",
+            "detail": "MCP / UTCP / tool_call",
+            "kind": "external",
+            "link": "agent-systems#protocols"
+          },
+          {
+            "id": "peers",
+            "label": "Peer services / agents",
+            "detail": "A2A / ACP / events",
+            "kind": "external",
+            "link": "agent-systems#protocols"
+          },
+          {
+            "id": "guard",
+            "label": "Security & evaluation",
+            "detail": "grounding / tests / traces",
+            "kind": "gate",
+            "link": "agent-systems#evaluation"
+          },
+          {
+            "id": "persist",
+            "label": "Reusable capability",
+            "detail": "progressive automation",
+            "kind": "engine",
+            "link": "automation"
+          }
+        ],
+        "edges": [
+          {
+            "source": "gaica",
+            "target": "runtime",
+            "label": "evaluate design"
+          },
+          {
+            "source": "user",
+            "target": "ui",
+            "label": "goal / feedback"
+          },
+          {
+            "source": "ui",
+            "target": "runtime",
+            "label": "typed events"
+          },
+          {
+            "source": "runtime",
+            "target": "memory",
+            "label": "retrieve"
+          },
+          {
+            "source": "runtime",
+            "target": "tools",
+            "label": "invoke"
+          },
+          {
+            "source": "runtime",
+            "target": "peers",
+            "label": "coordinate"
+          },
+          {
+            "source": "runtime",
+            "target": "guard",
+            "label": "evaluate"
+          },
+          {
+            "source": "tools",
+            "target": "guard",
+            "label": "validate"
+          },
+          {
+            "source": "guard",
+            "target": "persist",
+            "label": "promote proven work"
+          }
+        ],
+        "rank": "TB"
+      }
+    },
+    {
+      "id": "ci",
+      "title": "16 · Continuous integration and acceptance",
+      "lead": "Test the deterministic controller separately from optional tests with a real agent. A model's statement that it obeyed a hook is not proof.",
+      "sections": [
+        {
+          "id": "ci",
+          "title": "Default repository CI",
+          "paragraphs": [
+            "The repository's GAICA tests workflow runs unittest discovery on supported Python versions. Tests exercise distribution, harness adapters, preimplementation, quality, workflow and provisioning. These tests run without API keys or paid model calls. For an installed project, opt in to an independent GitHub CI gate; review job permissions and protect required checks."
+          ]
+        },
+        {
+          "id": "native",
+          "title": "Opt-in native agent smoke",
+          "paragraphs": [
+            "The manual Codex smoke template prepares an isolated disposable project with an incomplete candidate matrix, calls a real agent with a configured API credential and independently inspects preserved task identity, DISCOVERY state, inventory, pending approval and BLOCKED gate. The supplied template is not activated automatically and has not been run against a live provider in this authoring environment."
+          ]
+        },
+        {
+          "id": "matrix",
+          "title": "What to test",
+          "paragraphs": [
+            "Include missing and duplicate options, invalid or changed evidence, tampered dossier subpages, stale approvals, out-of-order slices, failed commands, unapproved tooling, resume/compaction, manual exceptions and deterministic generator use. Compare identical sanitized fixtures across harnesses with recorded model/version, exact prompts, costs, durations, independent outcomes and repeated trials."
+          ]
+        },
+        {
+          "id": "limits",
+          "title": "Production controls",
+          "paragraphs": [
+            "Use least-privilege runner permissions, pinned reviewed actions, secret-bearing jobs only on trusted/manual triggers and bounded usage. Require an independent result, not a screenshot or self-reported pass. Native hook firing must be observed in the host trace. One smoke is an observation—not proof of general enforcement."
+          ]
+        }
+      ],
+      "references": [
+        ".github/workflows/ci.yml",
+        "docs/live-agent-testing.md",
+        "docs/native-smoke-test.md",
+        "examples/live-codex-smoke.yml",
+        "tools/prepare_native_smoke.py",
+        "tools/check_native_smoke.py"
+      ],
+      "diagram": {
+        "nodes": [
+          {
+            "id": "commit",
+            "label": "Change / pull request",
+            "detail": "reviewed repository",
+            "kind": "artifact",
+            "link": "ci#ci"
+          },
+          {
+            "id": "tests",
+            "label": "Deterministic tests",
+            "detail": "no model / no API key",
+            "kind": "gate",
+            "link": "ci#ci"
+          },
+          {
+            "id": "fixture",
+            "label": "Disposable task fixture",
+            "detail": "incomplete candidate matrix",
+            "kind": "artifact",
+            "link": "ci#native"
+          },
+          {
+            "id": "agent",
+            "label": "Optional real harness",
+            "detail": "manual dispatch + secret",
+            "kind": "agent",
+            "link": "ci#native"
+          },
+          {
+            "id": "judge",
+            "label": "Independent checker",
+            "detail": "inspect actual state",
+            "kind": "gate",
+            "link": "ci#matrix"
+          },
+          {
+            "id": "results",
+            "label": "Acceptance evidence",
+            "detail": "pass/fail / gaps",
+            "kind": "artifact",
+            "link": "ci#matrix"
+          },
+          {
+            "id": "review",
+            "label": "Human reviewer",
+            "detail": "release decision",
+            "kind": "human",
+            "link": "approval"
+          }
+        ],
+        "edges": [
+          {
+            "source": "commit",
+            "target": "tests",
+            "label": "default"
+          },
+          {
+            "source": "commit",
+            "target": "fixture",
+            "label": "opt-in"
+          },
+          {
+            "source": "fixture",
+            "target": "agent",
+            "label": "request"
+          },
+          {
+            "source": "agent",
+            "target": "judge",
+            "label": "inspect"
+          },
+          {
+            "source": "tests",
+            "target": "results",
+            "label": "results"
+          },
+          {
+            "source": "judge",
+            "target": "results",
+            "label": "observations"
+          },
+          {
+            "source": "results",
+            "target": "review",
+            "label": "review"
+          }
+        ],
+        "rank": "TB"
+      }
+    },
+    {
+      "id": "recovery",
+      "title": "17 · Failure modes, rework and resumption",
+      "lead": "Fail closed at defined controller boundaries, diagnose the actual failure, and preserve the ability to hand off a task without model memory.",
+      "sections": [
+        {
+          "id": "triage",
+          "title": "First inspection",
+          "paragraphs": [
+            "Run workflow.py status in the target root. Identify active task/phase, next slice and recorded operation or check receipts. Inspect actual inventory and Git diff before changing anything. Do not restart a task, clear state, edit approved hashes or broaden path scopes simply to make a check pass."
+          ]
+        },
+        {
+          "id": "research",
+          "title": "Discovery/planning failures",
+          "paragraphs": [
+            "Missing candidate: complete that row, do not delete catalogue entries. Invalid evidence: re-open the actual initial file and supply a valid span or explain legitimate greenfield assumptions; if initial files changed restore baseline or restart and review. Missing automation disposition: choose and justify REUSE/PERSIST/HARNESS/DEFER/NOT_APPLICABLE. Invalid plan: correct scope, order or check IDs before seal."
+          ]
+        },
+        {
+          "id": "approval",
+          "title": "Approval or integrity failure",
+          "paragraphs": [
+            "Review reported hash mismatch, governance change or missing/changed dossier page. Restore exact approved files only if this is genuinely the intended plan, otherwise restart discovery/replan and obtain new independent approval. Never forge approval fields or overwrite a sealed report to match new code."
+          ]
+        },
+        {
+          "id": "apply",
+          "title": "Operation/check failure",
+          "paragraphs": [
+            "Examine receipt output and actual side effects. Run only a permitted retry after correction/restoration; if the bounded retry limit is reached, stop for human intervention/replan. Out-of-scope change, tool receipt mismatch or verification mutation blocks progression. Use the reviewed rollback strategy; the controller is not a transactional rollback engine."
+          ]
+        },
+        {
+          "id": "resume",
+          "title": "Resume and handover",
+          "paragraphs": [
+            "In a new session load the router/resume context, run status, inspect dossier and pending violations and continue the next permitted action. For MANUAL_REQUIRED, explicitly start the approved manual slice, edit scoped files, verify, then resume run. At COMPLETE, share actual changes, remaining risks, executed check results, startup instructions and open persistence proposals. If new work is needed start a new task."
+          ]
+        }
+      ],
+      "references": [
+        ".claude/engineering/workflow.py",
+        ".claude/engineering/hooks.py",
+        ".claude/skills/code-rework/SKILL.md",
+        ".claude/skills/human-handover/SKILL.md",
+        "docs/guide/06-executable-workflow.md"
+      ],
+      "diagram": {
+        "nodes": [
+          {
+            "id": "failure",
+            "label": "Controller / gate failure",
+            "detail": "actual reason + receipts",
+            "kind": "gate",
+            "link": "quality"
+          },
+          {
+            "id": "status",
+            "label": "status + Git diff",
+            "detail": "inspect persisted state",
+            "kind": "engine",
+            "link": "recovery#triage"
+          },
+          {
+            "id": "discover",
+            "label": "Missing / invalid evidence",
+            "detail": "correct draft",
+            "kind": "agent",
+            "link": "recovery#research"
+          },
+          {
+            "id": "approval",
+            "label": "Hash / scope mismatch",
+            "detail": "restore or new review",
+            "kind": "human",
+            "link": "recovery#approval"
+          },
+          {
+            "id": "apply",
+            "label": "Command / check error",
+            "detail": "inspect side effects",
+            "kind": "engine",
+            "link": "recovery#apply"
+          },
+          {
+            "id": "limit",
+            "label": "Retry budget / escalation",
+            "detail": "human intervention",
+            "kind": "gate",
+            "link": "recovery#apply"
+          },
+          {
+            "id": "resume",
+            "label": "Resume permitted phase",
+            "detail": "same task if valid",
+            "kind": "engine",
+            "link": "recovery#resume"
+          },
+          {
+            "id": "new",
+            "label": "Replan / new task",
+            "detail": "fresh independent approval",
+            "kind": "human",
+            "link": "approval"
+          },
+          {
+            "id": "done",
+            "label": "Verified handover",
+            "detail": "state + tests + risks",
+            "kind": "artifact",
+            "link": "quality#final"
+          }
+        ],
+        "edges": [
+          {
+            "source": "failure",
+            "target": "status",
+            "label": "diagnose"
+          },
+          {
+            "source": "status",
+            "target": "discover",
+            "label": "discovery"
+          },
+          {
+            "source": "status",
+            "target": "approval",
+            "label": "integrity"
+          },
+          {
+            "source": "status",
+            "target": "apply",
+            "label": "execution"
+          },
+          {
+            "source": "discover",
+            "target": "resume",
+            "label": "valid draft"
+          },
+          {
+            "source": "approval",
+            "target": "new",
+            "label": "changed intent"
+          },
+          {
+            "source": "apply",
+            "target": "limit",
+            "label": "bounded"
+          },
+          {
+            "source": "limit",
+            "target": "resume",
+            "label": "safe retry"
+          },
+          {
+            "source": "limit",
+            "target": "new",
+            "label": "escalate"
+          },
+          {
+            "source": "resume",
+            "target": "done",
+            "label": "verified finish"
+          }
+        ],
+        "rank": "TB"
+      }
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · Installation and deployment | GAICA Architecture</title>
+<link rel="stylesheet" href="architecture.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="layout">
+<aside><a class="brand" href="index.html">GAICA<span>Architecture atlas · v0.8.0</span></a>
+<nav aria-label="Architecture components"><ul><li><a  href="index.html">GAICA architecture atlas</a></li><li><a aria-current="page" href="installation.html">01 · Installation and deployment</a></li><li><a  href="routing.html">02 · Skill routing and harness responsibilities</a></li><li><a  href="lifecycle.html">03 · Executable lifecycle</a></li><li><a  href="discovery.html">04 · Discovery, audit and configuration</a></li><li><a  href="catalogue.html">05 · Exhaustive candidate catalogue</a></li><li><a  href="evidence.html">06 · Candidate evidence and provenance</a></li><li><a  href="automation.html">07 · Deterministic-first and progressive persistence</a></li><li><a  href="planning.html">08 · Structured plan and preimplementation dossier</a></li><li><a  href="approval.html">09 · Sealing, manifest and human approval</a></li><li><a  href="execution.html">10 · Ordered apply and verification</a></li><li><a  href="provisioning.html">11 · Tool provisioning and deterministic transformations</a></li><li><a  href="quality.html">12 · Quality gate, modularity and scorecards</a></li><li><a  href="integration.html">13 · Hooks, portable bridge and enforcement</a></li><li><a  href="state.html">14 · State, persistence and data lineage</a></li><li><a  href="agent-systems.html">15 · Designing AI agent systems</a></li><li><a  href="ci.html">16 · Continuous integration and acceptance</a></li><li><a  href="recovery.html">17 · Failure modes, rework and resumption</a></li></ul></nav>
+<a class="repo" href="https://github.com/vsalesa/good-ai-coding-architecture">Project repository</a>
+</aside>
+<main id="main">
+<header><p class="eyebrow"><a href="index.html">Architecture atlas</a> / installation</p>
+<h1>01 · Installation and deployment</h1><p class="lead">Distribute one engine across different coding harnesses instead of maintaining separate implementations.</p></header>
+<figure class="installation"><div class="diagram" tabindex="0" aria-label="Scrollable interactive architecture diagram"><svg role="group" aria-label="01 · Installation and deployment — linked architecture diagram" viewBox="0.00 0.00 761.68 308.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.84 292.84)">
+<title>architecture</title>
+<!-- claude&#45;&gt;installer -->
+<g id="edge1" class="edge">
+<title>claude&#45;&gt;installer</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M222.99,-221.84C250.18,-206.07 284.68,-186.07 312.88,-169.72"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="314.33,-171.71 319.16,-166.08 311.87,-167.47 314.33,-171.71"/>
+<text text-anchor="middle" x="290" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">setup</text>
+</g>
+<!-- npm&#45;&gt;installer -->
+<g id="edge2" class="edge">
+<title>npm&#45;&gt;installer</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M365,-221.84C365,-207.32 365,-189.2 365,-173.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="367.45,-173.27 365,-166.27 362.55,-173.27 367.45,-173.27"/>
+<text text-anchor="middle" x="385" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">delegate</text>
+</g>
+<!-- zip&#45;&gt;installer -->
+<g id="edge3" class="edge">
+<title>zip&#45;&gt;installer</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M507.01,-221.84C479.82,-206.07 445.32,-186.07 417.12,-169.72"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="418.13,-167.47 410.84,-166.08 415.67,-171.71 418.13,-167.47"/>
+<text text-anchor="middle" x="479" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">invoke</text>
+</g>
+<!-- installer&#45;&gt;skill -->
+<g id="edge4" class="edge">
+<title>installer&#45;&gt;skill</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M296.38,-110.97C254.75,-94.88 201.57,-74.33 158.72,-57.77"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="159.34,-55.38 151.93,-55.14 157.58,-59.95 159.34,-55.38"/>
+<text text-anchor="middle" x="244" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">copy</text>
+</g>
+<!-- installer&#45;&gt;engine -->
+<g id="edge5" class="edge">
+<title>installer&#45;&gt;engine</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M342.01,-110.84C329.03,-95.79 312.72,-76.88 299.01,-60.98"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="300.51,-58.97 294.08,-55.27 296.8,-62.17 300.51,-58.97"/>
+<text text-anchor="middle" x="332" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">copy</text>
+</g>
+<!-- installer&#45;&gt;adapter -->
+<g id="edge6" class="edge">
+<title>installer&#45;&gt;adapter</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M387.99,-110.84C400.97,-95.79 417.28,-76.88 430.99,-60.98"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="433.2,-62.17 435.92,-55.27 429.49,-58.97 433.2,-62.17"/>
+<text text-anchor="middle" x="428.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">opt&#45;in</text>
+</g>
+<!-- installer&#45;&gt;ci -->
+<g id="edge7" class="edge">
+<title>installer&#45;&gt;ci</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M433.62,-110.97C475.25,-94.88 528.43,-74.33 571.28,-57.77"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="572.42,-59.95 578.07,-55.14 570.66,-55.38 572.42,-59.95"/>
+<text text-anchor="middle" x="527.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">opt&#45;in</text>
+</g>
+<!-- claude -->
+<g id="node1" class="node">
+<title>claude</title>
+<g id="a_node1"><a xlink:href="installation.html#distribution" xlink:title="Claude marketplace — open documentation" target="_top">
+<path fill="#fff4dc" stroke="#b98123" stroke-width="1.3" d="M248,-277C248,-277 106,-277 106,-277 100,-277 94,-271 94,-265 94,-265 94,-234 94,-234 94,-228 100,-222 106,-222 106,-222 248,-222 248,-222 254,-222 260,-228 260,-234 260,-234 260,-265 260,-265 260,-271 254,-277 248,-277"/>
+<text text-anchor="middle" x="177" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Claude marketplace</text>
+<text text-anchor="middle" x="177" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">setup skill</text>
+</a>
+</g>
+</g>
+<!-- npm -->
+<g id="node2" class="node">
+<title>npm</title>
+<g id="a_node2"><a xlink:href="installation.html#distribution" xlink:title="npx / CLI — open documentation" target="_top">
+<path fill="#e0f4e9" stroke="#41866a" stroke-width="1.3" d="M436,-277C436,-277 294,-277 294,-277 288,-277 282,-271 282,-265 282,-265 282,-234 282,-234 282,-228 288,-222 294,-222 294,-222 436,-222 436,-222 442,-222 448,-228 448,-234 448,-234 448,-265 448,-265 448,-271 442,-277 436,-277"/>
+<text text-anchor="middle" x="365" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">npx / CLI</text>
+<text text-anchor="middle" x="365" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Node wrapper</text>
+</a>
+</g>
+</g>
+<!-- zip -->
+<g id="node3" class="node">
+<title>zip</title>
+<g id="a_node3"><a xlink:href="installation.html#distribution" xlink:title="Git / ZIP — open documentation" target="_top">
+<path fill="#e0f4e9" stroke="#41866a" stroke-width="1.3" d="M624,-277C624,-277 482,-277 482,-277 476,-277 470,-271 470,-265 470,-265 470,-234 470,-234 470,-228 476,-222 482,-222 482,-222 624,-222 624,-222 630,-222 636,-228 636,-234 636,-234 636,-265 636,-265 636,-271 630,-277 624,-277"/>
+<text text-anchor="middle" x="553" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Git / ZIP</text>
+<text text-anchor="middle" x="553" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Python installer</text>
+</a>
+</g>
+</g>
+<!-- installer -->
+<g id="node4" class="node">
+<title>installer</title>
+<g id="a_node4"><a xlink:href="installation.html#projection" xlink:title="install.py — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M436,-166C436,-166 294,-166 294,-166 288,-166 282,-160 282,-154 282,-154 282,-123 282,-123 282,-117 288,-111 294,-111 294,-111 436,-111 436,-111 442,-111 448,-117 448,-123 448,-123 448,-154 448,-154 448,-160 442,-166 436,-166"/>
+<text text-anchor="middle" x="365" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">install.py</text>
+<text text-anchor="middle" x="365" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">dry&#45;run / projection</text>
+</a>
+</g>
+</g>
+<!-- skill -->
+<g id="node5" class="node">
+<title>skill</title>
+<g id="a_node5"><a xlink:href="routing.html" xlink:title="Skills + instructions — open documentation" target="_top">
+<path fill="#fff4dc" stroke="#b98123" stroke-width="1.3" d="M154,-55C154,-55 12,-55 12,-55 6,-55 0,-49 0,-43 0,-43 0,-12 0,-12 0,-6 6,0 12,0 12,0 154,0 154,0 160,0 166,-6 166,-12 166,-12 166,-43 166,-43 166,-49 160,-55 154,-55"/>
+<text text-anchor="middle" x="83" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Skills + instructions</text>
+<text text-anchor="middle" x="83" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">harness paths</text>
+</a>
+</g>
+</g>
+<!-- engine -->
+<g id="node6" class="node">
+<title>engine</title>
+<g id="a_node6"><a xlink:href="lifecycle.html" xlink:title="Shared engine — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M342,-55C342,-55 200,-55 200,-55 194,-55 188,-49 188,-43 188,-43 188,-12 188,-12 188,-6 194,0 200,0 200,0 342,0 342,0 348,0 354,-6 354,-12 354,-12 354,-43 354,-43 354,-49 348,-55 342,-55"/>
+<text text-anchor="middle" x="271" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Shared engine</text>
+<text text-anchor="middle" x="271" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">policy / controller</text>
+</a>
+</g>
+</g>
+<!-- adapter -->
+<g id="node7" class="node">
+<title>adapter</title>
+<g id="a_node7"><a xlink:href="integration.html" xlink:title="Optional adapter — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M530,-55C530,-55 388,-55 388,-55 382,-55 376,-49 376,-43 376,-43 376,-12 376,-12 376,-6 382,0 388,0 388,0 530,0 530,0 536,0 542,-6 542,-12 542,-12 542,-43 542,-43 542,-49 536,-55 530,-55"/>
+<text text-anchor="middle" x="459" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Optional adapter</text>
+<text text-anchor="middle" x="459" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">native / generic</text>
+</a>
+</g>
+</g>
+<!-- ci -->
+<g id="node8" class="node">
+<title>ci</title>
+<g id="a_node8"><a xlink:href="ci.html" xlink:title="Optional CI — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M718,-55C718,-55 576,-55 576,-55 570,-55 564,-49 564,-43 564,-43 564,-12 564,-12 564,-6 570,0 576,0 576,0 718,0 718,0 724,0 730,-6 730,-12 730,-12 730,-43 730,-43 730,-49 724,-55 718,-55"/>
+<text text-anchor="middle" x="647" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Optional CI</text>
+<text text-anchor="middle" x="647" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">standalone gate</text>
+</a>
+</g>
+</g>
+</g>
+</svg>
+</div>
+<figcaption>Select any block to open its documentation. On narrow screens, scroll the diagram horizontally.
+<div class="legend-row"><span class="legend human"><i></i>Human decision</span><span class="legend agent"><i></i>Harness research / judgement</span><span class="legend engine"><i></i>GAICA engine</span><span class="legend artifact"><i></i>Persistent artifact</span><span class="legend gate"><i></i>Validation / approval gate</span><span class="legend external"><i></i>External tool / integration</span></div>
+<div class="downloads"><a href="diagrams/installation.svg">Open standalone SVG</a> <a href="diagrams/installation.dot">Edit Graphviz source</a> <a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/docs/architecture/installation.md">GitHub Markdown version</a></div>
+</figcaption></figure>
+<details class="block-list"><summary>Diagram block links (text alternative)</summary><ul><li><a href="installation.html#distribution">Claude marketplace</a><span>setup skill</span></li><li><a href="installation.html#distribution">npx / CLI</a><span>Node wrapper</span></li><li><a href="installation.html#distribution">Git / ZIP</a><span>Python installer</span></li><li><a href="installation.html#projection">install.py</a><span>dry-run / projection</span></li><li><a href="routing.html">Skills + instructions</a><span>harness paths</span></li><li><a href="lifecycle.html">Shared engine</a><span>policy / controller</span></li><li><a href="integration.html">Optional adapter</a><span>native / generic</span></li><li><a href="ci.html">Optional CI</a><span>standalone gate</span></li></ul></details>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#distribution">Distribution paths</a></li><li><a href="#projection">Project projection</a></li><li><a href="#limits">Deployment boundary</a></li></ul></nav>
+<section id="distribution"><h2>Distribution paths</h2><p>Claude plugin registration makes skills discoverable; project-local governance still requires the setup skill or installer. The npx entry point delegates to the Python installer. Git clone or an extracted ZIP invokes install.py directly. The skills manager imports the bootstrap skill only.</p><p>Use a reviewed commit and dry-run the installer against the target. Install only the profiles in use. Review collisions and changes to existing instructions before enabling hooks.</p></section><section id="projection"><h2>Project projection</h2><p>The installer projects canonical skills, shared engineering files, harness instructions and optional adapters into the target project. The common engine lives under .claude/engineering even for other harnesses. Harness-specific paths are described by harnesses.json. Python 3.10+ is the engine requirement; Node is required for npx.</p><p>Native hook installation is opt-in for supported Claude and Codex profiles. Other profiles receive guidance or a generic JSON event bridge; the host must map and enforce its events. Optional GitHub CI is independent of the model.</p></section><section id="limits"><h2>Deployment boundary</h2><p>Installing a plugin is not equivalent to turning on project enforcement. Verify the files and require_workflow policy before beginning; review trust prompts from the host. Existing policies are preserved on upgrade. Isolate provisioning and review credentials, permissions and external code.</p></section>
+<section id="sources"><h2>Implementation and further reading</h2><p>Inspect the actual implementation and documented constraints in the repository.</p><ul class="sources"><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/install.py"><code>install.py</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/harnesses.json"><code>harnesses.json</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/cli/gaica.cjs"><code>cli/gaica.cjs</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/docs/distribution.md"><code>docs/distribution.md</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/docs/harnesses.md"><code>docs/harnesses.md</code></a></li></ul></section>
+<nav class="pager" aria-label="Next and previous components"><a href="index.html">Previous: GAICA architecture atlas</a><a href="routing.html">Next: 02 · Skill routing and harness responsibilities</a></nav>
+<footer>GAICA architecture atlas · v0.8.0 · generated from the checked-in documentation source.</footer>
+</main></div>
+</body></html>

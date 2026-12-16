@@ -1,0 +1,26 @@
+// Generated from source/atlas.json. Edit the atlas source, then rebuild.
+digraph architecture {
+  graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.30", ranksep="0.64", outputorder="edgesfirst"];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, fontcolor="#18283c", penwidth=1.3, margin="0.20,0.12", width=2.3, height=0.76];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#718096", fontcolor="#45556c", arrowsize=0.7, penwidth=1.15];
+  "initial" [label="Initial inventory\nfile fingerprints / scorecard", fillcolor="#edf2f7", color="#667a94", URL="../discovery.html#inventory", target="_top", tooltip="Initial inventory — open documentation"];
+  "draft" [label="Evaluation JSON\nlocal editable draft", fillcolor="#edf2f7", color="#667a94", URL="../catalogue.html", target="_top", tooltip="Evaluation JSON — open documentation"];
+  "evidence" [label="Captured evidence\nnormalized rows / digest", fillcolor="#edf2f7", color="#667a94", URL="../evidence.html#freeze", target="_top", tooltip="Captured evidence — open documentation"];
+  "plan" [label="Plan + backlog\nlocal proposal", fillcolor="#edf2f7", color="#667a94", URL="../planning.html", target="_top", tooltip="Plan + backlog — open documentation"];
+  "bundle" [label="Sealed task directory\nbundle + report pages", fillcolor="#edf2f7", color="#667a94", URL="../approval.html#seal", target="_top", tooltip="Sealed task directory — open documentation"];
+  "decision" [label="Human decision\nexact hashes", fillcolor="#f3e8ff", color="#8554b2", URL="../approval.html#human", target="_top", tooltip="Human decision — open documentation"];
+  "state" [label="state.json\nphase / active / completed", fillcolor="#edf2f7", color="#667a94", URL="../state.html#paths", target="_top", tooltip="state.json — open documentation"];
+  "tools" [label="Managed tool state\nlocal provisioning", fillcolor="#edf2f7", color="#667a94", URL="../provisioning.html", target="_top", tooltip="Managed tool state — open documentation"];
+  "final" [label="Final inventory digest\nCOMPLETE record", fillcolor="#edf2f7", color="#667a94", URL="../quality.html#final", target="_top", tooltip="Final inventory digest — open documentation"];
+  "resume" [label="Resume / recovery\ninspect retained state", fillcolor="#e0efff", color="#3973bd", URL="../recovery.html", target="_top", tooltip="Resume / recovery — open documentation"];
+  "initial" -> "draft" [label="anchor"];
+  "draft" -> "evidence" [label="plan"];
+  "evidence" -> "plan" [label="draft"];
+  "plan" -> "bundle" [label="seal"];
+  "bundle" -> "decision" [label="review"];
+  "bundle" -> "state" [label="hash"];
+  "decision" -> "state" [label="authorization"];
+  "tools" -> "state" [label="receipts"];
+  "state" -> "final" [label="finish"];
+  "state" -> "resume" [label="status"];
+}

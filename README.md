@@ -4,6 +4,14 @@
 
 GAICA is a multi-harness engineering kit: 23 routed Agent Skills, a referenced scaffolding and architecture catalogue, durable approvals, a standalone quality gate, optional lifecycle hooks and a bounded rework workflow and an executable state machine for exhaustive candidate review. It is not another giant prompt; its shared rules and evidence live in your project.
 
+## Interactive architecture atlas
+
+[Explore the architecture atlas](docs/architecture/README.md) — **18 detailed component views and 18 linked SVG block diagrams**, from the overall architecture to installation, skill routing, discovery, candidate evidence, approval, ordered execution, managed tooling, quality, hooks, persistence, agent systems, CI and recovery.
+
+![GAICA architecture component map](docs/architecture/diagrams/index.svg)
+
+Open `docs/architecture/index.html` in a browser after cloning or downloading the repository to make every diagram block clickable. The atlas also works on static hosting; its GitHub-readable Markdown pages provide equivalent text links. SVG and editable Graphviz DOT sources are checked in, with a reproducible builder. The [illustrated field manual](docs/guide/README.md) remains the step-by-step how-to.
+
 ## Try it first
 
 Run a real, disposable demonstration of the legacy approval/rework gate. For the strict v0.6 controller, run the integration fixtures described in the executable workflow guide. No model, API key, account or existing project is required (Python 3.10+ and Node/npm for the npx option).

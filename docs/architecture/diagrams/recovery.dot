@@ -1,0 +1,25 @@
+// Generated from source/atlas.json. Edit the atlas source, then rebuild.
+digraph architecture {
+  graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.30", ranksep="0.64", outputorder="edgesfirst"];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, fontcolor="#18283c", penwidth=1.3, margin="0.20,0.12", width=2.3, height=0.76];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#718096", fontcolor="#45556c", arrowsize=0.7, penwidth=1.15];
+  "failure" [label="Controller / gate failure\nactual reason + receipts", fillcolor="#ffe7e8", color="#be5360", URL="../quality.html", target="_top", tooltip="Controller / gate failure — open documentation"];
+  "status" [label="status + Git diff\ninspect persisted state", fillcolor="#e0efff", color="#3973bd", URL="../recovery.html#triage", target="_top", tooltip="status + Git diff — open documentation"];
+  "discover" [label="Missing / invalid evidence\ncorrect draft", fillcolor="#fff4dc", color="#b98123", URL="../recovery.html#research", target="_top", tooltip="Missing / invalid evidence — open documentation"];
+  "approval" [label="Hash / scope mismatch\nrestore or new review", fillcolor="#f3e8ff", color="#8554b2", URL="../recovery.html#approval", target="_top", tooltip="Hash / scope mismatch — open documentation"];
+  "apply" [label="Command / check error\ninspect side effects", fillcolor="#e0efff", color="#3973bd", URL="../recovery.html#apply", target="_top", tooltip="Command / check error — open documentation"];
+  "limit" [label="Retry budget / escalation\nhuman intervention", fillcolor="#ffe7e8", color="#be5360", URL="../recovery.html#apply", target="_top", tooltip="Retry budget / escalation — open documentation"];
+  "resume" [label="Resume permitted phase\nsame task if valid", fillcolor="#e0efff", color="#3973bd", URL="../recovery.html#resume", target="_top", tooltip="Resume permitted phase — open documentation"];
+  "new" [label="Replan / new task\nfresh independent approval", fillcolor="#f3e8ff", color="#8554b2", URL="../approval.html", target="_top", tooltip="Replan / new task — open documentation"];
+  "done" [label="Verified handover\nstate + tests + risks", fillcolor="#edf2f7", color="#667a94", URL="../quality.html#final", target="_top", tooltip="Verified handover — open documentation"];
+  "failure" -> "status" [label="diagnose"];
+  "status" -> "discover" [label="discovery"];
+  "status" -> "approval" [label="integrity"];
+  "status" -> "apply" [label="execution"];
+  "discover" -> "resume" [label="valid draft"];
+  "approval" -> "new" [label="changed intent"];
+  "apply" -> "limit" [label="bounded"];
+  "limit" -> "resume" [label="safe retry"];
+  "limit" -> "new" [label="escalate"];
+  "resume" -> "done" [label="verified finish"];
+}

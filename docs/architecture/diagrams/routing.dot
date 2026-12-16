@@ -1,0 +1,24 @@
+// Generated from source/atlas.json. Edit the atlas source, then rebuild.
+digraph architecture {
+  graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.30", ranksep="0.64", outputorder="edgesfirst"];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, fontcolor="#18283c", penwidth=1.3, margin="0.20,0.12", width=2.3, height=0.76];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#718096", fontcolor="#45556c", arrowsize=0.7, penwidth=1.15];
+  "intent" [label="User request\nnew / rework / audit", fillcolor="#f3e8ff", color="#8554b2", URL="../routing.html#router", target="_top", tooltip="User request — open documentation"];
+  "router" [label="Primary router\nroutes.json", fillcolor="#fff4dc", color="#b98123", URL="../routing.html#router", target="_top", tooltip="Primary router — open documentation"];
+  "research" [label="Discovery skills\nstack + external skills", fillcolor="#fff4dc", color="#b98123", URL="../discovery.html", target="_top", tooltip="Discovery skills — open documentation"];
+  "sp" [label="Superpowers\nif installed / approved", fillcolor="#e0f4e9", color="#41866a", URL="../routing.html#superpowers", target="_top", tooltip="Superpowers — open documentation"];
+  "agent" [label="Agent specialist\nif domain matches", fillcolor="#fff4dc", color="#b98123", URL="../agent-systems.html", target="_top", tooltip="Agent specialist — open documentation"];
+  "core" [label="Core engineering skills\nmodularity / resources", fillcolor="#fff4dc", color="#b98123", URL="../quality.html", target="_top", tooltip="Core engineering skills — open documentation"];
+  "plan" [label="Planning / evidence\ncontroller obligations", fillcolor="#e0efff", color="#3973bd", URL="../planning.html", target="_top", tooltip="Planning / evidence — open documentation"];
+  "handover" [label="Verification / handover\nrepeatable human operation", fillcolor="#ffe7e8", color="#be5360", URL="../quality.html", target="_top", tooltip="Verification / handover — open documentation"];
+  "intent" -> "router" [label="classify"];
+  "router" -> "research" [label="research first"];
+  "router" -> "sp" [label="conditional"];
+  "router" -> "agent" [label="conditional"];
+  "router" -> "core" [label="always for code"];
+  "research" -> "plan" [label="evidence"];
+  "sp" -> "plan" [label="design input"];
+  "agent" -> "plan" [label="domain input"];
+  "core" -> "plan" [label="constraints"];
+  "plan" -> "handover" [label="approved work"];
+}

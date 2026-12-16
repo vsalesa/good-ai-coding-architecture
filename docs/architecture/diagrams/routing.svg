@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg role="group" aria-label="02 · Skill routing and harness responsibilities — linked architecture diagram" width="762pt" height="531pt"
+ viewBox="0.00 0.00 761.68 530.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.84 514.84)">
+<title>architecture</title>
+<!-- intent&#45;&gt;router -->
+<g id="edge1" class="edge">
+<title>intent&#45;&gt;router</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M365,-443.84C365,-429.32 365,-411.2 365,-395.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="367.45,-395.27 365,-388.27 362.55,-395.27 367.45,-395.27"/>
+<text text-anchor="middle" x="381.5" y="-413.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">classify</text>
+</g>
+<!-- router&#45;&gt;research -->
+<g id="edge2" class="edge">
+<title>router&#45;&gt;research</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M296.38,-332.97C254.75,-316.88 201.57,-296.33 158.72,-279.77"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="159.34,-277.38 151.93,-277.14 157.58,-281.95 159.34,-277.38"/>
+<text text-anchor="middle" x="263.5" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">research first</text>
+</g>
+<!-- router&#45;&gt;sp -->
+<g id="edge3" class="edge">
+<title>router&#45;&gt;sp</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M342.01,-332.84C329.03,-317.79 312.72,-298.88 299.01,-282.98"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="300.51,-280.97 294.08,-277.27 296.8,-284.17 300.51,-280.97"/>
+<text text-anchor="middle" x="346" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">conditional</text>
+</g>
+<!-- router&#45;&gt;agent -->
+<g id="edge4" class="edge">
+<title>router&#45;&gt;agent</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M387.99,-332.84C400.97,-317.79 417.28,-298.88 430.99,-282.98"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="433.2,-284.17 435.92,-277.27 429.49,-280.97 433.2,-284.17"/>
+<text text-anchor="middle" x="439" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">conditional</text>
+</g>
+<!-- router&#45;&gt;core -->
+<g id="edge5" class="edge">
+<title>router&#45;&gt;core</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M433.62,-332.97C475.25,-316.88 528.43,-296.33 571.28,-279.77"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="572.42,-281.95 578.07,-277.14 570.66,-277.38 572.42,-281.95"/>
+<text text-anchor="middle" x="549" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">always for code</text>
+</g>
+<!-- research&#45;&gt;plan -->
+<g id="edge6" class="edge">
+<title>research&#45;&gt;plan</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M151.38,-221.97C192.86,-205.88 245.85,-185.33 288.55,-168.77"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="289.67,-170.96 295.31,-166.14 287.9,-166.39 289.67,-170.96"/>
+<text text-anchor="middle" x="252.5" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">evidence</text>
+</g>
+<!-- sp&#45;&gt;plan -->
+<g id="edge7" class="edge">
+<title>sp&#45;&gt;plan</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M293.75,-221.84C306.59,-206.79 322.72,-187.88 336.29,-171.98"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="338.48,-173.18 341.16,-166.27 334.75,-170 338.48,-173.18"/>
+<text text-anchor="middle" x="350" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">design input</text>
+</g>
+<!-- agent&#45;&gt;plan -->
+<g id="edge8" class="edge">
+<title>agent&#45;&gt;plan</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M435.76,-221.84C422.53,-206.66 405.88,-187.55 391.94,-171.56"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="393.78,-169.93 387.33,-166.27 390.08,-173.15 393.78,-169.93"/>
+<text text-anchor="middle" x="444.5" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">domain input</text>
+</g>
+<!-- core&#45;&gt;plan -->
+<g id="edge9" class="edge">
+<title>core&#45;&gt;plan</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M578.13,-221.97C536.27,-205.85 482.77,-185.25 439.72,-168.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="440.59,-166.37 433.18,-166.14 438.83,-170.95 440.59,-166.37"/>
+<text text-anchor="middle" x="538.5" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">constraints</text>
+</g>
+<!-- plan&#45;&gt;handover -->
+<g id="edge10" class="edge">
+<title>plan&#45;&gt;handover</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M364,-110.84C364,-96.32 364,-78.2 364,-62.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="366.45,-62.27 364,-55.27 361.55,-62.27 366.45,-62.27"/>
+<text text-anchor="middle" x="398" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">approved work</text>
+</g>
+<!-- intent -->
+<g id="node1" class="node">
+<title>intent</title>
+<g id="a_node1"><a xlink:href="../routing.html#router" xlink:title="User request — open documentation" target="_top">
+<path fill="#f3e8ff" stroke="#8554b2" stroke-width="1.3" d="M436,-499C436,-499 294,-499 294,-499 288,-499 282,-493 282,-487 282,-487 282,-456 282,-456 282,-450 288,-444 294,-444 294,-444 436,-444 436,-444 442,-444 448,-450 448,-456 448,-456 448,-487 448,-487 448,-493 442,-499 436,-499"/>
+<text text-anchor="middle" x="365" y="-474.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">User request</text>
+<text text-anchor="middle" x="365" y="-461.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">new / rework / audit</text>
+</a>
+</g>
+</g>
+<!-- router -->
+<g id="node2" class="node">
+<title>router</title>
+<g id="a_node2"><a xlink:href="../routing.html#router" xlink:title="Primary router — open documentation" target="_top">
+<path fill="#fff4dc" stroke="#b98123" stroke-width="1.3" d="M436,-388C436,-388 294,-388 294,-388 288,-388 282,-382 282,-376 282,-376 282,-345 282,-345 282,-339 288,-333 294,-333 294,-333 436,-333 436,-333 442,-333 448,-339 448,-345 448,-345 448,-376 448,-376 448,-382 442,-388 436,-388"/>
+<text text-anchor="middle" x="365" y="-363.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Primary router</text>
+<text text-anchor="middle" x="365" y="-350.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">routes.json</text>
+</a>
+</g>
+</g>
+<!-- research -->
+<g id="node3" class="node">
+<title>research</title>
+<g id="a_node3"><a xlink:href="../discovery.html" xlink:title="Discovery skills — open documentation" target="_top">
+<path fill="#fff4dc" stroke="#b98123" stroke-width="1.3" d="M154,-277C154,-277 12,-277 12,-277 6,-277 0,-271 0,-265 0,-265 0,-234 0,-234 0,-228 6,-222 12,-222 12,-222 154,-222 154,-222 160,-222 166,-228 166,-234 166,-234 166,-265 166,-265 166,-271 160,-277 154,-277"/>
+<text text-anchor="middle" x="83" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Discovery skills</text>
+<text text-anchor="middle" x="83" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">stack + external skills</text>
+</a>
+</g>
+</g>
+<!-- sp -->
+<g id="node4" class="node">
+<title>sp</title>
+<g id="a_node4"><a xlink:href="../routing.html#superpowers" xlink:title="Superpowers — open documentation" target="_top">
+<path fill="#e0f4e9" stroke="#41866a" stroke-width="1.3" d="M342,-277C342,-277 200,-277 200,-277 194,-277 188,-271 188,-265 188,-265 188,-234 188,-234 188,-228 194,-222 200,-222 200,-222 342,-222 342,-222 348,-222 354,-228 354,-234 354,-234 354,-265 354,-265 354,-271 348,-277 342,-277"/>
+<text text-anchor="middle" x="271" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Superpowers</text>
+<text text-anchor="middle" x="271" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">if installed / approved</text>
+</a>
+</g>
+</g>
+<!-- agent -->
+<g id="node5" class="node">
+<title>agent</title>
+<g id="a_node5"><a xlink:href="../agent-systems.html" xlink:title="Agent specialist — open documentation" target="_top">
+<path fill="#fff4dc" stroke="#b98123" stroke-width="1.3" d="M530,-277C530,-277 388,-277 388,-277 382,-277 376,-271 376,-265 376,-265 376,-234 376,-234 376,-228 382,-222 388,-222 388,-222 530,-222 530,-222 536,-222 542,-228 542,-234 542,-234 542,-265 542,-265 542,-271 536,-277 530,-277"/>
+<text text-anchor="middle" x="459" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Agent specialist</text>
+<text text-anchor="middle" x="459" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">if domain matches</text>
+</a>
+</g>
+</g>
+<!-- core -->
+<g id="node6" class="node">
+<title>core</title>
+<g id="a_node6"><a xlink:href="../quality.html" xlink:title="Core engineering skills — open documentation" target="_top">
+<path fill="#fff4dc" stroke="#b98123" stroke-width="1.3" d="M718,-277C718,-277 576,-277 576,-277 570,-277 564,-271 564,-265 564,-265 564,-234 564,-234 564,-228 570,-222 576,-222 576,-222 718,-222 718,-222 724,-222 730,-228 730,-234 730,-234 730,-265 730,-265 730,-271 724,-277 718,-277"/>
+<text text-anchor="middle" x="647" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Core engineering skills</text>
+<text text-anchor="middle" x="647" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">modularity / resources</text>
+</a>
+</g>
+</g>
+<!-- plan -->
+<g id="node7" class="node">
+<title>plan</title>
+<g id="a_node7"><a xlink:href="../planning.html" xlink:title="Planning / evidence — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M435,-166C435,-166 293,-166 293,-166 287,-166 281,-160 281,-154 281,-154 281,-123 281,-123 281,-117 287,-111 293,-111 293,-111 435,-111 435,-111 441,-111 447,-117 447,-123 447,-123 447,-154 447,-154 447,-160 441,-166 435,-166"/>
+<text text-anchor="middle" x="364" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Planning / evidence</text>
+<text text-anchor="middle" x="364" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">controller obligations</text>
+</a>
+</g>
+</g>
+<!-- handover -->
+<g id="node8" class="node">
+<title>handover</title>
+<g id="a_node8"><a xlink:href="../quality.html" xlink:title="Verification / handover — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M452,-55C452,-55 276,-55 276,-55 270,-55 264,-49 264,-43 264,-43 264,-12 264,-12 264,-6 270,0 276,0 276,0 452,0 452,0 458,0 464,-6 464,-12 464,-12 464,-43 464,-43 464,-49 458,-55 452,-55"/>
+<text text-anchor="middle" x="364" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Verification / handover</text>
+<text text-anchor="middle" x="364" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">repeatable human operation</text>
+</a>
+</g>
+</g>
+</g>
+</svg>

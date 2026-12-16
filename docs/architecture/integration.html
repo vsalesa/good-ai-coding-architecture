@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 · Hooks, portable bridge and enforcement | GAICA Architecture</title>
+<link rel="stylesheet" href="architecture.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="layout">
+<aside><a class="brand" href="index.html">GAICA<span>Architecture atlas · v0.8.0</span></a>
+<nav aria-label="Architecture components"><ul><li><a  href="index.html">GAICA architecture atlas</a></li><li><a  href="installation.html">01 · Installation and deployment</a></li><li><a  href="routing.html">02 · Skill routing and harness responsibilities</a></li><li><a  href="lifecycle.html">03 · Executable lifecycle</a></li><li><a  href="discovery.html">04 · Discovery, audit and configuration</a></li><li><a  href="catalogue.html">05 · Exhaustive candidate catalogue</a></li><li><a  href="evidence.html">06 · Candidate evidence and provenance</a></li><li><a  href="automation.html">07 · Deterministic-first and progressive persistence</a></li><li><a  href="planning.html">08 · Structured plan and preimplementation dossier</a></li><li><a  href="approval.html">09 · Sealing, manifest and human approval</a></li><li><a  href="execution.html">10 · Ordered apply and verification</a></li><li><a  href="provisioning.html">11 · Tool provisioning and deterministic transformations</a></li><li><a  href="quality.html">12 · Quality gate, modularity and scorecards</a></li><li><a aria-current="page" href="integration.html">13 · Hooks, portable bridge and enforcement</a></li><li><a  href="state.html">14 · State, persistence and data lineage</a></li><li><a  href="agent-systems.html">15 · Designing AI agent systems</a></li><li><a  href="ci.html">16 · Continuous integration and acceptance</a></li><li><a  href="recovery.html">17 · Failure modes, rework and resumption</a></li></ul></nav>
+<a class="repo" href="https://github.com/vsalesa/good-ai-coding-architecture">Project repository</a>
+</aside>
+<main id="main">
+<header><p class="eyebrow"><a href="index.html">Architecture atlas</a> / integration</p>
+<h1>13 · Hooks, portable bridge and enforcement</h1><p class="lead">Connect lifecycle events to the same project-local validator, while distinguishing guidance, preventive checks and detective checks.</p></header>
+<figure class="integration"><div class="diagram" tabindex="0" aria-label="Scrollable interactive architecture diagram"><svg role="group" aria-label="13 · Hooks, portable bridge and enforcement — linked architecture diagram" viewBox="0.00 0.00 591.68 530.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.84 514.84)">
+<title>architecture</title>
+<!-- host&#45;&gt;hooks -->
+<g id="edge1" class="edge">
+<title>host&#45;&gt;hooks</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M259.6,-332.84C263.23,-318.19 267.77,-299.87 271.64,-284.24"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="274.06,-284.65 273.37,-277.27 269.31,-283.47 274.06,-284.65"/>
+<text text-anchor="middle" x="282" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">native</text>
+</g>
+<!-- generic&#45;&gt;adapter -->
+<g id="edge2" class="edge">
+<title>generic&#45;&gt;adapter</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M453,-443.84C453,-429.32 453,-411.2 453,-395.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="455.45,-395.27 453,-388.27 450.55,-395.27 455.45,-395.27"/>
+<text text-anchor="middle" x="464.5" y="-413.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">JSON</text>
+</g>
+<!-- adapter&#45;&gt;hooks -->
+<g id="edge3" class="edge">
+<title>adapter&#45;&gt;hooks</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M410.68,-332.84C385.77,-317.14 354.17,-297.23 328.29,-280.93"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="329.41,-278.74 322.18,-277.08 326.8,-282.88 329.41,-278.74"/>
+<text text-anchor="middle" x="384" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">event</text>
+</g>
+<!-- hooks&#45;&gt;workflow -->
+<g id="edge4" class="edge">
+<title>hooks&#45;&gt;workflow</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M232.06,-221.97C203.46,-206.15 167.05,-186.01 137.38,-169.59"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="138.47,-167.39 131.15,-166.14 136.09,-171.68 138.47,-167.39"/>
+<text text-anchor="middle" x="206" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">validate</text>
+</g>
+<!-- hooks&#45;&gt;quality -->
+<g id="edge5" class="edge">
+<title>hooks&#45;&gt;quality</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M280,-221.84C280,-207.32 280,-189.2 280,-173.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="282.45,-173.27 280,-166.27 277.55,-173.27 282.45,-173.27"/>
+<text text-anchor="middle" x="291" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">scan</text>
+</g>
+<!-- hooks&#45;&gt;state -->
+<g id="edge6" class="edge">
+<title>hooks&#45;&gt;state</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M327.94,-221.97C356.54,-206.15 392.95,-186.01 422.62,-169.59"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="423.91,-171.68 428.85,-166.14 421.53,-167.39 423.91,-171.68"/>
+<text text-anchor="middle" x="399.5" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">persist</text>
+</g>
+<!-- workflow&#45;&gt;hostresult -->
+<g id="edge7" class="edge">
+<title>workflow&#45;&gt;hostresult</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M83.73,-110.84C84.13,-96.32 84.63,-78.2 85.06,-62.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="87.52,-62.33 85.26,-55.27 82.62,-62.2 87.52,-62.33"/>
+<text text-anchor="middle" x="98" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">result</text>
+</g>
+<!-- quality&#45;&gt;hostresult -->
+<g id="edge8" class="edge">
+<title>quality&#45;&gt;hostresult</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M232.54,-110.84C204.37,-95.01 168.58,-74.9 139.42,-58.51"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="140.61,-56.37 133.3,-55.08 138.21,-60.64 140.61,-56.37"/>
+<text text-anchor="middle" x="202" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">result</text>
+</g>
+<!-- quality&#45;&gt;ci -->
+<g id="edge9" class="edge">
+<title>quality&#45;&gt;ci</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M280,-110.84C280,-96.32 280,-78.2 280,-62.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="282.45,-62.27 280,-55.27 277.55,-62.27 282.45,-62.27"/>
+<text text-anchor="middle" x="305" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">standalone</text>
+</g>
+<!-- host -->
+<g id="node1" class="node">
+<title>host</title>
+<g id="a_node1"><a xlink:href="integration.html#events" xlink:title="Harness lifecycle — open documentation" target="_top">
+<path fill="#fff4dc" stroke="#b98123" stroke-width="1.3" d="M324,-388C324,-388 182,-388 182,-388 176,-388 170,-382 170,-376 170,-376 170,-345 170,-345 170,-339 176,-333 182,-333 182,-333 324,-333 324,-333 330,-333 336,-339 336,-345 336,-345 336,-376 336,-376 336,-382 330,-388 324,-388"/>
+<text text-anchor="middle" x="253" y="-363.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Harness lifecycle</text>
+<text text-anchor="middle" x="253" y="-350.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">native events</text>
+</a>
+</g>
+</g>
+<!-- generic -->
+<g id="node2" class="node">
+<title>generic</title>
+<g id="a_node2"><a xlink:href="integration.html#bridge" xlink:title="Custom harness — open documentation" target="_top">
+<path fill="#e0f4e9" stroke="#41866a" stroke-width="1.3" d="M524,-499C524,-499 382,-499 382,-499 376,-499 370,-493 370,-487 370,-487 370,-456 370,-456 370,-450 376,-444 382,-444 382,-444 524,-444 524,-444 530,-444 536,-450 536,-456 536,-456 536,-487 536,-487 536,-493 530,-499 524,-499"/>
+<text text-anchor="middle" x="453" y="-474.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Custom harness</text>
+<text text-anchor="middle" x="453" y="-461.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">portable event JSON</text>
+</a>
+</g>
+</g>
+<!-- adapter -->
+<g id="node3" class="node">
+<title>adapter</title>
+<g id="a_node3"><a xlink:href="integration.html#bridge" xlink:title="harness_api.py — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M536,-388C536,-388 370,-388 370,-388 364,-388 358,-382 358,-376 358,-376 358,-345 358,-345 358,-339 364,-333 370,-333 370,-333 536,-333 536,-333 542,-333 548,-339 548,-345 548,-345 548,-376 548,-376 548,-382 542,-388 536,-388"/>
+<text text-anchor="middle" x="453" y="-363.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">harness_api.py</text>
+<text text-anchor="middle" x="453" y="-350.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">normalize event / response</text>
+</a>
+</g>
+</g>
+<!-- hooks -->
+<g id="node4" class="node">
+<title>hooks</title>
+<g id="a_node4"><a xlink:href="integration.html#events" xlink:title="hooks.py — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M351,-277C351,-277 209,-277 209,-277 203,-277 197,-271 197,-265 197,-265 197,-234 197,-234 197,-228 203,-222 209,-222 209,-222 351,-222 351,-222 357,-222 363,-228 363,-234 363,-234 363,-265 363,-265 363,-271 357,-277 351,-277"/>
+<text text-anchor="middle" x="280" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">hooks.py</text>
+<text text-anchor="middle" x="280" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">route / pre / post / stop</text>
+</a>
+</g>
+</g>
+<!-- workflow -->
+<g id="node5" class="node">
+<title>workflow</title>
+<g id="a_node5"><a xlink:href="lifecycle.html" xlink:title="Workflow controller — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M154,-166C154,-166 12,-166 12,-166 6,-166 0,-160 0,-154 0,-154 0,-123 0,-123 0,-117 6,-111 12,-111 12,-111 154,-111 154,-111 160,-111 166,-117 166,-123 166,-123 166,-154 166,-154 166,-160 160,-166 154,-166"/>
+<text text-anchor="middle" x="83" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Workflow controller</text>
+<text text-anchor="middle" x="83" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">scope / approval</text>
+</a>
+</g>
+</g>
+<!-- quality -->
+<g id="node6" class="node">
+<title>quality</title>
+<g id="a_node6"><a xlink:href="quality.html" xlink:title="Quality validator — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M359.5,-166C359.5,-166 200.5,-166 200.5,-166 194.5,-166 188.5,-160 188.5,-154 188.5,-154 188.5,-123 188.5,-123 188.5,-117 194.5,-111 200.5,-111 200.5,-111 359.5,-111 359.5,-111 365.5,-111 371.5,-117 371.5,-123 371.5,-123 371.5,-154 371.5,-154 371.5,-160 365.5,-166 359.5,-166"/>
+<text text-anchor="middle" x="280" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Quality validator</text>
+<text text-anchor="middle" x="280" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">prospective / current scan</text>
+</a>
+</g>
+</g>
+<!-- state -->
+<g id="node7" class="node">
+<title>state</title>
+<g id="a_node7"><a xlink:href="state.html" xlink:title="Persistent violations — open documentation" target="_top">
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M548,-166C548,-166 406,-166 406,-166 400,-166 394,-160 394,-154 394,-154 394,-123 394,-123 394,-117 400,-111 406,-111 406,-111 548,-111 548,-111 554,-111 560,-117 560,-123 560,-123 560,-154 560,-154 560,-160 554,-166 548,-166"/>
+<text text-anchor="middle" x="477" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Persistent violations</text>
+<text text-anchor="middle" x="477" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">resume / compact</text>
+</a>
+</g>
+</g>
+<!-- hostresult -->
+<g id="node8" class="node">
+<title>hostresult</title>
+<g id="a_node8"><a xlink:href="integration.html#coverage" xlink:title="Host decision — open documentation" target="_top">
+<path fill="#fff4dc" stroke="#b98123" stroke-width="1.3" d="M158,-55C158,-55 14,-55 14,-55 8,-55 2,-49 2,-43 2,-43 2,-12 2,-12 2,-6 8,0 14,0 14,0 158,0 158,0 164,0 170,-6 170,-12 170,-12 170,-43 170,-43 170,-49 164,-55 158,-55"/>
+<text text-anchor="middle" x="86" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Host decision</text>
+<text text-anchor="middle" x="86" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">deny / blocked / rework</text>
+</a>
+</g>
+</g>
+<!-- ci -->
+<g id="node9" class="node">
+<title>ci</title>
+<g id="a_node9"><a xlink:href="ci.html" xlink:title="Independent gate — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M355,-55C355,-55 205,-55 205,-55 199,-55 193,-49 193,-43 193,-43 193,-12 193,-12 193,-6 199,0 205,0 205,0 355,0 355,0 361,0 367,-6 367,-12 367,-12 367,-43 367,-43 367,-49 361,-55 355,-55"/>
+<text text-anchor="middle" x="280" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Independent gate</text>
+<text text-anchor="middle" x="280" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">not dependent on hooks</text>
+</a>
+</g>
+</g>
+</g>
+</svg>
+</div>
+<figcaption>Select any block to open its documentation. On narrow screens, scroll the diagram horizontally.
+<div class="legend-row"><span class="legend human"><i></i>Human decision</span><span class="legend agent"><i></i>Harness research / judgement</span><span class="legend engine"><i></i>GAICA engine</span><span class="legend artifact"><i></i>Persistent artifact</span><span class="legend gate"><i></i>Validation / approval gate</span><span class="legend external"><i></i>External tool / integration</span></div>
+<div class="downloads"><a href="diagrams/integration.svg">Open standalone SVG</a> <a href="diagrams/integration.dot">Edit Graphviz source</a> <a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/docs/architecture/integration.md">GitHub Markdown version</a></div>
+</figcaption></figure>
+<details class="block-list"><summary>Diagram block links (text alternative)</summary><ul><li><a href="integration.html#events">Harness lifecycle</a><span>native events</span></li><li><a href="integration.html#bridge">Custom harness</a><span>portable event JSON</span></li><li><a href="integration.html#bridge">harness_api.py</a><span>normalize event / response</span></li><li><a href="integration.html#events">hooks.py</a><span>route / pre / post / stop</span></li><li><a href="lifecycle.html">Workflow controller</a><span>scope / approval</span></li><li><a href="quality.html">Quality validator</a><span>prospective / current scan</span></li><li><a href="state.html">Persistent violations</a><span>resume / compact</span></li><li><a href="integration.html#coverage">Host decision</a><span>deny / blocked / rework</span></li><li><a href="ci.html">Independent gate</a><span>not dependent on hooks</span></li></ul></details>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#events">Lifecycle events</a></li><li><a href="#bridge">Generic integration</a></li><li><a href="#coverage">Coverage and limits</a></li><li><a href="#resume">Durable enforcement</a></li></ul></nav>
+<section id="events"><h2>Lifecycle events</h2><p>hooks.py handles session start, prompt submit, pre-tool, post-tool, compaction, stop and task completion events as supported by each host. Prompt routing provides skill context; start/resume restores unresolved governance state. Direct recognized write operations can be denied before mutation when approval/scope is missing or prospective content violates the rules. Post-tool and stop checks detect violations and require rework.</p></section><section id="bridge"><h2>Generic integration</h2><p>harness_api.py maps a portable JSON event (event, stable session_id, tool_name, tool_input, prompt and harness) into the same hook engine. Responses include continue, deny, blocked or rework, message and hook exit code. The adapter does not invent a separate policy. The integrating host must actually enforce the result, map write tools correctly and handle failures.</p></section><section id="coverage"><h2>Coverage and limits</h2><p>Native Claude/Codex hooks are optional and depend on trust, version and supported hooks. Cursor, Gemini, Copilot, OpenCode or custom environments may use instructions, manual CLI or a bridge where supported. Terminal commands, external programs and unsupported tools cannot be assumed to receive preventative interception. Post-tool checks may detect rather than prevent changes; direct filesystem access is not sandboxed by GAICA.</p></section><section id="resume"><h2>Durable enforcement</h2><p>The session state preserves unresolved violations across prompts and compaction; strict workflow state has its own persisted task identity and receipts. If a hook reports rework or blocked, do not merely regenerate a success message. Inspect status and follow the recovery path. CI provides an independent gate even when hooks are unavailable or misconfigured.</p></section>
+<section id="sources"><h2>Implementation and further reading</h2><p>Inspect the actual implementation and documented constraints in the repository.</p><ul class="sources"><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/engineering/hooks.py"><code>.claude/engineering/hooks.py</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/engineering/harness_api.py"><code>.claude/engineering/harness_api.py</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/engineering/routes.json"><code>.claude/engineering/routes.json</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/docs/harnesses.md"><code>docs/harnesses.md</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/skills/persistent-enforcement/SKILL.md"><code>.claude/skills/persistent-enforcement/SKILL.md</code></a></li></ul></section>
+<nav class="pager" aria-label="Next and previous components"><a href="quality.html">Previous: 12 · Quality gate, modularity and scorecards</a><a href="state.html">Next: 14 · State, persistence and data lineage</a></nav>
+<footer>GAICA architecture atlas · v0.8.0 · generated from the checked-in documentation source.</footer>
+</main></div>
+</body></html>

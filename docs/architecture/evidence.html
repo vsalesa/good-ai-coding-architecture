@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 · Candidate evidence and provenance | GAICA Architecture</title>
+<link rel="stylesheet" href="architecture.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="layout">
+<aside><a class="brand" href="index.html">GAICA<span>Architecture atlas · v0.8.0</span></a>
+<nav aria-label="Architecture components"><ul><li><a  href="index.html">GAICA architecture atlas</a></li><li><a  href="installation.html">01 · Installation and deployment</a></li><li><a  href="routing.html">02 · Skill routing and harness responsibilities</a></li><li><a  href="lifecycle.html">03 · Executable lifecycle</a></li><li><a  href="discovery.html">04 · Discovery, audit and configuration</a></li><li><a  href="catalogue.html">05 · Exhaustive candidate catalogue</a></li><li><a aria-current="page" href="evidence.html">06 · Candidate evidence and provenance</a></li><li><a  href="automation.html">07 · Deterministic-first and progressive persistence</a></li><li><a  href="planning.html">08 · Structured plan and preimplementation dossier</a></li><li><a  href="approval.html">09 · Sealing, manifest and human approval</a></li><li><a  href="execution.html">10 · Ordered apply and verification</a></li><li><a  href="provisioning.html">11 · Tool provisioning and deterministic transformations</a></li><li><a  href="quality.html">12 · Quality gate, modularity and scorecards</a></li><li><a  href="integration.html">13 · Hooks, portable bridge and enforcement</a></li><li><a  href="state.html">14 · State, persistence and data lineage</a></li><li><a  href="agent-systems.html">15 · Designing AI agent systems</a></li><li><a  href="ci.html">16 · Continuous integration and acceptance</a></li><li><a  href="recovery.html">17 · Failure modes, rework and resumption</a></li></ul></nav>
+<a class="repo" href="https://github.com/vsalesa/good-ai-coding-architecture">Project repository</a>
+</aside>
+<main id="main">
+<header><p class="eyebrow"><a href="index.html">Architecture atlas</a> / evidence</p>
+<h1>06 · Candidate evidence and provenance</h1><p class="lead">A row is not complete because an agent says it checked an option. GAICA captures verifiable local references and freezes the argument before planning.</p></header>
+<figure class="evidence"><div class="diagram" tabindex="0" aria-label="Scrollable interactive architecture diagram"><svg role="group" aria-label="06 · Candidate evidence and provenance — linked architecture diagram" viewBox="0.00 0.00 473.68 752.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.84 736.84)">
+<title>architecture</title>
+<!-- row&#45;&gt;mode -->
+<g id="edge1" class="edge">
+<title>row&#45;&gt;mode</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M331.59,-665.84C322.97,-650.92 312.15,-632.21 303.01,-616.4"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="305.09,-615.1 299.47,-610.27 300.85,-617.55 305.09,-615.1"/>
+<text text-anchor="middle" x="336.5" y="-635.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">evaluate</text>
+</g>
+<!-- row&#45;&gt;argument -->
+<g id="edge7" class="edge">
+<title>row&#45;&gt;argument</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M360.49,-665.85C382.25,-618.95 419.44,-519.46 386,-444 377,-423.68 360.24,-406.23 343.54,-392.69"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="344.9,-390.64 337.89,-388.24 341.88,-394.5 344.9,-390.64"/>
+<text text-anchor="middle" x="420.5" y="-524.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">all modes</text>
+</g>
+<!-- mode&#45;&gt;file -->
+<g id="edge2" class="edge">
+<title>mode&#45;&gt;file</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M236.3,-554.97C207.85,-539.15 171.63,-519.01 142.1,-502.59"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="143.22,-500.4 135.91,-499.14 140.84,-504.69 143.22,-500.4"/>
+<text text-anchor="middle" x="207.5" y="-524.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">rework</text>
+</g>
+<!-- mode&#45;&gt;brief -->
+<g id="edge3" class="edge">
+<title>mode&#45;&gt;brief</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M284,-554.84C284,-540.32 284,-522.2 284,-506.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="286.45,-506.27 284,-499.27 281.55,-506.27 286.45,-506.27"/>
+<text text-anchor="middle" x="307" y="-524.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">greenfield</text>
+</g>
+<!-- file&#45;&gt;hash -->
+<g id="edge4" class="edge">
+<title>file&#45;&gt;hash</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M88,-443.84C88,-429.32 88,-411.2 88,-395.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="90.45,-395.27 88,-388.27 85.55,-395.27 90.45,-395.27"/>
+<text text-anchor="middle" x="98.5" y="-413.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">read</text>
+</g>
+<!-- brief&#45;&gt;argument -->
+<g id="edge6" class="edge">
+<title>brief&#45;&gt;argument</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M286.69,-443.84C288.17,-429.19 290.02,-410.87 291.6,-395.24"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="294.03,-395.48 292.3,-388.27 289.16,-394.99 294.03,-395.48"/>
+<text text-anchor="middle" x="304.5" y="-413.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">reason</text>
+</g>
+<!-- hash&#45;&gt;valid -->
+<g id="edge5" class="edge">
+<title>hash&#45;&gt;valid</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M113.2,-332.84C127.54,-317.66 145.6,-298.55 160.71,-282.56"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="162.68,-284.04 165.71,-277.27 159.12,-280.67 162.68,-284.04"/>
+<text text-anchor="middle" x="159" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">receipt</text>
+</g>
+<!-- argument&#45;&gt;valid -->
+<g id="edge8" class="edge">
+<title>argument&#45;&gt;valid</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M269.56,-332.84C255.08,-317.66 236.84,-298.55 221.59,-282.56"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="223.14,-280.64 216.54,-277.27 219.6,-284.02 223.14,-280.64"/>
+<text text-anchor="middle" x="270" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">argument</text>
+</g>
+<!-- valid&#45;&gt;receipt -->
+<g id="edge9" class="edge">
+<title>valid&#45;&gt;receipt</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M191,-221.84C191,-207.32 191,-189.2 191,-173.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="193.45,-173.27 191,-166.27 188.55,-173.27 193.45,-173.27"/>
+<text text-anchor="middle" x="201" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">plan</text>
+</g>
+<!-- receipt&#45;&gt;dossier -->
+<g id="edge10" class="edge">
+<title>receipt&#45;&gt;dossier</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M191,-110.84C191,-96.32 191,-78.2 191,-62.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="193.45,-62.27 191,-55.27 188.55,-62.27 193.45,-62.27"/>
+<text text-anchor="middle" x="200" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">seal</text>
+</g>
+<!-- row -->
+<g id="node1" class="node">
+<title>row</title>
+<g id="a_node1"><a xlink:href="catalogue.html" xlink:title="Candidate row — open documentation" target="_top">
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M418,-721C418,-721 276,-721 276,-721 270,-721 264,-715 264,-709 264,-709 264,-678 264,-678 264,-672 270,-666 276,-666 276,-666 418,-666 418,-666 424,-666 430,-672 430,-678 430,-678 430,-709 430,-709 430,-715 424,-721 418,-721"/>
+<text text-anchor="middle" x="347" y="-696.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Candidate row</text>
+<text text-anchor="middle" x="347" y="-683.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">source + decision</text>
+</a>
+</g>
+</g>
+<!-- mode -->
+<g id="node2" class="node">
+<title>mode</title>
+<g id="a_node2"><a xlink:href="discovery.html#inventory" xlink:title="Task evidence mode — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M355,-610C355,-610 213,-610 213,-610 207,-610 201,-604 201,-598 201,-598 201,-567 201,-567 201,-561 207,-555 213,-555 213,-555 355,-555 355,-555 361,-555 367,-561 367,-567 367,-567 367,-598 367,-598 367,-604 361,-610 355,-610"/>
+<text text-anchor="middle" x="284" y="-585.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Task evidence mode</text>
+<text text-anchor="middle" x="284" y="-572.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">locked at init</text>
+</a>
+</g>
+</g>
+<!-- file -->
+<g id="node3" class="node">
+<title>file</title>
+<g id="a_node3"><a xlink:href="evidence.html#rework" xlink:title="Rework file span — open documentation" target="_top">
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M159,-499C159,-499 17,-499 17,-499 11,-499 5,-493 5,-487 5,-487 5,-456 5,-456 5,-450 11,-444 17,-444 17,-444 159,-444 159,-444 165,-444 171,-450 171,-456 171,-456 171,-487 171,-487 171,-493 165,-499 159,-499"/>
+<text text-anchor="middle" x="88" y="-474.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Rework file span</text>
+<text text-anchor="middle" x="88" y="-461.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">path / exact lines</text>
+</a>
+</g>
+</g>
+<!-- brief -->
+<g id="node4" class="node">
+<title>brief</title>
+<g id="a_node4"><a xlink:href="evidence.html#greenfield" xlink:title="Greenfield argument — open documentation" target="_top">
+<path fill="#fff4dc" stroke="#b98123" stroke-width="1.3" d="M363,-499C363,-499 205,-499 205,-499 199,-499 193,-493 193,-487 193,-487 193,-456 193,-456 193,-450 199,-444 205,-444 205,-444 363,-444 363,-444 369,-444 375,-450 375,-456 375,-456 375,-487 375,-487 375,-493 369,-499 363,-499"/>
+<text text-anchor="middle" x="284" y="-474.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Greenfield argument</text>
+<text text-anchor="middle" x="284" y="-461.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">requirement / assumption</text>
+</a>
+</g>
+</g>
+<!-- hash -->
+<g id="node5" class="node">
+<title>hash</title>
+<g id="a_node5"><a xlink:href="evidence.html#rework" xlink:title="Capture &amp; verify — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M164,-388C164,-388 12,-388 12,-388 6,-388 0,-382 0,-376 0,-376 0,-345 0,-345 0,-339 6,-333 12,-333 12,-333 164,-333 164,-333 170,-333 176,-339 176,-345 176,-345 176,-376 176,-376 176,-382 170,-388 164,-388"/>
+<text text-anchor="middle" x="88" y="-363.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Capture &amp; verify</text>
+<text text-anchor="middle" x="88" y="-350.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">actual bytes / initial hash</text>
+</a>
+</g>
+</g>
+<!-- argument -->
+<g id="node6" class="node">
+<title>argument</title>
+<g id="a_node6"><a xlink:href="evidence.html#greenfield" xlink:title="Structured argument — open documentation" target="_top">
+<path fill="#fff4dc" stroke="#b98123" stroke-width="1.3" d="M380,-388C380,-388 210,-388 210,-388 204,-388 198,-382 198,-376 198,-376 198,-345 198,-345 198,-339 204,-333 210,-333 210,-333 380,-333 380,-333 386,-333 392,-339 392,-345 392,-345 392,-376 392,-376 392,-382 386,-388 380,-388"/>
+<text text-anchor="middle" x="295" y="-363.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Structured argument</text>
+<text text-anchor="middle" x="295" y="-350.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">premise / analysis / tradeoff</text>
+</a>
+</g>
+</g>
+<!-- valid -->
+<g id="node7" class="node">
+<title>valid</title>
+<g id="a_node7"><a xlink:href="catalogue.html#gate" xlink:title="Row validator — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M262,-277C262,-277 120,-277 120,-277 114,-277 108,-271 108,-265 108,-265 108,-234 108,-234 108,-228 114,-222 120,-222 120,-222 262,-222 262,-222 268,-222 274,-228 274,-234 274,-234 274,-265 274,-265 274,-271 268,-277 262,-277"/>
+<text text-anchor="middle" x="191" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Row validator</text>
+<text text-anchor="middle" x="191" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">both input obligations</text>
+</a>
+</g>
+</g>
+<!-- receipt -->
+<g id="node8" class="node">
+<title>receipt</title>
+<g id="a_node8"><a xlink:href="evidence.html#freeze" xlink:title="Candidate evidence JSON — open documentation" target="_top">
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M269.5,-166C269.5,-166 112.5,-166 112.5,-166 106.5,-166 100.5,-160 100.5,-154 100.5,-154 100.5,-123 100.5,-123 100.5,-117 106.5,-111 112.5,-111 112.5,-111 269.5,-111 269.5,-111 275.5,-111 281.5,-117 281.5,-123 281.5,-123 281.5,-154 281.5,-154 281.5,-160 275.5,-166 269.5,-166"/>
+<text text-anchor="middle" x="191" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Candidate evidence JSON</text>
+<text text-anchor="middle" x="191" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">digest and receipts</text>
+</a>
+</g>
+</g>
+<!-- dossier -->
+<g id="node9" class="node">
+<title>dossier</title>
+<g id="a_node9"><a xlink:href="approval.html" xlink:title="Seal / report — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M270,-55C270,-55 112,-55 112,-55 106,-55 100,-49 100,-43 100,-43 100,-12 100,-12 100,-6 106,0 112,0 112,0 270,0 270,0 276,0 282,-6 282,-12 282,-12 282,-43 282,-43 282,-49 276,-55 270,-55"/>
+<text text-anchor="middle" x="191" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Seal / report</text>
+<text text-anchor="middle" x="191" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">freeze reviewed evidence</text>
+</a>
+</g>
+</g>
+</g>
+</svg>
+</div>
+<figcaption>Select any block to open its documentation. On narrow screens, scroll the diagram horizontally.
+<div class="legend-row"><span class="legend human"><i></i>Human decision</span><span class="legend agent"><i></i>Harness research / judgement</span><span class="legend engine"><i></i>GAICA engine</span><span class="legend artifact"><i></i>Persistent artifact</span><span class="legend gate"><i></i>Validation / approval gate</span><span class="legend external"><i></i>External tool / integration</span></div>
+<div class="downloads"><a href="diagrams/evidence.svg">Open standalone SVG</a> <a href="diagrams/evidence.dot">Edit Graphviz source</a> <a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/docs/architecture/evidence.md">GitHub Markdown version</a></div>
+</figcaption></figure>
+<details class="block-list"><summary>Diagram block links (text alternative)</summary><ul><li><a href="catalogue.html">Candidate row</a><span>source + decision</span></li><li><a href="discovery.html#inventory">Task evidence mode</a><span>locked at init</span></li><li><a href="evidence.html#rework">Rework file span</a><span>path / exact lines</span></li><li><a href="evidence.html#greenfield">Greenfield argument</a><span>requirement / assumption</span></li><li><a href="evidence.html#rework">Capture &amp; verify</a><span>actual bytes / initial hash</span></li><li><a href="evidence.html#greenfield">Structured argument</a><span>premise / analysis / tradeoff</span></li><li><a href="catalogue.html#gate">Row validator</a><span>both input obligations</span></li><li><a href="evidence.html#freeze">Candidate evidence JSON</a><span>digest and receipts</span></li><li><a href="approval.html">Seal / report</a><span>freeze reviewed evidence</span></li></ul></details>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#rework">Rework: anchor to existing artifacts</a></li><li><a href="#greenfield">Greenfield: argument from requirements</a></li><li><a href="#examples">Illustrative candidate decisions</a></li><li><a href="#freeze">Capture and verification</a></li></ul></nav>
+<section id="rework"><h2>Rework: anchor to existing artifacts</h2><p>Each candidate requires at least one substantive inventoried, non-symlink project file. For text, supply a precise range of initial lines (maximum 100 lines per span); the controller reads file bytes, compares SHA-256 to the initial inventory and generates the receipt. Binary/oversized artifacts can use whole-file evidence with an explicit limitation, rather than pretending they have text lines.</p><p>Paths must be safe and inside the target. Missing files, invented lines, bootstrap-only metadata, symlinks or changes to original bytes invalidate capture. File hashes show what was read, not that the interpretation or relevance is correct.</p></section><section id="greenfield"><h2>Greenfield: argument from requirements</h2><p>Each candidate must include a basis from REQUIREMENT, DESIGN_ASSUMPTION or CONSTRAINT and distinct premise, analysis, tradeoff and conclusion. Rework may also use OBSERVED_PROJECT. Greenfield mode cannot be used to dodge evidence in an existing implementation; a requirements-only repository may explicitly declare greenfield.</p></section><section id="examples"><h2>Illustrative candidate decisions</h2><p>For a Python CLI rework, a REJECT decision on MVC could cite an actual command entry point that shows no web/UI request lifecycle, explain the maintenance trade-off and conclude that MVC adds coupling. A greenfield web service could APPLY layered architecture on the stated CRUD requirement while rejecting a separate microservice because the deployment constraint favors one process. These are examples of reasoning, not valid copied evidence; the real file/line or real brief must be supplied.</p></section><section id="freeze"><h2>Capture and verification</h2><p>plan writes candidate-evidence.json with normalized evaluation and its digest, plus the planning draft and automation backlog. seal rechecks discovery and rejects changed candidate decisions; the bundle carries the normalized evaluation and initial inventory. Later verified approvals bind the bundle and the report pages. Remote research URLs are not automatically fetched or semantically verified.</p></section>
+<section id="sources"><h2>Implementation and further reading</h2><p>Inspect the actual implementation and documented constraints in the repository.</p><ul class="sources"><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/engineering/workflow_evidence.py"><code>.claude/engineering/workflow_evidence.py</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/engineering/workflow_catalog.py"><code>.claude/engineering/workflow_catalog.py</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/docs/guide/07-candidate-evidence.md"><code>docs/guide/07-candidate-evidence.md</code></a></li></ul></section>
+<nav class="pager" aria-label="Next and previous components"><a href="catalogue.html">Previous: 05 · Exhaustive candidate catalogue</a><a href="automation.html">Next: 07 · Deterministic-first and progressive persistence</a></nav>
+<footer>GAICA architecture atlas · v0.8.0 · generated from the checked-in documentation source.</footer>
+</main></div>
+</body></html>

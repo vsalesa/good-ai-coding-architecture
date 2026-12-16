@@ -1,0 +1,25 @@
+// Generated from source/atlas.json. Edit the atlas source, then rebuild.
+digraph architecture {
+  graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.30", ranksep="0.64", outputorder="edgesfirst"];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, fontcolor="#18283c", penwidth=1.3, margin="0.20,0.12", width=2.3, height=0.76];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#718096", fontcolor="#45556c", arrowsize=0.7, penwidth=1.15];
+  "row" [label="Every candidate\nautomation status", fillcolor="#edf2f7", color="#667a94", URL="../catalogue.html", target="_top", tooltip="Every candidate — open documentation"];
+  "exists" [label="Existing / partial\nidentify exact capability", fillcolor="#e0efff", color="#3973bd", URL="../automation.html#assessment", target="_top", tooltip="Existing / partial — open documentation"];
+  "none" [label="No existing tool\nbounded-task assessment", fillcolor="#fff4dc", color="#b98123", URL="../automation.html#persistence", target="_top", tooltip="No existing tool — open documentation"];
+  "reuse" [label="REUSE\nreviewed recipe / command", fillcolor="#e0efff", color="#3973bd", URL="../provisioning.html", target="_top", tooltip="REUSE — open documentation"];
+  "persist" [label="PERSIST\ncontract + fixtures", fillcolor="#edf2f7", color="#667a94", URL="../automation.html#persistence", target="_top", tooltip="PERSIST — open documentation"];
+  "manual" [label="HARNESS / DEFER\ndocument reason", fillcolor="#f3e8ff", color="#8554b2", URL="../execution.html#manual", target="_top", tooltip="HARNESS / DEFER — open documentation"];
+  "backlog" [label="Persistence backlog\nproposed, not built", fillcolor="#edf2f7", color="#667a94", URL="../automation.html#promotion", target="_top", tooltip="Persistence backlog — open documentation"];
+  "promote" [label="Human-led promotion\nseparate test / approval", fillcolor="#f3e8ff", color="#8554b2", URL="../automation.html#promotion", target="_top", tooltip="Human-led promotion — open documentation"];
+  "plan" [label="Scoped plan\nexplicit decision", fillcolor="#ffe7e8", color="#be5360", URL="../planning.html", target="_top", tooltip="Scoped plan — open documentation"];
+  "row" -> "exists" [label="capability"];
+  "row" -> "none" [label="no capability"];
+  "exists" -> "reuse" [label="reuse"];
+  "none" -> "persist" [label="extract"];
+  "none" -> "manual" [label="keep human/model"];
+  "persist" -> "backlog" [label="generate"];
+  "backlog" -> "promote" [label="future work"];
+  "reuse" -> "plan" [label="operation"];
+  "manual" -> "plan" [label="manual"];
+  "backlog" -> "plan" [label="proposal"];
+}

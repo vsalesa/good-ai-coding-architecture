@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 · Executable lifecycle | GAICA Architecture</title>
+<link rel="stylesheet" href="architecture.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="layout">
+<aside><a class="brand" href="index.html">GAICA<span>Architecture atlas · v0.8.0</span></a>
+<nav aria-label="Architecture components"><ul><li><a  href="index.html">GAICA architecture atlas</a></li><li><a  href="installation.html">01 · Installation and deployment</a></li><li><a  href="routing.html">02 · Skill routing and harness responsibilities</a></li><li><a aria-current="page" href="lifecycle.html">03 · Executable lifecycle</a></li><li><a  href="discovery.html">04 · Discovery, audit and configuration</a></li><li><a  href="catalogue.html">05 · Exhaustive candidate catalogue</a></li><li><a  href="evidence.html">06 · Candidate evidence and provenance</a></li><li><a  href="automation.html">07 · Deterministic-first and progressive persistence</a></li><li><a  href="planning.html">08 · Structured plan and preimplementation dossier</a></li><li><a  href="approval.html">09 · Sealing, manifest and human approval</a></li><li><a  href="execution.html">10 · Ordered apply and verification</a></li><li><a  href="provisioning.html">11 · Tool provisioning and deterministic transformations</a></li><li><a  href="quality.html">12 · Quality gate, modularity and scorecards</a></li><li><a  href="integration.html">13 · Hooks, portable bridge and enforcement</a></li><li><a  href="state.html">14 · State, persistence and data lineage</a></li><li><a  href="agent-systems.html">15 · Designing AI agent systems</a></li><li><a  href="ci.html">16 · Continuous integration and acceptance</a></li><li><a  href="recovery.html">17 · Failure modes, rework and resumption</a></li></ul></nav>
+<a class="repo" href="https://github.com/vsalesa/good-ai-coding-architecture">Project repository</a>
+</aside>
+<main id="main">
+<header><p class="eyebrow"><a href="index.html">Architecture atlas</a> / lifecycle</p>
+<h1>03 · Executable lifecycle</h1><p class="lead">The strict controller is a persisted phase machine, not a suggestion that the agent may reorder.</p></header>
+<figure class="lifecycle"><div class="diagram" tabindex="0" aria-label="Scrollable interactive architecture diagram"><svg role="group" aria-label="03 · Executable lifecycle — linked architecture diagram" viewBox="0.00 0.00 512.68 752.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.84 736.84)">
+<title>architecture</title>
+<!-- init&#45;&gt;discovery -->
+<g id="edge1" class="edge">
+<title>init&#45;&gt;discovery</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M226,-665.84C226,-651.32 226,-633.2 226,-617.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="228.45,-617.27 226,-610.27 223.55,-617.27 228.45,-617.27"/>
+<text text-anchor="middle" x="244.5" y="-635.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">initialize</text>
+</g>
+<!-- discovery&#45;&gt;planning -->
+<g id="edge2" class="edge">
+<title>discovery&#45;&gt;planning</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M226,-554.84C226,-540.32 226,-522.2 226,-506.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="228.45,-506.27 226,-499.27 223.55,-506.27 228.45,-506.27"/>
+<text text-anchor="middle" x="236" y="-524.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">plan</text>
+</g>
+<!-- planning&#45;&gt;approval -->
+<g id="edge3" class="edge">
+<title>planning&#45;&gt;approval</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M226,-443.84C226,-429.32 226,-411.2 226,-395.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="228.45,-395.27 226,-388.27 223.55,-395.27 228.45,-395.27"/>
+<text text-anchor="middle" x="235" y="-413.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">seal</text>
+</g>
+<!-- approval&#45;&gt;execution -->
+<g id="edge4" class="edge">
+<title>approval&#45;&gt;execution</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M226,-332.84C226,-318.32 226,-300.2 226,-284.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="228.45,-284.27 226,-277.27 223.55,-284.27 228.45,-284.27"/>
+<text text-anchor="middle" x="259.5" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">approved start</text>
+</g>
+<!-- execution&#45;&gt;ready -->
+<g id="edge5" class="edge">
+<title>execution&#45;&gt;ready</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M142.85,-233.63C123.18,-226.3 104.13,-215.35 91,-199 85.23,-191.82 82.49,-182.5 81.38,-173.38"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="83.8,-172.94 80.81,-166.16 78.92,-173.33 83.8,-172.94"/>
+<text text-anchor="middle" x="124.5" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">verified / more</text>
+</g>
+<!-- execution&#45;&gt;validation -->
+<g id="edge7" class="edge">
+<title>execution&#45;&gt;validation</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M237.01,-221.84C243.11,-207.06 250.75,-188.54 257.25,-172.82"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="259.54,-173.67 259.95,-166.27 255.01,-171.8 259.54,-173.67"/>
+<text text-anchor="middle" x="276.5" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">last verified</text>
+</g>
+<!-- execution&#45;&gt;recovery -->
+<g id="edge9" class="edge">
+<title>execution&#45;&gt;recovery</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M293.98,-221.94C319.72,-208.72 347.1,-190.28 365,-166 387.36,-135.67 394.77,-92.28 397.12,-62.4"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="399.59,-62.25 397.61,-55.1 394.7,-61.92 399.59,-62.25"/>
+<text text-anchor="middle" x="418.5" y="-136.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">failed checks</text>
+</g>
+<!-- ready&#45;&gt;execution -->
+<g id="edge6" class="edge">
+<title>ready&#45;&gt;execution</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M126.38,-166.16C137.25,-173.27 148.73,-181.17 159,-189 170.27,-197.6 182,-207.61 192.45,-216.95"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="190.94,-218.89 197.78,-221.76 194.22,-215.25 190.94,-218.89"/>
+<text text-anchor="middle" x="193.5" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">next start</text>
+</g>
+<!-- validation&#45;&gt;complete -->
+<g id="edge8" class="edge">
+<title>validation&#45;&gt;complete</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M256.08,-110.84C247.73,-95.92 237.26,-77.21 228.41,-61.4"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="230.54,-60.18 224.98,-55.27 226.26,-62.57 230.54,-60.18"/>
+<text text-anchor="middle" x="253.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">pass</text>
+</g>
+<!-- validation&#45;&gt;recovery -->
+<g id="edge10" class="edge">
+<title>validation&#45;&gt;recovery</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M291.11,-110.84C299.95,-100.01 310.85,-87.78 322,-78 329.6,-71.34 338.17,-64.9 346.74,-59"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="348.23,-60.95 352.66,-55.01 345.49,-56.89 348.23,-60.95"/>
+<text text-anchor="middle" x="351.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">gate blocked</text>
+</g>
+<!-- init -->
+<g id="node1" class="node">
+<title>init</title>
+<g id="a_node1"><a xlink:href="discovery.html" xlink:title="init — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M297,-721C297,-721 155,-721 155,-721 149,-721 143,-715 143,-709 143,-709 143,-678 143,-678 143,-672 149,-666 155,-666 155,-666 297,-666 297,-666 303,-666 309,-672 309,-678 309,-678 309,-709 309,-709 309,-715 303,-721 297,-721"/>
+<text text-anchor="middle" x="226" y="-696.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">init</text>
+<text text-anchor="middle" x="226" y="-683.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">baseline + mode</text>
+</a>
+</g>
+</g>
+<!-- discovery -->
+<g id="node2" class="node">
+<title>discovery</title>
+<g id="a_node2"><a xlink:href="catalogue.html" xlink:title="DISCOVERY — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M297,-610C297,-610 155,-610 155,-610 149,-610 143,-604 143,-598 143,-598 143,-567 143,-567 143,-561 149,-555 155,-555 155,-555 297,-555 297,-555 303,-555 309,-561 309,-567 309,-567 309,-598 309,-598 309,-604 303,-610 297,-610"/>
+<text text-anchor="middle" x="226" y="-585.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">DISCOVERY</text>
+<text text-anchor="middle" x="226" y="-572.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">matrix complete?</text>
+</a>
+</g>
+</g>
+<!-- planning -->
+<g id="node3" class="node">
+<title>planning</title>
+<g id="a_node3"><a xlink:href="planning.html" xlink:title="PLANNING — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M297,-499C297,-499 155,-499 155,-499 149,-499 143,-493 143,-487 143,-487 143,-456 143,-456 143,-450 149,-444 155,-444 155,-444 297,-444 297,-444 303,-444 309,-450 309,-456 309,-456 309,-487 309,-487 309,-493 303,-499 297,-499"/>
+<text text-anchor="middle" x="226" y="-474.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">PLANNING</text>
+<text text-anchor="middle" x="226" y="-461.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">structured plan</text>
+</a>
+</g>
+</g>
+<!-- approval -->
+<g id="node4" class="node">
+<title>approval</title>
+<g id="a_node4"><a xlink:href="approval.html" xlink:title="APPROVAL — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M302.5,-388C302.5,-388 149.5,-388 149.5,-388 143.5,-388 137.5,-382 137.5,-376 137.5,-376 137.5,-345 137.5,-345 137.5,-339 143.5,-333 149.5,-333 149.5,-333 302.5,-333 302.5,-333 308.5,-333 314.5,-339 314.5,-345 314.5,-345 314.5,-376 314.5,-376 314.5,-382 308.5,-388 302.5,-388"/>
+<text text-anchor="middle" x="226" y="-363.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">APPROVAL</text>
+<text text-anchor="middle" x="226" y="-350.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">sealed, not yet approved</text>
+</a>
+</g>
+</g>
+<!-- execution -->
+<g id="node5" class="node">
+<title>execution</title>
+<g id="a_node5"><a xlink:href="execution.html" xlink:title="EXECUTING — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M297,-277C297,-277 155,-277 155,-277 149,-277 143,-271 143,-265 143,-265 143,-234 143,-234 143,-228 149,-222 155,-222 155,-222 297,-222 297,-222 303,-222 309,-228 309,-234 309,-234 309,-265 309,-265 309,-271 303,-277 297,-277"/>
+<text text-anchor="middle" x="226" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">EXECUTING</text>
+<text text-anchor="middle" x="226" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">start / apply / verify</text>
+</a>
+</g>
+</g>
+<!-- ready -->
+<g id="node6" class="node">
+<title>ready</title>
+<g id="a_node6"><a xlink:href="execution.html#slices" xlink:title="READY — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M154,-166C154,-166 12,-166 12,-166 6,-166 0,-160 0,-154 0,-154 0,-123 0,-123 0,-117 6,-111 12,-111 12,-111 154,-111 154,-111 160,-111 166,-117 166,-123 166,-123 166,-154 166,-154 166,-160 160,-166 154,-166"/>
+<text text-anchor="middle" x="83" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">READY</text>
+<text text-anchor="middle" x="83" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">next ordered slice</text>
+</a>
+</g>
+</g>
+<!-- validation -->
+<g id="node7" class="node">
+<title>validation</title>
+<g id="a_node7"><a xlink:href="quality.html" xlink:title="VALIDATION — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M342,-166C342,-166 200,-166 200,-166 194,-166 188,-160 188,-154 188,-154 188,-123 188,-123 188,-117 194,-111 200,-111 200,-111 342,-111 342,-111 348,-111 354,-117 354,-123 354,-123 354,-154 354,-154 354,-160 348,-166 342,-166"/>
+<text text-anchor="middle" x="271" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">VALIDATION</text>
+<text text-anchor="middle" x="271" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">finish: quality gate</text>
+</a>
+</g>
+</g>
+<!-- complete -->
+<g id="node8" class="node">
+<title>complete</title>
+<g id="a_node8"><a xlink:href="state.html" xlink:title="COMPLETE — open documentation" target="_top">
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M281,-55C281,-55 139,-55 139,-55 133,-55 127,-49 127,-43 127,-43 127,-12 127,-12 127,-6 133,0 139,0 139,0 281,0 281,0 287,0 293,-6 293,-12 293,-12 293,-43 293,-43 293,-49 287,-55 281,-55"/>
+<text text-anchor="middle" x="210" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">COMPLETE</text>
+<text text-anchor="middle" x="210" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">final inventory digest</text>
+</a>
+</g>
+</g>
+<!-- recovery -->
+<g id="node9" class="node">
+<title>recovery</title>
+<g id="a_node9"><a xlink:href="recovery.html" xlink:title="Blocked / failed — open documentation" target="_top">
+<path fill="#f3e8ff" stroke="#8554b2" stroke-width="1.3" d="M469,-55C469,-55 327,-55 327,-55 321,-55 315,-49 315,-43 315,-43 315,-12 315,-12 315,-6 321,0 327,0 327,0 469,0 469,0 475,0 481,-6 481,-12 481,-12 481,-43 481,-43 481,-49 475,-55 469,-55"/>
+<text text-anchor="middle" x="398" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Blocked / failed</text>
+<text text-anchor="middle" x="398" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">inspect and replan</text>
+</a>
+</g>
+</g>
+</g>
+</svg>
+</div>
+<figcaption>Select any block to open its documentation. On narrow screens, scroll the diagram horizontally.
+<div class="legend-row"><span class="legend human"><i></i>Human decision</span><span class="legend agent"><i></i>Harness research / judgement</span><span class="legend engine"><i></i>GAICA engine</span><span class="legend artifact"><i></i>Persistent artifact</span><span class="legend gate"><i></i>Validation / approval gate</span><span class="legend external"><i></i>External tool / integration</span></div>
+<div class="downloads"><a href="diagrams/lifecycle.svg">Open standalone SVG</a> <a href="diagrams/lifecycle.dot">Edit Graphviz source</a> <a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/docs/architecture/lifecycle.md">GitHub Markdown version</a></div>
+</figcaption></figure>
+<details class="block-list"><summary>Diagram block links (text alternative)</summary><ul><li><a href="discovery.html">init</a><span>baseline + mode</span></li><li><a href="catalogue.html">DISCOVERY</a><span>matrix complete?</span></li><li><a href="planning.html">PLANNING</a><span>structured plan</span></li><li><a href="approval.html">APPROVAL</a><span>sealed, not yet approved</span></li><li><a href="execution.html">EXECUTING</a><span>start / apply / verify</span></li><li><a href="execution.html#slices">READY</a><span>next ordered slice</span></li><li><a href="quality.html">VALIDATION</a><span>finish: quality gate</span></li><li><a href="state.html">COMPLETE</a><span>final inventory digest</span></li><li><a href="recovery.html">Blocked / failed</a><span>inspect and replan</span></li></ul></details>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#phases">Phase transitions</a></li><li><a href="#interfaces">CLI and inputs</a></li><li><a href="#invariants">Invariants</a></li></ul></nav>
+<section id="phases"><h2>Phase transitions</h2><p>DISCOVERY: init stores initial inventory, governance, mode and required candidate queue. The harness completes the evaluation draft. plan accepts only a complete validated matrix and enters PLANNING. seal validates the structured scoped plan and generates the sealed bundle and dossier, entering APPROVAL.</p><p>APPROVAL: successful hash-bound human review permits start of the first slice. EXECUTING: apply approved operation IDs, then verify approved check IDs. A verified slice advances to READY when another slice remains or VALIDATION when all are complete. finish runs the independent final gate and enters COMPLETE.</p><p>run continues existing approved deterministic slices and pauses with MANUAL_REQUIRED if the next slice is manual. Explicit start, apply and verify also operate only on the next/active slice. A failure is not a successful transition; inspect state and receipts. Restart requires a new review.</p></section><section id="interfaces"><h2>CLI and inputs</h2><p>The controller lives in .claude/engineering/workflow.py; run it from the installed target root. Example: python3 .claude/engineering/workflow.py init --profile Python. status reports task identity, phase, next and blocking state. tools previews recipes; configure-tools refreshes reviewed tool definitions before sealing. add-option records a discovered option. plan and seal are separate boundaries.</p><p>Phase is not an authorization token: approved_bundle checks current decision, task, bundle, report, governance and page manifest; boundary checks inventories and permitted scope. The controller uses atomic JSON replacements and a command lock to avoid concurrent CLI state mutations.</p></section><section id="invariants"><h2>Invariants</h2><p>Candidate identities, required rows, evidence mode and initial project input remain fixed through planning. Changes cannot silently alter a sealed contract. Operations and checks are named in policy and must be approved and ordered. Verification records successful checks and exact inventory; no inventory mutations are allowed by verification. Final quality checks must pass before completion.</p></section>
+<section id="sources"><h2>Implementation and further reading</h2><p>Inspect the actual implementation and documented constraints in the repository.</p><ul class="sources"><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/engineering/workflow.py"><code>.claude/engineering/workflow.py</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/.claude/engineering/workflow_scope.py"><code>.claude/engineering/workflow_scope.py</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/docs/guide/06-executable-workflow.md"><code>docs/guide/06-executable-workflow.md</code></a></li></ul></section>
+<nav class="pager" aria-label="Next and previous components"><a href="routing.html">Previous: 02 · Skill routing and harness responsibilities</a><a href="discovery.html">Next: 04 · Discovery, audit and configuration</a></nav>
+<footer>GAICA architecture atlas · v0.8.0 · generated from the checked-in documentation source.</footer>
+</main></div>
+</body></html>

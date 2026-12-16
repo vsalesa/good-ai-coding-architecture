@@ -1,0 +1,22 @@
+// Generated from source/atlas.json. Edit the atlas source, then rebuild.
+digraph architecture {
+  graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.30", ranksep="0.64", outputorder="edgesfirst"];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, fontcolor="#18283c", penwidth=1.3, margin="0.20,0.12", width=2.3, height=0.76];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#718096", fontcolor="#45556c", arrowsize=0.7, penwidth=1.15];
+  "files" [label="Current project files\ntracked scope / text", fillcolor="#edf2f7", color="#667a94", URL="../state.html", target="_top", tooltip="Current project files — open documentation"];
+  "rules" [label="Starter rule scanner\ninline / literals / boundaries", fillcolor="#e0efff", color="#3973bd", URL="../quality.html#rules", target="_top", tooltip="Starter rule scanner — open documentation"];
+  "checks" [label="Approved executable checks\ntests / lint / contracts", fillcolor="#e0f4e9", color="#41866a", URL="../quality.html#contracts", target="_top", tooltip="Approved executable checks — open documentation"];
+  "state" [label="Workflow & approval\nintegrity / completion", fillcolor="#edf2f7", color="#667a94", URL="../approval.html", target="_top", tooltip="Workflow & approval — open documentation"];
+  "gate" [label="Independent quality gate\nPASS / blocked / fail", fillcolor="#ffe7e8", color="#be5360", URL="../quality.html#final", target="_top", tooltip="Independent quality gate — open documentation"];
+  "score" [label="Before/after scorecard\nraw / effective findings", fillcolor="#edf2f7", color="#667a94", URL="../quality.html#scorecards", target="_top", tooltip="Before/after scorecard — open documentation"];
+  "ci" [label="Independent CI\ngate outside harness", fillcolor="#ffe7e8", color="#be5360", URL="../ci.html", target="_top", tooltip="Independent CI — open documentation"];
+  "fail" [label="Rework / intervention\nnot a pass", fillcolor="#f3e8ff", color="#8554b2", URL="../recovery.html", target="_top", tooltip="Rework / intervention — open documentation"];
+  "files" -> "rules" [label="scan"];
+  "files" -> "checks" [label="execute"];
+  "rules" -> "gate" [label="findings"];
+  "checks" -> "gate" [label="results"];
+  "state" -> "gate" [label="authorization"];
+  "rules" -> "score" [label="measure"];
+  "gate" -> "ci" [label="acceptance"];
+  "gate" -> "fail" [label="blocked / failed"];
+}

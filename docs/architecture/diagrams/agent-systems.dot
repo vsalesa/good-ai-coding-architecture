@@ -1,0 +1,24 @@
+// Generated from source/atlas.json. Edit the atlas source, then rebuild.
+digraph architecture {
+  graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.30", ranksep="0.64", outputorder="edgesfirst"];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, fontcolor="#18283c", penwidth=1.3, margin="0.20,0.12", width=2.3, height=0.76];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#718096", fontcolor="#45556c", arrowsize=0.7, penwidth=1.15];
+  "gaica" [label="GAICA research matrix\nprofile + candidate evidence", fillcolor="#e0efff", color="#3973bd", URL="../catalogue.html", target="_top", tooltip="GAICA research matrix — open documentation"];
+  "user" [label="Human / application UI\nrequirements + approvals", fillcolor="#f3e8ff", color="#8554b2", URL="../agent-systems.html#ui", target="_top", tooltip="Human / application UI — open documentation"];
+  "ui" [label="Agentic UI / charts\nAG-UI / A2UI / OpenUI", fillcolor="#e0f4e9", color="#41866a", URL="../agent-systems.html#ui", target="_top", tooltip="Agentic UI / charts — open documentation"];
+  "runtime" [label="Agent runtime\nReAct / orchestration / MAST", fillcolor="#fff4dc", color="#b98123", URL="../agent-systems.html#runtime", target="_top", tooltip="Agent runtime — open documentation"];
+  "memory" [label="Knowledge and context\nRAG / state / token budget", fillcolor="#edf2f7", color="#667a94", URL="../agent-systems.html#knowledge", target="_top", tooltip="Knowledge and context — open documentation"];
+  "tools" [label="Tools / CLI / protocols\nMCP / UTCP / tool_call", fillcolor="#e0f4e9", color="#41866a", URL="../agent-systems.html#protocols", target="_top", tooltip="Tools / CLI / protocols — open documentation"];
+  "peers" [label="Peer services / agents\nA2A / ACP / events", fillcolor="#e0f4e9", color="#41866a", URL="../agent-systems.html#protocols", target="_top", tooltip="Peer services / agents — open documentation"];
+  "guard" [label="Security & evaluation\ngrounding / tests / traces", fillcolor="#ffe7e8", color="#be5360", URL="../agent-systems.html#evaluation", target="_top", tooltip="Security & evaluation — open documentation"];
+  "persist" [label="Reusable capability\nprogressive automation", fillcolor="#e0efff", color="#3973bd", URL="../automation.html", target="_top", tooltip="Reusable capability — open documentation"];
+  "gaica" -> "runtime" [label="evaluate design"];
+  "user" -> "ui" [label="goal / feedback"];
+  "ui" -> "runtime" [label="typed events"];
+  "runtime" -> "memory" [label="retrieve"];
+  "runtime" -> "tools" [label="invoke"];
+  "runtime" -> "peers" [label="coordinate"];
+  "runtime" -> "guard" [label="evaluate"];
+  "tools" -> "guard" [label="validate"];
+  "guard" -> "persist" [label="promote proven work"];
+}

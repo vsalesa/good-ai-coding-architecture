@@ -1,0 +1,25 @@
+// Generated from source/atlas.json. Edit the atlas source, then rebuild.
+digraph architecture {
+  graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.30", ranksep="0.64", outputorder="edgesfirst"];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, fontcolor="#18283c", penwidth=1.3, margin="0.20,0.12", width=2.3, height=0.76];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#718096", fontcolor="#45556c", arrowsize=0.7, penwidth=1.15];
+  "approval" [label="Approved bundle\nrechecked every action", fillcolor="#ffe7e8", color="#be5360", URL="../approval.html", target="_top", tooltip="Approved bundle — open documentation"];
+  "start" [label="start next slice\ncheck scope / order", fillcolor="#e0efff", color="#3973bd", URL="../execution.html#slices", target="_top", tooltip="start next slice — open documentation"];
+  "method" [label="Slice method\ndeterministic or manual", fillcolor="#e0efff", color="#3973bd", URL="../execution.html#manual", target="_top", tooltip="Slice method — open documentation"];
+  "apply" [label="apply\napproved operation IDs", fillcolor="#e0efff", color="#3973bd", URL="../execution.html#automatic", target="_top", tooltip="apply — open documentation"];
+  "manual" [label="Manual intervention\nonly approved scope", fillcolor="#f3e8ff", color="#8554b2", URL="../execution.html#manual", target="_top", tooltip="Manual intervention — open documentation"];
+  "verify" [label="verify\nchecks + inventory", fillcolor="#ffe7e8", color="#be5360", URL="../quality.html", target="_top", tooltip="verify — open documentation"];
+  "receipt" [label="Completed slice\noperations / checks / hash", fillcolor="#edf2f7", color="#667a94", URL="../state.html", target="_top", tooltip="Completed slice — open documentation"];
+  "next" [label="READY / VALIDATION\nnext or finish", fillcolor="#e0efff", color="#3973bd", URL="../lifecycle.html", target="_top", tooltip="READY / VALIDATION — open documentation"];
+  "fail" [label="Failure / bounded rework\nrestore or replan", fillcolor="#f3e8ff", color="#8554b2", URL="../recovery.html", target="_top", tooltip="Failure / bounded rework — open documentation"];
+  "approval" -> "start" [label="approved"];
+  "start" -> "method" [label="active"];
+  "method" -> "apply" [label="deterministic"];
+  "method" -> "manual" [label="manual"];
+  "apply" -> "verify" [label="success"];
+  "manual" -> "verify" [label="reviewed edit"];
+  "verify" -> "receipt" [label="pass"];
+  "receipt" -> "next" [label="advance"];
+  "apply" -> "fail" [label="error"];
+  "verify" -> "fail" [label="error"];
+}

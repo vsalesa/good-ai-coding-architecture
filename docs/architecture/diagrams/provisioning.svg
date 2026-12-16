@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg role="group" aria-label="11 · Tool provisioning and deterministic transformations — linked architecture diagram" width="574pt" height="864pt"
+ viewBox="0.00 0.00 573.68 863.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.84 847.84)">
+<title>architecture</title>
+<!-- research&#45;&gt;policy -->
+<g id="edge1" class="edge">
+<title>research&#45;&gt;policy</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M271,-776.84C271,-762.32 271,-744.2 271,-728.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="273.45,-728.27 271,-721.27 268.55,-728.27 273.45,-728.27"/>
+<text text-anchor="middle" x="288.5" y="-746.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">register</text>
+</g>
+<!-- policy&#45;&gt;preview -->
+<g id="edge2" class="edge">
+<title>policy&#45;&gt;preview</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M271,-665.84C271,-651.32 271,-633.2 271,-617.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="273.45,-617.27 271,-610.27 268.55,-617.27 273.45,-617.27"/>
+<text text-anchor="middle" x="288" y="-635.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">inspect</text>
+</g>
+<!-- preview&#45;&gt;approval -->
+<g id="edge3" class="edge">
+<title>preview&#45;&gt;approval</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M271,-554.84C271,-540.32 271,-522.2 271,-506.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="273.45,-506.27 271,-499.27 268.55,-506.27 273.45,-506.27"/>
+<text text-anchor="middle" x="280" y="-524.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">seal</text>
+</g>
+<!-- approval&#45;&gt;pip -->
+<g id="edge4" class="edge">
+<title>approval&#45;&gt;pip</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M225.01,-443.84C197.82,-428.07 163.32,-408.07 135.12,-391.72"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="136.13,-389.47 128.84,-388.08 133.67,-393.71 136.13,-389.47"/>
+<text text-anchor="middle" x="204.5" y="-413.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">approved</text>
+</g>
+<!-- approval&#45;&gt;npm -->
+<g id="edge5" class="edge">
+<title>approval&#45;&gt;npm</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M271,-443.84C271,-429.32 271,-411.2 271,-395.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="273.45,-395.27 271,-388.27 268.55,-395.27 273.45,-395.27"/>
+<text text-anchor="middle" x="292.5" y="-413.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">approved</text>
+</g>
+<!-- approval&#45;&gt;https -->
+<g id="edge6" class="edge">
+<title>approval&#45;&gt;https</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M316.99,-443.84C344.18,-428.07 378.68,-408.07 406.88,-391.72"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="408.33,-393.71 413.16,-388.08 405.87,-389.47 408.33,-393.71"/>
+<text text-anchor="middle" x="391.5" y="-413.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">approved</text>
+</g>
+<!-- pip&#45;&gt;tool -->
+<g id="edge7" class="edge">
+<title>pip&#45;&gt;tool</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M128.99,-332.84C156.18,-317.07 190.68,-297.07 218.88,-280.72"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="220.33,-282.71 225.16,-277.08 217.87,-278.47 220.33,-282.71"/>
+<text text-anchor="middle" x="196.5" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">install</text>
+</g>
+<!-- npm&#45;&gt;tool -->
+<g id="edge8" class="edge">
+<title>npm&#45;&gt;tool</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M271,-332.84C271,-318.32 271,-300.2 271,-284.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="273.45,-284.27 271,-277.27 268.55,-284.27 273.45,-284.27"/>
+<text text-anchor="middle" x="284.5" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">install</text>
+</g>
+<!-- https&#45;&gt;tool -->
+<g id="edge9" class="edge">
+<title>https&#45;&gt;tool</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M413.01,-332.84C385.82,-317.07 351.32,-297.07 323.12,-280.72"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="324.13,-278.47 316.84,-277.08 321.67,-282.71 324.13,-278.47"/>
+<text text-anchor="middle" x="392" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">download</text>
+</g>
+<!-- tool&#45;&gt;cmd -->
+<g id="edge10" class="edge">
+<title>tool&#45;&gt;cmd</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M271,-221.84C271,-207.32 271,-189.2 271,-173.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="273.45,-173.27 271,-166.27 268.55,-173.27 273.45,-173.27"/>
+<text text-anchor="middle" x="310" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">resolve reference</text>
+</g>
+<!-- cmd&#45;&gt;verify -->
+<g id="edge11" class="edge">
+<title>cmd&#45;&gt;verify</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M271,-110.84C271,-96.32 271,-78.2 271,-62.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="273.45,-62.27 271,-55.27 268.55,-62.27 273.45,-62.27"/>
+<text text-anchor="middle" x="287" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">receipt</text>
+</g>
+<!-- research -->
+<g id="node1" class="node">
+<title>research</title>
+<g id="a_node1"><a xlink:href="../discovery.html#research" xlink:title="Tool research — open documentation" target="_top">
+<path fill="#fff4dc" stroke="#b98123" stroke-width="1.3" d="M342,-832C342,-832 200,-832 200,-832 194,-832 188,-826 188,-820 188,-820 188,-789 188,-789 188,-783 194,-777 200,-777 200,-777 342,-777 342,-777 348,-777 354,-783 354,-789 354,-789 354,-820 354,-820 354,-826 348,-832 342,-832"/>
+<text text-anchor="middle" x="271" y="-807.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Tool research</text>
+<text text-anchor="middle" x="271" y="-794.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">source / version / risk</text>
+</a>
+</g>
+</g>
+<!-- policy -->
+<g id="node2" class="node">
+<title>policy</title>
+<g id="a_node2"><a xlink:href="../provisioning.html#policy" xlink:title="Policy operations — open documentation" target="_top">
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M353,-721C353,-721 189,-721 189,-721 183,-721 177,-715 177,-709 177,-709 177,-678 177,-678 177,-672 183,-666 189,-666 189,-666 353,-666 353,-666 359,-666 365,-672 365,-678 365,-678 365,-709 365,-709 365,-715 359,-721 353,-721"/>
+<text text-anchor="middle" x="271" y="-696.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Policy operations</text>
+<text text-anchor="middle" x="271" y="-683.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">reviewed structured recipe</text>
+</a>
+</g>
+</g>
+<!-- preview -->
+<g id="node3" class="node">
+<title>preview</title>
+<g id="a_node3"><a xlink:href="../provisioning.html#preview" xlink:title="tools / configure&#45;tools — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M350,-610C350,-610 192,-610 192,-610 186,-610 180,-604 180,-598 180,-598 180,-567 180,-567 180,-561 186,-555 192,-555 192,-555 350,-555 350,-555 356,-555 362,-561 362,-567 362,-567 362,-598 362,-598 362,-604 356,-610 350,-610"/>
+<text text-anchor="middle" x="271" y="-585.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">tools / configure&#45;tools</text>
+<text text-anchor="middle" x="271" y="-572.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">preview + preseal update</text>
+</a>
+</g>
+</g>
+<!-- approval -->
+<g id="node4" class="node">
+<title>approval</title>
+<g id="a_node4"><a xlink:href="../approval.html" xlink:title="Sealed approval — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M342,-499C342,-499 200,-499 200,-499 194,-499 188,-493 188,-487 188,-487 188,-456 188,-456 188,-450 194,-444 200,-444 200,-444 342,-444 342,-444 348,-444 354,-450 354,-456 354,-456 354,-487 354,-487 354,-493 348,-499 342,-499"/>
+<text text-anchor="middle" x="271" y="-474.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Sealed approval</text>
+<text text-anchor="middle" x="271" y="-461.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">exact policy hash</text>
+</a>
+</g>
+</g>
+<!-- pip -->
+<g id="node5" class="node">
+<title>pip</title>
+<g id="a_node5"><a xlink:href="../provisioning.html#managed" xlink:title="pip&#45;install — open documentation" target="_top">
+<path fill="#e0f4e9" stroke="#41866a" stroke-width="1.3" d="M154,-388C154,-388 12,-388 12,-388 6,-388 0,-382 0,-376 0,-376 0,-345 0,-345 0,-339 6,-333 12,-333 12,-333 154,-333 154,-333 160,-333 166,-339 166,-345 166,-345 166,-376 166,-376 166,-382 160,-388 154,-388"/>
+<text text-anchor="middle" x="83" y="-363.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">pip&#45;install</text>
+<text text-anchor="middle" x="83" y="-350.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">managed venv</text>
+</a>
+</g>
+</g>
+<!-- npm -->
+<g id="node6" class="node">
+<title>npm</title>
+<g id="a_node6"><a xlink:href="../provisioning.html#managed" xlink:title="npm&#45;install — open documentation" target="_top">
+<path fill="#e0f4e9" stroke="#41866a" stroke-width="1.3" d="M342,-388C342,-388 200,-388 200,-388 194,-388 188,-382 188,-376 188,-376 188,-345 188,-345 188,-339 194,-333 200,-333 200,-333 342,-333 342,-333 348,-333 354,-339 354,-345 354,-345 354,-376 354,-376 354,-382 348,-388 342,-388"/>
+<text text-anchor="middle" x="271" y="-363.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">npm&#45;install</text>
+<text text-anchor="middle" x="271" y="-350.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">managed prefix</text>
+</a>
+</g>
+</g>
+<!-- https -->
+<g id="node7" class="node">
+<title>https</title>
+<g id="a_node7"><a xlink:href="../provisioning.html#managed" xlink:title="https&#45;download — open documentation" target="_top">
+<path fill="#e0f4e9" stroke="#41866a" stroke-width="1.3" d="M530,-388C530,-388 388,-388 388,-388 382,-388 376,-382 376,-376 376,-376 376,-345 376,-345 376,-339 382,-333 388,-333 388,-333 530,-333 530,-333 536,-333 542,-339 542,-345 542,-345 542,-376 542,-376 542,-382 536,-388 530,-388"/>
+<text text-anchor="middle" x="459" y="-363.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">https&#45;download</text>
+<text text-anchor="middle" x="459" y="-350.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">expected SHA&#45;256</text>
+</a>
+</g>
+</g>
+<!-- tool -->
+<g id="node8" class="node">
+<title>tool</title>
+<g id="a_node8"><a xlink:href="../state.html" xlink:title="Managed tool state — open documentation" target="_top">
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M342,-277C342,-277 200,-277 200,-277 194,-277 188,-271 188,-265 188,-265 188,-234 188,-234 188,-228 194,-222 200,-222 200,-222 342,-222 342,-222 348,-222 354,-228 354,-234 354,-234 354,-265 354,-265 354,-271 348,-277 342,-277"/>
+<text text-anchor="middle" x="271" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Managed tool state</text>
+<text text-anchor="middle" x="271" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">receipts + references</text>
+</a>
+</g>
+</g>
+<!-- cmd -->
+<g id="node9" class="node">
+<title>cmd</title>
+<g id="a_node9"><a xlink:href="../execution.html" xlink:title="Command argv — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M350.5,-166C350.5,-166 191.5,-166 191.5,-166 185.5,-166 179.5,-160 179.5,-154 179.5,-154 179.5,-123 179.5,-123 179.5,-117 185.5,-111 191.5,-111 191.5,-111 350.5,-111 350.5,-111 356.5,-111 362.5,-117 362.5,-123 362.5,-123 362.5,-154 362.5,-154 362.5,-160 356.5,-166 350.5,-166"/>
+<text text-anchor="middle" x="271" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Command argv</text>
+<text text-anchor="middle" x="271" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">native scaffold / codemod</text>
+</a>
+</g>
+</g>
+<!-- verify -->
+<g id="node10" class="node">
+<title>verify</title>
+<g id="a_node10"><a xlink:href="../quality.html" xlink:title="Verification — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M342,-55C342,-55 200,-55 200,-55 194,-55 188,-49 188,-43 188,-43 188,-12 188,-12 188,-6 194,0 200,0 200,0 342,0 342,0 348,0 354,-6 354,-12 354,-12 354,-43 354,-43 354,-49 348,-55 342,-55"/>
+<text text-anchor="middle" x="271" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Verification</text>
+<text text-anchor="middle" x="271" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">scope / behavior</text>
+</a>
+</g>
+</g>
+</g>
+</svg>

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg role="group" aria-label="01 · Installation and deployment — linked architecture diagram" width="762pt" height="309pt"
+ viewBox="0.00 0.00 761.68 308.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.84 292.84)">
+<title>architecture</title>
+<!-- claude&#45;&gt;installer -->
+<g id="edge1" class="edge">
+<title>claude&#45;&gt;installer</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M222.99,-221.84C250.18,-206.07 284.68,-186.07 312.88,-169.72"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="314.33,-171.71 319.16,-166.08 311.87,-167.47 314.33,-171.71"/>
+<text text-anchor="middle" x="290" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">setup</text>
+</g>
+<!-- npm&#45;&gt;installer -->
+<g id="edge2" class="edge">
+<title>npm&#45;&gt;installer</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M365,-221.84C365,-207.32 365,-189.2 365,-173.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="367.45,-173.27 365,-166.27 362.55,-173.27 367.45,-173.27"/>
+<text text-anchor="middle" x="385" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">delegate</text>
+</g>
+<!-- zip&#45;&gt;installer -->
+<g id="edge3" class="edge">
+<title>zip&#45;&gt;installer</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M507.01,-221.84C479.82,-206.07 445.32,-186.07 417.12,-169.72"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="418.13,-167.47 410.84,-166.08 415.67,-171.71 418.13,-167.47"/>
+<text text-anchor="middle" x="479" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">invoke</text>
+</g>
+<!-- installer&#45;&gt;skill -->
+<g id="edge4" class="edge">
+<title>installer&#45;&gt;skill</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M296.38,-110.97C254.75,-94.88 201.57,-74.33 158.72,-57.77"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="159.34,-55.38 151.93,-55.14 157.58,-59.95 159.34,-55.38"/>
+<text text-anchor="middle" x="244" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">copy</text>
+</g>
+<!-- installer&#45;&gt;engine -->
+<g id="edge5" class="edge">
+<title>installer&#45;&gt;engine</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M342.01,-110.84C329.03,-95.79 312.72,-76.88 299.01,-60.98"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="300.51,-58.97 294.08,-55.27 296.8,-62.17 300.51,-58.97"/>
+<text text-anchor="middle" x="332" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">copy</text>
+</g>
+<!-- installer&#45;&gt;adapter -->
+<g id="edge6" class="edge">
+<title>installer&#45;&gt;adapter</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M387.99,-110.84C400.97,-95.79 417.28,-76.88 430.99,-60.98"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="433.2,-62.17 435.92,-55.27 429.49,-58.97 433.2,-62.17"/>
+<text text-anchor="middle" x="428.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">opt&#45;in</text>
+</g>
+<!-- installer&#45;&gt;ci -->
+<g id="edge7" class="edge">
+<title>installer&#45;&gt;ci</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M433.62,-110.97C475.25,-94.88 528.43,-74.33 571.28,-57.77"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="572.42,-59.95 578.07,-55.14 570.66,-55.38 572.42,-59.95"/>
+<text text-anchor="middle" x="527.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">opt&#45;in</text>
+</g>
+<!-- claude -->
+<g id="node1" class="node">
+<title>claude</title>
+<g id="a_node1"><a xlink:href="../installation.html#distribution" xlink:title="Claude marketplace — open documentation" target="_top">
+<path fill="#fff4dc" stroke="#b98123" stroke-width="1.3" d="M248,-277C248,-277 106,-277 106,-277 100,-277 94,-271 94,-265 94,-265 94,-234 94,-234 94,-228 100,-222 106,-222 106,-222 248,-222 248,-222 254,-222 260,-228 260,-234 260,-234 260,-265 260,-265 260,-271 254,-277 248,-277"/>
+<text text-anchor="middle" x="177" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Claude marketplace</text>
+<text text-anchor="middle" x="177" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">setup skill</text>
+</a>
+</g>
+</g>
+<!-- npm -->
+<g id="node2" class="node">
+<title>npm</title>
+<g id="a_node2"><a xlink:href="../installation.html#distribution" xlink:title="npx / CLI — open documentation" target="_top">
+<path fill="#e0f4e9" stroke="#41866a" stroke-width="1.3" d="M436,-277C436,-277 294,-277 294,-277 288,-277 282,-271 282,-265 282,-265 282,-234 282,-234 282,-228 288,-222 294,-222 294,-222 436,-222 436,-222 442,-222 448,-228 448,-234 448,-234 448,-265 448,-265 448,-271 442,-277 436,-277"/>
+<text text-anchor="middle" x="365" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">npx / CLI</text>
+<text text-anchor="middle" x="365" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Node wrapper</text>
+</a>
+</g>
+</g>
+<!-- zip -->
+<g id="node3" class="node">
+<title>zip</title>
+<g id="a_node3"><a xlink:href="../installation.html#distribution" xlink:title="Git / ZIP — open documentation" target="_top">
+<path fill="#e0f4e9" stroke="#41866a" stroke-width="1.3" d="M624,-277C624,-277 482,-277 482,-277 476,-277 470,-271 470,-265 470,-265 470,-234 470,-234 470,-228 476,-222 482,-222 482,-222 624,-222 624,-222 630,-222 636,-228 636,-234 636,-234 636,-265 636,-265 636,-271 630,-277 624,-277"/>
+<text text-anchor="middle" x="553" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Git / ZIP</text>
+<text text-anchor="middle" x="553" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Python installer</text>
+</a>
+</g>
+</g>
+<!-- installer -->
+<g id="node4" class="node">
+<title>installer</title>
+<g id="a_node4"><a xlink:href="../installation.html#projection" xlink:title="install.py — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M436,-166C436,-166 294,-166 294,-166 288,-166 282,-160 282,-154 282,-154 282,-123 282,-123 282,-117 288,-111 294,-111 294,-111 436,-111 436,-111 442,-111 448,-117 448,-123 448,-123 448,-154 448,-154 448,-160 442,-166 436,-166"/>
+<text text-anchor="middle" x="365" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">install.py</text>
+<text text-anchor="middle" x="365" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">dry&#45;run / projection</text>
+</a>
+</g>
+</g>
+<!-- skill -->
+<g id="node5" class="node">
+<title>skill</title>
+<g id="a_node5"><a xlink:href="../routing.html" xlink:title="Skills + instructions — open documentation" target="_top">
+<path fill="#fff4dc" stroke="#b98123" stroke-width="1.3" d="M154,-55C154,-55 12,-55 12,-55 6,-55 0,-49 0,-43 0,-43 0,-12 0,-12 0,-6 6,0 12,0 12,0 154,0 154,0 160,0 166,-6 166,-12 166,-12 166,-43 166,-43 166,-49 160,-55 154,-55"/>
+<text text-anchor="middle" x="83" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Skills + instructions</text>
+<text text-anchor="middle" x="83" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">harness paths</text>
+</a>
+</g>
+</g>
+<!-- engine -->
+<g id="node6" class="node">
+<title>engine</title>
+<g id="a_node6"><a xlink:href="../lifecycle.html" xlink:title="Shared engine — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M342,-55C342,-55 200,-55 200,-55 194,-55 188,-49 188,-43 188,-43 188,-12 188,-12 188,-6 194,0 200,0 200,0 342,0 342,0 348,0 354,-6 354,-12 354,-12 354,-43 354,-43 354,-49 348,-55 342,-55"/>
+<text text-anchor="middle" x="271" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Shared engine</text>
+<text text-anchor="middle" x="271" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">policy / controller</text>
+</a>
+</g>
+</g>
+<!-- adapter -->
+<g id="node7" class="node">
+<title>adapter</title>
+<g id="a_node7"><a xlink:href="../integration.html" xlink:title="Optional adapter — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M530,-55C530,-55 388,-55 388,-55 382,-55 376,-49 376,-43 376,-43 376,-12 376,-12 376,-6 382,0 388,0 388,0 530,0 530,0 536,0 542,-6 542,-12 542,-12 542,-43 542,-43 542,-49 536,-55 530,-55"/>
+<text text-anchor="middle" x="459" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Optional adapter</text>
+<text text-anchor="middle" x="459" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">native / generic</text>
+</a>
+</g>
+</g>
+<!-- ci -->
+<g id="node8" class="node">
+<title>ci</title>
+<g id="a_node8"><a xlink:href="../ci.html" xlink:title="Optional CI — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M718,-55C718,-55 576,-55 576,-55 570,-55 564,-49 564,-43 564,-43 564,-12 564,-12 564,-6 570,0 576,0 576,0 718,0 718,0 724,0 730,-6 730,-12 730,-12 730,-43 730,-43 730,-49 724,-55 718,-55"/>
+<text text-anchor="middle" x="647" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Optional CI</text>
+<text text-anchor="middle" x="647" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">standalone gate</text>
+</a>
+</g>
+</g>
+</g>
+</svg>

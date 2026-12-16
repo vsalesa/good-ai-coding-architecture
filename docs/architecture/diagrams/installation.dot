@@ -1,0 +1,21 @@
+// Generated from source/atlas.json. Edit the atlas source, then rebuild.
+digraph architecture {
+  graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.30", ranksep="0.64", outputorder="edgesfirst"];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, fontcolor="#18283c", penwidth=1.3, margin="0.20,0.12", width=2.3, height=0.76];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#718096", fontcolor="#45556c", arrowsize=0.7, penwidth=1.15];
+  "claude" [label="Claude marketplace\nsetup skill", fillcolor="#fff4dc", color="#b98123", URL="../installation.html#distribution", target="_top", tooltip="Claude marketplace — open documentation"];
+  "npm" [label="npx / CLI\nNode wrapper", fillcolor="#e0f4e9", color="#41866a", URL="../installation.html#distribution", target="_top", tooltip="npx / CLI — open documentation"];
+  "zip" [label="Git / ZIP\nPython installer", fillcolor="#e0f4e9", color="#41866a", URL="../installation.html#distribution", target="_top", tooltip="Git / ZIP — open documentation"];
+  "installer" [label="install.py\ndry-run / projection", fillcolor="#e0efff", color="#3973bd", URL="../installation.html#projection", target="_top", tooltip="install.py — open documentation"];
+  "skill" [label="Skills + instructions\nharness paths", fillcolor="#fff4dc", color="#b98123", URL="../routing.html", target="_top", tooltip="Skills + instructions — open documentation"];
+  "engine" [label="Shared engine\npolicy / controller", fillcolor="#e0efff", color="#3973bd", URL="../lifecycle.html", target="_top", tooltip="Shared engine — open documentation"];
+  "adapter" [label="Optional adapter\nnative / generic", fillcolor="#e0efff", color="#3973bd", URL="../integration.html", target="_top", tooltip="Optional adapter — open documentation"];
+  "ci" [label="Optional CI\nstandalone gate", fillcolor="#ffe7e8", color="#be5360", URL="../ci.html", target="_top", tooltip="Optional CI — open documentation"];
+  "claude" -> "installer" [label="setup"];
+  "npm" -> "installer" [label="delegate"];
+  "zip" -> "installer" [label="invoke"];
+  "installer" -> "skill" [label="copy"];
+  "installer" -> "engine" [label="copy"];
+  "installer" -> "adapter" [label="opt-in"];
+  "installer" -> "ci" [label="opt-in"];
+}

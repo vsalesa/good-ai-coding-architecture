@@ -1,0 +1,23 @@
+// Generated from source/atlas.json. Edit the atlas source, then rebuild.
+digraph architecture {
+  graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.30", ranksep="0.64", outputorder="edgesfirst"];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, fontcolor="#18283c", penwidth=1.3, margin="0.20,0.12", width=2.3, height=0.76];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#718096", fontcolor="#45556c", arrowsize=0.7, penwidth=1.15];
+  "general" [label="General standards\narchitecture / GoF / data", fillcolor="#edf2f7", color="#667a94", URL="../catalogue.html#options", target="_top", tooltip="General standards — open documentation"];
+  "toolbox" [label="Toolbox + profiles\nlanguage / native tools", fillcolor="#edf2f7", color="#667a94", URL="../discovery.html", target="_top", tooltip="Toolbox + profiles — open documentation"];
+  "agent" [label="Agent tracks\nAI agents / RAG", fillcolor="#edf2f7", color="#667a94", URL="../agent-systems.html", target="_top", tooltip="Agent tracks — open documentation"];
+  "builder" [label="Catalogue builder\nstable IDs + hash", fillcolor="#e0efff", color="#3973bd", URL="../catalogue.html#sources", target="_top", tooltip="Catalogue builder — open documentation"];
+  "extension" [label="Discovered options\nappend-only obligations", fillcolor="#fff4dc", color="#b98123", URL="../catalogue.html#extension", target="_top", tooltip="Discovered options — open documentation"];
+  "matrix" [label="Evaluation draft\none row per candidate", fillcolor="#edf2f7", color="#667a94", URL="../evidence.html", target="_top", tooltip="Evaluation draft — open documentation"];
+  "validation" [label="Exact coverage validator\nmissing / duplicate / invalid", fillcolor="#ffe7e8", color="#be5360", URL="../catalogue.html#gate", target="_top", tooltip="Exact coverage validator — open documentation"];
+  "automation" [label="Automation disposition\nevery option", fillcolor="#e0efff", color="#3973bd", URL="../automation.html", target="_top", tooltip="Automation disposition — open documentation"];
+  "plan" [label="Planning draft\nvalidated decisions", fillcolor="#edf2f7", color="#667a94", URL="../planning.html", target="_top", tooltip="Planning draft — open documentation"];
+  "general" -> "builder" [label="general"];
+  "toolbox" -> "builder" [label="profile"];
+  "agent" -> "builder" [label="conditional"];
+  "builder" -> "matrix" [label="required rows"];
+  "extension" -> "matrix" [label="append"];
+  "matrix" -> "validation" [label="evaluate"];
+  "validation" -> "automation" [label="validate"];
+  "automation" -> "plan" [label="complete"];
+}
