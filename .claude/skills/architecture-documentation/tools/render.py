@@ -36,7 +36,7 @@ def structure(node, nodes):
 
 def flow(node, nodes):
     rows = "".join(row(members, nodes, "flow") for members in node["flow"]["rows"])
-    edges = "".join(f'<li data-source="{edge["source"]}" data-target="{edge["target"]}">'
+    edges = "".join(f'<li data-source="{edge["source"]}" data-target="{edge["target"]}" data-label="{esc(edge["label"])}">'
                     f'<a href="{href(edge["source"], "flow")}">{esc(nodes[edge["source"]]["name"])}</a>'
                     f' <span>{esc(edge["label"])} →</span> '
                     f'<a href="{href(edge["target"], "flow")}">{esc(nodes[edge["target"]]["name"])}</a></li>'
@@ -74,7 +74,7 @@ def page(model, node, nodes, source_prefix):
     return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
             f'<title>{title} | {esc(model["title"])}</title><link rel="stylesheet" href="atlas.css">'
-            '<script src="atlas.js" defer></script></head><body>'
+            '<script src="flow-layout.js" defer></script><script src="atlas.js" defer></script></head><body>'
             + shell(model, node, nodes, content) + '</body></html>\n')
 
 
