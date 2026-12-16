@@ -41,8 +41,8 @@ def flow(node, nodes):
                     f'<a href="{href(edge["target"], "flow")}">{esc(nodes[edge["target"]]["name"])}</a></li>'
                     for edge in node["flow"]["edges"])
     return ('<div class="flow-graph"><svg class="flow-lines" aria-hidden="true"></svg>' + rows
-            + '</div><details open class="edge-list"><summary>Directed transitions</summary><ul>'
-            + edges + '</ul></details>')
+            + '</div><details open class="edge-list"><summary>Directed transitions</summary><ol>'
+            + edges + '</ol></details>')
 
 
 def page(model, node, nodes, source_prefix):
