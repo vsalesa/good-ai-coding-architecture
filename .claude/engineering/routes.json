@@ -253,6 +253,19 @@
       "accessibility",
       "frontend",
       "ui/ux"
+    ],
+    "architecture-documentation": [
+      "documentation",
+      "architecture atlas",
+      "architecture diagram",
+      "interactive diagram",
+      "layered architecture",
+      "flow diagram",
+      "technical handover",
+      "documentación",
+      "diagrama",
+      "atlas",
+      "ladrillos"
     ]
   },
   "domain_flows": {
