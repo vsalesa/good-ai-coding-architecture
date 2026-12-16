@@ -133,5 +133,59 @@ class AttestationTests(unittest.TestCase):
         self.assertEqual(json.loads(result.stderr)["status"], "blocked")
 
 
+    def issue_challenge(self, ttl=3600):
+        from challenge_ledger import issue
+        template = deepcopy(self.expected)
+        del template["context"]["challenge"]
+        database = self.root / "trusted.sqlite"
+        expected = issue(template, database, ttl)
+        payload = deepcopy(self.payload)
+        payload["context"] = expected["context"]
+        return expected, payload, database
+
+    def test_challenge_consumption_and_failed_attempt(self):
+        from challenge_ledger import verify_once
+        expected, payload, database = self.issue_challenge()
+        data, signature = self.signed(payload)
+        with self.assertRaises(ValueError):
+            verify_once(data + b" ", signature, self.key, expected, self.openssl, database)
+        result = verify_once(data, signature, self.key, expected, self.openssl, database)
+        self.assertEqual(result["status"], "accepted")
+        with self.assertRaisesRegex(ValueError, "already consumed"):
+            verify_once(data, signature, self.key, expected, self.openssl, database)
+
+    def test_challenge_is_bound_to_expectation(self):
+        from challenge_ledger import verify_once
+        expected, payload, database = self.issue_challenge()
+        expected["checks"]["collector"]["criteria"][0]["threshold"] = 100
+        data, signature = self.signed(payload)
+        with self.assertRaisesRegex(ValueError, "changed"):
+            verify_once(data, signature, self.key, expected, self.openssl, database)
+
+    def test_expired_challenge(self):
+        from challenge_ledger import verify_once
+        from unittest.mock import patch
+        with patch("challenge_ledger.time.time", return_value=100):
+            expected, payload, database = self.issue_challenge(ttl=1)
+        data, signature = self.signed(payload)
+        with patch("challenge_ledger.time.time", return_value=101), self.assertRaisesRegex(ValueError, "expired"):
+            verify_once(data, signature, self.key, expected, self.openssl, database)
+
+    def test_concurrent_acceptance_has_one_winner(self):
+        from challenge_ledger import verify_once
+        from concurrent.futures import ThreadPoolExecutor
+        expected, payload, database = self.issue_challenge()
+        data, signature = self.signed(payload)
+
+        def attempt(_):
+            try:
+                return verify_once(data, signature, self.key, expected, self.openssl, database)["status"]
+            except ValueError:
+                return "blocked"
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            self.assertCountEqual(list(pool.map(attempt, range(2))), ["accepted", "blocked"])
+
+
 if __name__ == "__main__":
     unittest.main()
