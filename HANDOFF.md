@@ -1,8 +1,8 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T08:01:34.913Z. Repository: vsalesa/good-ai-coding-architecture.
+Updated (UTC, ISO 8601): 2026-12-16T08:02:15.455Z. Repository: vsalesa/good-ai-coding-architecture.
 Active branch: feature/verification-quality. Last known main: bd0a7cc.
-Last implementation commit before this checkpoint: ba39e4c.
+Last implementation commit before this checkpoint: c1cbf73.
 
 ## Resume procedure
 Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.
@@ -53,3 +53,5 @@ Every checkpoint must update the UTC ISO 8601 timestamp above and the last imple
 - 06cd6d1 / bda4b46: verify declared collector file SHA-256, reject symlink components, require explicit argv token, enforce before/after final checks and completion. Explicit argv membership is not proof of execution; cwd, interpreter, dependencies, races and isolation remain unresolved. Next regression tests, verify command schema/cwd semantics and CI, update docs/navigation and Pages. No tests run.
 
 - ba39e4c: pinned collector must be argv[0] exactly './'+declared path; reviewed runner uses cwd=root and shell=False. Optional provenance now requires direct executable (POSIX-oriented; interpreter-based and Windows portability need explicit design). Shebang/dependencies, resolve_argv semantics, races and isolation still pending. Next add regression tests and run CI; update docs and Pages. No tests run.
+
+- c1cbf73: regression coverage for valid pinned collector, decorative argv, modified/missing file and symlink. Reviewed resolve_argv: resolves provisioning references only; still inspect reference grammar. Next prioritize actual test execution/CI, fix failures, then explicit interpreter profiles and docs/Pages. Tests not run.
