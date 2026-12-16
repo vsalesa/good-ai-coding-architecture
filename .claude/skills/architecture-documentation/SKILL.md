@@ -52,3 +52,8 @@ See [minimal JSON example](examples/minimal.json). Each nonterminal component de
 A visual atlas must not replace substantive technical explanation with card summaries. Preserve all relevant existing sections and paragraphs, chapter navigation, reader, source references and desktop/mobile access. The canonical model accepts structured plain-text sections; render them with a table of contents and stable deep links. For migration, compare every original section against generated output and review usability in real browsers. Keep the existing documentation route live until parity and acceptance are established. Preserve the original directed arrow semantics and visible transition labels; a numbered edge list is only an accessible supplement, not a substitute for an intelligible flow diagram.
 
 GAICA's GDE migration is staged at /architecture/gde/ until the maintainer accepts replacement of /architecture/.
+
+
+## Concrete examples
+
+Provide an illustrative practical example for every canonical component and every substantive documentation section in a complete atlas. Keep examples in the semantic JSON `example` field, not in diagram markup. Describe a realistic input, decision or operation and its expected result; distinguish hypothetical future capabilities from currently implemented behavior. Reuse shared component identities instead of duplicating their pages. Keep the card summaries concise; place examples in the linked component detail and reading view, including the Markdown fallback. In GAICA the projection enforces complete example coverage against the canonical component and section identities, so adding a new component requires adding its example before the atlas can be built.
