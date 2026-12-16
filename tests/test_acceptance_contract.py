@@ -90,5 +90,30 @@ class AcceptanceContractTests(unittest.TestCase):
             self.export()
 
 
+    def test_cli_with_trusted_snapshot(self):
+        import subprocess
+        import tempfile
+        from trusted_snapshot import capture
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            snapshot = root / "artifact"
+            snapshot.mkdir()
+            (snapshot / "app.py").write_bytes(b"reviewed artifact")
+            self.inventory = capture(snapshot)
+            self.pin()
+            for name in ("review", "bundle", "policy"):
+                (root / (name + ".json")).write_bytes(encode(getattr(self, name)))
+            command = [sys.executable,
+                       str(Path(__file__).resolve().parents[1] / ".claude/engineering/acceptance_contract.py"),
+                       "--review", str(root / "review.json"), "--bundle", str(root / "bundle.json"),
+                       "--policy", str(root / "policy.json"), "--snapshot", str(snapshot)]
+            result = subprocess.run(command, capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout), self.export())
+            (snapshot / "extra").write_bytes(b"unreviewed")
+            result = subprocess.run(command, capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 2, result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
