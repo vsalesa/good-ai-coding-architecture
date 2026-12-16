@@ -142,7 +142,22 @@ def audit_chapter_flows(page, base, label):
                 fallback.append((url, expected))
             else:
                 assert text.text_content() == expected
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), url
+        viewport = page.evaluate("""() => ({
+            inner: innerWidth, root: document.documentElement.scrollWidth,
+            body: document.body.scrollWidth,
+            offenders: Array.from(document.querySelectorAll('body *')).flatMap(el => {
+                const r = el.getBoundingClientRect();
+                if (!r.width || !r.height || (r.right <= innerWidth && r.left >= 0)) return [];
+                const s = getComputedStyle(el);
+                return [{tag: el.tagName, cls: el.getAttribute('class'), id: el.id,
+                         left: Math.round(r.left * 100) / 100, right: Math.round(r.right * 100) / 100,
+                         width: Math.round(r.width * 100) / 100, scroll: el.scrollWidth,
+                         overflow: s.overflowX, text: el.textContent.trim().slice(0, 100)}];
+            }).sort((a,b) => b.right-a.right).slice(0, 16)
+        })""")
+        if viewport["root"] > viewport["inner"]:
+            capture(page, label + "-overflow-" + url.split("/")[-1].split(".")[0])
+            raise AssertionError((url, viewport))
     assert total >= 100, (label, total)
     print(f"{label}: {total-len(fallback)}/{total} full labels; numbered fallbacks: {fallback}", flush=True)
     # No silent regressions: the existing dense overview is included in the audit.
