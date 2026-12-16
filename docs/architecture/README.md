@@ -47,7 +47,7 @@ The harness researches alternatives, interprets requirements, selects design tra
 
 Every rectangle in the interactive SVG is a link to the corresponding component or subsection. The numbered navigation is the same architecture library in reading order. Individual SVG and DOT files are available below each diagram. GitHub Markdown readers can use the equivalent text links; open the HTML pages in a browser to activate the SVG links.
 
-On phones and tablets, the atlas uses an app-style top bar, a fixed four-tab navigation bar (Atlas, Blocks, Read and Chapters), a scrollable chapter bottom sheet, touch-friendly linked component blocks and a collapsible list of graph connections. Open the full SVG to inspect the complete graphical topology, or read the section text directly. On compatible Android and iOS browsers, use Add to Home Screen to launch the atlas as a standalone web app; offline support is not provided. The desktop and mobile representations come from the same declared nodes and edges.
+On phones and tablets, the atlas presents separate Blocks, Flow and Read screens, with an Atlas home tab and a hamburger menu opening a full-height chapter drawer. Swipe left or right to move to the next or previous chapter while retaining your current view; vertical scrolling and diagram panning remain native. The Flow screen contains an interactive diagram viewer. On compatible Android and iOS browsers, use Add to Home Screen to launch the atlas as a standalone web app; offline support is not provided. The desktop and mobile representations come from the same declared nodes and edges.
 
 
 <a id="quickstart"></a>
@@ -89,4 +89,4 @@ Download or clone the repository, then open `docs/architecture/index.html` in a 
 python3 -m http.server 8000 --directory docs
 ```
 
-Then open [http://localhost:8000/architecture/](http://localhost:8000/architecture/). The portal is also ready for static hosting (for GitHub Pages, select main /docs as the publishing source if available). No JavaScript, network requests or backend are necessary for the diagrams. For maintenance, edit `source/atlas.json` and run `python3 tools/build_architecture_docs.py` from the repository root. Graphviz dot is required to regenerate the SVGs, not to read them. Run the same command with `--check` to verify outputs with the same Graphviz version.
+Then open [http://localhost:8000/architecture/](http://localhost:8000/architecture/). The portal is also ready for static hosting (for GitHub Pages, select main /docs as the publishing source if available). The diagrams require no JavaScript or backend; the optional local mobile app controller provides tabbed views, drawer navigation and chapter swipes. For maintenance, edit `source/atlas.json` and run `python3 tools/build_architecture_docs.py` from the repository root. Graphviz dot is required to regenerate the SVGs, not to read them. Run the same command with `--check` to verify outputs with the same Graphviz version.

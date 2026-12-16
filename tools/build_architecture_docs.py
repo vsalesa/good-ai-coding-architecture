@@ -107,10 +107,14 @@ def inline_svg(svg):
     return svg.replace('xlink:href="../', 'xlink:href="')
 
 
+def asset_href(filename):
+    """Fingerprint shared assets so Pages cannot mix versions."""
+    digest = hashlib.sha256((ATLAS / filename).read_bytes()).hexdigest()[:16]
+    return f"{filename}?v={digest}"
+
+
 def stylesheet_href():
-    """Fingerprint the stylesheet so Pages/CDN cannot mix old CSS and new HTML."""
-    digest = hashlib.sha256((ATLAS / "architecture.css").read_bytes()).hexdigest()[:16]
-    return "architecture.css?v=" + digest
+    return asset_href("architecture.css")
 
 
 def current_attr(page_id, active_id):
@@ -123,6 +127,10 @@ APP_ICONS = {
     "blocks": '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     "read": '<path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15"/>',
     "menu": '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    "flow": '<rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v9H14m-3-3 3 3-3 3"/>',
+    "diagram": '<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path d="M8 12h8m-4-4v8"/>',
+    "close": '<path d="m6 6 12 12M18 6 6 18"/>',
+    "next": '<path d="m9 6 6 6-6 6"/>',
     "back": '<path d="m15 6-6 6 6 6"/>',
     "human": '<circle cx="12" cy="7" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/>',
     "agent": '<path d="M12 2v3M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM8 10v2m8-2v2m-7 3h6"/>',
@@ -150,7 +158,7 @@ def mobile_map(page):
     cards = "".join(
         f'<li><a class="mobile-block {nodes[key]["kind"]}" href="{page_link(nodes[key]["link"])}">'
         f'{app_icon(nodes[key]["kind"])}<strong>{escape(nodes[key]["label"])}</strong><span>{escape(nodes[key]["detail"])}</span>'
-        f'<span class="mobile-block-arrow" aria-hidden="true">→</span></a></li>'
+        f'</a></li>'
         for key in ordered
     )
     connections = "".join(
@@ -159,12 +167,16 @@ def mobile_map(page):
         f'<a href="{page_link(nodes[e["target"]]["link"])}">{escape(nodes[e["target"]]["label"])}</a></li>'
         for e in diagram["edges"]
     )
-    return f"""<section class="mobile-only mobile-map" id="mobile-blocks" aria-label="Touch-friendly architecture map">
-<details open><summary>Architecture blocks <span>{len(nodes)}</span></summary>
-<ul class="mobile-grid">{cards}</ul></details>
-<details class="mobile-connections"><summary>Connections and data flow</summary><ul>{connections}</ul></details>
-<div class="mobile-diagram-actions"><a href="diagrams/{page["id"]}.svg">Open full SVG</a><a href="#contents">Read page sections</a></div>
+    return f"""<section class="mobile-only mobile-map" id="mobile-blocks" data-screen="blocks" aria-label="Architecture blocks">
+<h2 class="screen-heading">Architecture blocks <span>{len(nodes)}</span></h2>
+<ul class="mobile-grid">{cards}</ul>
+</section>
+<section class="mobile-only mobile-flow" id="mobile-flow" data-screen="flow" aria-label="Connections and data flow">
+<h2 class="screen-heading">Connections and data flow</h2>
+<a class="primary-action" href="#diagram-view">{app_icon("diagram")}View interactive diagram</a>
+<ul class="flow-list">{connections}</ul>
 </section>"""
+
 
 
 def html_page(page, data, svg):
@@ -189,6 +201,12 @@ def html_page(page, data, svg):
     nxt = data["pages"][idx+1] if idx+1 < len(data["pages"]) else None
     pager = "".join(f'<a href="{page_link(p["id"])}">{label}{escape(p["title"])}</a>'
                     for p, label in ((prev, "Previous: "), (nxt, "Next: ")) if p)
+    previous = page_link(prev["id"]) if prev else ""
+    following = page_link(nxt["id"]) if nxt else ""
+    def chapter_arrow(target, icon, label):
+        if not target:
+            return f'<span class="icon-action disabled" aria-hidden="true">{app_icon(icon)}</span>'
+        return f'<a class="icon-action chapter-arrow" href="{target}" aria-label="{label}">{app_icon(icon)}</a>'
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -201,46 +219,55 @@ def html_page(page, data, svg):
 <link rel="apple-touch-icon" href="icons/gaica-180.png">
 <title>{escape(page["title"])} | GAICA Architecture</title>
 <link rel="stylesheet" href="{stylesheet_href()}">
+<script src="{asset_href("mobile-app.js")}" defer></script>
 </head>
-<body>
+<body data-previous="{previous}" data-next="{following}">
 <a class="skip" href="#main">Skip to content</a>
 <div class="mobile-only mobile-topbar">
-<a class="mobile-brand" href="index.html">{app_icon("back")}<span>GAICA</span></a>
-<span class="mobile-page-title">{escape(page["title"].split(" · ", 1)[-1])}</span>
+<button class="icon-action menu-trigger" type="button" aria-label="Open chapters" aria-controls="chapter-drawer" aria-expanded="false">{app_icon("menu")}</button>
+<div class="app-bar-title"><span>GAICA</span><strong>{escape(page["title"])}</strong></div>
+{chapter_arrow(previous, "back", "Previous chapter")}
+{chapter_arrow(following, "next", "Next chapter")}
 </div>
+<dialog class="chapter-drawer" id="chapter-drawer" aria-labelledby="chapter-title">
+<div class="drawer-header"><div><strong>GAICA</strong><h2 id="chapter-title">Architecture</h2></div><button class="icon-action drawer-close" type="button" aria-label="Close chapters">{app_icon("close")}</button></div>
+<nav aria-label="Mobile architecture components"><ul>{nav}</ul><a class="drawer-external" href="{REPOSITORY}/tree/main/docs/guide">{app_icon("read")}Field manual</a><a class="drawer-external" href="{REPOSITORY}">{app_icon("external")}Project repository</a></nav>
+</dialog>
 <div class="layout">
 <aside><a class="brand" href="index.html">GAICA<span>Architecture atlas · v{data["version"]}</span></a>
 <nav aria-label="Architecture components"><ul>{nav}</ul></nav>
+<a class="repo" href="{REPOSITORY}/tree/main/docs/guide">Illustrated field manual</a>
 <a class="repo" href="{REPOSITORY}">Project repository</a>
 </aside>
 <main id="main">
-<header><p class="eyebrow"><a href="index.html">Architecture atlas</a> / {escape(pid.replace("-", " "))}</p>
+<header data-screen="blocks"><p class="eyebrow"><a href="index.html">Architecture atlas</a> / {escape(pid.replace("-", " "))}</p>
 <h1>{escape(page["title"])}</h1><p class="lead">{escape(page["lead"])}</p></header>
 {mobile_map(page)}
-<figure class="{pid}"><div class="diagram" tabindex="0" aria-label="Scrollable interactive architecture diagram">{inline_svg(svg)}</div>
+<figure class="{pid}" id="diagram-view" data-screen="diagram"><div class="mobile-only diagram-toolbar"><a class="icon-action" href="#mobile-flow" aria-label="Back to flow">{app_icon("back")}</a><h2>Architecture diagram</h2><a class="icon-action" href="diagrams/{pid}.svg" aria-label="Open standalone SVG">{app_icon("external")}</a></div>
+<div class="diagram" tabindex="0" aria-label="Scrollable interactive architecture diagram" data-no-swipe>{inline_svg(svg)}</div>
 <figcaption>Select any block to open its documentation. On narrow screens, use the touch-friendly block map or open the full SVG.
 <div class="legend-row">{legend}</div>
 <div class="downloads"><a href="diagrams/{pid}.svg">Open standalone SVG</a> <a href="diagrams/{pid}.dot">Edit Graphviz source</a> <a href="{REPOSITORY}/blob/main/docs/architecture/{page_link(pid, "md")}">GitHub Markdown version</a></div>
 </figcaption></figure>
 <details class="block-list"><summary>Diagram block links (text alternative)</summary><ul>{blocks}</ul></details>
+<div class="reader" data-screen="read">
 <nav class="contents" id="contents" aria-label="On this page"><h2>On this page</h2><ul>{toc}</ul></nav>
 {sections}
 <section id="sources"><h2>Implementation and further reading</h2><p>Inspect the actual implementation and documented constraints in the repository.</p><ul class="sources">{refs}</ul></section>
 <nav class="pager" aria-label="Next and previous components">{pager}</nav>
 <footer>GAICA architecture atlas · v{data["version"]} · generated from the checked-in documentation source.</footer>
+</div>
+<nav class="mobile-only no-script-chapters" aria-label="Chapters"><h2>Chapters</h2><ul>{nav}</ul></nav>
 </main></div>
 <nav class="mobile-only app-tabs" aria-label="Mobile app navigation">
-<a class="app-tab" {current_attr("index", pid)} href="index.html">{app_icon("home")}<span>Atlas</span></a>
-<a class="app-tab" href="#mobile-blocks">{app_icon("blocks")}<span>Blocks</span></a>
-<a class="app-tab" href="#contents">{app_icon("read")}<span>Read</span></a>
-<details class="mobile-menu">
-<summary class="app-tab">{app_icon("menu")}<span>Chapters</span></summary>
-<div class="chapter-sheet"><div class="sheet-handle" aria-hidden="true"></div><h2>Chapters</h2>
-<nav aria-label="Mobile architecture components"><ul>{nav}</ul><a class="mobile-repository" href="{REPOSITORY}">Project repository</a></nav>
-</div></details>
+<a class="app-tab" href="index.html">{app_icon("home")}<span>Atlas</span></a>
+<a class="app-tab" data-view="blocks" href="#mobile-blocks">{app_icon("blocks")}<span>Blocks</span></a>
+<a class="app-tab" data-view="flow" href="#mobile-flow">{app_icon("flow")}<span>Flow</span></a>
+<a class="app-tab" data-view="read" href="#contents">{app_icon("read")}<span>Read</span></a>
 </nav>
 </body></html>
 """
+
 
 
 def markdown_page(page, data):
@@ -265,7 +292,7 @@ def markdown_page(page, data):
                   "Alternatively serve the docs folder locally:", "", "```bash", "python3 -m http.server 8000 --directory docs", "```", "",
                   "Then open [http://localhost:8000/architecture/](http://localhost:8000/architecture/). "
                   "The portal is also ready for static hosting (for GitHub Pages, select main /docs as the publishing source if available). "
-                  "No JavaScript, network requests or backend are necessary for the diagrams. "
+                  "The diagrams require no JavaScript or backend; the optional local mobile app controller provides tabbed views, drawer navigation and chapter swipes. "
                   "For maintenance, edit `source/atlas.json` and run `python3 tools/build_architecture_docs.py` from the repository root. "
                   "Graphviz dot is required to regenerate the SVGs, not to read them. "
                   "Run the same command with `--check` to verify outputs with the same Graphviz version."]

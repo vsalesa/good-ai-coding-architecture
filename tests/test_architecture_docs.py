@@ -44,6 +44,8 @@ class Page(HTMLParser):
                     self.mobile_links.append(href)
         elif tag == "link" and "href" in attrs:
             self.links.append(attrs["href"])
+        elif tag == "script" and "src" in attrs:
+            self.links.append(attrs["src"])
 
     def handle_endtag(self, tag):
         if tag == "svg":
@@ -98,8 +100,11 @@ class ArchitectureDocsTest(unittest.TestCase):
                 markup = (ATLAS / BUILDER.page_link(page["id"])).read_text(encoding="utf-8")
                 for required in ("viewport-fit=cover", 'href="app.webmanifest"',
                                  'href="icons/gaica-180.png"', 'class="mobile-only app-tabs"',
-                                 'class="chapter-sheet"', 'id="mobile-blocks"', 'id="contents"'):
+                                 'id="chapter-drawer"', 'class="icon-action menu-trigger"',
+                                 'id="mobile-blocks"', 'id="mobile-flow"', 'id="diagram-view"',
+                                 'id="contents"', BUILDER.asset_href("mobile-app.js")):
                     self.assertIn(required, markup)
+                self.assertEqual(markup.count("<details"), 1)  # desktop-only text alternative
 
     def test_all_local_links_and_anchors_resolve(self):
         files = sorted(ATLAS.glob("*.html")) + [ROOT / "docs" / "index.html"]
