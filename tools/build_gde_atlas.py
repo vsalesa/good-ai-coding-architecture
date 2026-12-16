@@ -100,7 +100,9 @@ def build_model(atlas, layout):
         status = "reference" if pid == "agent-systems" and node["id"] not in {"gaica", "persist"} else "implemented"
         components[cid] = dict(id=cid, name=node["label"], description=node["detail"],
                                type=node["kind"], status=status, parent=pid,
-                               sources=sources(target), sections=relevant_sections)
+                               sources=sources(target), sections=relevant_sections,
+                               related_sections=[{"component": target, "section": section["id"]}
+                                                 for section in relevant_sections])
 
     for pid, page in pages.items():
         diagram = page["diagram"]
