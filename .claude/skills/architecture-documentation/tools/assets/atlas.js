@@ -3,9 +3,22 @@
   const tabs = document.querySelectorAll(".tabs a");
   const structure = document.getElementById("structure");
   const flow = document.getElementById("flow");
+  const reader = document.getElementById("read");
+  const drawer = document.getElementById("chapter-drawer");
+  const menu = document.querySelector(".menu-trigger");
+  if (drawer && menu) {
+    menu.addEventListener("click", () => {drawer.showModal();menu.setAttribute("aria-expanded","true");});
+    drawer.querySelector(".drawer-close").addEventListener("click", () => drawer.close());
+    drawer.addEventListener("close", () => menu.setAttribute("aria-expanded","false"));
+  }
+  function modeForHash() {
+    if (location.hash === "#flow") return "flow";
+    if (location.hash === "#read" || location.hash.startsWith("#doc-")) return "read";
+    return "structure";
+  }
   function preserveBreadcrumbMode() {
-    const mode = location.hash === "#flow" ? "flow" : "structure";
-    document.querySelectorAll(".breadcrumbs a").forEach(link => {
+    const mode = modeForHash();
+    document.querySelectorAll(".breadcrumbs a, a[data-chapter]").forEach(link => {
       const target = new URL(link.href);
       target.hash = mode;
       link.href = target.href;
@@ -58,11 +71,12 @@
     });
   }
   function switchView() {
-    const flowMode = location.hash === "#flow";
-    structure.hidden = flowMode; flow.hidden = !flowMode;
+    const mode = modeForHash();
+    const flowMode = mode === "flow";
+    structure.hidden = mode !== "structure"; flow.hidden = !flowMode;
     preserveBreadcrumbMode();
     tabs.forEach(tab => {
-      if (tab.hash === (flowMode?"#flow":"#structure")) tab.setAttribute("aria-current","true");
+      if (tab.hash === "#"+mode) tab.setAttribute("aria-current","true");
       else tab.removeAttribute("aria-current");
     });
     draw();
