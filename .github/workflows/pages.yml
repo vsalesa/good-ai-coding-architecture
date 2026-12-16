@@ -26,6 +26,11 @@ jobs:
         run: |
           git rev-parse HEAD > docs/source-revision.txt
           dot -V 2> docs/graphviz-version.txt
+      - name: Generate publication integrity manifest
+        working-directory: docs
+        run: |
+          find . -type f ! -path './SHA256SUMS' -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum --check SHA256SUMS
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
