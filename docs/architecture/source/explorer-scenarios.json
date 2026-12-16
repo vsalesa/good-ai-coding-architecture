@@ -18,7 +18,16 @@
           "action": "Inspect domain_flows",
           "expected": "Candidate skills and evidence",
           "failure": "Missing evidence: remain in discovery",
-          "next": "draft"
+          "next": "draft",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "route",
+            "condition": "Missing evidence: remain in discovery"
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Candidate skills and evidence"
+          }
         },
         {
           "id": "draft",
@@ -31,7 +40,16 @@
           "action": "workflow.py plan",
           "expected": "Draft with explicit missing fields",
           "failure": "Invalid prerequisites: stop",
-          "next": "design"
+          "next": "design",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "draft",
+            "condition": "Invalid prerequisites: stop"
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Draft with explicit missing fields"
+          }
         },
         {
           "id": "design",
@@ -44,7 +62,16 @@
           "action": "No fixed command; agent research and reasoning",
           "expected": "Proposed design and bounded slices",
           "failure": "Unresolved choice: request review",
-          "next": "seal"
+          "next": "seal",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "design",
+            "condition": "Unresolved choice: request review"
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Proposed design and bounded slices"
+          }
         },
         {
           "id": "seal",
@@ -58,7 +85,16 @@
           "action": "workflow.py seal",
           "expected": "Sealed review artifacts",
           "failure": "Invalid plan: reject",
-          "next": "approve"
+          "next": "approve",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "seal",
+            "condition": "Invalid plan: reject"
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Sealed review artifacts"
+          }
         },
         {
           "id": "approve",
@@ -71,7 +107,16 @@
           "action": "Human review; no automatic approval",
           "expected": "Matching task and artifact digests",
           "failure": "Missing or stale approval: block",
-          "next": "implement"
+          "next": "implement",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "approve",
+            "condition": "Missing or stale approval: block"
+          },
+          "contract": {
+            "type": "human-decision",
+            "required_result": "Matching task and artifact digests"
+          }
         },
         {
           "id": "implement",
@@ -84,7 +129,16 @@
           "action": "Agent editing tools",
           "expected": "Candidate implementation",
           "failure": "Out-of-scope change: stop and review",
-          "next": "verify"
+          "next": "verify",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "implement",
+            "condition": "Out-of-scope change: stop and review"
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Candidate implementation"
+          }
         },
         {
           "id": "verify",
@@ -98,7 +152,16 @@
           "action": "workflow.py verify C1",
           "expected": "Successful check receipts",
           "failure": "Failed check: do not advance",
-          "next": "gate"
+          "next": "gate",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "verify",
+            "condition": "Failed check: do not advance"
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Successful check receipts"
+          }
         },
         {
           "id": "gate",
@@ -112,7 +175,16 @@
           "action": "quality.py check",
           "expected": "Gate result",
           "failure": "Invalid approval or receipt: BLOCKED",
-          "next": null
+          "next": null,
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "gate",
+            "condition": "Invalid approval or receipt: BLOCKED"
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Gate result"
+          }
         }
       ]
     }
