@@ -15,3 +15,7 @@ Record acceptance evidence tied to repository fingerprint/commit, policy version
 
 
 For architectural rework, require comparable before/after captures, the completed [behaviour contract and maintainability rubric](../../engineering/templates/rework-evidence.md), and a review of added/removed files and raw finding fingerprints. The comparison tool does not run tests, infer semantic equivalence or accept a task. Review the same stack-native evidence on both sides. A lower total with newly introduced violations is not automatic improvement; policy changes invalidate comparison. Unassessed dimensions remain NE, never fabricate a composite score.
+
+## Independent evidence
+
+For adversarial or unattended acceptance, distinguish local COMPLETE from externally authenticated acceptance. Use an independently controlled measurement runner and trusted verifier; never sign agent-supplied measurements merely because their local hashes match. The [independent evidence protocol](../../../docs/independent-evidence.md) defines the detached Ed25519 verification contract and its current integration limits. Trust anchors, expected criteria, challenge state, signing identity and verifier runtime must remain outside the agent's writable scope. Do not remove human supervision until the external gate and isolation have been validated.
