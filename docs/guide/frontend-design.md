@@ -34,3 +34,7 @@ These receipts attest to execution metadata, not visual correctness or screensho
 ## Documentation synchronization
 
 Update the canonical atlas source when architecture changes. The feature-branch synchronization workflow regenerates the derived atlas and runs its tests. The full CI must pass on the resulting revision before integration. The documentation build records its source revision, Graphviz version and SHA-256 manifest. Publication is a separate acceptance criterion: verify the deployed revision and public desktop and mobile navigation before declaring completion.
+
+### Public documentation acceptance
+
+The Pages pipeline checks atlas HTML links before deployment, then verifies the public revision, manifest membership and published file hashes against the checkout. The final job reuses desktop and mobile Playwright scenarios against the public URL and retains screenshots. A successful deployment alone is not acceptance: the verification job must also pass. Internal atlas navigation is audited; external references and real-device behavior are outside this automated coverage.
