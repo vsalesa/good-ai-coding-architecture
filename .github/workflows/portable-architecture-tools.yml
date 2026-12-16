@@ -19,5 +19,7 @@ jobs:
           python-version: '3.12'
       - name: Test collector execution and provenance
         run: python -m unittest discover -s tests -p test_verification_quality.py
+      - name: Test protected artifact snapshot capture
+        run: python -m unittest discover -s tests -p test_trusted_snapshot.py
       - name: Test declarative documentation generation
         run: python -m unittest discover -s tests -p test_architecture_documentation.py
