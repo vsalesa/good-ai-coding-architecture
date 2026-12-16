@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import sys
+from urllib.parse import urlsplit
 
 from model import validate
 from render import page, markdown
@@ -21,9 +22,23 @@ def unique_object(pairs):
     return result
 
 
-def generate(model, project_root, output):
+def source_prefix(project_root, output, source_base_url=None):
+    if source_base_url is not None:
+        url = urlsplit(source_base_url)
+        if url.scheme != "https" or not url.hostname or url.username or url.password or url.query or url.fragment:
+            raise ValueError("Source base URL must be HTTPS without credentials, query or fragment")
+        return source_base_url.rstrip("/") + "/"
+    root = Path(project_root).resolve()
+    try:
+        return Path(os.path.relpath(root, Path(output).resolve())).as_posix() + "/"
+    except ValueError:
+        # Windows does not support relative paths across drive letters.
+        return root.as_uri().rstrip("/") + "/"
+
+
+def generate(model, project_root, output, source_base_url=None):
     nodes = validate(model, project_root)
-    prefix = Path(os.path.relpath(Path(project_root).resolve(), Path(output).resolve())).as_posix() + "/"
+    prefix = source_prefix(project_root, output, source_base_url)
     files = {key + ".html": page(model, node, nodes, prefix) for key, node in nodes.items()}
     files["index.html"] = ('<!doctype html><meta charset="utf-8"><title>Architecture atlas</title>'
                            f'<a href="{model["root"]}.html#structure">Open architecture atlas</a>\n'
@@ -41,11 +56,12 @@ def main():
     parser.add_argument("model", type=Path)
     parser.add_argument("--project-root", type=Path, default=Path.cwd())
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--source-base-url", help="HTTPS repository file URL prefix for published source links")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     try:
         model = json.loads(args.model.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
-        files = generate(model, args.project_root, args.output)
+        files = generate(model, args.project_root, args.output, args.source_base_url)
         if args.check:
             drift = [name for name, value in files.items()
                      if not (args.output / name).is_file()
