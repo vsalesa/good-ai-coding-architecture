@@ -2,7 +2,7 @@
 
 Updated: 2026-12-16. Repository: vsalesa/good-ai-coding-architecture.
 Active branch: feature/verification-quality. Last known main: bd0a7cc.
-Last implementation commit before this checkpoint: 2ecbdb4.
+Last implementation commit before this checkpoint: 009df4b.
 
 ## Resume procedure
 Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.
@@ -30,3 +30,9 @@ Recent changes were made through GitHub connector. No new test execution or CI v
 
 ## User preferences
 Continue without repeatedly asking permission for routine development. Modular code, no unnecessary inline/hardcoded logic. Maintain documentation and mobile UX (Android/iOS look and feel). Report completed/pending/next, actual evidence and blockers. 
+
+## Latest checkpoint
+- a59d122: validate approved command configuration digest when supplied.
+- 009df4b: finish stamps command_sha256; completion validates against current approved commands.
+- Existing persisted visual receipts without command_sha256 will fail workflow completion validation; document migration/reverification. Direct legacy validator calls without approved_commands remain compatible.
+- Next: regression tests for changed command, missing digest and legacy workflow state; inspect policy sealing and replay protection. Hash binding is not authentication. Tests/CI not yet verified.
