@@ -187,5 +187,36 @@ class AttestationTests(unittest.TestCase):
             self.assertCountEqual(list(pool.map(attempt, range(2))), ["accepted", "blocked"])
 
 
+    def test_reviewed_bundle_to_one_time_acceptance(self):
+        from acceptance_contract import build_template, POLICY_PATH
+        from challenge_ledger import issue, verify_once
+        from design_contract import CHECK_CATEGORIES
+        from workflow_catalog import digest
+        command = {"id": "collector", "argv": ["./collector"], "capture_metrics": True}
+        policy = json.dumps({"commands": [command]}).encode()
+        inventory = {"app.py": "0:" + "2"*64}
+        bundle = {"task": self.context["task"], "governance": {POLICY_PATH: sha256(policy)},
+                  "plan": {"changes": [{"check_ids": ["collector"]}],
+                           "design_contract": {
+                               "verification_checks": {k: ["collector"] for k in CHECK_CATEGORIES},
+                               "metric_criteria": {k: {"collector": self.expected["checks"]["collector"]["criteria"]}
+                                                   for k in CHECK_CATEGORIES},
+                               "collector_provenance": {"collector": {"path": "collector", "sha256": "5"*64}},
+                           }}}
+        raw_bundle = json.dumps(bundle).encode()
+        review = {"task": bundle["task"], "bundle_sha256": sha256(raw_bundle),
+                  "inventory_sha256": digest(inventory), "runner": self.context["runner"],
+                  "public_key_sha256": sha256(self.key)}
+        template = build_template(review, raw_bundle, policy, json.dumps(inventory).encode())
+        ledger = self.root / "trusted.sqlite"
+        expected = issue(template, ledger)
+        payload = deepcopy(self.payload)
+        payload["context"] = expected["context"]
+        payload["checks"][0]["command_sha256"] = digest(command)
+        data, signature = self.signed(payload)
+        self.assertEqual(verify_once(data, signature, self.key, expected,
+                                     self.openssl, ledger)["status"], "accepted")
+
+
 if __name__ == "__main__":
     unittest.main()
