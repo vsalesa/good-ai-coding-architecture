@@ -37,6 +37,8 @@ def scenario(engine, options, base, label):
     page.get_by_role("link", name="Read", exact=True).click()
     expect(page.locator("#structure")).to_be_hidden()
     expect(page.locator("#read")).to_be_visible()
+    expect(page.locator("#doc-contract .practical-example")).to_be_visible()
+    expect(page.locator("#doc-contract .practical-example")).to_contain_text("CSV export")
     page.get_by_role("link", name="Structure", exact=True).click()
     capture(page, label + "-gde-overview")
     page.locator('#structure a.architecture-card[href="gve.html#structure"]').click()
@@ -62,6 +64,7 @@ def scenario(engine, options, base, label):
     flow_card.click()
     expect(page).to_have_url(base + "gve-evaluator.html#flow")
     expect(page.get_by_role("heading", name="Metric evaluator", exact=True)).to_be_visible()
+    expect(page.locator(".practical-example").first).to_contain_text("89")
     page.locator('.breadcrumbs a').last.click()
     expect(page).to_have_url(base + "gve.html#flow")
     expect(page.locator("#flow")).to_be_visible()
@@ -69,6 +72,11 @@ def scenario(engine, options, base, label):
     expect(page.locator("#structure")).to_be_visible()
     page.go_back()
     expect(page.locator("#flow")).to_be_visible()
+    page.goto(base + "quality-gate.html#structure")
+    page.locator('.related-sections a[href="quality.html#doc-final"]').click()
+    expect(page).to_have_url(base + "quality.html#doc-final")
+    expect(page.locator("#doc-final")).to_be_visible()
+    expect(page.locator("#structure")).to_be_hidden()
     assert not errors, errors
     context.close()
 
