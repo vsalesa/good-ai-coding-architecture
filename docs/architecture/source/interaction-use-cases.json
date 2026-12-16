@@ -1,0 +1,906 @@
+{
+  "version": 1,
+  "purpose": "Shared declarative interaction examples; illustrative, not runtime evidence or authorization.",
+  "cases": [
+    {
+      "id": "first-web",
+      "title": "Crear mi primera web",
+      "prompt": "Quiero crear una página web sencilla.",
+      "level": "beginner",
+      "interaction": {
+        "id": "first-web-clarify",
+        "type": "single-choice",
+        "question": "¿Qué tipo de página necesitas?",
+        "options": [
+          {
+            "id": "option-1",
+            "label": "Página informativa",
+            "icon": "circle",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "option-2",
+            "label": "Página con interacción",
+            "icon": "layers",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "recommend",
+            "label": "No lo sé. Recomiéndame una opción.",
+            "icon": "compass",
+            "intent": "request-recommendation"
+          }
+        ],
+        "response": {
+          "type": "option-id"
+        },
+        "on_selection": "refine-requirements",
+        "on_recommendation": "explain trade-offs and propose an option for review",
+        "authorization": "none"
+      },
+      "simulation": {
+        "status": "illustrative",
+        "scenario_ref": null
+      },
+      "runtime": {
+        "status": "not-bound",
+        "requires_live_policy": true
+      }
+    },
+    {
+      "id": "idea",
+      "title": "Convertir una idea en un plan",
+      "prompt": "Tengo una idea y no sé cómo empezar.",
+      "level": "beginner",
+      "interaction": {
+        "id": "idea-clarify",
+        "type": "single-choice",
+        "question": "¿Qué quieres conseguir primero?",
+        "options": [
+          {
+            "id": "option-1",
+            "label": "Definir una versión mínima",
+            "icon": "circle",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "option-2",
+            "label": "Explorar alternativas",
+            "icon": "layers",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "recommend",
+            "label": "No lo sé. Recomiéndame una opción.",
+            "icon": "compass",
+            "intent": "request-recommendation"
+          }
+        ],
+        "response": {
+          "type": "option-id"
+        },
+        "on_selection": "refine-requirements",
+        "on_recommendation": "explain trade-offs and propose an option for review",
+        "authorization": "none"
+      },
+      "simulation": {
+        "status": "illustrative",
+        "scenario_ref": null
+      },
+      "runtime": {
+        "status": "not-bound",
+        "requires_live_policy": true
+      }
+    },
+    {
+      "id": "todo",
+      "title": "Crear una lista de tareas",
+      "prompt": "Quiero una aplicación de tareas.",
+      "level": "beginner",
+      "interaction": {
+        "id": "todo-clarify",
+        "type": "single-choice",
+        "question": "¿Dónde quieres guardar las tareas?",
+        "options": [
+          {
+            "id": "option-1",
+            "label": "En este dispositivo",
+            "icon": "circle",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "option-2",
+            "label": "En varios dispositivos",
+            "icon": "layers",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "recommend",
+            "label": "No lo sé. Recomiéndame una opción.",
+            "icon": "compass",
+            "intent": "request-recommendation"
+          }
+        ],
+        "response": {
+          "type": "option-id"
+        },
+        "on_selection": "refine-requirements",
+        "on_recommendation": "explain trade-offs and propose an option for review",
+        "authorization": "none"
+      },
+      "simulation": {
+        "status": "illustrative",
+        "scenario_ref": null
+      },
+      "runtime": {
+        "status": "not-bound",
+        "requires_live_policy": true
+      }
+    },
+    {
+      "id": "button",
+      "title": "Añadir un botón",
+      "prompt": "Quiero añadir un botón a mi web.",
+      "level": "beginner",
+      "interaction": {
+        "id": "button-clarify",
+        "type": "single-choice",
+        "question": "¿Qué debe hacer el botón?",
+        "options": [
+          {
+            "id": "option-1",
+            "label": "Navegar a otra página",
+            "icon": "circle",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "option-2",
+            "label": "Realizar una acción",
+            "icon": "layers",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "recommend",
+            "label": "No lo sé. Recomiéndame una opción.",
+            "icon": "compass",
+            "intent": "request-recommendation"
+          }
+        ],
+        "response": {
+          "type": "option-id"
+        },
+        "on_selection": "refine-requirements",
+        "on_recommendation": "explain trade-offs and propose an option for review",
+        "authorization": "none"
+      },
+      "simulation": {
+        "status": "illustrative",
+        "scenario_ref": null
+      },
+      "runtime": {
+        "status": "not-bound",
+        "requires_live_policy": true
+      }
+    },
+    {
+      "id": "colors",
+      "title": "Cambiar colores",
+      "prompt": "Quiero cambiar los colores de mi web.",
+      "level": "beginner",
+      "interaction": {
+        "id": "colors-clarify",
+        "type": "single-choice",
+        "question": "¿Qué alcance tiene el cambio?",
+        "options": [
+          {
+            "id": "option-1",
+            "label": "Solo una sección",
+            "icon": "circle",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "option-2",
+            "label": "Toda la aplicación",
+            "icon": "layers",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "recommend",
+            "label": "No lo sé. Recomiéndame una opción.",
+            "icon": "compass",
+            "intent": "request-recommendation"
+          }
+        ],
+        "response": {
+          "type": "option-id"
+        },
+        "on_selection": "refine-requirements",
+        "on_recommendation": "explain trade-offs and propose an option for review",
+        "authorization": "none"
+      },
+      "simulation": {
+        "status": "illustrative",
+        "scenario_ref": null
+      },
+      "runtime": {
+        "status": "not-bound",
+        "requires_live_policy": true
+      }
+    },
+    {
+      "id": "responsive-settings",
+      "title": "Adaptar una web al móvil",
+      "prompt": "Mi web se ve mal en el móvil.",
+      "level": "beginner",
+      "interaction": {
+        "id": "responsive-settings-clarify",
+        "type": "single-choice",
+        "question": "¿Qué quieres adaptar?",
+        "options": [
+          {
+            "id": "option-1",
+            "label": "Una pantalla",
+            "icon": "circle",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "option-2",
+            "label": "Toda la web",
+            "icon": "layers",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "recommend",
+            "label": "No lo sé. Recomiéndame una opción.",
+            "icon": "compass",
+            "intent": "request-recommendation"
+          }
+        ],
+        "response": {
+          "type": "option-id"
+        },
+        "on_selection": "refine-requirements",
+        "on_recommendation": "explain trade-offs and propose an option for review",
+        "authorization": "none"
+      },
+      "simulation": {
+        "status": "illustrative",
+        "scenario_ref": "responsive-settings"
+      },
+      "runtime": {
+        "status": "not-bound",
+        "requires_live_policy": true
+      }
+    },
+    {
+      "id": "bug",
+      "title": "Corregir un botón",
+      "prompt": "Mi botón no funciona.",
+      "level": "beginner",
+      "interaction": {
+        "id": "bug-clarify",
+        "type": "single-choice",
+        "question": "¿Puedes reproducir el error?",
+        "options": [
+          {
+            "id": "option-1",
+            "label": "Siempre",
+            "icon": "circle",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "option-2",
+            "label": "Solo a veces",
+            "icon": "layers",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "recommend",
+            "label": "No lo sé. Recomiéndame una opción.",
+            "icon": "compass",
+            "intent": "request-recommendation"
+          }
+        ],
+        "response": {
+          "type": "option-id"
+        },
+        "on_selection": "refine-requirements",
+        "on_recommendation": "explain trade-offs and propose an option for review",
+        "authorization": "none"
+      },
+      "simulation": {
+        "status": "illustrative",
+        "scenario_ref": null
+      },
+      "runtime": {
+        "status": "not-bound",
+        "requires_live_policy": true
+      }
+    },
+    {
+      "id": "search",
+      "title": "Añadir un buscador",
+      "prompt": "Quiero buscar contenido.",
+      "level": "beginner",
+      "interaction": {
+        "id": "search-clarify",
+        "type": "single-choice",
+        "question": "¿Dónde se busca?",
+        "options": [
+          {
+            "id": "option-1",
+            "label": "Contenido local",
+            "icon": "circle",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "option-2",
+            "label": "Datos de un servidor",
+            "icon": "layers",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "recommend",
+            "label": "No lo sé. Recomiéndame una opción.",
+            "icon": "compass",
+            "intent": "request-recommendation"
+          }
+        ],
+        "response": {
+          "type": "option-id"
+        },
+        "on_selection": "refine-requirements",
+        "on_recommendation": "explain trade-offs and propose an option for review",
+        "authorization": "none"
+      },
+      "simulation": {
+        "status": "illustrative",
+        "scenario_ref": null
+      },
+      "runtime": {
+        "status": "not-bound",
+        "requires_live_policy": true
+      }
+    },
+    {
+      "id": "storage",
+      "title": "Guardar datos",
+      "prompt": "Quiero que mi aplicación recuerde los datos.",
+      "level": "beginner",
+      "interaction": {
+        "id": "storage-clarify",
+        "type": "single-choice",
+        "question": "¿Desde dónde accederás?",
+        "options": [
+          {
+            "id": "option-1",
+            "label": "Un dispositivo",
+            "icon": "circle",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "option-2",
+            "label": "Varios dispositivos",
+            "icon": "layers",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "recommend",
+            "label": "No lo sé. Recomiéndame una opción.",
+            "icon": "compass",
+            "intent": "request-recommendation"
+          }
+        ],
+        "response": {
+          "type": "option-id"
+        },
+        "on_selection": "refine-requirements",
+        "on_recommendation": "explain trade-offs and propose an option for review",
+        "authorization": "none"
+      },
+      "simulation": {
+        "status": "illustrative",
+        "scenario_ref": null
+      },
+      "runtime": {
+        "status": "not-bound",
+        "requires_live_policy": true
+      }
+    },
+    {
+      "id": "modularize",
+      "title": "Organizar el código",
+      "prompt": "Mi código es difícil de entender.",
+      "level": "beginner",
+      "interaction": {
+        "id": "modularize-clarify",
+        "type": "single-choice",
+        "question": "¿Qué problema notas?",
+        "options": [
+          {
+            "id": "option-1",
+            "label": "Archivos demasiado grandes",
+            "icon": "circle",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "option-2",
+            "label": "Código repetido",
+            "icon": "layers",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "recommend",
+            "label": "No lo sé. Recomiéndame una opción.",
+            "icon": "compass",
+            "intent": "request-recommendation"
+          }
+        ],
+        "response": {
+          "type": "option-id"
+        },
+        "on_selection": "refine-requirements",
+        "on_recommendation": "explain trade-offs and propose an option for review",
+        "authorization": "none"
+      },
+      "simulation": {
+        "status": "illustrative",
+        "scenario_ref": null
+      },
+      "runtime": {
+        "status": "not-bound",
+        "requires_live_policy": true
+      }
+    },
+    {
+      "id": "design",
+      "title": "Mejorar el diseño",
+      "prompt": "Quiero mejorar el aspecto de mi aplicación.",
+      "level": "beginner",
+      "interaction": {
+        "id": "design-clarify",
+        "type": "single-choice",
+        "question": "¿Tienes un diseño de referencia?",
+        "options": [
+          {
+            "id": "option-1",
+            "label": "Sí",
+            "icon": "circle",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "option-2",
+            "label": "No",
+            "icon": "layers",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "recommend",
+            "label": "No lo sé. Recomiéndame una opción.",
+            "icon": "compass",
+            "intent": "request-recommendation"
+          }
+        ],
+        "response": {
+          "type": "option-id"
+        },
+        "on_selection": "refine-requirements",
+        "on_recommendation": "explain trade-offs and propose an option for review",
+        "authorization": "none"
+      },
+      "simulation": {
+        "status": "illustrative",
+        "scenario_ref": null
+      },
+      "runtime": {
+        "status": "not-bound",
+        "requires_live_policy": true
+      }
+    },
+    {
+      "id": "verify",
+      "title": "Comprobar que funciona",
+      "prompt": "Quiero comprobar mi aplicación.",
+      "level": "beginner",
+      "interaction": {
+        "id": "verify-clarify",
+        "type": "single-choice",
+        "question": "¿Qué quieres comprobar?",
+        "options": [
+          {
+            "id": "option-1",
+            "label": "Un cambio concreto",
+            "icon": "circle",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "option-2",
+            "label": "Toda la aplicación",
+            "icon": "layers",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "recommend",
+            "label": "No lo sé. Recomiéndame una opción.",
+            "icon": "compass",
+            "intent": "request-recommendation"
+          }
+        ],
+        "response": {
+          "type": "option-id"
+        },
+        "on_selection": "refine-requirements",
+        "on_recommendation": "explain trade-offs and propose an option for review",
+        "authorization": "none"
+      },
+      "simulation": {
+        "status": "illustrative",
+        "scenario_ref": null
+      },
+      "runtime": {
+        "status": "not-bound",
+        "requires_live_policy": true
+      }
+    },
+    {
+      "id": "scope",
+      "title": "Limitar cambios",
+      "prompt": "No quiero que cambies ciertos archivos.",
+      "level": "beginner",
+      "interaction": {
+        "id": "scope-clarify",
+        "type": "single-choice",
+        "question": "¿Cómo delimitamos el trabajo?",
+        "options": [
+          {
+            "id": "option-1",
+            "label": "Archivos permitidos",
+            "icon": "circle",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "option-2",
+            "label": "Archivos excluidos",
+            "icon": "layers",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "recommend",
+            "label": "No lo sé. Recomiéndame una opción.",
+            "icon": "compass",
+            "intent": "request-recommendation"
+          }
+        ],
+        "response": {
+          "type": "option-id"
+        },
+        "on_selection": "refine-requirements",
+        "on_recommendation": "explain trade-offs and propose an option for review",
+        "authorization": "none"
+      },
+      "simulation": {
+        "status": "illustrative",
+        "scenario_ref": null
+      },
+      "runtime": {
+        "status": "not-bound",
+        "requires_live_policy": true
+      }
+    },
+    {
+      "id": "autonomy",
+      "title": "Configurar autonomía",
+      "prompt": "No quiero responder preguntas constantemente.",
+      "level": "beginner",
+      "interaction": {
+        "id": "autonomy-clarify",
+        "type": "single-choice",
+        "question": "¿Qué prefieres delegar?",
+        "options": [
+          {
+            "id": "option-1",
+            "label": "Decisiones rutinarias",
+            "icon": "circle",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "option-2",
+            "label": "Nada sin revisión",
+            "icon": "layers",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "recommend",
+            "label": "No lo sé. Recomiéndame una opción.",
+            "icon": "compass",
+            "intent": "request-recommendation"
+          }
+        ],
+        "response": {
+          "type": "option-id"
+        },
+        "on_selection": "refine-requirements",
+        "on_recommendation": "explain trade-offs and propose an option for review",
+        "authorization": "none"
+      },
+      "simulation": {
+        "status": "illustrative",
+        "scenario_ref": null
+      },
+      "runtime": {
+        "status": "not-bound",
+        "requires_live_policy": true
+      }
+    },
+    {
+      "id": "approval",
+      "title": "Entender una aprobación",
+      "prompt": "No sé qué estoy aprobando.",
+      "level": "beginner",
+      "interaction": {
+        "id": "approval-clarify",
+        "type": "single-choice",
+        "question": "¿Qué necesitas revisar?",
+        "options": [
+          {
+            "id": "option-1",
+            "label": "Resumen del plan",
+            "icon": "circle",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "option-2",
+            "label": "Detalles y riesgos",
+            "icon": "layers",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "recommend",
+            "label": "No lo sé. Recomiéndame una opción.",
+            "icon": "compass",
+            "intent": "request-recommendation"
+          }
+        ],
+        "response": {
+          "type": "option-id"
+        },
+        "on_selection": "refine-requirements",
+        "on_recommendation": "explain trade-offs and propose an option for review",
+        "authorization": "none"
+      },
+      "simulation": {
+        "status": "illustrative",
+        "scenario_ref": null
+      },
+      "runtime": {
+        "status": "not-bound",
+        "requires_live_policy": true
+      }
+    },
+    {
+      "id": "recover-error",
+      "title": "Recuperarse de un error",
+      "prompt": "La IA ha cometido un error.",
+      "level": "beginner",
+      "interaction": {
+        "id": "recover-error-clarify",
+        "type": "single-choice",
+        "question": "¿Qué quieres revisar?",
+        "options": [
+          {
+            "id": "option-1",
+            "label": "El último cambio",
+            "icon": "circle",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "option-2",
+            "label": "Las verificaciones fallidas",
+            "icon": "layers",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "recommend",
+            "label": "No lo sé. Recomiéndame una opción.",
+            "icon": "compass",
+            "intent": "request-recommendation"
+          }
+        ],
+        "response": {
+          "type": "option-id"
+        },
+        "on_selection": "refine-requirements",
+        "on_recommendation": "explain trade-offs and propose an option for review",
+        "authorization": "none"
+      },
+      "simulation": {
+        "status": "illustrative",
+        "scenario_ref": null
+      },
+      "runtime": {
+        "status": "not-bound",
+        "requires_live_policy": true
+      }
+    },
+    {
+      "id": "resume",
+      "title": "Continuar una sesión",
+      "prompt": "Cerré el asistente a mitad del trabajo.",
+      "level": "beginner",
+      "interaction": {
+        "id": "resume-clarify",
+        "type": "single-choice",
+        "question": "¿Qué información tienes?",
+        "options": [
+          {
+            "id": "option-1",
+            "label": "Repositorio con checkpoint",
+            "icon": "circle",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "option-2",
+            "label": "Solo el código",
+            "icon": "layers",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "recommend",
+            "label": "No lo sé. Recomiéndame una opción.",
+            "icon": "compass",
+            "intent": "request-recommendation"
+          }
+        ],
+        "response": {
+          "type": "option-id"
+        },
+        "on_selection": "refine-requirements",
+        "on_recommendation": "explain trade-offs and propose an option for review",
+        "authorization": "none"
+      },
+      "simulation": {
+        "status": "illustrative",
+        "scenario_ref": null
+      },
+      "runtime": {
+        "status": "not-bound",
+        "requires_live_policy": true
+      }
+    },
+    {
+      "id": "portability",
+      "title": "Cambiar de asistente",
+      "prompt": "Quiero continuar con otro asistente.",
+      "level": "beginner",
+      "interaction": {
+        "id": "portability-clarify",
+        "type": "single-choice",
+        "question": "¿Qué necesitas preparar?",
+        "options": [
+          {
+            "id": "option-1",
+            "label": "Instalación en otro harness",
+            "icon": "circle",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "option-2",
+            "label": "Recuperar el estado",
+            "icon": "layers",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "recommend",
+            "label": "No lo sé. Recomiéndame una opción.",
+            "icon": "compass",
+            "intent": "request-recommendation"
+          }
+        ],
+        "response": {
+          "type": "option-id"
+        },
+        "on_selection": "refine-requirements",
+        "on_recommendation": "explain trade-offs and propose an option for review",
+        "authorization": "none"
+      },
+      "simulation": {
+        "status": "illustrative",
+        "scenario_ref": null
+      },
+      "runtime": {
+        "status": "not-bound",
+        "requires_live_policy": true
+      }
+    },
+    {
+      "id": "publish",
+      "title": "Publicar una web",
+      "prompt": "Quiero publicar mi primera web.",
+      "level": "beginner",
+      "interaction": {
+        "id": "publish-clarify",
+        "type": "single-choice",
+        "question": "¿Qué tipo de web tienes?",
+        "options": [
+          {
+            "id": "option-1",
+            "label": "Estática",
+            "icon": "circle",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "option-2",
+            "label": "Con servidor",
+            "icon": "layers",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "recommend",
+            "label": "No lo sé. Recomiéndame una opción.",
+            "icon": "compass",
+            "intent": "request-recommendation"
+          }
+        ],
+        "response": {
+          "type": "option-id"
+        },
+        "on_selection": "refine-requirements",
+        "on_recommendation": "explain trade-offs and propose an option for review",
+        "authorization": "none"
+      },
+      "simulation": {
+        "status": "illustrative",
+        "scenario_ref": null
+      },
+      "runtime": {
+        "status": "not-bound",
+        "requires_live_policy": true
+      }
+    },
+    {
+      "id": "document",
+      "title": "Documentar un proyecto",
+      "prompt": "Quiero que la IA documente mi proyecto.",
+      "level": "beginner",
+      "interaction": {
+        "id": "document-clarify",
+        "type": "single-choice",
+        "question": "¿Para quién es la documentación?",
+        "options": [
+          {
+            "id": "option-1",
+            "label": "Usuarios",
+            "icon": "circle",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "option-2",
+            "label": "Desarrolladores",
+            "icon": "layers",
+            "intent": "clarify-requirement"
+          },
+          {
+            "id": "recommend",
+            "label": "No lo sé. Recomiéndame una opción.",
+            "icon": "compass",
+            "intent": "request-recommendation"
+          }
+        ],
+        "response": {
+          "type": "option-id"
+        },
+        "on_selection": "refine-requirements",
+        "on_recommendation": "explain trade-offs and propose an option for review",
+        "authorization": "none"
+      },
+      "simulation": {
+        "status": "illustrative",
+        "scenario_ref": null
+      },
+      "runtime": {
+        "status": "not-bound",
+        "requires_live_policy": true
+      }
+    }
+  ]
+}
