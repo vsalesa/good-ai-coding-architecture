@@ -85,3 +85,13 @@ class CollectorTests(unittest.TestCase):
         receipts[0]["metrics"]["count"] = 0
         with self.assertRaises(ValueError):
             validate_receipts(plan, receipts + [receipts[0]], inventory)
+
+    def test_reviewed_preview_exposes_metric_policy(self):
+        from tool_operations import preview
+        row = {"id": "test", "argv": [sys.executable, "-V"]}
+        self.assertIs(preview(row)["capture_metrics"], False)
+        row["capture_metrics"] = True
+        self.assertIs(preview(row)["capture_metrics"], True)
+        row["capture_metrics"] = "true"
+        with self.assertRaises(ValueError):
+            preview(row)
