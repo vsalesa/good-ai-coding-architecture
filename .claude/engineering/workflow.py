@@ -252,6 +252,7 @@ def planning_inputs(root, state, policy, source):
     plan = read_json(source)
     validate_plan(plan, policy)
     design_contract.validate(plan, evaluations)
+    design_contract.validate_checks(plan, policy)
     if plan["mode"] != state["mode"]:
         raise ValueError("Structured plan mode must match the initial evidence mode")
     return catalogue, evaluations, plan
@@ -318,6 +319,7 @@ def approved_bundle(root, state, decision):
     policy = read_json(root / CONFIG / "policy.json")
     validate_plan(bundle["plan"], policy)
     design_contract.validate(bundle["plan"], bundle["evaluation"])
+    design_contract.validate_checks(bundle["plan"], policy)
     autonomy.verify(bundle.get("decision_review"), bundle["plan"], bundle["evaluation"], policy, decision)
     return bundle
 
