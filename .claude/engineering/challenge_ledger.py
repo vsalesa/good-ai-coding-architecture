@@ -4,6 +4,7 @@ The database must live in a protected, persistent trust boundary. SQLite
 transactions prevent concurrent reuse; filesystem rollback remains out of scope.
 """
 import argparse
+from contextlib import closing
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -38,7 +39,7 @@ def issue(template, database, ttl_seconds=3600):
     expected["context"]["challenge"] = challenge
     validate_expectation(expected)
     now = int(time.time())
-    with connection(database, create=True) as db:
+    with closing(connection(database, create=True)) as db, db:
         db.execute("""CREATE TABLE IF NOT EXISTS challenges (
             challenge TEXT PRIMARY KEY, expectation_sha256 TEXT NOT NULL,
             issued_at INTEGER NOT NULL, expires_at INTEGER NOT NULL,
@@ -53,9 +54,9 @@ def issue(template, database, ttl_seconds=3600):
 def verify_once(payload, signature, public_key, expected, openssl, database):
     """Only authentic passing evidence can atomically consume an active challenge."""
     result = verify(payload, signature, public_key, expected, openssl)
-    now = int(time.time())
-    with connection(database) as db:
+    with closing(connection(database)) as db, db:
         db.execute("BEGIN IMMEDIATE")
+        now = int(time.time())
         changed = db.execute("""UPDATE challenges SET accepted_at = ?, evidence_sha256 = ?
             WHERE challenge = ? AND expectation_sha256 = ?
             AND issued_at <= ? AND expires_at > ? AND accepted_at IS NULL""",
