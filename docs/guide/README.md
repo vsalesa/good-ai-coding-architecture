@@ -14,6 +14,7 @@ A practical guide to configure, plan, develop, audit, rework and operate maintai
 | 7 | [06 · Executable workflow](06-executable-workflow.md) | Deterministic exhaustive option validation, approval, ordered execution and receipts |
 | 8 | [07 · Mandatory candidate evidence](07-candidate-evidence.md) | Baseline file citations and structured greenfield arguments; evidence generation and validation |
 | 9 | [08 · Deterministic apply and persistence](08-deterministic-apply-and-persistence.md) | Paginated dossiers, reusable provisioning recipes, automatic approved slices and progressive externalization |
+| 10 | [09 · Configurable decision autonomy](09-decision-autonomy.md) | Delegate routine choices, ask critical decisions or review all; preserve final approval |
 
 ## Navigable architecture atlas
 

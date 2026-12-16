@@ -71,11 +71,46 @@ class WorkflowTests(unittest.TestCase):
         workflow.write(self.root / workflow.PLAN, self.plan)
         result = self.cli("seal")
         decision = result["human_decision_fields"]
+        decision["reviewed_decision_ids"] = result["required_decision_ids"]
         decision["approved_by"] = "fixture human"
         return decision
 
     def approve(self, decision):
         workflow.write(self.core / "decision.json", decision)
+
+    def test_autonomy_requires_exact_review_and_preserves_final_gate(self):
+        self.policy["autonomy"] = {"mode": "automatic", "overrides": {"architecture": "ask"}}
+        workflow.write(self.core / "policy.json", self.policy)
+        config = self.cli("autonomy")
+        self.assertEqual(config["effective"]["architecture"], "ask")
+        self.assertEqual(config["effective"]["candidate"], "delegate")
+        self.cli("init")
+        self.fill()
+        self.cli("plan")
+        self.plan["changes"][0]["impacts"] = ["privacy"]
+        workflow.write(self.root / workflow.PLAN, self.plan)
+        preview = self.cli("review")
+        self.assertIn("slice:C1", preview["required_ids"])
+        self.assertIn("plan:architecture", preview["required_ids"])
+        self.assertIn("operations:generate", preview["required_ids"])
+        result = self.cli("seal")
+        self.assertEqual(result["required_decision_ids"], preview["required_ids"])
+        decision = result["human_decision_fields"]
+        self.assertEqual(decision["reviewed_decision_ids"], [])
+        self.cli("start", "C1", ok=False)
+        decision["approved_by"] = "fixture human"
+        self.approve(decision)
+        self.assertIn("required human decision IDs", self.cli("start", "C1", ok=False)["reason"])
+        decision["reviewed_decision_ids"] = result["required_decision_ids"] + ["invented"]
+        self.approve(decision)
+        self.cli("start", "C1", ok=False)
+        decision["reviewed_decision_ids"] = result["required_decision_ids"]
+        decision["decision_review_sha256"] = "0" * 64
+        self.approve(decision)
+        self.assertIn("stale", self.cli("start", "C1", ok=False)["reason"])
+        decision["decision_review_sha256"] = preview["review_sha256"]
+        self.approve(decision)
+        self.assertEqual(self.cli("start", "C1")["phase"], "EXECUTING")
 
     def test_candidate_coverage_detects_agents_and_missing_duplicate(self):
         (self.root / "pyproject.toml").write_text("[project]\ndependencies=['langgraph']")
@@ -186,7 +221,9 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("mode", self.cli("seal", ok=False)["reason"])
         self.plan["mode"] = "rework"
         workflow.write(self.root / workflow.PLAN, self.plan)
-        decision = self.cli("seal")["human_decision_fields"]
+        result = self.cli("seal")
+        decision = result["human_decision_fields"]
+        decision["reviewed_decision_ids"] = result["required_decision_ids"]
         decision["approved_by"] = "fixture human"
         self.approve(decision)
         self.cli("start", "C1")
@@ -261,6 +298,7 @@ class WorkflowTests(unittest.TestCase):
         result = self.cli("seal")
         self.assertGreater(result["report_pages"], 20)
         decision = result["human_decision_fields"]
+        decision["reviewed_decision_ids"] = result["required_decision_ids"]
         decision["approved_by"] = "fixture human"
         self.approve(decision)
         report = self.root / decision["report_path"]

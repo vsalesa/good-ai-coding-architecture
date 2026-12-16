@@ -1,92 +1,106 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg role="group" aria-label="09 · Sealing, manifest and human approval — linked architecture diagram" width="419pt" height="753pt"
- viewBox="0.00 0.00 419.18 752.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.84 736.84)">
+<svg role="group" aria-label="09 · Sealing, manifest and human approval — linked architecture diagram" width="541pt" height="798pt"
+ viewBox="0.00 0.00 540.68 797.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.84 781.84)">
 <title>architecture</title>
 <!-- plan&#45;&gt;seal -->
 <g id="edge1" class="edge">
 <title>plan&#45;&gt;seal</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M201.5,-665.84C201.5,-651.32 201.5,-633.2 201.5,-617.66"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="203.95,-617.27 201.5,-610.27 199.05,-617.27 203.95,-617.27"/>
-<text text-anchor="middle" x="219.5" y="-635.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">validate</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M337.85,-710.84C328.83,-695.92 317.5,-677.21 307.92,-661.4"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="309.93,-659.99 304.21,-655.27 305.74,-662.52 309.93,-659.99"/>
+<text text-anchor="middle" x="341" y="-680.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">validate</text>
+</g>
+<!-- plan&#45;&gt;autonomy -->
+<g id="edge12" class="edge">
+<title>plan&#45;&gt;autonomy</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M365.31,-710.86C372.07,-694.76 380.72,-673.78 388,-655 397.15,-631.39 406.9,-604.54 414.23,-583.97"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="416.59,-584.66 416.62,-577.25 411.97,-583.02 416.59,-584.66"/>
+<text text-anchor="middle" x="395.5" y="-680.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">classify</text>
 </g>
 <!-- seal&#45;&gt;bundle -->
 <g id="edge2" class="edge">
 <title>seal&#45;&gt;bundle</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M176.55,-554.84C162.35,-539.66 144.46,-520.55 129.5,-504.56"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="131.12,-502.7 124.55,-499.27 127.54,-506.05 131.12,-502.7"/>
-<text text-anchor="middle" x="166" y="-524.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">write</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M288,-599.68C288,-573.73 288,-534.32 288,-506.25"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="290.45,-506.02 288,-499.02 285.55,-506.02 290.45,-506.02"/>
+<text text-anchor="middle" x="299.5" y="-547.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">write</text>
 </g>
 <!-- seal&#45;&gt;pages -->
 <g id="edge3" class="edge">
 <title>seal&#45;&gt;pages</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M226.7,-554.84C241.04,-539.66 259.1,-520.55 274.21,-504.56"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="276.18,-506.04 279.21,-499.27 272.62,-502.67 276.18,-506.04"/>
-<text text-anchor="middle" x="272" y="-524.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">render</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M252.29,-599.68C216.58,-572.84 161.7,-531.62 124.17,-503.43"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="125.37,-501.26 118.3,-499.02 122.42,-505.18 125.37,-501.26"/>
+<text text-anchor="middle" x="237.5" y="-547.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">render</text>
 </g>
 <!-- bundle&#45;&gt;person -->
 <g id="edge4" class="edge">
 <title>bundle&#45;&gt;person</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M124.45,-443.84C138.65,-428.66 156.54,-409.55 171.5,-393.56"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="173.46,-395.05 176.45,-388.27 169.88,-391.7 173.46,-395.05"/>
-<text text-anchor="middle" x="169.5" y="-413.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">review</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M269.9,-443.84C259.77,-428.92 247.07,-410.21 236.33,-394.4"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="238.13,-392.68 232.17,-388.27 234.08,-395.43 238.13,-392.68"/>
+<text text-anchor="middle" x="269" y="-413.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">review</text>
 </g>
 <!-- bundle&#45;&gt;gate -->
 <g id="edge7" class="edge">
 <title>bundle&#45;&gt;gate</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M91.83,-443.66C79.8,-396.03 61.46,-294.88 98.5,-222 109.18,-200.99 127.9,-183.55 146.49,-170.19"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="147.9,-172.19 152.24,-166.18 145.1,-168.18 147.9,-172.19"/>
-<text text-anchor="middle" x="89.5" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">hash</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M302.11,-443.84C309.65,-428.08 318.15,-407.45 322,-388 328.63,-354.52 320.08,-229.98 316,-222 305.39,-201.23 286.94,-183.87 268.62,-170.52"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="269.56,-168.18 262.43,-166.15 266.74,-172.19 269.56,-168.18"/>
+<text text-anchor="middle" x="335" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">hash</text>
 </g>
 <!-- pages&#45;&gt;person -->
 <g id="edge5" class="edge">
 <title>pages&#45;&gt;person</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M279.3,-443.84C264.96,-428.66 246.9,-409.55 231.79,-393.56"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="233.38,-391.67 226.79,-388.27 229.82,-395.04 233.38,-391.67"/>
-<text text-anchor="middle" x="271.5" y="-413.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">review</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M115.05,-443.84C133.44,-428.53 156.65,-409.22 175.97,-393.14"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="178.02,-394.63 181.83,-388.27 174.88,-390.86 178.02,-394.63"/>
+<text text-anchor="middle" x="168" y="-413.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">review</text>
 </g>
 <!-- pages&#45;&gt;gate -->
 <g id="edge8" class="edge">
 <title>pages&#45;&gt;gate</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M311.86,-443.64C323.37,-395.99 340.7,-294.8 303.5,-222 292.89,-201.23 274.44,-183.87 256.12,-170.52"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="257.06,-168.18 249.93,-166.15 254.24,-172.19 257.06,-168.18"/>
-<text text-anchor="middle" x="344.5" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">manifest</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M79.68,-443.87C75.04,-396.13 71.18,-294.24 111,-222 122.53,-201.09 141.74,-183.53 160.47,-170.06"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="161.93,-172.03 166.26,-166.01 159.12,-168.02 161.93,-172.03"/>
+<text text-anchor="middle" x="105" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">manifest</text>
 </g>
 <!-- person&#45;&gt;decision -->
 <g id="edge6" class="edge">
 <title>person&#45;&gt;decision</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M201.5,-332.84C201.5,-318.32 201.5,-300.2 201.5,-284.66"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="203.95,-284.27 201.5,-277.27 199.05,-284.27 203.95,-284.27"/>
-<text text-anchor="middle" x="220" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">approve</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M214,-332.84C214,-318.32 214,-300.2 214,-284.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="216.45,-284.27 214,-277.27 211.55,-284.27 216.45,-284.27"/>
+<text text-anchor="middle" x="232.5" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">approve</text>
 </g>
 <!-- decision&#45;&gt;gate -->
 <g id="edge9" class="edge">
 <title>decision&#45;&gt;gate</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M201.5,-221.84C201.5,-207.32 201.5,-189.2 201.5,-173.66"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="203.95,-173.27 201.5,-166.27 199.05,-173.27 203.95,-173.27"/>
-<text text-anchor="middle" x="221.5" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">compare</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M214,-221.84C214,-207.32 214,-189.2 214,-173.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="216.45,-173.27 214,-166.27 211.55,-173.27 216.45,-173.27"/>
+<text text-anchor="middle" x="234" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">compare</text>
 </g>
 <!-- gate&#45;&gt;execute -->
 <g id="edge10" class="edge">
 <title>gate&#45;&gt;execute</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M178.02,-110.84C164.65,-95.66 147.82,-76.55 133.74,-60.56"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="135.54,-58.9 129.07,-55.27 131.86,-62.14 135.54,-58.9"/>
-<text text-anchor="middle" x="167.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">valid</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M190.52,-110.84C177.15,-95.66 160.32,-76.55 146.24,-60.56"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="148.04,-58.9 141.57,-55.27 144.36,-62.14 148.04,-58.9"/>
+<text text-anchor="middle" x="180" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">valid</text>
 </g>
 <!-- gate&#45;&gt;recover -->
 <g id="edge11" class="edge">
 <title>gate&#45;&gt;recover</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M224.98,-110.84C238.35,-95.66 255.18,-76.55 269.26,-60.56"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="271.14,-62.14 273.93,-55.27 267.46,-58.9 271.14,-62.14"/>
-<text text-anchor="middle" x="267.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">invalid</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M237.48,-110.84C250.85,-95.66 267.68,-76.55 281.76,-60.56"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="283.64,-62.14 286.43,-55.27 279.96,-58.9 283.64,-62.14"/>
+<text text-anchor="middle" x="280" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">invalid</text>
+</g>
+<!-- autonomy&#45;&gt;person -->
+<g id="edge13" class="edge">
+<title>autonomy&#45;&gt;person</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M425.1,-521.99C423,-498.93 416.63,-465.88 398,-444 377.11,-419.47 347.45,-401.92 318.04,-389.49"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="318.78,-387.15 311.37,-386.76 316.92,-391.68 318.78,-387.15"/>
+<text text-anchor="middle" x="464.5" y="-469.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">required questions</text>
 </g>
 <!-- plan -->
 <g id="node1" class="node">
 <title>plan</title>
 <g id="a_node1"><a xlink:href="../planning.html" xlink:title="Validated plan — open documentation" target="_top">
-<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M272.5,-721C272.5,-721 130.5,-721 130.5,-721 124.5,-721 118.5,-715 118.5,-709 118.5,-709 118.5,-678 118.5,-678 118.5,-672 124.5,-666 130.5,-666 130.5,-666 272.5,-666 272.5,-666 278.5,-666 284.5,-672 284.5,-678 284.5,-678 284.5,-709 284.5,-709 284.5,-715 278.5,-721 272.5,-721"/>
-<text text-anchor="middle" x="201.5" y="-696.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Validated plan</text>
-<text text-anchor="middle" x="201.5" y="-683.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">frozen evidence digest</text>
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M425,-766C425,-766 283,-766 283,-766 277,-766 271,-760 271,-754 271,-754 271,-723 271,-723 271,-717 277,-711 283,-711 283,-711 425,-711 425,-711 431,-711 437,-717 437,-723 437,-723 437,-754 437,-754 437,-760 431,-766 425,-766"/>
+<text text-anchor="middle" x="354" y="-741.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Validated plan</text>
+<text text-anchor="middle" x="354" y="-728.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">frozen evidence digest</text>
 </a>
 </g>
 </g>
@@ -94,9 +108,9 @@
 <g id="node2" class="node">
 <title>seal</title>
 <g id="a_node2"><a xlink:href="../approval.html#seal" xlink:title="seal() — open documentation" target="_top">
-<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M278.5,-610C278.5,-610 124.5,-610 124.5,-610 118.5,-610 112.5,-604 112.5,-598 112.5,-598 112.5,-567 112.5,-567 112.5,-561 118.5,-555 124.5,-555 124.5,-555 278.5,-555 278.5,-555 284.5,-555 290.5,-561 290.5,-567 290.5,-567 290.5,-598 290.5,-598 290.5,-604 284.5,-610 278.5,-610"/>
-<text text-anchor="middle" x="201.5" y="-585.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">seal()</text>
-<text text-anchor="middle" x="201.5" y="-572.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">create bundle and report</text>
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M365,-655C365,-655 211,-655 211,-655 205,-655 199,-649 199,-643 199,-643 199,-612 199,-612 199,-606 205,-600 211,-600 211,-600 365,-600 365,-600 371,-600 377,-606 377,-612 377,-612 377,-643 377,-643 377,-649 371,-655 365,-655"/>
+<text text-anchor="middle" x="288" y="-630.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">seal()</text>
+<text text-anchor="middle" x="288" y="-617.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">create bundle and report</text>
 </a>
 </g>
 </g>
@@ -104,9 +118,9 @@
 <g id="node3" class="node">
 <title>bundle</title>
 <g id="a_node3"><a xlink:href="../state.html" xlink:title="bundle.json — open documentation" target="_top">
-<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M187,-499C187,-499 12,-499 12,-499 6,-499 0,-493 0,-487 0,-487 0,-456 0,-456 0,-450 6,-444 12,-444 12,-444 187,-444 187,-444 193,-444 199,-450 199,-456 199,-456 199,-487 199,-487 199,-493 193,-499 187,-499"/>
-<text text-anchor="middle" x="99.5" y="-474.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">bundle.json</text>
-<text text-anchor="middle" x="99.5" y="-461.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">task / governance / manifest</text>
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M375.5,-499C375.5,-499 200.5,-499 200.5,-499 194.5,-499 188.5,-493 188.5,-487 188.5,-487 188.5,-456 188.5,-456 188.5,-450 194.5,-444 200.5,-444 200.5,-444 375.5,-444 375.5,-444 381.5,-444 387.5,-450 387.5,-456 387.5,-456 387.5,-487 387.5,-487 387.5,-493 381.5,-499 375.5,-499"/>
+<text text-anchor="middle" x="288" y="-474.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">bundle.json</text>
+<text text-anchor="middle" x="288" y="-461.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">task / governance / manifest</text>
 </a>
 </g>
 </g>
@@ -114,9 +128,9 @@
 <g id="node4" class="node">
 <title>pages</title>
 <g id="a_node4"><a xlink:href="../planning.html#dossier" xlink:title="report.md + pages — open documentation" target="_top">
-<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M375.5,-499C375.5,-499 233.5,-499 233.5,-499 227.5,-499 221.5,-493 221.5,-487 221.5,-487 221.5,-456 221.5,-456 221.5,-450 227.5,-444 233.5,-444 233.5,-444 375.5,-444 375.5,-444 381.5,-444 387.5,-450 387.5,-456 387.5,-456 387.5,-487 387.5,-487 387.5,-493 381.5,-499 375.5,-499"/>
-<text text-anchor="middle" x="304.5" y="-474.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">report.md + pages</text>
-<text text-anchor="middle" x="304.5" y="-461.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">SHA&#45;256 per page</text>
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M154,-499C154,-499 12,-499 12,-499 6,-499 0,-493 0,-487 0,-487 0,-456 0,-456 0,-450 6,-444 12,-444 12,-444 154,-444 154,-444 160,-444 166,-450 166,-456 166,-456 166,-487 166,-487 166,-493 160,-499 154,-499"/>
+<text text-anchor="middle" x="83" y="-474.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">report.md + pages</text>
+<text text-anchor="middle" x="83" y="-461.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">SHA&#45;256 per page</text>
 </a>
 </g>
 </g>
@@ -124,9 +138,9 @@
 <g id="node5" class="node">
 <title>person</title>
 <g id="a_node5"><a xlink:href="../approval.html#human" xlink:title="Independent reviewer — open documentation" target="_top">
-<path fill="#f3e8ff" stroke="#8554b2" stroke-width="1.3" d="M286.5,-388C286.5,-388 116.5,-388 116.5,-388 110.5,-388 104.5,-382 104.5,-376 104.5,-376 104.5,-345 104.5,-345 104.5,-339 110.5,-333 116.5,-333 116.5,-333 286.5,-333 286.5,-333 292.5,-333 298.5,-339 298.5,-345 298.5,-345 298.5,-376 298.5,-376 298.5,-382 292.5,-388 286.5,-388"/>
-<text text-anchor="middle" x="201.5" y="-363.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Independent reviewer</text>
-<text text-anchor="middle" x="201.5" y="-350.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">review design + commands</text>
+<path fill="#f3e8ff" stroke="#8554b2" stroke-width="1.3" d="M299,-388C299,-388 129,-388 129,-388 123,-388 117,-382 117,-376 117,-376 117,-345 117,-345 117,-339 123,-333 129,-333 129,-333 299,-333 299,-333 305,-333 311,-339 311,-345 311,-345 311,-376 311,-376 311,-382 305,-388 299,-388"/>
+<text text-anchor="middle" x="214" y="-363.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Independent reviewer</text>
+<text text-anchor="middle" x="214" y="-350.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">review design + commands</text>
 </a>
 </g>
 </g>
@@ -134,9 +148,9 @@
 <g id="node6" class="node">
 <title>decision</title>
 <g id="a_node6"><a xlink:href="../approval.html#human" xlink:title="decision.json — open documentation" target="_top">
-<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M281,-277C281,-277 122,-277 122,-277 116,-277 110,-271 110,-265 110,-265 110,-234 110,-234 110,-228 116,-222 122,-222 122,-222 281,-222 281,-222 287,-222 293,-228 293,-234 293,-234 293,-265 293,-265 293,-271 287,-277 281,-277"/>
-<text text-anchor="middle" x="201.5" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">decision.json</text>
-<text text-anchor="middle" x="201.5" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">exact identifiers &amp; hashes</text>
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M293.5,-277C293.5,-277 134.5,-277 134.5,-277 128.5,-277 122.5,-271 122.5,-265 122.5,-265 122.5,-234 122.5,-234 122.5,-228 128.5,-222 134.5,-222 134.5,-222 293.5,-222 293.5,-222 299.5,-222 305.5,-228 305.5,-234 305.5,-234 305.5,-265 305.5,-265 305.5,-271 299.5,-277 293.5,-277"/>
+<text text-anchor="middle" x="214" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">decision.json</text>
+<text text-anchor="middle" x="214" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">exact identifiers &amp; hashes</text>
 </a>
 </g>
 </g>
@@ -144,9 +158,9 @@
 <g id="node7" class="node">
 <title>gate</title>
 <g id="a_node7"><a xlink:href="../approval.html#validate" xlink:title="approved_bundle() — open documentation" target="_top">
-<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M272.5,-166C272.5,-166 130.5,-166 130.5,-166 124.5,-166 118.5,-160 118.5,-154 118.5,-154 118.5,-123 118.5,-123 118.5,-117 124.5,-111 130.5,-111 130.5,-111 272.5,-111 272.5,-111 278.5,-111 284.5,-117 284.5,-123 284.5,-123 284.5,-154 284.5,-154 284.5,-160 278.5,-166 272.5,-166"/>
-<text text-anchor="middle" x="201.5" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">approved_bundle()</text>
-<text text-anchor="middle" x="201.5" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">check all bindings</text>
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M285,-166C285,-166 143,-166 143,-166 137,-166 131,-160 131,-154 131,-154 131,-123 131,-123 131,-117 137,-111 143,-111 143,-111 285,-111 285,-111 291,-111 297,-117 297,-123 297,-123 297,-154 297,-154 297,-160 291,-166 285,-166"/>
+<text text-anchor="middle" x="214" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">approved_bundle()</text>
+<text text-anchor="middle" x="214" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">check all bindings</text>
 </a>
 </g>
 </g>
@@ -154,9 +168,9 @@
 <g id="node8" class="node">
 <title>execute</title>
 <g id="a_node8"><a xlink:href="../execution.html" xlink:title="Next permitted slice — open documentation" target="_top">
-<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M180,-55C180,-55 31,-55 31,-55 25,-55 19,-49 19,-43 19,-43 19,-12 19,-12 19,-6 25,0 31,0 31,0 180,0 180,0 186,0 192,-6 192,-12 192,-12 192,-43 192,-43 192,-49 186,-55 180,-55"/>
-<text text-anchor="middle" x="105.5" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Next permitted slice</text>
-<text text-anchor="middle" x="105.5" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">only after valid approval</text>
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M192.5,-55C192.5,-55 43.5,-55 43.5,-55 37.5,-55 31.5,-49 31.5,-43 31.5,-43 31.5,-12 31.5,-12 31.5,-6 37.5,0 43.5,0 43.5,0 192.5,0 192.5,0 198.5,0 204.5,-6 204.5,-12 204.5,-12 204.5,-43 204.5,-43 204.5,-49 198.5,-55 192.5,-55"/>
+<text text-anchor="middle" x="118" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Next permitted slice</text>
+<text text-anchor="middle" x="118" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">only after valid approval</text>
 </a>
 </g>
 </g>
@@ -164,9 +178,19 @@
 <g id="node9" class="node">
 <title>recover</title>
 <g id="a_node9"><a xlink:href="../recovery.html" xlink:title="Reject / change — open documentation" target="_top">
-<path fill="#f3e8ff" stroke="#8554b2" stroke-width="1.3" d="M368.5,-55C368.5,-55 226.5,-55 226.5,-55 220.5,-55 214.5,-49 214.5,-43 214.5,-43 214.5,-12 214.5,-12 214.5,-6 220.5,0 226.5,0 226.5,0 368.5,0 368.5,0 374.5,0 380.5,-6 380.5,-12 380.5,-12 380.5,-43 380.5,-43 380.5,-49 374.5,-55 368.5,-55"/>
-<text text-anchor="middle" x="297.5" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Reject / change</text>
-<text text-anchor="middle" x="297.5" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">replan + new review</text>
+<path fill="#f3e8ff" stroke="#8554b2" stroke-width="1.3" d="M381,-55C381,-55 239,-55 239,-55 233,-55 227,-49 227,-43 227,-43 227,-12 227,-12 227,-6 233,0 239,0 239,0 381,0 381,0 387,0 393,-6 393,-12 393,-12 393,-43 393,-43 393,-49 387,-55 381,-55"/>
+<text text-anchor="middle" x="310" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Reject / change</text>
+<text text-anchor="middle" x="310" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">replan + new review</text>
+</a>
+</g>
+</g>
+<!-- autonomy -->
+<g id="node10" class="node">
+<title>autonomy</title>
+<g id="a_node10"><a xlink:href="../approval.html#autonomy" xlink:title="Decision autonomy — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M497,-577C497,-577 355,-577 355,-577 349,-577 343,-571 343,-565 343,-565 343,-534 343,-534 343,-528 349,-522 355,-522 355,-522 497,-522 497,-522 503,-522 509,-528 509,-534 509,-534 509,-565 509,-565 509,-571 503,-577 497,-577"/>
+<text text-anchor="middle" x="426" y="-552.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Decision autonomy</text>
+<text text-anchor="middle" x="426" y="-539.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">required choice ledger</text>
 </a>
 </g>
 </g>

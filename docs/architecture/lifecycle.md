@@ -41,8 +41,15 @@ Phase is not an authorization token: approved_bundle checks current decision, ta
 
 Candidate identities, required rows, evidence mode and initial project input remain fixed through planning. Changes cannot silently alter a sealed contract. Operations and checks are named in policy and must be approved and ordered. Verification records successful checks and exact inventory; no inventory mutations are allowed by verification. Final quality checks must pass before completion.
 
+
+<a id="decision-policy"></a>
+## Autonomy without skipping phases
+
+The review command in PLANNING generates required human questions based on the configured policy. It is not a state transition or approval. Seal binds the ledger; the exact required acknowledgements must accompany the final human approval before EXECUTING.
+
 ## Implementation and further reading
 
 - [.claude/engineering/workflow.py](../../.claude/engineering/workflow.py)
 - [.claude/engineering/workflow_scope.py](../../.claude/engineering/workflow_scope.py)
 - [docs/guide/06-executable-workflow.md](../../docs/guide/06-executable-workflow.md)
+- [.claude/engineering/autonomy.py](../../.claude/engineering/autonomy.py)

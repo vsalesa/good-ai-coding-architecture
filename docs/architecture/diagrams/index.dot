@@ -21,10 +21,11 @@ digraph architecture {
   "agent" [label="Agent-system research\n16 research families", fillcolor="#fff4dc", color="#b98123", URL="../agent-systems.html", target="_top", tooltip="Agent-system research — open documentation"];
   "ci" [label="CI & acceptance\ndeterministic / opt-in model", fillcolor="#ffe7e8", color="#be5360", URL="../ci.html", target="_top", tooltip="CI & acceptance — open documentation"];
   "recover" [label="Failure & recovery\nbounded rework", fillcolor="#f3e8ff", color="#8554b2", URL="../recovery.html", target="_top", tooltip="Failure & recovery — open documentation"];
+  "autonomy-policy" [label="Decision ownership\nautomatic / critical / all", fillcolor="#ffe7e8", color="#be5360", URL="../approval.html#autonomy", target="_top", tooltip="Decision ownership — open documentation"];
   { rank=same; "person"; "install"; "host"; "agent"; }
   { rank=same; "hooks"; "controller"; "state"; }
   { rank=same; "discover"; "catalog"; "evidence"; "automation"; }
-  { rank=same; "plan"; "approve"; }
+  { rank=same; "plan"; "approve"; "autonomy-policy"; }
   { rank=same; "execute"; "tools"; "quality"; }
   { rank=same; "ci"; "recover"; }
   "person" -> "controller" [label="goal / review"];
@@ -47,4 +48,6 @@ digraph architecture {
   "execute" -> "quality" [label="verify / finish"];
   "quality" -> "ci" [label="independent check"];
   "quality" -> "recover" [label="failure"];
+  "plan" -> "autonomy-policy" [label="classify"];
+  "autonomy-policy" -> "approve" [label="review IDs"];
 }

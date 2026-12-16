@@ -161,7 +161,8 @@
         "B1"
       ],
       "verification": "Characterization test plus inspect resource references",
-      "rollback": "Restore original fixture file and remove only generated resources."
+      "rollback": "Restore original fixture file and remove only generated resources.",
+      "impacts": []
     },
     {
       "id": "C2",
@@ -182,7 +183,8 @@
         "B1"
       ],
       "verification": "scorecard compare plus browser characterization",
-      "rollback": "Keep original evidence; no product changes."
+      "rollback": "Keep original evidence; no product changes.",
+      "impacts": []
     }
   ],
   "targets": [

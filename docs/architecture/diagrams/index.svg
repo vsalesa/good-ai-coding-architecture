@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg role="group" aria-label="GAICA architecture atlas — linked architecture diagram" width="1165pt" height="642pt"
- viewBox="0.00 0.00 1164.68 641.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg role="group" aria-label="GAICA architecture atlas — linked architecture diagram" width="1411pt" height="642pt"
+ viewBox="0.00 0.00 1410.68 641.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.84 625.84)">
 <title>architecture</title>
 <!-- person&#45;&gt;controller -->
@@ -90,44 +90,51 @@
 <!-- plan&#45;&gt;approve -->
 <g id="edge15" class="edge">
 <title>plan&#45;&gt;approve</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M481.62,-249.5C493.58,-249.5 505.95,-249.5 518.12,-249.5"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="518.26,-251.95 525.26,-249.5 518.26,-247.05 518.26,-251.95"/>
-<text text-anchor="middle" x="503.5" y="-255.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">seal</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M472.6,-277.04C524.83,-293.25 596.58,-309.14 660.5,-301 695.37,-296.56 732.86,-287.91 765.8,-278.96"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="766.66,-281.26 772.76,-277.04 765.36,-276.54 766.66,-281.26"/>
+<text text-anchor="middle" x="651.5" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">seal</text>
+</g>
+<!-- plan&#45;&gt;autonomy&#45;policy -->
+<g id="edge21" class="edge">
+<title>plan&#45;&gt;autonomy&#45;policy</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M481.74,-249.5C497.23,-249.5 513.48,-249.5 529.17,-249.5"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="529.34,-251.95 536.34,-249.5 529.34,-247.05 529.34,-251.95"/>
+<text text-anchor="middle" x="509" y="-255.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">classify</text>
 </g>
 <!-- approve&#45;&gt;execute -->
 <g id="edge16" class="edge">
 <title>approve&#45;&gt;execute</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M613.5,-221.84C613.5,-207.32 613.5,-189.2 613.5,-173.66"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="615.95,-173.27 613.5,-166.27 611.05,-173.27 615.95,-173.27"/>
-<text text-anchor="middle" x="647" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">exact approval</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M859.5,-221.84C859.5,-207.32 859.5,-189.2 859.5,-173.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="861.95,-173.27 859.5,-166.27 857.05,-173.27 861.95,-173.27"/>
+<text text-anchor="middle" x="893" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">exact approval</text>
 </g>
 <!-- execute&#45;&gt;tools -->
 <g id="edge17" class="edge">
 <title>execute&#45;&gt;tools</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M692.22,-166.03C723.62,-175.65 760.36,-185.24 794.5,-190 854.43,-198.36 921.48,-183.86 971.78,-168.14"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="972.52,-170.48 978.45,-166.02 971.04,-165.81 972.52,-170.48"/>
-<text text-anchor="middle" x="831.5" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">approved recipe</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M938.22,-166.03C969.62,-175.65 1006.36,-185.24 1040.5,-190 1100.43,-198.36 1167.48,-183.86 1217.78,-168.14"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="1218.52,-170.48 1224.45,-166.02 1217.04,-165.81 1218.52,-170.48"/>
+<text text-anchor="middle" x="1077.5" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">approved recipe</text>
 </g>
 <!-- execute&#45;&gt;quality -->
 <g id="edge18" class="edge">
 <title>execute&#45;&gt;quality</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M696.78,-138.5C720.36,-138.5 746.14,-138.5 770.12,-138.5"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="770.16,-140.95 777.16,-138.5 770.16,-136.05 770.16,-140.95"/>
-<text text-anchor="middle" x="737" y="-144.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">verify / finish</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M942.78,-138.5C966.36,-138.5 992.14,-138.5 1016.12,-138.5"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="1016.16,-140.95 1023.16,-138.5 1016.16,-136.05 1016.16,-140.95"/>
+<text text-anchor="middle" x="983" y="-144.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">verify / finish</text>
 </g>
 <!-- quality&#45;&gt;ci -->
 <g id="edge19" class="edge">
 <title>quality&#45;&gt;ci</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M835.79,-110.84C821.73,-95.66 804.02,-76.55 789.21,-60.56"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="790.86,-58.74 784.3,-55.27 787.26,-62.07 790.86,-58.74"/>
-<text text-anchor="middle" x="856.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">independent check</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M1081.79,-110.84C1067.73,-95.66 1050.02,-76.55 1035.21,-60.56"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="1036.86,-58.74 1030.3,-55.27 1033.26,-62.07 1036.86,-58.74"/>
+<text text-anchor="middle" x="1102.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">independent check</text>
 </g>
 <!-- quality&#45;&gt;recover -->
 <g id="edge20" class="edge">
 <title>quality&#45;&gt;recover</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M885.21,-110.84C899.27,-95.66 916.98,-76.55 931.79,-60.56"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="933.74,-62.07 936.7,-55.27 930.14,-58.74 933.74,-62.07"/>
-<text text-anchor="middle" x="927.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">failure</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M1131.21,-110.84C1145.27,-95.66 1162.98,-76.55 1177.79,-60.56"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="1179.74,-62.07 1182.7,-55.27 1176.14,-58.74 1179.74,-62.07"/>
+<text text-anchor="middle" x="1173.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">failure</text>
 </g>
 <!-- hooks&#45;&gt;controller -->
 <g id="edge5" class="edge">
@@ -142,6 +149,13 @@
 <path fill="none" stroke="#718096" stroke-width="1.15" d="M84.94,-554.81C86.59,-527.06 89.72,-482.38 94.5,-444 96.51,-427.89 99.43,-410.13 102.08,-395.23"/>
 <polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="104.53,-395.49 103.36,-388.16 99.71,-394.62 104.53,-395.49"/>
 <text text-anchor="middle" x="136.5" y="-469.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">specialist research</text>
+</g>
+<!-- autonomy&#45;policy&#45;&gt;approve -->
+<g id="edge22" class="edge">
+<title>autonomy&#45;policy&#45;&gt;approve</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M702.77,-249.5C722.63,-249.5 743.98,-249.5 764.33,-249.5"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="764.48,-251.95 771.48,-249.5 764.48,-247.05 764.48,-251.95"/>
+<text text-anchor="middle" x="737" y="-255.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">review IDs</text>
 </g>
 <!-- person -->
 <g id="node1" class="node">
@@ -237,9 +251,9 @@
 <g id="node10" class="node">
 <title>approve</title>
 <g id="a_node10"><a xlink:href="../approval.html" xlink:title="Seal &amp; approval — open documentation" target="_top">
-<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M689.5,-277C689.5,-277 537.5,-277 537.5,-277 531.5,-277 525.5,-271 525.5,-265 525.5,-265 525.5,-234 525.5,-234 525.5,-228 531.5,-222 537.5,-222 537.5,-222 689.5,-222 689.5,-222 695.5,-222 701.5,-228 701.5,-234 701.5,-234 701.5,-265 701.5,-265 701.5,-271 695.5,-277 689.5,-277"/>
-<text text-anchor="middle" x="613.5" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Seal &amp; approval</text>
-<text text-anchor="middle" x="613.5" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">hash&#45;bound human gate</text>
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M935.5,-277C935.5,-277 783.5,-277 783.5,-277 777.5,-277 771.5,-271 771.5,-265 771.5,-265 771.5,-234 771.5,-234 771.5,-228 777.5,-222 783.5,-222 783.5,-222 935.5,-222 935.5,-222 941.5,-222 947.5,-228 947.5,-234 947.5,-234 947.5,-265 947.5,-265 947.5,-271 941.5,-277 935.5,-277"/>
+<text text-anchor="middle" x="859.5" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Seal &amp; approval</text>
+<text text-anchor="middle" x="859.5" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">hash&#45;bound human gate</text>
 </a>
 </g>
 </g>
@@ -247,9 +261,9 @@
 <g id="node11" class="node">
 <title>execute</title>
 <g id="a_node11"><a xlink:href="../execution.html" xlink:title="Apply controller — open documentation" target="_top">
-<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M684.5,-166C684.5,-166 542.5,-166 542.5,-166 536.5,-166 530.5,-160 530.5,-154 530.5,-154 530.5,-123 530.5,-123 530.5,-117 536.5,-111 542.5,-111 542.5,-111 684.5,-111 684.5,-111 690.5,-111 696.5,-117 696.5,-123 696.5,-123 696.5,-154 696.5,-154 696.5,-160 690.5,-166 684.5,-166"/>
-<text text-anchor="middle" x="613.5" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Apply controller</text>
-<text text-anchor="middle" x="613.5" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">approved operations</text>
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M930.5,-166C930.5,-166 788.5,-166 788.5,-166 782.5,-166 776.5,-160 776.5,-154 776.5,-154 776.5,-123 776.5,-123 776.5,-117 782.5,-111 788.5,-111 788.5,-111 930.5,-111 930.5,-111 936.5,-111 942.5,-117 942.5,-123 942.5,-123 942.5,-154 942.5,-154 942.5,-160 936.5,-166 930.5,-166"/>
+<text text-anchor="middle" x="859.5" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Apply controller</text>
+<text text-anchor="middle" x="859.5" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">approved operations</text>
 </a>
 </g>
 </g>
@@ -257,9 +271,9 @@
 <g id="node12" class="node">
 <title>tools</title>
 <g id="a_node12"><a xlink:href="../provisioning.html" xlink:title="Tool provisioning — open documentation" target="_top">
-<path fill="#e0f4e9" stroke="#41866a" stroke-width="1.3" d="M1121,-166C1121,-166 978,-166 978,-166 972,-166 966,-160 966,-154 966,-154 966,-123 966,-123 966,-117 972,-111 978,-111 978,-111 1121,-111 1121,-111 1127,-111 1133,-117 1133,-123 1133,-123 1133,-154 1133,-154 1133,-160 1127,-166 1121,-166"/>
-<text text-anchor="middle" x="1049.5" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Tool provisioning</text>
-<text text-anchor="middle" x="1049.5" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">pinned recipe executor</text>
+<path fill="#e0f4e9" stroke="#41866a" stroke-width="1.3" d="M1367,-166C1367,-166 1224,-166 1224,-166 1218,-166 1212,-160 1212,-154 1212,-154 1212,-123 1212,-123 1212,-117 1218,-111 1224,-111 1224,-111 1367,-111 1367,-111 1373,-111 1379,-117 1379,-123 1379,-123 1379,-154 1379,-154 1379,-160 1373,-166 1367,-166"/>
+<text text-anchor="middle" x="1295.5" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Tool provisioning</text>
+<text text-anchor="middle" x="1295.5" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">pinned recipe executor</text>
 </a>
 </g>
 </g>
@@ -267,9 +281,9 @@
 <g id="node13" class="node">
 <title>quality</title>
 <g id="a_node13"><a xlink:href="../quality.html" xlink:title="Independent quality — open documentation" target="_top">
-<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M931.5,-166C931.5,-166 789.5,-166 789.5,-166 783.5,-166 777.5,-160 777.5,-154 777.5,-154 777.5,-123 777.5,-123 777.5,-117 783.5,-111 789.5,-111 789.5,-111 931.5,-111 931.5,-111 937.5,-111 943.5,-117 943.5,-123 943.5,-123 943.5,-154 943.5,-154 943.5,-160 937.5,-166 931.5,-166"/>
-<text text-anchor="middle" x="860.5" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Independent quality</text>
-<text text-anchor="middle" x="860.5" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">checks + scorecard</text>
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M1177.5,-166C1177.5,-166 1035.5,-166 1035.5,-166 1029.5,-166 1023.5,-160 1023.5,-154 1023.5,-154 1023.5,-123 1023.5,-123 1023.5,-117 1029.5,-111 1035.5,-111 1035.5,-111 1177.5,-111 1177.5,-111 1183.5,-111 1189.5,-117 1189.5,-123 1189.5,-123 1189.5,-154 1189.5,-154 1189.5,-160 1183.5,-166 1177.5,-166"/>
+<text text-anchor="middle" x="1106.5" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Independent quality</text>
+<text text-anchor="middle" x="1106.5" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">checks + scorecard</text>
 </a>
 </g>
 </g>
@@ -307,9 +321,9 @@
 <g id="node17" class="node">
 <title>ci</title>
 <g id="a_node17"><a xlink:href="../ci.html" xlink:title="CI &amp; acceptance — open documentation" target="_top">
-<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M844,-55C844,-55 675,-55 675,-55 669,-55 663,-49 663,-43 663,-43 663,-12 663,-12 663,-6 669,0 675,0 675,0 844,0 844,0 850,0 856,-6 856,-12 856,-12 856,-43 856,-43 856,-49 850,-55 844,-55"/>
-<text text-anchor="middle" x="759.5" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">CI &amp; acceptance</text>
-<text text-anchor="middle" x="759.5" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">deterministic / opt&#45;in model</text>
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M1090,-55C1090,-55 921,-55 921,-55 915,-55 909,-49 909,-43 909,-43 909,-12 909,-12 909,-6 915,0 921,0 921,0 1090,0 1090,0 1096,0 1102,-6 1102,-12 1102,-12 1102,-43 1102,-43 1102,-49 1096,-55 1090,-55"/>
+<text text-anchor="middle" x="1005.5" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">CI &amp; acceptance</text>
+<text text-anchor="middle" x="1005.5" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">deterministic / opt&#45;in model</text>
 </a>
 </g>
 </g>
@@ -317,9 +331,19 @@
 <g id="node18" class="node">
 <title>recover</title>
 <g id="a_node18"><a xlink:href="../recovery.html" xlink:title="Failure &amp; recovery — open documentation" target="_top">
-<path fill="#f3e8ff" stroke="#8554b2" stroke-width="1.3" d="M1032.5,-55C1032.5,-55 890.5,-55 890.5,-55 884.5,-55 878.5,-49 878.5,-43 878.5,-43 878.5,-12 878.5,-12 878.5,-6 884.5,0 890.5,0 890.5,0 1032.5,0 1032.5,0 1038.5,0 1044.5,-6 1044.5,-12 1044.5,-12 1044.5,-43 1044.5,-43 1044.5,-49 1038.5,-55 1032.5,-55"/>
-<text text-anchor="middle" x="961.5" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Failure &amp; recovery</text>
-<text text-anchor="middle" x="961.5" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">bounded rework</text>
+<path fill="#f3e8ff" stroke="#8554b2" stroke-width="1.3" d="M1278.5,-55C1278.5,-55 1136.5,-55 1136.5,-55 1130.5,-55 1124.5,-49 1124.5,-43 1124.5,-43 1124.5,-12 1124.5,-12 1124.5,-6 1130.5,0 1136.5,0 1136.5,0 1278.5,0 1278.5,0 1284.5,0 1290.5,-6 1290.5,-12 1290.5,-12 1290.5,-43 1290.5,-43 1290.5,-49 1284.5,-55 1278.5,-55"/>
+<text text-anchor="middle" x="1207.5" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Failure &amp; recovery</text>
+<text text-anchor="middle" x="1207.5" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">bounded rework</text>
+</a>
+</g>
+</g>
+<!-- autonomy&#45;policy -->
+<g id="node19" class="node">
+<title>autonomy&#45;policy</title>
+<g id="a_node19"><a xlink:href="../approval.html#autonomy" xlink:title="Decision ownership — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M690.5,-277C690.5,-277 548.5,-277 548.5,-277 542.5,-277 536.5,-271 536.5,-265 536.5,-265 536.5,-234 536.5,-234 536.5,-228 542.5,-222 548.5,-222 548.5,-222 690.5,-222 690.5,-222 696.5,-222 702.5,-228 702.5,-234 702.5,-234 702.5,-265 702.5,-265 702.5,-271 696.5,-277 690.5,-277"/>
+<text text-anchor="middle" x="619.5" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Decision ownership</text>
+<text text-anchor="middle" x="619.5" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">automatic / critical / all</text>
 </a>
 </g>
 </g>

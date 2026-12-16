@@ -39,7 +39,7 @@ def generate(mode, evaluations):
                           "decision": "", "reason": ""}]
     plan["contracts"] = [{"id": "B1", "expected": "", "baseline": "", "test": ""}]
     plan["changes"] = [{"id": "C1", "title": "", "paths": [], "risk": "", "depends_on": [],
-                        "method": "", "tools": [], "reason": "", "contracts": [],
+                        "method": "", "tools": [], "reason": "", "contracts": [], "impacts": ["unknown"],
                         "verification": "", "rollback": "", "check_ids": [], "operation_ids": []}]
     plan["targets"] = [{"metric": "", "target": "", "verification": ""}]
     return plan

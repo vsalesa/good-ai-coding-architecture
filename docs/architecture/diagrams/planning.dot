@@ -11,6 +11,7 @@ digraph architecture {
   "validate" [label="Plan validator\nordered scopes / checks", fillcolor="#ffe7e8", color="#be5360", URL="../planning.html#slices", target="_top", tooltip="Plan validator — open documentation"];
   "renderer" [label="Dossier renderer\nindex + bounded pages", fillcolor="#e0efff", color="#3973bd", URL="../planning.html#dossier", target="_top", tooltip="Dossier renderer — open documentation"];
   "approve" [label="Human review\nseal + decision", fillcolor="#f3e8ff", color="#8554b2", URL="../approval.html", target="_top", tooltip="Human review — open documentation"];
+  "review" [label="Decision review\nrequired questions / ledger", fillcolor="#e0efff", color="#3973bd", URL="../approval.html#autonomy", target="_top", tooltip="Decision review — open documentation"];
   "matrix" -> "draft" [label="copy choices"];
   "backlog" -> "draft" [label="inform"];
   "draft" -> "humanagent" [label="fill"];
@@ -18,4 +19,6 @@ digraph architecture {
   "policy" -> "validate" [label="IDs"];
   "validate" -> "renderer" [label="seal"];
   "renderer" -> "approve" [label="exact pages"];
+  "validate" -> "review" [label="classify"];
+  "review" -> "approve" [label="review IDs"];
 }

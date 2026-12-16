@@ -110,6 +110,34 @@ def current_attr(page_id, active_id):
     return 'aria-current="page"' if page_id == active_id else ""
 
 
+def mobile_map(page):
+    """Render a touch-sized block navigation and the same graph's edge list."""
+    diagram = page["diagram"]
+    nodes = {n["id"]: n for n in diagram["nodes"]}
+    ordered = []
+    for rank in diagram.get("ranks", []):
+        ordered.extend(n for n in rank if n not in ordered)
+    ordered.extend(n for n in nodes if n not in ordered)
+    cards = "".join(
+        f'<li><a class="mobile-block {nodes[key]["kind"]}" href="{page_link(nodes[key]["link"])}">'
+        f'<strong>{escape(nodes[key]["label"])}</strong><span>{escape(nodes[key]["detail"])}</span>'
+        f'<span class="mobile-block-arrow" aria-hidden="true">→</span></a></li>'
+        for key in ordered
+    )
+    connections = "".join(
+        f'<li><a href="{page_link(nodes[e["source"]]["link"])}">{escape(nodes[e["source"]]["label"])}</a>'
+        f'<span class="connection-label">{escape(e["label"])} →</span>'
+        f'<a href="{page_link(nodes[e["target"]]["link"])}">{escape(nodes[e["target"]]["label"])}</a></li>'
+        for e in diagram["edges"]
+    )
+    return f"""<section class="mobile-only mobile-map" id="mobile-blocks" aria-label="Touch-friendly architecture map">
+<details open><summary>Architecture blocks <span>{len(nodes)}</span></summary>
+<ul class="mobile-grid">{cards}</ul></details>
+<details class="mobile-connections"><summary>Connections and data flow</summary><ul>{connections}</ul></details>
+<div class="mobile-diagram-actions"><a href="diagrams/{page["id"]}.svg">Open full SVG</a><a href="#contents">Read page sections</a></div>
+</section>"""
+
+
 def html_page(page, data, svg):
     pid = page["id"]
     nav = "".join(
@@ -142,6 +170,11 @@ def html_page(page, data, svg):
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="mobile-only mobile-topbar">
+<a class="mobile-brand" href="index.html">GAICA <span>Architecture</span></a>
+<details class="mobile-menu"><summary>Sections <span aria-hidden="true">☰</span></summary>
+<nav aria-label="Mobile architecture components"><ul>{nav}</ul><a class="mobile-repository" href="{REPOSITORY}">Project repository</a></nav>
+</details></div>
 <div class="layout">
 <aside><a class="brand" href="index.html">GAICA<span>Architecture atlas · v{data["version"]}</span></a>
 <nav aria-label="Architecture components"><ul>{nav}</ul></nav>
@@ -150,13 +183,14 @@ def html_page(page, data, svg):
 <main id="main">
 <header><p class="eyebrow"><a href="index.html">Architecture atlas</a> / {escape(pid.replace("-", " "))}</p>
 <h1>{escape(page["title"])}</h1><p class="lead">{escape(page["lead"])}</p></header>
+{mobile_map(page)}
 <figure class="{pid}"><div class="diagram" tabindex="0" aria-label="Scrollable interactive architecture diagram">{inline_svg(svg)}</div>
-<figcaption>Select any block to open its documentation. On narrow screens, scroll the diagram horizontally.
+<figcaption>Select any block to open its documentation. On narrow screens, use the touch-friendly block map or open the full SVG.
 <div class="legend-row">{legend}</div>
 <div class="downloads"><a href="diagrams/{pid}.svg">Open standalone SVG</a> <a href="diagrams/{pid}.dot">Edit Graphviz source</a> <a href="{REPOSITORY}/blob/main/docs/architecture/{page_link(pid, "md")}">GitHub Markdown version</a></div>
 </figcaption></figure>
 <details class="block-list"><summary>Diagram block links (text alternative)</summary><ul>{blocks}</ul></details>
-<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul>{toc}</ul></nav>
+<nav class="contents" id="contents" aria-label="On this page"><h2>On this page</h2><ul>{toc}</ul></nav>
 {sections}
 <section id="sources"><h2>Implementation and further reading</h2><p>Inspect the actual implementation and documented constraints in the repository.</p><ul class="sources">{refs}</ul></section>
 <nav class="pager" aria-label="Next and previous components">{pager}</nav>

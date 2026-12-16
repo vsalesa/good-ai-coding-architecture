@@ -13,6 +13,7 @@ import tempfile
 import uuid
 
 import plan_report
+import autonomy
 import dossier_report
 import workflow_draft
 import tool_operations
@@ -30,6 +31,7 @@ DRAFT = Path(".hms-state/workflow/evaluation.json")
 PLAN = Path(".hms-state/audit/plan.json")
 EVIDENCE = Path(".hms-state/audit/candidate-evidence.json")
 BACKLOG = Path(".hms-state/audit/automation-backlog.json")
+REVIEW = Path(".hms-state/audit/autonomy-review.json")
 PHASES = {"DISCOVERY", "PLANNING", "APPROVAL", "READY", "EXECUTING", "VALIDATION", "COMPLETE"}
 
 
@@ -116,6 +118,7 @@ def commands(policy, key):
 def init(root, policy, selected, restart, requested_mode="auto"):
     if (root / STATE).exists() and load(root)["phase"] != "COMPLETE" and not restart:
         raise ValueError("Active task exists. Resume it; --restart invalidates its approval.")
+    config = autonomy.configuration(policy)
     catalogue = build(root, selected)
     initial = inventory(root, policy)
     mode = project_mode(initial, requested_mode)
@@ -128,7 +131,7 @@ def init(root, policy, selected, restart, requested_mode="auto"):
     write(root / EVIDENCE, {"task": state["task"], "mode": mode, "status": "PENDING"})
     write(root / BACKLOG, {"task": state["task"], "status": "PENDING", "proposals": []})
     return {"task": state["task"], "phase": state["phase"], "candidates": len(catalogue["queue"]),
-            "profiles": catalogue["profiles"], "mode": mode, "evaluation": DRAFT.as_posix(), "plan": PLAN.as_posix(),
+            "profiles": catalogue["profiles"], "mode": mode, "autonomy": config, "evaluation": DRAFT.as_posix(), "plan": PLAN.as_posix(),
             "evidence_rule": "initial file anchors + argument" if mode == "rework" else "structured design argument"}
 
 
@@ -239,7 +242,7 @@ def plan_phase(root, state, policy):
             "persistence_proposals": len(backlog(evaluations))}
 
 
-def seal(root, state, policy, source):
+def planning_inputs(root, state, policy, source):
     if state["phase"] != "PLANNING":
         raise ValueError("Run workflow.py plan after evaluating every candidate")
     catalogue, evaluations = checked_discovery(root, state, policy)
@@ -249,22 +252,45 @@ def seal(root, state, policy, source):
     validate_plan(plan, policy)
     if plan["mode"] != state["mode"]:
         raise ValueError("Structured plan mode must match the initial evidence mode")
+    return catalogue, evaluations, plan
+
+
+def review_preview(root, state, policy, source):
+    _, evaluations, plan = planning_inputs(root, state, policy, source)
+    review = autonomy.build(plan, evaluations, policy)
+    if review is None:
+        return {"mode": "legacy", "notice": "No autonomy configuration; full sealed human approval remains mandatory."}
+    write(root / REVIEW, review)
+    return {"mode": review["config"]["mode"], "counts": review["counts"],
+            "review_path": REVIEW.as_posix(), "review_sha256": autonomy.fingerprint(review),
+            "required_ids": review["required_ids"], "notice": "Present required choices to the human; no approval or execution occurs."}
+
+
+def seal(root, state, policy, source):
+    catalogue, evaluations, plan = planning_inputs(root, state, policy, source)
+    review = autonomy.build(plan, evaluations, policy)
     bundle = {"task": state["task"], "catalogue": catalogue, "evaluation": evaluations, "mode": state["mode"],
               "plan": plan, "before": state["before"], "initial": state["initial"],
               "governance": governance(root)}
     bundle_path, report = paths(root, state)
-    bundle["dossier"] = dossier_report.write_dossier(report, plan, bundle["before"], evaluations, policy)
+    if review is not None:
+        bundle["decision_review"] = review
+    bundle["dossier"] = dossier_report.write_dossier(report, plan, bundle["before"], evaluations, policy, review)
     write(bundle_path, bundle)
     state["phase"] = "APPROVAL"
     state["bundle_sha256"] = sha(bundle_path)
     write(root / STATE, state)
     return {"phase": "APPROVAL", "report_pages": 1 + len(bundle["dossier"]["pages"]),
             "candidate_pages": sum(p["kind"] == "candidates" for p in bundle["dossier"]["pages"]),
+            "decision_review_counts": review["counts"] if review is not None else {},
+            "required_decision_ids": review["required_ids"] if review is not None else [],
+            "notice": "Human reviewer must inspect required choices and approve exact decision IDs; never self-approve.",
             "human_decision_fields": {
         "status": "approved", "mode": plan["mode"], "architecture": plan["architecture"],
         "scaffold": plan["scaffold"], "approved_by": "HUMAN REVIEWER",
         "workflow_task_id": state["task"], "workflow_sha256": sha(bundle_path),
-        "report_path": report.relative_to(root).as_posix(), "report_sha256": sha(report)}}
+        "report_path": report.relative_to(root).as_posix(), "report_sha256": sha(report),
+        **autonomy.approval_fields(review)}}
 
 
 def approved_bundle(root, state, decision):
@@ -287,7 +313,9 @@ def approved_bundle(root, state, decision):
     dossier_report.verify(report, bundle.get("dossier"), bundle["evaluation"])
     validate(bundle["catalogue"]["queue"], bundle["evaluation"],
              mode=bundle["mode"], initial=bundle["initial"])
-    validate_plan(bundle["plan"], read_json(root / CONFIG / "policy.json"))
+    policy = read_json(root / CONFIG / "policy.json")
+    validate_plan(bundle["plan"], policy)
+    autonomy.verify(bundle.get("decision_review"), bundle["plan"], bundle["evaluation"], policy, decision)
     return bundle
 
 
@@ -533,7 +561,7 @@ def status(root, state, policy, decision):
         except (ValueError, KeyError, TypeError) as exc:
             result["validation_error"] = str(exc)
     elif state["phase"] == "PLANNING":
-        result["next"] = "Write the structured plan and run seal for human approval."
+        result["next"] = "Complete the structured plan; run review to preview questions, then seal for human approval."
     else:
         try:
             bundle = approved_bundle(root, state, decision)
@@ -550,7 +578,7 @@ def status(root, state, policy, decision):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools"))
+    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review"))
     parser.add_argument("step", nargs="?")
     parser.add_argument("--profile", action="append", default=[])
     parser.add_argument("--restart", action="store_true")
@@ -565,7 +593,9 @@ def main():
     try:
         policy = read_json(root / CONFIG / "policy.json")
         decision = read_json(root / CONFIG / "decision.json", {})
-        if args.action == "tools":
+        if args.action == "autonomy":
+            result = autonomy.configuration(policy) or {"mode": "legacy", "final_sealed_approval_required": True}
+        elif args.action == "tools":
             result = {"operations": {identity: tool_operations.preview(row)
                                      for identity, row in commands(policy, "operations").items()}}
         elif args.action == "status":
@@ -576,6 +606,8 @@ def main():
                     result = init(root, policy, args.profile, args.restart, args.mode)
                 elif args.action == "run":
                     result = run_approved(root, policy, decision)
+                elif args.action == "review":
+                    result = review_preview(root, load(root), policy, args.plan or root / PLAN)
                 elif args.action == "configure-tools":
                     result = configure_tools(root, load(root), policy)
                 elif args.action == "add-option":

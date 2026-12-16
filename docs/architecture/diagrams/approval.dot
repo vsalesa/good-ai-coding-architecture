@@ -12,6 +12,7 @@ digraph architecture {
   "gate" [label="approved_bundle()\ncheck all bindings", fillcolor="#ffe7e8", color="#be5360", URL="../approval.html#validate", target="_top", tooltip="approved_bundle() — open documentation"];
   "execute" [label="Next permitted slice\nonly after valid approval", fillcolor="#e0efff", color="#3973bd", URL="../execution.html", target="_top", tooltip="Next permitted slice — open documentation"];
   "recover" [label="Reject / change\nreplan + new review", fillcolor="#f3e8ff", color="#8554b2", URL="../recovery.html", target="_top", tooltip="Reject / change — open documentation"];
+  "autonomy" [label="Decision autonomy\nrequired choice ledger", fillcolor="#e0efff", color="#3973bd", URL="../approval.html#autonomy", target="_top", tooltip="Decision autonomy — open documentation"];
   "plan" -> "seal" [label="validate"];
   "seal" -> "bundle" [label="write"];
   "seal" -> "pages" [label="render"];
@@ -23,4 +24,6 @@ digraph architecture {
   "decision" -> "gate" [label="compare"];
   "gate" -> "execute" [label="valid"];
   "gate" -> "recover" [label="invalid"];
+  "plan" -> "autonomy" [label="classify"];
+  "autonomy" -> "person" [label="required questions"];
 }

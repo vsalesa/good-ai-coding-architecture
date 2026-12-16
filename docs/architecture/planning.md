@@ -16,6 +16,7 @@ The preimplementation report is a reviewable artifact generated from structured 
 - [Plan validator](planning.md#slices) — ordered scopes / checks
 - [Dossier renderer](planning.md#dossier) — index + bounded pages
 - [Human review](approval.md) — seal + decision
+- [Decision review](approval.md#autonomy) — required questions / ledger
 
 <a id="draft"></a>
 ## Deterministic draft
@@ -40,6 +41,12 @@ The renderer produces a linked index and thematic pages for architecture, plan, 
 
 Inspect the index first, then architecture and major changes, then each candidate evidence page and automation backlog. Check planned commands and risks, check behavioral tests and rollback. Ask questions and revise before seal; after seal, changed assumptions or scope require a new review, not editing an approved report page.
 
+
+<a id="decision-review"></a>
+## Review questions and delegated choices
+
+Inspect workflow.py autonomy before discovery. Complete the plan with risk and impact tags; run workflow.py review to produce and inspect the full decision ledger before sealing. Present the human-required choices in batches; delegated decisions remain available for review. The sealed dossier and exact acknowledgement gate make the consultation policy enforceable at execution.
+
 ## Implementation and further reading
 
 - [.claude/engineering/workflow_draft.py](../../.claude/engineering/workflow_draft.py)
@@ -47,3 +54,4 @@ Inspect the index first, then architecture and major changes, then each candidat
 - [.claude/engineering/dossier_report.py](../../.claude/engineering/dossier_report.py)
 - [.claude/engineering/templates/preimplementation-plan.json](../../.claude/engineering/templates/preimplementation-plan.json)
 - [examples/preimplementation-report.md](../../examples/preimplementation-report.md)
+- [.claude/engineering/autonomy.py](../../.claude/engineering/autonomy.py)

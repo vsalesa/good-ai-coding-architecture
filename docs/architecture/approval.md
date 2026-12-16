@@ -17,6 +17,7 @@ Authorization refers to the exact sealed task, bundle, index and governance. The
 - [approved_bundle()](approval.md#validate) — check all bindings
 - [Next permitted slice](execution.md) — only after valid approval
 - [Reject / change](recovery.md) — replan + new review
+- [Decision autonomy](approval.md#autonomy) — required choice ledger
 
 <a id="seal"></a>
 ## Seal produces an immutable-by-contract dossier
@@ -41,9 +42,19 @@ approved_bundle compares task, bundle hash, report hash, architecture/scaffold/m
 
 Hashes protect the expected content against unnoticed mismatch inside the controller; anyone with write privileges over controller, decision and repository could attempt to bypass it. Use Git protection, independent CI, restricted credentials and a separate reviewer. Never use GAICA as a filesystem sandbox or as proof of signer identity.
 
+
+<a id="autonomy"></a>
+## Configurable decision autonomy
+
+Choose automatic, critical (default) or all in the human-owned policy before init. Automatic delegates configurable decisions but never the final approval; critical asks significant architecture, scaffold, scope, contracts, tools and medium-risk decisions; all asks every recorded choice. Overrides may select ask or delegate for configurable categories. A human must still review executable definitions, external installations, migrations, high-risk and sensitive or unknown impact changes, and selected security mechanisms.
+
+Run workflow.py autonomy to inspect the effective policy. After completing the plan run workflow.py review to generate the decision ledger and required question IDs. The ledger contains each candidate and plan decision with its owner and rationale. Seal recomputes the ledger, creates paginated review questions and binds it into the sealed bundle. The reviewer must acknowledge the exact required IDs and ledger digest; missing, extra or stale acknowledgements block execution. The user can review delegated choices after the task and adjust the policy for a future task. No mode authenticates the reviewer or automatically proves that all real-world impacts were identified.
+
 ## Implementation and further reading
 
 - [.claude/engineering/workflow.py](../../.claude/engineering/workflow.py)
 - [.claude/engineering/dossier_report.py](../../.claude/engineering/dossier_report.py)
 - [.claude/engineering/decision.json](../../.claude/engineering/decision.json)
 - [docs/guide/08-deterministic-apply-and-persistence.md](../../docs/guide/08-deterministic-apply-and-persistence.md)
+- [.claude/engineering/autonomy.py](../../.claude/engineering/autonomy.py)
+- [docs/guide/09-decision-autonomy.md](../../docs/guide/09-decision-autonomy.md)

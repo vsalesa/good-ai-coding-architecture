@@ -19,14 +19,15 @@
           "id": "contract",
           "title": "The engineering contract",
           "paragraphs": [
-            "The harness researches alternatives, interprets requirements, selects design trade-offs and handles approved manual work. Local Python code fixes candidate obligations, validates the matrix, captures evidence, generates report pages, enforces ordered slices and checks final results. A human owns the architecture decision and command approval. Independent CI helps detect violations; it does not turn the harness into a security sandbox."
+            "The harness researches alternatives, interprets requirements, selects design trade-offs and handles approved manual work. Local Python code fixes candidate obligations, validates the matrix, captures evidence, generates report pages, enforces ordered slices and checks final results. The human selects the autonomy policy and owns final authorization; architecture choices may be delegated under that policy. Independent CI helps detect violations; it does not turn the harness into a security sandbox."
           ]
         },
         {
           "id": "navigation",
           "title": "How to use this atlas",
           "paragraphs": [
-            "Every rectangle in the interactive SVG is a link to the corresponding component or subsection. The numbered navigation is the same architecture library in reading order. Individual SVG and DOT files are available below each diagram. GitHub Markdown readers can use the equivalent text links; open the HTML pages in a browser to activate the SVG links."
+            "Every rectangle in the interactive SVG is a link to the corresponding component or subsection. The numbered navigation is the same architecture library in reading order. Individual SVG and DOT files are available below each diagram. GitHub Markdown readers can use the equivalent text links; open the HTML pages in a browser to activate the SVG links.",
+            "On phones and tablets, the same page adapts automatically to a compact chapter menu, touch-friendly linked component blocks and a collapsible list of graph connections. Open the full SVG to inspect the complete graphical topology, or read the section text directly. The desktop and mobile representations come from the same declared nodes and edges."
           ]
         },
         {
@@ -169,6 +170,13 @@
             "detail": "bounded rework",
             "kind": "human",
             "link": "recovery"
+          },
+          {
+            "id": "autonomy-policy",
+            "label": "Decision ownership",
+            "detail": "automatic / critical / all",
+            "kind": "gate",
+            "link": "approval#autonomy"
           }
         ],
         "edges": [
@@ -271,6 +279,16 @@
             "source": "quality",
             "target": "recover",
             "label": "failure"
+          },
+          {
+            "source": "plan",
+            "target": "autonomy-policy",
+            "label": "classify"
+          },
+          {
+            "source": "autonomy-policy",
+            "target": "approve",
+            "label": "review IDs"
           }
         ],
         "rank": "TB",
@@ -294,7 +312,8 @@
           ],
           [
             "plan",
-            "approve"
+            "approve",
+            "autonomy-policy"
           ],
           [
             "execute",
@@ -626,12 +645,20 @@
           "paragraphs": [
             "Candidate identities, required rows, evidence mode and initial project input remain fixed through planning. Changes cannot silently alter a sealed contract. Operations and checks are named in policy and must be approved and ordered. Verification records successful checks and exact inventory; no inventory mutations are allowed by verification. Final quality checks must pass before completion."
           ]
+        },
+        {
+          "id": "decision-policy",
+          "title": "Autonomy without skipping phases",
+          "paragraphs": [
+            "The review command in PLANNING generates required human questions based on the configured policy. It is not a state transition or approval. Seal binds the ledger; the exact required acknowledgements must accompany the final human approval before EXECUTING."
+          ]
         }
       ],
       "references": [
         ".claude/engineering/workflow.py",
         ".claude/engineering/workflow_scope.py",
-        "docs/guide/06-executable-workflow.md"
+        "docs/guide/06-executable-workflow.md",
+        ".claude/engineering/autonomy.py"
       ],
       "diagram": {
         "nodes": [
@@ -1400,6 +1427,13 @@
           "paragraphs": [
             "Inspect the index first, then architecture and major changes, then each candidate evidence page and automation backlog. Check planned commands and risks, check behavioral tests and rollback. Ask questions and revise before seal; after seal, changed assumptions or scope require a new review, not editing an approved report page."
           ]
+        },
+        {
+          "id": "decision-review",
+          "title": "Review questions and delegated choices",
+          "paragraphs": [
+            "Inspect workflow.py autonomy before discovery. Complete the plan with risk and impact tags; run workflow.py review to produce and inspect the full decision ledger before sealing. Present the human-required choices in batches; delegated decisions remain available for review. The sealed dossier and exact acknowledgement gate make the consultation policy enforceable at execution."
+          ]
         }
       ],
       "references": [
@@ -1407,7 +1441,8 @@
         ".claude/engineering/plan_report.py",
         ".claude/engineering/dossier_report.py",
         ".claude/engineering/templates/preimplementation-plan.json",
-        "examples/preimplementation-report.md"
+        "examples/preimplementation-report.md",
+        ".claude/engineering/autonomy.py"
       ],
       "diagram": {
         "nodes": [
@@ -1466,6 +1501,13 @@
             "detail": "seal + decision",
             "kind": "human",
             "link": "approval"
+          },
+          {
+            "id": "review",
+            "label": "Decision review",
+            "detail": "required questions / ledger",
+            "kind": "engine",
+            "link": "approval#autonomy"
           }
         ],
         "edges": [
@@ -1503,6 +1545,16 @@
             "source": "renderer",
             "target": "approve",
             "label": "exact pages"
+          },
+          {
+            "source": "validate",
+            "target": "review",
+            "label": "classify"
+          },
+          {
+            "source": "review",
+            "target": "approve",
+            "label": "review IDs"
           }
         ],
         "rank": "TB"
@@ -1540,13 +1592,23 @@
           "paragraphs": [
             "Hashes protect the expected content against unnoticed mismatch inside the controller; anyone with write privileges over controller, decision and repository could attempt to bypass it. Use Git protection, independent CI, restricted credentials and a separate reviewer. Never use GAICA as a filesystem sandbox or as proof of signer identity."
           ]
+        },
+        {
+          "id": "autonomy",
+          "title": "Configurable decision autonomy",
+          "paragraphs": [
+            "Choose automatic, critical (default) or all in the human-owned policy before init. Automatic delegates configurable decisions but never the final approval; critical asks significant architecture, scaffold, scope, contracts, tools and medium-risk decisions; all asks every recorded choice. Overrides may select ask or delegate for configurable categories. A human must still review executable definitions, external installations, migrations, high-risk and sensitive or unknown impact changes, and selected security mechanisms.",
+            "Run workflow.py autonomy to inspect the effective policy. After completing the plan run workflow.py review to generate the decision ledger and required question IDs. The ledger contains each candidate and plan decision with its owner and rationale. Seal recomputes the ledger, creates paginated review questions and binds it into the sealed bundle. The reviewer must acknowledge the exact required IDs and ledger digest; missing, extra or stale acknowledgements block execution. The user can review delegated choices after the task and adjust the policy for a future task. No mode authenticates the reviewer or automatically proves that all real-world impacts were identified."
+          ]
         }
       ],
       "references": [
         ".claude/engineering/workflow.py",
         ".claude/engineering/dossier_report.py",
         ".claude/engineering/decision.json",
-        "docs/guide/08-deterministic-apply-and-persistence.md"
+        "docs/guide/08-deterministic-apply-and-persistence.md",
+        ".claude/engineering/autonomy.py",
+        "docs/guide/09-decision-autonomy.md"
       ],
       "diagram": {
         "nodes": [
@@ -1612,6 +1674,13 @@
             "detail": "replan + new review",
             "kind": "human",
             "link": "recovery"
+          },
+          {
+            "id": "autonomy",
+            "label": "Decision autonomy",
+            "detail": "required choice ledger",
+            "kind": "engine",
+            "link": "approval#autonomy"
           }
         ],
         "edges": [
@@ -1669,6 +1738,16 @@
             "source": "gate",
             "target": "recover",
             "label": "invalid"
+          },
+          {
+            "source": "plan",
+            "target": "autonomy",
+            "label": "classify"
+          },
+          {
+            "source": "autonomy",
+            "target": "person",
+            "label": "required questions"
           }
         ],
         "rank": "TB"

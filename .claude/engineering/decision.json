@@ -8,5 +8,7 @@
   "report_path": "",
   "report_sha256": "",
   "workflow_task_id": "",
-  "workflow_sha256": ""
+  "workflow_sha256": "",
+  "decision_review_sha256": "",
+  "reviewed_decision_ids": []
 }

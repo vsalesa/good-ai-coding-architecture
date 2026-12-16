@@ -97,11 +97,13 @@ def execution_details(plan, policy):
              for role in ("operations", "commands") for c in policy.get(role, [])])])
 
 
-def candidate_body(rows):
+def candidate_body(rows, ownership=None):
+    ownership = ownership or {}
     lines = []
     for row in rows:
         lines.extend([f"## {cell(row['candidate'])} — {cell(row['decision'])}", "",
                       f"**Candidate ID:** `{cell(row['id'])}` · **Catalogue:** {cell(row['reference'])}", "",
+                      f"**Decision ownership:** {cell(ownership.get('candidate:' + row['id'], 'Legacy full dossier review'))}", "",
                       f"**Source:** {cell(row['source'])}", "",
                       f"**Reason:** {cell(row['reason'])}", "",
                       f"**Next action:** {cell(row['next_action']) or 'Not required by disposition'}", "",
@@ -156,7 +158,39 @@ def automation_body(evaluations, pages):
     return "\n".join(lines)
 
 
-def paginate(plan, before, evaluations, policy):
+def review_pages(review):
+    if review is None:
+        return []
+    config = review["config"]
+    owners = Counter(row["owner"] for row in review["decisions"])
+    overview = "\n".join(["## Decision ownership policy", "",
+        f"**Mode: {cell(config['mode'])}** — {owners['HUMAN_REVIEW']} explicit human decisions; "
+        f"{owners['AGENT_DELEGATED']} delegated proposals.", "",
+        "Delegation authorizes a design recommendation, not execution; exact sealed human approval is still required.",
+        "The complete ledger, including every delegated proposal and its evidence, is in bundle.json.", "",
+        *plan_report.table(["Category", "Effective decision", "Non-delegable reason"],
+            [[key, value, config["non_delegable"].get(key, "")] for key, value in config["effective"].items()]),
+        "## Required human questions", "",
+        "Review the following pages and acknowledge each required decision ID. A rejection requires revising the plan and resealing.",
+        "Human review acknowledges the exact proposal, not merely the category or its label.", ""])
+    pages = [Page("decision-policy", "Decision policy and delegation summary", overview, "decision_review")]
+    required = [row for row in review["decisions"] if row["owner"] == "HUMAN_REVIEW"]
+    for offset in range(0, len(required), PAGE_SIZE):
+        rows = required[offset:offset + PAGE_SIZE]
+        lines = []
+        for row in rows:
+            lines.extend([f"## {cell(row['label'])}", "",
+                f"- **Decision ID:** `{cell(row['id'])}`",
+                f"- **Category:** {cell(row['category'])}",
+                f"- **Proposed choice:** {cell(json.dumps(row['choice'], ensure_ascii=False))}",
+                f"- **Evidence / rationale:** {cell(json.dumps(row['evidence'], ensure_ascii=False))}", "",
+                "Review this exact choice; approve it or return the plan for revision.", ""])
+        pages.append(Page("decision-questions", f"Human decision questions — part {offset // PAGE_SIZE + 1}",
+                          "\n".join(lines), "decision_review"))
+    return pages
+
+
+def paginate(plan, before, evaluations, policy, review=None):
     chunks = sections(plan, before)
     pages = []
     for key, title, names in CORE_SECTIONS:
@@ -164,6 +198,8 @@ def paginate(plan, before, evaluations, policy):
         if key == "execution":
             body += "\n" + execution_details(plan, policy)
         pages.append(Page(key, title, body))
+    pages.extend(review_pages(review))
+    ownership = {r["id"]: r["owner"] for r in review["decisions"]} if review is not None else {}
     automation = Page("automation-backlog", "Progressive automation and persistence backlog", "")
     pages.append(automation)
     directory = Page("candidate-directory", "Candidate research directory", "", "directory")
@@ -177,7 +213,7 @@ def paginate(plan, before, evaluations, policy):
             part = rows[offset:offset + PAGE_SIZE]
             ordinal = offset // PAGE_SIZE + 1
             title = f"{group_name(group)} — part {ordinal}/{total}"
-            body = f"**{len(part)} candidates · {decision_summary(part)}**\n\n" + candidate_body(part)
+            body = f"**{len(part)} candidates · {decision_summary(part)}**\n\n" + candidate_body(part, ownership)
             pages.append(Page(slug(group), title, body, "candidates", group, [r["id"] for r in part]))
     for number, page in enumerate(pages, 1):
         page.path = f"pages/{number:03d}-{page.slug}.md"
@@ -222,9 +258,9 @@ def index_markdown(plan, before, evaluations, pages):
         "No generator, source edit or implementation may start on the basis of this index alone.", ""])
 
 
-def render(plan, before, evaluations, policy):
+def render(plan, before, evaluations, policy, review=None):
     """Pure rendering: stable order, complete coverage, no LLM or external dependencies."""
-    pages = paginate(plan, before, evaluations, policy)
+    pages = paginate(plan, before, evaluations, policy, review)
     result = {"report.md": index_markdown(plan, before, evaluations, pages)}
     entries = []
     for idx, page in enumerate(pages):
@@ -243,8 +279,8 @@ def render(plan, before, evaluations, policy):
     return result, manifest
 
 
-def write_dossier(report, plan, before, evaluations, policy):
-    files, manifest = render(plan, before, evaluations, policy)
+def write_dossier(report, plan, before, evaluations, policy, review=None):
+    files, manifest = render(plan, before, evaluations, policy, review)
     directory = report.parent
     page_dir = directory / "pages"
     if any(p.is_symlink() for p in (directory, page_dir, report)):

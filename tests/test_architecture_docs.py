@@ -23,6 +23,7 @@ class Page(HTMLParser):
         self.links = []
         self.ids = set()
         self.svg_links = []
+        self.mobile_links = []
         self.svg = False
         self.feed(path.read_text(encoding="utf-8"))
 
@@ -38,6 +39,8 @@ class Page(HTMLParser):
                 self.links.append(href)
                 if self.svg:
                     self.svg_links.append(href)
+                if "mobile-block" in attrs.get("class", "").split():
+                    self.mobile_links.append(href)
         elif tag == "link" and "href" in attrs:
             self.links.append(attrs["href"])
 
@@ -74,7 +77,9 @@ class ArchitectureDocsTest(unittest.TestCase):
                 tree = ElementTree.parse(ATLAS / "diagrams" / (pid + ".svg"))
                 links = [a.attrib[XLINK] for a in tree.findall(".//svg:a", NS)]
                 self.assertEqual(Counter(links), Counter({"../" + k: v for k, v in expected.items()}))
-                self.assertEqual(Counter(Page(ATLAS / BUILDER.page_link(pid)).svg_links), expected)
+                html_page = Page(ATLAS / BUILDER.page_link(pid))
+                self.assertEqual(Counter(html_page.svg_links), expected)
+                self.assertEqual(Counter(html_page.mobile_links), expected)
 
     def test_all_local_links_and_anchors_resolve(self):
         files = sorted(ATLAS.glob("*.html")) + [ROOT / "docs" / "index.html"]

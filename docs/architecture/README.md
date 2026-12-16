@@ -26,6 +26,7 @@ How Good AI Coding Architecture v0.8 turns an AI coding request into a documente
 - [Agent-system research](agent-systems.md) — 16 research families
 - [CI & acceptance](ci.md) — deterministic / opt-in model
 - [Failure & recovery](recovery.md) — bounded rework
+- [Decision ownership](approval.md#autonomy) — automatic / critical / all
 
 <a id="reading"></a>
 ## Read the architecture in layers
@@ -38,13 +39,15 @@ This atlas documents the repository at v0.8.0. It distinguishes implemented mech
 <a id="contract"></a>
 ## The engineering contract
 
-The harness researches alternatives, interprets requirements, selects design trade-offs and handles approved manual work. Local Python code fixes candidate obligations, validates the matrix, captures evidence, generates report pages, enforces ordered slices and checks final results. A human owns the architecture decision and command approval. Independent CI helps detect violations; it does not turn the harness into a security sandbox.
+The harness researches alternatives, interprets requirements, selects design trade-offs and handles approved manual work. Local Python code fixes candidate obligations, validates the matrix, captures evidence, generates report pages, enforces ordered slices and checks final results. The human selects the autonomy policy and owns final authorization; architecture choices may be delegated under that policy. Independent CI helps detect violations; it does not turn the harness into a security sandbox.
 
 
 <a id="navigation"></a>
 ## How to use this atlas
 
 Every rectangle in the interactive SVG is a link to the corresponding component or subsection. The numbered navigation is the same architecture library in reading order. Individual SVG and DOT files are available below each diagram. GitHub Markdown readers can use the equivalent text links; open the HTML pages in a browser to activate the SVG links.
+
+On phones and tablets, the same page adapts automatically to a compact chapter menu, touch-friendly linked component blocks and a collapsible list of graph connections. Open the full SVG to inspect the complete graphical topology, or read the section text directly. The desktop and mobile representations come from the same declared nodes and edges.
 
 
 <a id="quickstart"></a>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg role="group" aria-label="08 · Structured plan and preimplementation dossier — linked architecture diagram" width="501pt" height="642pt"
- viewBox="0.00 0.00 500.68 641.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg role="group" aria-label="08 · Structured plan and preimplementation dossier — linked architecture diagram" width="508pt" height="642pt"
+ viewBox="0.00 0.00 507.68 641.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.84 625.84)">
 <title>architecture</title>
 <!-- matrix&#45;&gt;draft -->
@@ -41,16 +41,30 @@
 <!-- validate&#45;&gt;renderer -->
 <g id="edge6" class="edge">
 <title>validate&#45;&gt;renderer</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M281,-221.84C281,-207.32 281,-189.2 281,-173.66"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="283.45,-173.27 281,-166.27 278.55,-173.27 283.45,-173.27"/>
-<text text-anchor="middle" x="290" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">seal</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M256.54,-221.84C242.61,-206.66 225.08,-187.55 210.41,-171.56"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="212.09,-169.77 205.56,-166.27 208.48,-173.08 212.09,-169.77"/>
+<text text-anchor="middle" x="242" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">seal</text>
+</g>
+<!-- validate&#45;&gt;review -->
+<g id="edge8" class="edge">
+<title>validate&#45;&gt;review</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M305.71,-221.84C319.77,-206.66 337.48,-187.55 352.29,-171.56"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="354.24,-173.07 357.2,-166.27 350.64,-169.74 354.24,-173.07"/>
+<text text-anchor="middle" x="350.5" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">classify</text>
 </g>
 <!-- renderer&#45;&gt;approve -->
 <g id="edge7" class="edge">
 <title>renderer&#45;&gt;approve</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M281,-110.84C281,-96.32 281,-78.2 281,-62.66"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="283.45,-62.27 281,-55.27 278.55,-62.27 283.45,-62.27"/>
-<text text-anchor="middle" x="308.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">exact pages</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M205.46,-110.84C219.39,-95.66 236.92,-76.55 251.59,-60.56"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="253.52,-62.08 256.44,-55.27 249.91,-58.77 253.52,-62.08"/>
+<text text-anchor="middle" x="260.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">exact pages</text>
+</g>
+<!-- review&#45;&gt;approve -->
+<g id="edge9" class="edge">
+<title>review&#45;&gt;approve</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M357.29,-110.84C343.23,-95.66 325.52,-76.55 310.71,-60.56"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="312.36,-58.74 305.8,-55.27 308.76,-62.07 312.36,-58.74"/>
+<text text-anchor="middle" x="357.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">review IDs</text>
 </g>
 <!-- matrix -->
 <g id="node1" class="node">
@@ -116,9 +130,9 @@
 <g id="node7" class="node">
 <title>renderer</title>
 <g id="a_node7"><a xlink:href="../planning.html#dossier" xlink:title="Dossier renderer — open documentation" target="_top">
-<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M354,-166C354,-166 208,-166 208,-166 202,-166 196,-160 196,-154 196,-154 196,-123 196,-123 196,-117 202,-111 208,-111 208,-111 354,-111 354,-111 360,-111 366,-117 366,-123 366,-123 366,-154 366,-154 366,-160 360,-166 354,-166"/>
-<text text-anchor="middle" x="281" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Dossier renderer</text>
-<text text-anchor="middle" x="281" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">index + bounded pages</text>
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M254,-166C254,-166 108,-166 108,-166 102,-166 96,-160 96,-154 96,-154 96,-123 96,-123 96,-117 102,-111 108,-111 108,-111 254,-111 254,-111 260,-111 266,-117 266,-123 266,-123 266,-154 266,-154 266,-160 260,-166 254,-166"/>
+<text text-anchor="middle" x="181" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Dossier renderer</text>
+<text text-anchor="middle" x="181" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">index + bounded pages</text>
 </a>
 </g>
 </g>
@@ -129,6 +143,16 @@
 <path fill="#f3e8ff" stroke="#8554b2" stroke-width="1.3" d="M352,-55C352,-55 210,-55 210,-55 204,-55 198,-49 198,-43 198,-43 198,-12 198,-12 198,-6 204,0 210,0 210,0 352,0 352,0 358,0 364,-6 364,-12 364,-12 364,-43 364,-43 364,-49 358,-55 352,-55"/>
 <text text-anchor="middle" x="281" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Human review</text>
 <text text-anchor="middle" x="281" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">seal + decision</text>
+</a>
+</g>
+</g>
+<!-- review -->
+<g id="node9" class="node">
+<title>review</title>
+<g id="a_node9"><a xlink:href="../approval.html#autonomy" xlink:title="Decision review — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M464,-166C464,-166 300,-166 300,-166 294,-166 288,-160 288,-154 288,-154 288,-123 288,-123 288,-117 294,-111 300,-111 300,-111 464,-111 464,-111 470,-111 476,-117 476,-123 476,-123 476,-154 476,-154 476,-160 470,-166 464,-166"/>
+<text text-anchor="middle" x="382" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Decision review</text>
+<text text-anchor="middle" x="382" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">required questions / ledger</text>
 </a>
 </g>
 </g>

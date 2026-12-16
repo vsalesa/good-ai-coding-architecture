@@ -8,6 +8,11 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="mobile-only mobile-topbar">
+<a class="mobile-brand" href="index.html">GAICA <span>Architecture</span></a>
+<details class="mobile-menu"><summary>Sections <span aria-hidden="true">☰</span></summary>
+<nav aria-label="Mobile architecture components"><ul><li><a aria-current="page" href="index.html">GAICA architecture atlas</a></li><li><a  href="installation.html">01 · Installation and deployment</a></li><li><a  href="routing.html">02 · Skill routing and harness responsibilities</a></li><li><a  href="lifecycle.html">03 · Executable lifecycle</a></li><li><a  href="discovery.html">04 · Discovery, audit and configuration</a></li><li><a  href="catalogue.html">05 · Exhaustive candidate catalogue</a></li><li><a  href="evidence.html">06 · Candidate evidence and provenance</a></li><li><a  href="automation.html">07 · Deterministic-first and progressive persistence</a></li><li><a  href="planning.html">08 · Structured plan and preimplementation dossier</a></li><li><a  href="approval.html">09 · Sealing, manifest and human approval</a></li><li><a  href="execution.html">10 · Ordered apply and verification</a></li><li><a  href="provisioning.html">11 · Tool provisioning and deterministic transformations</a></li><li><a  href="quality.html">12 · Quality gate, modularity and scorecards</a></li><li><a  href="integration.html">13 · Hooks, portable bridge and enforcement</a></li><li><a  href="state.html">14 · State, persistence and data lineage</a></li><li><a  href="agent-systems.html">15 · Designing AI agent systems</a></li><li><a  href="ci.html">16 · Continuous integration and acceptance</a></li><li><a  href="recovery.html">17 · Failure modes, rework and resumption</a></li></ul><a class="mobile-repository" href="https://github.com/vsalesa/good-ai-coding-architecture">Project repository</a></nav>
+</details></div>
 <div class="layout">
 <aside><a class="brand" href="index.html">GAICA<span>Architecture atlas · v0.8.0</span></a>
 <nav aria-label="Architecture components"><ul><li><a aria-current="page" href="index.html">GAICA architecture atlas</a></li><li><a  href="installation.html">01 · Installation and deployment</a></li><li><a  href="routing.html">02 · Skill routing and harness responsibilities</a></li><li><a  href="lifecycle.html">03 · Executable lifecycle</a></li><li><a  href="discovery.html">04 · Discovery, audit and configuration</a></li><li><a  href="catalogue.html">05 · Exhaustive candidate catalogue</a></li><li><a  href="evidence.html">06 · Candidate evidence and provenance</a></li><li><a  href="automation.html">07 · Deterministic-first and progressive persistence</a></li><li><a  href="planning.html">08 · Structured plan and preimplementation dossier</a></li><li><a  href="approval.html">09 · Sealing, manifest and human approval</a></li><li><a  href="execution.html">10 · Ordered apply and verification</a></li><li><a  href="provisioning.html">11 · Tool provisioning and deterministic transformations</a></li><li><a  href="quality.html">12 · Quality gate, modularity and scorecards</a></li><li><a  href="integration.html">13 · Hooks, portable bridge and enforcement</a></li><li><a  href="state.html">14 · State, persistence and data lineage</a></li><li><a  href="agent-systems.html">15 · Designing AI agent systems</a></li><li><a  href="ci.html">16 · Continuous integration and acceptance</a></li><li><a  href="recovery.html">17 · Failure modes, rework and resumption</a></li></ul></nav>
@@ -16,7 +21,13 @@
 <main id="main">
 <header><p class="eyebrow"><a href="index.html">Architecture atlas</a> / index</p>
 <h1>GAICA architecture atlas</h1><p class="lead">How Good AI Coding Architecture v0.8 turns an AI coding request into a documented, human-approved, independently verifiable engineering workflow. Select any block to inspect its responsibilities, interfaces, failure modes and source code.</p></header>
-<figure class="index"><div class="diagram" tabindex="0" aria-label="Scrollable interactive architecture diagram"><svg role="group" aria-label="GAICA architecture atlas — linked architecture diagram" viewBox="0.00 0.00 1164.68 641.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<section class="mobile-only mobile-map" id="mobile-blocks" aria-label="Touch-friendly architecture map">
+<details open><summary>Architecture blocks <span>19</span></summary>
+<ul class="mobile-grid"><li><a class="mobile-block human" href="approval.html"><strong>Human reviewer</strong><span>decisions / oversight</span><span class="mobile-block-arrow" aria-hidden="true">→</span></a></li><li><a class="mobile-block external" href="installation.html"><strong>Install &amp; adapt</strong><span>local shared engine</span><span class="mobile-block-arrow" aria-hidden="true">→</span></a></li><li><a class="mobile-block agent" href="routing.html"><strong>AI harness</strong><span>skills + research</span><span class="mobile-block-arrow" aria-hidden="true">→</span></a></li><li><a class="mobile-block agent" href="agent-systems.html"><strong>Agent-system research</strong><span>16 research families</span><span class="mobile-block-arrow" aria-hidden="true">→</span></a></li><li><a class="mobile-block engine" href="integration.html"><strong>Harness adapters</strong><span>hooks / bridge</span><span class="mobile-block-arrow" aria-hidden="true">→</span></a></li><li><a class="mobile-block engine" href="lifecycle.html"><strong>Workflow controller</strong><span>persistent phase machine</span><span class="mobile-block-arrow" aria-hidden="true">→</span></a></li><li><a class="mobile-block artifact" href="state.html"><strong>Durable project state</strong><span>inventory / receipts</span><span class="mobile-block-arrow" aria-hidden="true">→</span></a></li><li><a class="mobile-block engine" href="discovery.html"><strong>Discovery &amp; audit</strong><span>read-only inventory</span><span class="mobile-block-arrow" aria-hidden="true">→</span></a></li><li><a class="mobile-block engine" href="catalogue.html"><strong>Candidate catalogue</strong><span>complete obligations</span><span class="mobile-block-arrow" aria-hidden="true">→</span></a></li><li><a class="mobile-block artifact" href="evidence.html"><strong>Evidence capture</strong><span>file anchors / arguments</span><span class="mobile-block-arrow" aria-hidden="true">→</span></a></li><li><a class="mobile-block engine" href="automation.html"><strong>Automation assessment</strong><span>reuse / persistence</span><span class="mobile-block-arrow" aria-hidden="true">→</span></a></li><li><a class="mobile-block artifact" href="planning.html"><strong>Plan &amp; dossier</strong><span>ordered scoped slices</span><span class="mobile-block-arrow" aria-hidden="true">→</span></a></li><li><a class="mobile-block gate" href="approval.html"><strong>Seal &amp; approval</strong><span>hash-bound human gate</span><span class="mobile-block-arrow" aria-hidden="true">→</span></a></li><li><a class="mobile-block gate" href="approval.html#autonomy"><strong>Decision ownership</strong><span>automatic / critical / all</span><span class="mobile-block-arrow" aria-hidden="true">→</span></a></li><li><a class="mobile-block engine" href="execution.html"><strong>Apply controller</strong><span>approved operations</span><span class="mobile-block-arrow" aria-hidden="true">→</span></a></li><li><a class="mobile-block external" href="provisioning.html"><strong>Tool provisioning</strong><span>pinned recipe executor</span><span class="mobile-block-arrow" aria-hidden="true">→</span></a></li><li><a class="mobile-block gate" href="quality.html"><strong>Independent quality</strong><span>checks + scorecard</span><span class="mobile-block-arrow" aria-hidden="true">→</span></a></li><li><a class="mobile-block gate" href="ci.html"><strong>CI &amp; acceptance</strong><span>deterministic / opt-in model</span><span class="mobile-block-arrow" aria-hidden="true">→</span></a></li><li><a class="mobile-block human" href="recovery.html"><strong>Failure &amp; recovery</strong><span>bounded rework</span><span class="mobile-block-arrow" aria-hidden="true">→</span></a></li></ul></details>
+<details class="mobile-connections"><summary>Connections and data flow</summary><ul><li><a href="approval.html">Human reviewer</a><span class="connection-label">goal / review →</span><a href="lifecycle.html">Workflow controller</a></li><li><a href="installation.html">Install &amp; adapt</a><span class="connection-label">project setup →</span><a href="lifecycle.html">Workflow controller</a></li><li><a href="routing.html">AI harness</a><span class="connection-label">CLI / events →</span><a href="lifecycle.html">Workflow controller</a></li><li><a href="agent-systems.html">Agent-system research</a><span class="connection-label">specialist research →</span><a href="catalogue.html">Candidate catalogue</a></li><li><a href="integration.html">Harness adapters</a><span class="connection-label">guard →</span><a href="lifecycle.html">Workflow controller</a></li><li><a href="lifecycle.html">Workflow controller</a><span class="connection-label">persist →</span><a href="state.html">Durable project state</a></li><li><a href="lifecycle.html">Workflow controller</a><span class="connection-label">init →</span><a href="discovery.html">Discovery &amp; audit</a></li><li><a href="lifecycle.html">Workflow controller</a><span class="connection-label">require →</span><a href="catalogue.html">Candidate catalogue</a></li><li><a href="lifecycle.html">Workflow controller</a><span class="connection-label">capture →</span><a href="evidence.html">Evidence capture</a></li><li><a href="lifecycle.html">Workflow controller</a><span class="connection-label">assess →</span><a href="automation.html">Automation assessment</a></li><li><a href="discovery.html">Discovery &amp; audit</a><span class="connection-label">baseline →</span><a href="planning.html">Plan &amp; dossier</a></li><li><a href="catalogue.html">Candidate catalogue</a><span class="connection-label">decisions →</span><a href="planning.html">Plan &amp; dossier</a></li><li><a href="evidence.html">Evidence capture</a><span class="connection-label">receipts →</span><a href="planning.html">Plan &amp; dossier</a></li><li><a href="automation.html">Automation assessment</a><span class="connection-label">backlog →</span><a href="planning.html">Plan &amp; dossier</a></li><li><a href="planning.html">Plan &amp; dossier</a><span class="connection-label">seal →</span><a href="approval.html">Seal &amp; approval</a></li><li><a href="approval.html">Seal &amp; approval</a><span class="connection-label">exact approval →</span><a href="execution.html">Apply controller</a></li><li><a href="execution.html">Apply controller</a><span class="connection-label">approved recipe →</span><a href="provisioning.html">Tool provisioning</a></li><li><a href="execution.html">Apply controller</a><span class="connection-label">verify / finish →</span><a href="quality.html">Independent quality</a></li><li><a href="quality.html">Independent quality</a><span class="connection-label">independent check →</span><a href="ci.html">CI &amp; acceptance</a></li><li><a href="quality.html">Independent quality</a><span class="connection-label">failure →</span><a href="recovery.html">Failure &amp; recovery</a></li><li><a href="planning.html">Plan &amp; dossier</a><span class="connection-label">classify →</span><a href="approval.html#autonomy">Decision ownership</a></li><li><a href="approval.html#autonomy">Decision ownership</a><span class="connection-label">review IDs →</span><a href="approval.html">Seal &amp; approval</a></li></ul></details>
+<div class="mobile-diagram-actions"><a href="diagrams/index.svg">Open full SVG</a><a href="#contents">Read page sections</a></div>
+</section>
+<figure class="index"><div class="diagram" tabindex="0" aria-label="Scrollable interactive architecture diagram"><svg role="group" aria-label="GAICA architecture atlas — linked architecture diagram" viewBox="0.00 0.00 1410.68 641.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.84 625.84)">
 <title>architecture</title>
 <!-- person&#45;&gt;controller -->
@@ -106,44 +117,51 @@
 <!-- plan&#45;&gt;approve -->
 <g id="edge15" class="edge">
 <title>plan&#45;&gt;approve</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M481.62,-249.5C493.58,-249.5 505.95,-249.5 518.12,-249.5"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="518.26,-251.95 525.26,-249.5 518.26,-247.05 518.26,-251.95"/>
-<text text-anchor="middle" x="503.5" y="-255.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">seal</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M472.6,-277.04C524.83,-293.25 596.58,-309.14 660.5,-301 695.37,-296.56 732.86,-287.91 765.8,-278.96"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="766.66,-281.26 772.76,-277.04 765.36,-276.54 766.66,-281.26"/>
+<text text-anchor="middle" x="651.5" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">seal</text>
+</g>
+<!-- plan&#45;&gt;autonomy&#45;policy -->
+<g id="edge21" class="edge">
+<title>plan&#45;&gt;autonomy&#45;policy</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M481.74,-249.5C497.23,-249.5 513.48,-249.5 529.17,-249.5"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="529.34,-251.95 536.34,-249.5 529.34,-247.05 529.34,-251.95"/>
+<text text-anchor="middle" x="509" y="-255.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">classify</text>
 </g>
 <!-- approve&#45;&gt;execute -->
 <g id="edge16" class="edge">
 <title>approve&#45;&gt;execute</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M613.5,-221.84C613.5,-207.32 613.5,-189.2 613.5,-173.66"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="615.95,-173.27 613.5,-166.27 611.05,-173.27 615.95,-173.27"/>
-<text text-anchor="middle" x="647" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">exact approval</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M859.5,-221.84C859.5,-207.32 859.5,-189.2 859.5,-173.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="861.95,-173.27 859.5,-166.27 857.05,-173.27 861.95,-173.27"/>
+<text text-anchor="middle" x="893" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">exact approval</text>
 </g>
 <!-- execute&#45;&gt;tools -->
 <g id="edge17" class="edge">
 <title>execute&#45;&gt;tools</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M692.22,-166.03C723.62,-175.65 760.36,-185.24 794.5,-190 854.43,-198.36 921.48,-183.86 971.78,-168.14"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="972.52,-170.48 978.45,-166.02 971.04,-165.81 972.52,-170.48"/>
-<text text-anchor="middle" x="831.5" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">approved recipe</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M938.22,-166.03C969.62,-175.65 1006.36,-185.24 1040.5,-190 1100.43,-198.36 1167.48,-183.86 1217.78,-168.14"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="1218.52,-170.48 1224.45,-166.02 1217.04,-165.81 1218.52,-170.48"/>
+<text text-anchor="middle" x="1077.5" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">approved recipe</text>
 </g>
 <!-- execute&#45;&gt;quality -->
 <g id="edge18" class="edge">
 <title>execute&#45;&gt;quality</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M696.78,-138.5C720.36,-138.5 746.14,-138.5 770.12,-138.5"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="770.16,-140.95 777.16,-138.5 770.16,-136.05 770.16,-140.95"/>
-<text text-anchor="middle" x="737" y="-144.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">verify / finish</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M942.78,-138.5C966.36,-138.5 992.14,-138.5 1016.12,-138.5"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="1016.16,-140.95 1023.16,-138.5 1016.16,-136.05 1016.16,-140.95"/>
+<text text-anchor="middle" x="983" y="-144.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">verify / finish</text>
 </g>
 <!-- quality&#45;&gt;ci -->
 <g id="edge19" class="edge">
 <title>quality&#45;&gt;ci</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M835.79,-110.84C821.73,-95.66 804.02,-76.55 789.21,-60.56"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="790.86,-58.74 784.3,-55.27 787.26,-62.07 790.86,-58.74"/>
-<text text-anchor="middle" x="856.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">independent check</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M1081.79,-110.84C1067.73,-95.66 1050.02,-76.55 1035.21,-60.56"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="1036.86,-58.74 1030.3,-55.27 1033.26,-62.07 1036.86,-58.74"/>
+<text text-anchor="middle" x="1102.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">independent check</text>
 </g>
 <!-- quality&#45;&gt;recover -->
 <g id="edge20" class="edge">
 <title>quality&#45;&gt;recover</title>
-<path fill="none" stroke="#718096" stroke-width="1.15" d="M885.21,-110.84C899.27,-95.66 916.98,-76.55 931.79,-60.56"/>
-<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="933.74,-62.07 936.7,-55.27 930.14,-58.74 933.74,-62.07"/>
-<text text-anchor="middle" x="927.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">failure</text>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M1131.21,-110.84C1145.27,-95.66 1162.98,-76.55 1177.79,-60.56"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="1179.74,-62.07 1182.7,-55.27 1176.14,-58.74 1179.74,-62.07"/>
+<text text-anchor="middle" x="1173.5" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">failure</text>
 </g>
 <!-- hooks&#45;&gt;controller -->
 <g id="edge5" class="edge">
@@ -158,6 +176,13 @@
 <path fill="none" stroke="#718096" stroke-width="1.15" d="M84.94,-554.81C86.59,-527.06 89.72,-482.38 94.5,-444 96.51,-427.89 99.43,-410.13 102.08,-395.23"/>
 <polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="104.53,-395.49 103.36,-388.16 99.71,-394.62 104.53,-395.49"/>
 <text text-anchor="middle" x="136.5" y="-469.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">specialist research</text>
+</g>
+<!-- autonomy&#45;policy&#45;&gt;approve -->
+<g id="edge22" class="edge">
+<title>autonomy&#45;policy&#45;&gt;approve</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M702.77,-249.5C722.63,-249.5 743.98,-249.5 764.33,-249.5"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="764.48,-251.95 771.48,-249.5 764.48,-247.05 764.48,-251.95"/>
+<text text-anchor="middle" x="737" y="-255.3" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">review IDs</text>
 </g>
 <!-- person -->
 <g id="node1" class="node">
@@ -253,9 +278,9 @@
 <g id="node10" class="node">
 <title>approve</title>
 <g id="a_node10"><a xlink:href="approval.html" xlink:title="Seal &amp; approval — open documentation" target="_top">
-<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M689.5,-277C689.5,-277 537.5,-277 537.5,-277 531.5,-277 525.5,-271 525.5,-265 525.5,-265 525.5,-234 525.5,-234 525.5,-228 531.5,-222 537.5,-222 537.5,-222 689.5,-222 689.5,-222 695.5,-222 701.5,-228 701.5,-234 701.5,-234 701.5,-265 701.5,-265 701.5,-271 695.5,-277 689.5,-277"/>
-<text text-anchor="middle" x="613.5" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Seal &amp; approval</text>
-<text text-anchor="middle" x="613.5" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">hash&#45;bound human gate</text>
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M935.5,-277C935.5,-277 783.5,-277 783.5,-277 777.5,-277 771.5,-271 771.5,-265 771.5,-265 771.5,-234 771.5,-234 771.5,-228 777.5,-222 783.5,-222 783.5,-222 935.5,-222 935.5,-222 941.5,-222 947.5,-228 947.5,-234 947.5,-234 947.5,-265 947.5,-265 947.5,-271 941.5,-277 935.5,-277"/>
+<text text-anchor="middle" x="859.5" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Seal &amp; approval</text>
+<text text-anchor="middle" x="859.5" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">hash&#45;bound human gate</text>
 </a>
 </g>
 </g>
@@ -263,9 +288,9 @@
 <g id="node11" class="node">
 <title>execute</title>
 <g id="a_node11"><a xlink:href="execution.html" xlink:title="Apply controller — open documentation" target="_top">
-<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M684.5,-166C684.5,-166 542.5,-166 542.5,-166 536.5,-166 530.5,-160 530.5,-154 530.5,-154 530.5,-123 530.5,-123 530.5,-117 536.5,-111 542.5,-111 542.5,-111 684.5,-111 684.5,-111 690.5,-111 696.5,-117 696.5,-123 696.5,-123 696.5,-154 696.5,-154 696.5,-160 690.5,-166 684.5,-166"/>
-<text text-anchor="middle" x="613.5" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Apply controller</text>
-<text text-anchor="middle" x="613.5" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">approved operations</text>
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M930.5,-166C930.5,-166 788.5,-166 788.5,-166 782.5,-166 776.5,-160 776.5,-154 776.5,-154 776.5,-123 776.5,-123 776.5,-117 782.5,-111 788.5,-111 788.5,-111 930.5,-111 930.5,-111 936.5,-111 942.5,-117 942.5,-123 942.5,-123 942.5,-154 942.5,-154 942.5,-160 936.5,-166 930.5,-166"/>
+<text text-anchor="middle" x="859.5" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Apply controller</text>
+<text text-anchor="middle" x="859.5" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">approved operations</text>
 </a>
 </g>
 </g>
@@ -273,9 +298,9 @@
 <g id="node12" class="node">
 <title>tools</title>
 <g id="a_node12"><a xlink:href="provisioning.html" xlink:title="Tool provisioning — open documentation" target="_top">
-<path fill="#e0f4e9" stroke="#41866a" stroke-width="1.3" d="M1121,-166C1121,-166 978,-166 978,-166 972,-166 966,-160 966,-154 966,-154 966,-123 966,-123 966,-117 972,-111 978,-111 978,-111 1121,-111 1121,-111 1127,-111 1133,-117 1133,-123 1133,-123 1133,-154 1133,-154 1133,-160 1127,-166 1121,-166"/>
-<text text-anchor="middle" x="1049.5" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Tool provisioning</text>
-<text text-anchor="middle" x="1049.5" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">pinned recipe executor</text>
+<path fill="#e0f4e9" stroke="#41866a" stroke-width="1.3" d="M1367,-166C1367,-166 1224,-166 1224,-166 1218,-166 1212,-160 1212,-154 1212,-154 1212,-123 1212,-123 1212,-117 1218,-111 1224,-111 1224,-111 1367,-111 1367,-111 1373,-111 1379,-117 1379,-123 1379,-123 1379,-154 1379,-154 1379,-160 1373,-166 1367,-166"/>
+<text text-anchor="middle" x="1295.5" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Tool provisioning</text>
+<text text-anchor="middle" x="1295.5" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">pinned recipe executor</text>
 </a>
 </g>
 </g>
@@ -283,9 +308,9 @@
 <g id="node13" class="node">
 <title>quality</title>
 <g id="a_node13"><a xlink:href="quality.html" xlink:title="Independent quality — open documentation" target="_top">
-<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M931.5,-166C931.5,-166 789.5,-166 789.5,-166 783.5,-166 777.5,-160 777.5,-154 777.5,-154 777.5,-123 777.5,-123 777.5,-117 783.5,-111 789.5,-111 789.5,-111 931.5,-111 931.5,-111 937.5,-111 943.5,-117 943.5,-123 943.5,-123 943.5,-154 943.5,-154 943.5,-160 937.5,-166 931.5,-166"/>
-<text text-anchor="middle" x="860.5" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Independent quality</text>
-<text text-anchor="middle" x="860.5" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">checks + scorecard</text>
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M1177.5,-166C1177.5,-166 1035.5,-166 1035.5,-166 1029.5,-166 1023.5,-160 1023.5,-154 1023.5,-154 1023.5,-123 1023.5,-123 1023.5,-117 1029.5,-111 1035.5,-111 1035.5,-111 1177.5,-111 1177.5,-111 1183.5,-111 1189.5,-117 1189.5,-123 1189.5,-123 1189.5,-154 1189.5,-154 1189.5,-160 1183.5,-166 1177.5,-166"/>
+<text text-anchor="middle" x="1106.5" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Independent quality</text>
+<text text-anchor="middle" x="1106.5" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">checks + scorecard</text>
 </a>
 </g>
 </g>
@@ -323,9 +348,9 @@
 <g id="node17" class="node">
 <title>ci</title>
 <g id="a_node17"><a xlink:href="ci.html" xlink:title="CI &amp; acceptance — open documentation" target="_top">
-<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M844,-55C844,-55 675,-55 675,-55 669,-55 663,-49 663,-43 663,-43 663,-12 663,-12 663,-6 669,0 675,0 675,0 844,0 844,0 850,0 856,-6 856,-12 856,-12 856,-43 856,-43 856,-49 850,-55 844,-55"/>
-<text text-anchor="middle" x="759.5" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">CI &amp; acceptance</text>
-<text text-anchor="middle" x="759.5" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">deterministic / opt&#45;in model</text>
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M1090,-55C1090,-55 921,-55 921,-55 915,-55 909,-49 909,-43 909,-43 909,-12 909,-12 909,-6 915,0 921,0 921,0 1090,0 1090,0 1096,0 1102,-6 1102,-12 1102,-12 1102,-43 1102,-43 1102,-49 1096,-55 1090,-55"/>
+<text text-anchor="middle" x="1005.5" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">CI &amp; acceptance</text>
+<text text-anchor="middle" x="1005.5" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">deterministic / opt&#45;in model</text>
 </a>
 </g>
 </g>
@@ -333,22 +358,32 @@
 <g id="node18" class="node">
 <title>recover</title>
 <g id="a_node18"><a xlink:href="recovery.html" xlink:title="Failure &amp; recovery — open documentation" target="_top">
-<path fill="#f3e8ff" stroke="#8554b2" stroke-width="1.3" d="M1032.5,-55C1032.5,-55 890.5,-55 890.5,-55 884.5,-55 878.5,-49 878.5,-43 878.5,-43 878.5,-12 878.5,-12 878.5,-6 884.5,0 890.5,0 890.5,0 1032.5,0 1032.5,0 1038.5,0 1044.5,-6 1044.5,-12 1044.5,-12 1044.5,-43 1044.5,-43 1044.5,-49 1038.5,-55 1032.5,-55"/>
-<text text-anchor="middle" x="961.5" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Failure &amp; recovery</text>
-<text text-anchor="middle" x="961.5" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">bounded rework</text>
+<path fill="#f3e8ff" stroke="#8554b2" stroke-width="1.3" d="M1278.5,-55C1278.5,-55 1136.5,-55 1136.5,-55 1130.5,-55 1124.5,-49 1124.5,-43 1124.5,-43 1124.5,-12 1124.5,-12 1124.5,-6 1130.5,0 1136.5,0 1136.5,0 1278.5,0 1278.5,0 1284.5,0 1290.5,-6 1290.5,-12 1290.5,-12 1290.5,-43 1290.5,-43 1290.5,-49 1284.5,-55 1278.5,-55"/>
+<text text-anchor="middle" x="1207.5" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Failure &amp; recovery</text>
+<text text-anchor="middle" x="1207.5" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">bounded rework</text>
+</a>
+</g>
+</g>
+<!-- autonomy&#45;policy -->
+<g id="node19" class="node">
+<title>autonomy&#45;policy</title>
+<g id="a_node19"><a xlink:href="approval.html#autonomy" xlink:title="Decision ownership — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M690.5,-277C690.5,-277 548.5,-277 548.5,-277 542.5,-277 536.5,-271 536.5,-265 536.5,-265 536.5,-234 536.5,-234 536.5,-228 542.5,-222 548.5,-222 548.5,-222 690.5,-222 690.5,-222 696.5,-222 702.5,-228 702.5,-234 702.5,-234 702.5,-265 702.5,-265 702.5,-271 696.5,-277 690.5,-277"/>
+<text text-anchor="middle" x="619.5" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Decision ownership</text>
+<text text-anchor="middle" x="619.5" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">automatic / critical / all</text>
 </a>
 </g>
 </g>
 </g>
 </svg>
 </div>
-<figcaption>Select any block to open its documentation. On narrow screens, scroll the diagram horizontally.
+<figcaption>Select any block to open its documentation. On narrow screens, use the touch-friendly block map or open the full SVG.
 <div class="legend-row"><span class="legend human"><i></i>Human decision</span><span class="legend agent"><i></i>Harness research / judgement</span><span class="legend engine"><i></i>GAICA engine</span><span class="legend artifact"><i></i>Persistent artifact</span><span class="legend gate"><i></i>Validation / approval gate</span><span class="legend external"><i></i>External tool / integration</span></div>
 <div class="downloads"><a href="diagrams/index.svg">Open standalone SVG</a> <a href="diagrams/index.dot">Edit Graphviz source</a> <a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/docs/architecture/README.md">GitHub Markdown version</a></div>
 </figcaption></figure>
-<details class="block-list"><summary>Diagram block links (text alternative)</summary><ul><li><a href="approval.html">Human reviewer</a><span>decisions / oversight</span></li><li><a href="routing.html">AI harness</a><span>skills + research</span></li><li><a href="installation.html">Install &amp; adapt</a><span>local shared engine</span></li><li><a href="lifecycle.html">Workflow controller</a><span>persistent phase machine</span></li><li><a href="discovery.html">Discovery &amp; audit</a><span>read-only inventory</span></li><li><a href="catalogue.html">Candidate catalogue</a><span>complete obligations</span></li><li><a href="evidence.html">Evidence capture</a><span>file anchors / arguments</span></li><li><a href="automation.html">Automation assessment</a><span>reuse / persistence</span></li><li><a href="planning.html">Plan &amp; dossier</a><span>ordered scoped slices</span></li><li><a href="approval.html">Seal &amp; approval</a><span>hash-bound human gate</span></li><li><a href="execution.html">Apply controller</a><span>approved operations</span></li><li><a href="provisioning.html">Tool provisioning</a><span>pinned recipe executor</span></li><li><a href="quality.html">Independent quality</a><span>checks + scorecard</span></li><li><a href="integration.html">Harness adapters</a><span>hooks / bridge</span></li><li><a href="state.html">Durable project state</a><span>inventory / receipts</span></li><li><a href="agent-systems.html">Agent-system research</a><span>16 research families</span></li><li><a href="ci.html">CI &amp; acceptance</a><span>deterministic / opt-in model</span></li><li><a href="recovery.html">Failure &amp; recovery</a><span>bounded rework</span></li></ul></details>
-<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#reading">Read the architecture in layers</a></li><li><a href="#contract">The engineering contract</a></li><li><a href="#navigation">How to use this atlas</a></li><li><a href="#quickstart">Start a real task</a></li></ul></nav>
-<section id="reading"><h2>Read the architecture in layers</h2><p>Start with the context and deployment views. The lifecycle view is the control-flow spine; discovery, catalogue, evidence, automation and planning describe the preimplementation pipeline. Approval is the trust boundary. Execution, provisioning, quality and integration describe the apply pipeline. The state and recovery views explain what survives interruption.</p><p>This atlas documents the repository at v0.8.0. It distinguishes implemented mechanisms from harness responsibilities and recommended deployment practices. A project may use the older standalone quality gate, but new installations default to the strict workflow.</p></section><section id="contract"><h2>The engineering contract</h2><p>The harness researches alternatives, interprets requirements, selects design trade-offs and handles approved manual work. Local Python code fixes candidate obligations, validates the matrix, captures evidence, generates report pages, enforces ordered slices and checks final results. A human owns the architecture decision and command approval. Independent CI helps detect violations; it does not turn the harness into a security sandbox.</p></section><section id="navigation"><h2>How to use this atlas</h2><p>Every rectangle in the interactive SVG is a link to the corresponding component or subsection. The numbered navigation is the same architecture library in reading order. Individual SVG and DOT files are available below each diagram. GitHub Markdown readers can use the equivalent text links; open the HTML pages in a browser to activate the SVG links.</p></section><section id="quickstart"><h2>Start a real task</h2><p>Install into a disposable project first. Run workflow.py init with the intended profile, inspect status, research every required row, run plan, complete the generated plan, review tools, seal, obtain independent human approval and run. Do not copy sample decisions as evidence. Verify against the actual target checkout and its installed policy.</p></section>
+<details class="block-list"><summary>Diagram block links (text alternative)</summary><ul><li><a href="approval.html">Human reviewer</a><span>decisions / oversight</span></li><li><a href="routing.html">AI harness</a><span>skills + research</span></li><li><a href="installation.html">Install &amp; adapt</a><span>local shared engine</span></li><li><a href="lifecycle.html">Workflow controller</a><span>persistent phase machine</span></li><li><a href="discovery.html">Discovery &amp; audit</a><span>read-only inventory</span></li><li><a href="catalogue.html">Candidate catalogue</a><span>complete obligations</span></li><li><a href="evidence.html">Evidence capture</a><span>file anchors / arguments</span></li><li><a href="automation.html">Automation assessment</a><span>reuse / persistence</span></li><li><a href="planning.html">Plan &amp; dossier</a><span>ordered scoped slices</span></li><li><a href="approval.html">Seal &amp; approval</a><span>hash-bound human gate</span></li><li><a href="execution.html">Apply controller</a><span>approved operations</span></li><li><a href="provisioning.html">Tool provisioning</a><span>pinned recipe executor</span></li><li><a href="quality.html">Independent quality</a><span>checks + scorecard</span></li><li><a href="integration.html">Harness adapters</a><span>hooks / bridge</span></li><li><a href="state.html">Durable project state</a><span>inventory / receipts</span></li><li><a href="agent-systems.html">Agent-system research</a><span>16 research families</span></li><li><a href="ci.html">CI &amp; acceptance</a><span>deterministic / opt-in model</span></li><li><a href="recovery.html">Failure &amp; recovery</a><span>bounded rework</span></li><li><a href="approval.html#autonomy">Decision ownership</a><span>automatic / critical / all</span></li></ul></details>
+<nav class="contents" id="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#reading">Read the architecture in layers</a></li><li><a href="#contract">The engineering contract</a></li><li><a href="#navigation">How to use this atlas</a></li><li><a href="#quickstart">Start a real task</a></li></ul></nav>
+<section id="reading"><h2>Read the architecture in layers</h2><p>Start with the context and deployment views. The lifecycle view is the control-flow spine; discovery, catalogue, evidence, automation and planning describe the preimplementation pipeline. Approval is the trust boundary. Execution, provisioning, quality and integration describe the apply pipeline. The state and recovery views explain what survives interruption.</p><p>This atlas documents the repository at v0.8.0. It distinguishes implemented mechanisms from harness responsibilities and recommended deployment practices. A project may use the older standalone quality gate, but new installations default to the strict workflow.</p></section><section id="contract"><h2>The engineering contract</h2><p>The harness researches alternatives, interprets requirements, selects design trade-offs and handles approved manual work. Local Python code fixes candidate obligations, validates the matrix, captures evidence, generates report pages, enforces ordered slices and checks final results. The human selects the autonomy policy and owns final authorization; architecture choices may be delegated under that policy. Independent CI helps detect violations; it does not turn the harness into a security sandbox.</p></section><section id="navigation"><h2>How to use this atlas</h2><p>Every rectangle in the interactive SVG is a link to the corresponding component or subsection. The numbered navigation is the same architecture library in reading order. Individual SVG and DOT files are available below each diagram. GitHub Markdown readers can use the equivalent text links; open the HTML pages in a browser to activate the SVG links.</p><p>On phones and tablets, the same page adapts automatically to a compact chapter menu, touch-friendly linked component blocks and a collapsible list of graph connections. Open the full SVG to inspect the complete graphical topology, or read the section text directly. The desktop and mobile representations come from the same declared nodes and edges.</p></section><section id="quickstart"><h2>Start a real task</h2><p>Install into a disposable project first. Run workflow.py init with the intended profile, inspect status, research every required row, run plan, complete the generated plan, review tools, seal, obtain independent human approval and run. Do not copy sample decisions as evidence. Verify against the actual target checkout and its installed policy.</p></section>
 <section id="sources"><h2>Implementation and further reading</h2><p>Inspect the actual implementation and documented constraints in the repository.</p><ul class="sources"><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/README.md"><code>README.md</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/docs/guide/06-executable-workflow.md"><code>docs/guide/06-executable-workflow.md</code></a></li><li><a href="https://github.com/vsalesa/good-ai-coding-architecture/blob/main/docs/guide/08-deterministic-apply-and-persistence.md"><code>docs/guide/08-deterministic-apply-and-persistence.md</code></a></li></ul></section>
 <nav class="pager" aria-label="Next and previous components"><a href="installation.html">Next: 01 · Installation and deployment</a></nav>
 <footer>GAICA architecture atlas · v0.8.0 · generated from the checked-in documentation source.</footer>

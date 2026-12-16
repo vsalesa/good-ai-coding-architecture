@@ -6,11 +6,11 @@ GAICA is a multi-harness engineering kit: 23 routed Agent Skills, a referenced s
 
 ## Interactive architecture atlas
 
-[Explore the architecture atlas](docs/architecture/README.md) — **18 detailed component views and 18 linked SVG block diagrams**, from the overall architecture to installation, skill routing, discovery, candidate evidence, approval, ordered execution, managed tooling, quality, hooks, persistence, agent systems, CI and recovery.
+[Open the interactive atlas online](https://vsalesa.github.io/good-ai-coding-architecture/architecture/) · [Architecture source and Markdown guides](docs/architecture/README.md) — **18 detailed component views and 18 linked SVG block diagrams**, from the overall architecture to installation, skill routing, discovery, candidate evidence, approval, ordered execution, managed tooling, quality, hooks, persistence, agent systems, CI and recovery.
 
 ![GAICA architecture component map](docs/architecture/diagrams/index.svg)
 
-Open `docs/architecture/index.html` in a browser after cloning or downloading the repository to make every diagram block clickable. The atlas also works on static hosting; its GitHub-readable Markdown pages provide equivalent text links. SVG and editable Graphviz DOT sources are checked in, with a reproducible builder. The [illustrated field manual](docs/guide/README.md) remains the step-by-step how-to.
+Open `docs/architecture/index.html` in a browser after cloning or downloading the repository to make every diagram block clickable. The online atlas automatically adapts to phones and tablets with a compact section menu, touch-friendly linked component blocks, relationship lists and access to the full zoomable SVG. Its GitHub-readable Markdown pages provide equivalent text links. SVG and editable Graphviz DOT sources are checked in, with a reproducible builder. The [illustrated field manual](docs/guide/README.md) remains the step-by-step how-to.
 
 ## Try it first
 
@@ -118,6 +118,18 @@ python3 .claude/engineering/workflow.py seal
 # After human approval: execute approved deterministic slices until manual work or completion
 python3 .claude/engineering/workflow.py run
 ```
+
+### Configurable decision autonomy
+
+Choose `automatic` (delegate routine and configurable choices), `critical` (default; ask significant choices) or `all` (ask every recorded decision). The human owns the `autonomy` object in the project policy and may override configurable categories with `ask`/ `delegate`.
+
+```bash
+python3 .claude/engineering/workflow.py autonomy
+# After completing the validated plan draft:
+python3 .claude/engineering/workflow.py review
+```
+
+Security-sensitive/uncertain or high-risk changes, migrations, tool provisioning and exact executable definitions remain non-delegable. Every mode still requires final exact human approval; the approval must acknowledge the required decision IDs and ledger digest. Delegated decisions also remain inspectable in the sealed bundle. See [decision autonomy guide](docs/guide/09-decision-autonomy.md).
 
 ### Mandatory evidence for every option
 

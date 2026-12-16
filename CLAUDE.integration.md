@@ -9,3 +9,5 @@ Use independent validators (python3 .claude/engineering/quality.py check), langu
 For new or structural rework: run configuration inventory, discover and evaluate related skills and recommend necessary installations, select architecture patterns/scaffolds and deterministic tools, then generate a visual preimplementation report. Human review of the report precedes source changes; do not auto-approve or treat earlier task approvals as permission for a new architecture.
 
 With `require_workflow` enabled, use the installed `workflow.py` controller. Initialize or resume, research every generated candidate, pass `plan`, seal the reviewed plan, obtain human approval, then start/apply/verify ordered slices and finish. The controller validates structural coverage, not truth of research. Never replace the matrix or skip a required step.
+
+Use the human-selected autonomy policy (`workflow.py autonomy`); run `review` on the completed plan and ask only required decisions. Do not modify the policy or self-acknowledge decision IDs. The final exact human approval remains mandatory.
