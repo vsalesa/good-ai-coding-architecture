@@ -1,8 +1,8 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T08:10:45.800Z. Repository: vsalesa/good-ai-coding-architecture.
+Updated (UTC, ISO 8601): 2026-12-16T08:14:02.378Z. Repository: vsalesa/good-ai-coding-architecture.
 Active branch: feature/verification-quality. Last known main: bd0a7cc.
-Last implementation commit before this checkpoint: 225bb08.
+Last implementation commit before this checkpoint: 9de7648.
 
 ## Resume procedure
 Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.
@@ -69,3 +69,5 @@ User requested 2026-12-16. Deferred until more development capacity is available
 
 ## Permanent operating rules
 Git is the source of truth. A new chat needs only the repository URL and instruction to locate the freshest HANDOFF. Implement rather than merely propose; apply GAICA to its own development. Use modular reusable deterministic components, avoid unnecessary hardcoded or inline logic, preserve compatibility or document migration. Consult the user only for consequential unresolved decisions. 'Sigue' or 'Seguimos' means execute the next pending work, not repeat a status summary. Documentation is part of every deliverable: maintain canonical atlas sources, regenerate derived HTML/Markdown/diagrams with official tools, update references and skill routing, preserve Android/iOS mobile UX, and verify CI and live Pages after integration. Record actual test evidence, never inferred success. Maintain a current prioritized backlog separately from historical audit entries; remove completed items from the current backlog. Preserve other agents' changes and reconcile competing checkpoints before writing. No artificial batch-size limits.
+
+- 5f97526 / 9de7648: synchronized quality Markdown and HTML using exact canonical generator formatting via connector, without running generator. Next run official --check and CI; correct any drift. No deployment verified.
