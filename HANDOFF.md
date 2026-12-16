@@ -1,8 +1,8 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T10:28:35.337Z. Repository: vsalesa/good-ai-coding-architecture.
+Updated (UTC, ISO 8601): 2026-12-16T10:35:19.784Z. Repository: vsalesa/good-ai-coding-architecture.
 Active branch: feature/portable-collectors. Last known main: 8a6329a.
-Last implementation commit before this checkpoint: 757a7d5.
+Last implementation commit before this checkpoint: 1779b48.
 
 ## Resume procedure
 Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.
@@ -18,15 +18,15 @@ Read this file, inspect current branch HEAD and compare with main. Inspect CI an
 - 0d3b5ba: reject duplicate mapped visual receipts even for non-quantitative checks.
 
 ## Current pending work (authoritative; historical entries below are audit history)
-0. GDE v1 declarative JSON tool (A2UI-inspired, not wire-compatible): strict model, shared clickable HTML card renderer, SVG flow connector overlay, external assets, CLI, schema, example and unit tests implemented. Next: verify current CI, fix issues; add real GAICA canonical model with explicitly named structural layers and factual flow edges; integrate into existing atlas shell, publish and check live revision. Complete browser drill-down tests, group subdiagrams, edge labels/routing, standalone SVG export and installation/distribution coverage. Do not equate example with migrated GAICA atlas.
-1. Portable collector profile initial CI at 2820426 succeeded (runs 49774445384 and 49774445347). Native Linux/Windows/macOS matrix added at 757a7d5; validate current CI and correct host-specific failures.
+0. GDE v1: model/renderer/CLI and generic tests implemented; all 19 existing atlas chapters now have explicit structural responsibility groups and a projection preserving existing directed flow edges; GVE and GDE subgraphs added, with reference/planned statuses. CI/Pages generation wired, README entrypoint added. Next: verify current projection and native CI, correct failures; add browser-level drill-down and flow connector tests, integrate entrypoint into existing atlas shell, publish and verify live revision. Improve edge labels/routing, group subdiagrams where meaningful, exact source anchors, standalone SVG export and distribution coverage. Do not equate committed code with validated live output.
+1. CI at b8603b9 passed Linux collector and GDE tests; Windows passed collector tests but failed GDE cross-drive relative paths. Fix 8db4df2 adds cross-volume URI fallback and explicit HTTPS source base; 0fc05c1 fixes terminal anchors. macOS was queued at observation. Verify new CI head.
 2. Design and implement independent evidence authentication and verifier isolation; hashes alone are not attestation.
 3. Complete planning integration, generalize verification across domains and implement progressive removal of human supervision.
 4. Update documentation and skills/routing as applicable, validate, integrate into main and verify live GitHub Pages for each stable increment.
 5. After functional roadmap, reconcile and resume refactor/repository-architecture (checkpoint c1e4fc9); reorganize Python, tests, configuration, tools, resources, docs, imports and governance checks. Workflow Studio remains deferred.
 
 ## Current limitations
-Main merge 8a6329a: tests run 49753691485 and publication run 49753691615 succeeded. Public served revision not independently checked. CI at 2820426 passed; current GDE implementation and new native matrix not verified yet. Python flags are not OS sandboxing or dependency attestation.
+Main merge 8a6329a: tests run 49753691485 and publication run 49753691615 succeeded. GDE initial Linux tests and legacy atlas CI passed at b8603b9 (49775262723, 49775262869); native Windows failure in 49775262625 diagnosed and corrected in source, not retested yet. New full atlas projection, CI/Pages changes and browser layout unverified. Python flags are not OS sandboxing or dependency attestation.
 
 ## User preferences
 Continue without repeatedly asking permission for routine development. Modular code, no unnecessary inline/hardcoded logic. Maintain documentation and mobile UX (Android/iOS look and feel). Report completed/pending/next, actual evidence and blockers. 
@@ -79,3 +79,5 @@ Git is the source of truth. A new chat needs only the repository URL and instruc
 - 969c388 / a8e630e / f8bdbf2 / 24e4207 / 415bb55: reusable architecture-documentation skill, model/acceptance contract AD-01 through AD-10, route triggers, main router and human-handover references. Skill is committed; atlas renderer and automated checks not yet implemented. CI pending for this head.
 
 - 233c925 through 757a7d5: GDE JSON model/validator, renderer/CLI, fixed local assets, example, schema and tests; portable test matrix. User requested A2UI-like deterministic tool rather than agent-generated SVG. Current GDE is a standalone implementation, not yet integrated with live atlas; no current CI evidence. Continue remaining functional roadmap after documentation increment.
+
+- 8db4df2 through 1779b48: cross-volume source links, terminal anchors, reference status, explicit layer layout for 19 chapters, canonical projection and flow ranking, GVE/GDE extensions, full projection/navigation/drift regression test, CI/Pages build integration and README. Preflight found 264 unique component/group names with no duplicates, not equivalent to executing the Python generator. Next verify actual CI and fix; keep prior roadmap and refactor deferred.
