@@ -23,3 +23,22 @@ def validate(plan, evaluations):
         raise ValueError("Design contract exceptions must be an array")
     for exception in exceptions:
         text(exception, "design exception")
+
+CHECK_CATEGORIES = ("design_tokens", "accessibility", "responsive_layout", "interaction", "visual_regression")
+
+
+def validate_checks(plan, policy):
+    """Require explicit mapping to approved executable checks in implementation slices."""
+    contract = plan.get("design_contract")
+    if not contract:
+        return
+    mapping = contract.get("verification_checks")
+    if not isinstance(mapping, dict) or set(mapping) != set(CHECK_CATEGORIES):
+        raise ValueError("Design contract requires all visual verification categories")
+    approved = {row["id"] for row in policy.get("commands", [])}
+    scheduled = {identity for step in plan["changes"] for identity in step.get("check_ids", [])}
+    for category in CHECK_CATEGORIES:
+        ids = mapping[category]
+        if (not isinstance(ids, list) or not ids or any(not isinstance(i, str) for i in ids)
+                or len(ids) != len(set(ids)) or not set(ids) <= approved & scheduled):
+            raise ValueError("Missing approved scheduled design check: " + category)
