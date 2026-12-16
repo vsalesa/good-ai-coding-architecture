@@ -177,6 +177,13 @@
             "detail": "automatic / critical / all",
             "kind": "gate",
             "link": "approval#autonomy"
+          },
+          {
+            "id": "ui-ux",
+            "label": "UI/UX and design systems",
+            "detail": "selection / mobile / visual checks",
+            "kind": "agent",
+            "link": "ui-ux"
           }
         ],
         "edges": [
@@ -289,6 +296,16 @@
             "source": "autonomy-policy",
             "target": "approve",
             "label": "review IDs"
+          },
+          {
+            "source": "catalog",
+            "target": "ui-ux",
+            "label": "frontend profile"
+          },
+          {
+            "source": "ui-ux",
+            "target": "quality",
+            "label": "visual evidence"
           }
         ],
         "rank": "TB",
@@ -3044,6 +3061,138 @@
             "source": "resume",
             "target": "done",
             "label": "verified finish"
+          }
+        ],
+        "rank": "TB"
+      }
+    },
+    {
+      "id": "ui-ux",
+      "title": "18 · UI/UX and design systems",
+      "lead": "Frontend design from evidence-based design-system selection to platform-aware implementation and independent visual verification.",
+      "sections": [
+        {
+          "id": "discovery",
+          "title": "Design system discovery",
+          "paragraphs": [
+            "Evaluate the existing project system first, then research alternatives using the frontend discovery catalogue, including OpenDesign references where relevant. Check compatibility, maintenance, licensing, accessibility, platform fit and revision. Discovery seeds are not installation approvals."
+          ]
+        },
+        {
+          "id": "contract",
+          "title": "Selection and sealed design contract",
+          "paragraphs": [
+            "Select an APPLY candidate and document revision, rationale, token source, typography, spacing, color roles, components, responsive strategy, interaction patterns, accessibility target, verification strategy and exceptions. Seal the contract with the plan."
+          ]
+        },
+        {
+          "id": "skills",
+          "title": "Specialist skills and routing",
+          "paragraphs": [
+            "design-system-selection evaluates candidates; frontend-design implements approved tokens and reusable components; visual-quality-audit reviews evidence and regressions. agentic-ui applies additionally to agent interfaces. Consult the frontend discovery catalogue for external skills and evaluate them before use."
+          ]
+        },
+        {
+          "id": "mobile",
+          "title": "Responsive and native-platform experience",
+          "paragraphs": [
+            "Design for desktop and mobile separately where interaction patterns differ. For Android consider Material navigation, back behavior and gestures; for iOS consider platform navigation, safe areas and swipe behavior. A responsive website or PWA is not automatically a native app. Test actual target devices or emulators."
+          ]
+        },
+        {
+          "id": "verification",
+          "title": "Visual quality and accessibility",
+          "paragraphs": [
+            "Map design tokens, accessibility, responsive layout, interaction and visual regression to approved executable checks. Inspect screenshots, keyboard and touch flows, focus, contrast and layout at representative viewports. Finish reruns mapped checks and binds receipts to final inventory. Receipts establish execution metadata, not semantic visual quality or real-device coverage."
+          ]
+        },
+        {
+          "id": "publication",
+          "title": "Documentation and acceptance",
+          "paragraphs": [
+            "Update the canonical atlas, regenerate HTML, Markdown, SVG and DOT, run CI, publish GitHub Pages and verify the served revision and navigation. Do not claim completion from a successful build alone."
+          ]
+        }
+      ],
+      "references": [
+        "docs/guide/frontend-design.md",
+        ".claude/engineering/references/frontend-design.md",
+        ".claude/skills/design-system-selection/SKILL.md",
+        ".claude/skills/frontend-design/SKILL.md",
+        ".claude/skills/visual-quality-audit/SKILL.md",
+        ".claude/engineering/design_contract.py",
+        ".claude/engineering/visual_evidence.py"
+      ],
+      "diagram": {
+        "nodes": [
+          {
+            "id": "discovery",
+            "label": "Design system discovery",
+            "detail": "research / compare",
+            "kind": "agent",
+            "link": "ui-ux#discovery"
+          },
+          {
+            "id": "contract",
+            "label": "Selection and sealed design contract",
+            "detail": "approved selection",
+            "kind": "artifact",
+            "link": "ui-ux#contract"
+          },
+          {
+            "id": "skills",
+            "label": "Specialist skills and routing",
+            "detail": "specialist routing",
+            "kind": "agent",
+            "link": "ui-ux#skills"
+          },
+          {
+            "id": "mobile",
+            "label": "Responsive and native-platform experience",
+            "detail": "desktop / Android / iOS",
+            "kind": "engine",
+            "link": "ui-ux#mobile"
+          },
+          {
+            "id": "verification",
+            "label": "Visual quality and accessibility",
+            "detail": "checks / receipts",
+            "kind": "gate",
+            "link": "ui-ux#verification"
+          },
+          {
+            "id": "publication",
+            "label": "Documentation and acceptance",
+            "detail": "CI / Pages",
+            "kind": "gate",
+            "link": "ui-ux#publication"
+          }
+        ],
+        "edges": [
+          {
+            "source": "discovery",
+            "target": "contract",
+            "label": "select"
+          },
+          {
+            "source": "contract",
+            "target": "skills",
+            "label": "route"
+          },
+          {
+            "source": "skills",
+            "target": "mobile",
+            "label": "implement"
+          },
+          {
+            "source": "mobile",
+            "target": "verification",
+            "label": "verify"
+          },
+          {
+            "source": "verification",
+            "target": "publication",
+            "label": "publish"
           }
         ],
         "rank": "TB"
