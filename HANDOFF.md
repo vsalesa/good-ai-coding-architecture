@@ -1,6 +1,6 @@
 # GAICA — Development handoff
 
-Updated: 2026-12-16. Repository: vsalesa/good-ai-coding-architecture.
+Updated (UTC, ISO 8601): 2026-12-16T07:57:04.157Z. Repository: vsalesa/good-ai-coding-architecture.
 Active branch: feature/verification-quality. Last known main: bd0a7cc.
 Last implementation commit before this checkpoint: 009df4b.
 
@@ -36,3 +36,6 @@ Continue without repeatedly asking permission for routine development. Modular c
 - 009df4b: finish stamps command_sha256; completion validates against current approved commands.
 - Existing persisted visual receipts without command_sha256 will fail workflow completion validation; document migration/reverification. Direct legacy validator calls without approved_commands remain compatible.
 - Next: regression tests for changed command, missing digest and legacy workflow state; inspect policy sealing and replay protection. Hash binding is not authentication. Tests/CI not yet verified.
+
+## Freshness protocol (mandatory)
+Every checkpoint must update the UTC ISO 8601 timestamp above and the last implementation commit. On resumption, fetch this file from the live remote, inspect current branch HEAD, main, newer commits and any competing development branches or PRs. Compare timestamps and commit ancestry; a timestamp alone is not proof of freshness. If this checkpoint is stale, reconcile newer changes and consult their checkpoint or the previous conversation if necessary before editing. If conflicting or unverifiable, report the discrepancy rather than assuming this is the latest state. Never rely on a cached copy alone.
