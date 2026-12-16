@@ -1,8 +1,8 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T10:59:28.254Z. Repository: vsalesa/good-ai-coding-architecture.
-Active branch: feature/gde-atlas-parity. Last known main: 9c06138.
-Last implementation commit before this checkpoint: ffbd113.
+Updated (UTC, ISO 8601): 2026-12-16T11:15:02.110Z. Repository: vsalesa/good-ai-coding-architecture.
+Active functional branch: feature/independent-evidence. Parallel documentation branch: feature/gde-flow-fidelity (PR #7). Last known main: 359ae7d.
+Last implementation commit before this checkpoint: 6f12b4b.
 
 ## Resume procedure
 Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.
@@ -18,15 +18,15 @@ Read this file, inspect current branch HEAD and compare with main. Inspect CI an
 - 0d3b5ba: reject duplicate mapped visual receipts even for non-quantitative checks.
 
 ## Current pending work (authoritative; historical entries below are audit history)
-0. PRIORITY: GDE is intended to replace the old atlas, not remain a diagrams-only adjunct. Keep /architecture/gde/ as the staging route and preserve /architecture/ until maintainer acceptance. Restore ALL substantive text, section navigation, desktop sidebar, mobile drawer and reading experience, source links, and original labeled arrow semantics, with no feature regression. This branch adds canonical text sections, full reader and chapter shell, GVE/GDE explanatory sections, content parity tests and browser checks. Next verify CI, fix failures, review live GDE in desktop/mobile, restore original Graphviz-style labeled arrow routing, enrich component details, meaningful group drill-down, exact source anchors, standalone SVG export, mobile app parity, distribution and cutover checks. Do not cut over prematurely.
-1. Portable collector and GDE tests passed Linux/Windows/macOS on dbc9428 and b6af384; PR #5 merged to main 9c06138. Continue independent evidence work once GDE parity increment is stable.
-2. Design and implement independent evidence authentication and verifier isolation; hashes alone are not attestation.
+0. GDE parallel work: PR #6 merged at 359ae7d; all post-merge workflows including public Pages verification 49781942913 succeeded. PR #7 feature/gde-flow-fidelity remains open at 6ae04d0. Maintain /architecture/gde/ staging; preserve original route until maintainer accepts parity. Continue original arrow semantics, depth of subsystem descriptions, meaningful group drill-down, exact anchors, SVG export, mobile parity and distribution. Inspect latest PR #7 and its HANDOFF before merging; reconcile concurrent checkpoint edits.
+1. Portable collector and GDE tests passed Linux/Windows/macOS; PR #5 merged to main 9c06138, PR #6 post-merge portable run 49781942930 passed.
+2. Functional track: initial independent Ed25519 evidence verifier and protected SQLite challenge ledger implemented on feature/independent-evidence; real OpenSSL tests, concurrency and replay rejection tests, CLI and installed reference added. Next confirm exact head CI; reconcile parallel PR #7, integrate trusted expectation export from independently reviewed sealed artifacts, independent measurement runner isolation, signer/key custody, dependency provenance and externally enforced mandatory release gate. Do not equate stateless verified, ledger accepted, local COMPLETE or fully isolated measurement. Update canonical GVE atlas and published documentation after integration.
 3. Complete planning integration, generalize verification across domains and implement progressive removal of human supervision.
 4. Update documentation and skills/routing as applicable, validate, integrate into main and verify live GitHub Pages for each stable increment.
 5. After functional roadmap, reconcile and resume refactor/repository-architecture (checkpoint c1e4fc9); reorganize Python, tests, configuration, tools, resources, docs, imports and governance checks. Workflow Studio remains deferred.
 
 ## Current limitations
-Main merge 9c06138: PR #5 all three CI workflows passed; post-merge GAICA tests passed (49779813990). Pages run 49779813993 build/deploy succeeded but public verifier failed because it did not regenerate GDE before comparing the manifest file set. Fix in 7bfb415 regenerates expected files; not yet verified. New parity changes pending CI. No claim of complete documentation or browser parity. Python flags are not OS sandboxing or dependency attestation.
+Main merge 359ae7d: GAICA tests 49781942755, portable 49781942930, Pages 49781942913 all succeeded. GDE flow fidelity PR #7 separate. Independent evidence tests added but not executed at current functional head. Ed25519 verification assumes trusted provider/key/expectation and genuine independent measurements; SQLite single-use consumption assumes protected durable storage and clock, not rollback resistance. No runner isolation, signer or enforced external acceptance gate yet. Python flags are not OS sandboxing or dependency attestation.
 
 ## User preferences
 Continue without repeatedly asking permission for routine development. Modular code, no unnecessary inline/hardcoded logic. Maintain documentation and mobile UX (Android/iOS look and feel). Report completed/pending/next, actual evidence and blockers. 
@@ -85,3 +85,5 @@ Git is the source of truth. A new chat needs only the repository URL and instruc
 - 88677ad through 87342b8: numbered flow connectors, shared palette, mode-preserving breadcrumbs, terminal JS guard, browser acceptance in Chromium/WebKit mobile and desktop, CI/Pages integration. CI evidence at dbc9428 passed all three pipelines. Current browser checks pending; no deployment yet.
 
 - c40d405 through ffbd113: full-text sections in generic JSON model, original chapter prose and relevant component sections, chapter sidebar/mobile drawer, reading mode and GVE/GDE detail, public verifier regeneration fix, content/browser regression tests. User insists on full replacement only after parity and original arrow semantics; staging route remains. Current branch not merged.
+
+- 4be4af9 through 6f12b4b: independent evidence attestation module, CLI, real Ed25519 tests, protected challenge ledger with transactional one-time acceptance, replay/expiry/concurrency tests, OpenSSL 3 CI requirement, trust-model docs and portable verification skill reference. Parallel GDE work stays in PR #7; coordinate main and HANDOFF before merging. User authorized continuing functional roadmap in parallel. No CI evidence for this branch yet.
