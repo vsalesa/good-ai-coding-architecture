@@ -1,12 +1,13 @@
 """Deterministic metric acceptance, independent of evidence collection."""
 import math
+import json
 
 OPERATORS = {"min": lambda value, limit: value >= limit,
              "max": lambda value, limit: value <= limit}
 
 
 def number(value):
-    return type(value) in (int, float) and math.isfinite(value)
+    return type(value) is int or (type(value) is float and math.isfinite(value))
 
 
 def evaluate(criteria, observations):
@@ -34,3 +35,32 @@ def evaluate(criteria, observations):
     if set(observations) != set(results):
         raise ValueError("Unexpected observations")
     return results
+
+
+PREFIX = "GAICA_METRICS "
+MAX_METRIC_BYTES = 65536
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON key: " + key)
+        result[key] = value
+    return result
+
+
+def parse_stdout(stdout):
+    """Read exactly one explicit metric record from command stdout."""
+    records = [line[len(PREFIX):] for line in stdout.splitlines()
+               if line.startswith(PREFIX)]
+    if len(records) != 1:
+        raise ValueError("Expected exactly one GAICA_METRICS record")
+    if len(records[0].encode("utf-8")) > MAX_METRIC_BYTES:
+        raise ValueError("Metric record exceeds size limit")
+    values = json.loads(records[0], object_pairs_hook=unique_object)
+    if not isinstance(values, dict) or not values:
+        raise ValueError("Metrics must be a nonempty JSON object")
+    if any(not key.strip() or not number(value) for key, value in values.items()):
+        raise ValueError("Metrics must have nonempty IDs and finite numeric values")
+    return values
