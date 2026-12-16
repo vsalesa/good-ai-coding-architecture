@@ -138,7 +138,8 @@
           "enum": [
             "implemented",
             "in-progress",
-            "planned"
+            "planned",
+            "reference"
           ]
         },
         "parent": {
@@ -193,7 +194,8 @@
               "status": {
                 "enum": [
                   "implemented",
-                  "in-progress"
+                  "in-progress",
+                  "reference"
                 ]
               }
             }
