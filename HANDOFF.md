@@ -1,8 +1,8 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T11:20:02.770Z. Repository: vsalesa/good-ai-coding-architecture.
+Updated (UTC, ISO 8601): 2026-12-16T11:51:50.304Z. Repository: vsalesa/good-ai-coding-architecture.
 Active functional branch: feature/independent-evidence. Parallel documentation branch: feature/gde-flow-fidelity (PR #7). Last known main: 359ae7d.
-Last implementation commit before this checkpoint: 0903bfc.
+Last implementation commit before this checkpoint: 12ed6f0.
 
 ## Resume procedure
 Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.
@@ -89,3 +89,5 @@ Git is the source of truth. A new chat needs only the repository URL and instruc
 - 4be4af9 through 6f12b4b: independent evidence attestation module, CLI, real Ed25519 tests, protected challenge ledger with transactional one-time acceptance, replay/expiry/concurrency tests, OpenSSL 3 CI requirement, trust-model docs and portable verification skill reference. Parallel GDE work stays in PR #7; coordinate main and HANDOFF before merging. User authorized continuing functional roadmap in parallel. No CI evidence for this branch yet.
 
 - 1ff0da6 through 0903bfc: trusted sealed-artifact expectation adapter, strict quantitative coverage and provenance, negative tests, installed/full protocol documentation, real end-to-end signature and ledger test. CI baseline 02440e2 confirmed 125 tests on Python 3.12 including all ten attestation tests, plus Python 3.10 and browser/docs jobs. Current adapter requires externally pinned reviewed bundle and inventory; not live capture. Next check current CI and continue independent runner, avoiding conflicting HANDOFF edits with PR #7.
+
+- Trusted artifact increment: dfe72cf through 12ed6f0. Closed-world file inventory with no Git/agent exclusions, rejection of links and special files, metadata checks, compatible canonical digest, acceptance contract --snapshot mode and unit/native CI tests. Tests pending exact-head execution. PR #7 SVG desktop race fixed at 923b8c7; its earlier docs/unit checks passed but browser run 49789407125 failed, so revalidate without relaxing assertions. Keep GDE staged; reconcile independent HANDOFF records before merging.
