@@ -188,7 +188,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_existing_option_evidence_is_mandatory_and_verified(self):
         import hashlib
-        artifact = self.root / "page.html"
+        artifact = self.root / "page.txt"
         artifact.write_bytes(b"old page\nlegacy text\n")
         self.cli("init", "--mode", "greenfield", ok=False)
         self.assertEqual(self.cli("init")["mode"], "rework")
@@ -220,6 +220,7 @@ class WorkflowTests(unittest.TestCase):
         workflow.write(self.root / workflow.PLAN, self.plan)
         self.assertIn("mode", self.cli("seal", ok=False)["reason"])
         self.plan["mode"] = "rework"
+        self.plan["changes"][0]["paths"].append("page.txt")
         workflow.write(self.root / workflow.PLAN, self.plan)
         result = self.cli("seal")
         decision = result["human_decision_fields"]
