@@ -695,7 +695,37 @@
               "label": "require passing thresholds"
             }
           ]
-        }
+        },
+        "sections": [
+          {
+            "id": "contract",
+            "title": "Quantitative acceptance contract",
+            "paragraphs": [
+              "The approved design contract maps verification checks to numeric acceptance rules. Each required metric must be present, finite and within its declared minimum or maximum. These rules are established before execution; the agent cannot change them after seeing the results without invalidating approval."
+            ]
+          },
+          {
+            "id": "collection",
+            "title": "Collector execution and evidence",
+            "paragraphs": [
+              "Approved commands emit exactly one GAICA_METRICS record. The parser rejects malformed, duplicate or oversized records and nonfinite numeric values. Optional collector provenance binds project-relative files to reviewed SHA-256 fingerprints. The isolated Python profile also pins a host-specific interpreter and requires the reviewed invocation flags."
+            ]
+          },
+          {
+            "id": "acceptance",
+            "title": "Completion and trust boundary",
+            "paragraphs": [
+              "The final workflow reruns mapped checks and binds receipts to the final inventory, the approved command configuration and the task and sealed bundle context. The metric evaluator and independent quality gate reject failing or invalid evidence. Hash binding is integrity checking within the current trusted runner, not cryptographic attestation of a measurement."
+            ]
+          },
+          {
+            "id": "future",
+            "title": "Independent evidence and progressive autonomy",
+            "paragraphs": [
+              "The roadmap separates evidence generation from agent-writable state and establishes independently controlled authentication. The Python isolation flags are not an OS sandbox, and interpreter fingerprints do not attest all dynamic dependencies. Human supervision may only be reduced when independent verification and measurable acceptance justify that change."
+            ]
+          }
+        ]
       },
       {
         "id": "gve-contract",
@@ -875,7 +905,37 @@
               "label": "hash generated contents"
             }
           ]
-        }
+        },
+        "sections": [
+          {
+            "id": "contract",
+            "title": "Declarative architecture contract",
+            "paragraphs": [
+              "The agent supplies a versioned semantic JSON model, including component identities, descriptions, types, ownership, explicit structural layers and directed transitions. The model now also accepts full-text documentation sections; it never accepts arbitrary HTML, SVG or CSS. This design is inspired by A2UI, but does not implement its wire protocol."
+            ]
+          },
+          {
+            "id": "generation",
+            "title": "Deterministic generation and presentation",
+            "paragraphs": [
+              "The CLI validates the model and renders the same ArchitectureCard in both structural and flow views. Static HTML pages provide deep links, source references, a chapter menu and a reader. Browser code draws directed connectors from the declared edges and measured card geometry; its layout depends on the viewport and fonts. The generated manifest detects byte drift."
+            ]
+          },
+          {
+            "id": "integration",
+            "title": "Integration and publication",
+            "paragraphs": [
+              "The GAICA adapter projects the existing atlas source and explicit responsibility layers into the generic contract. This preserves existing technical paragraphs rather than replacing them with card summaries. The experimental GDE route remains separate from the original atlas until content, navigation, flow fidelity and browser acceptance are complete."
+            ]
+          },
+          {
+            "id": "limits",
+            "title": "Remaining limitations",
+            "paragraphs": [
+              "The new renderer is under active development. Complex edge routing, meaningful group drill-down, exact source anchors, standalone SVG export and full parity with the legacy mobile app shell still require work. A deterministic renderer does not guarantee that the agent's architectural claims are accurate; review against source remains necessary."
+            ]
+          }
+        ]
       },
       {
         "id": "gde-contract",
