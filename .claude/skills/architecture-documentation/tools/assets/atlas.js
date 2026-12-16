@@ -69,6 +69,12 @@
       window.GDEFlow.placeLabel(text,path,occupied,bounds.width,bounds.height,index);
     });
   }
+  document.querySelectorAll("[data-export]").forEach(button => {
+    button.addEventListener("click", () => {
+      if (button.dataset.export === "flow") draw();
+      window.GDEExport.download(button.dataset.export);
+    });
+  });
   function switchView() {
     const mode = modeForHash();
     const flowMode = mode === "flow";
