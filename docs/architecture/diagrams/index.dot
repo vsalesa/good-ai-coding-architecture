@@ -22,6 +22,7 @@ digraph architecture {
   "ci" [label="CI & acceptance\ndeterministic / opt-in model", fillcolor="#ffe7e8", color="#be5360", URL="../ci.html", target="_top", tooltip="CI & acceptance — open documentation"];
   "recover" [label="Failure & recovery\nbounded rework", fillcolor="#f3e8ff", color="#8554b2", URL="../recovery.html", target="_top", tooltip="Failure & recovery — open documentation"];
   "autonomy-policy" [label="Decision ownership\nautomatic / critical / all", fillcolor="#ffe7e8", color="#be5360", URL="../approval.html#autonomy", target="_top", tooltip="Decision ownership — open documentation"];
+  "ui-ux" [label="UI/UX and design systems\nselection / mobile / visual checks", fillcolor="#fff4dc", color="#b98123", URL="../ui-ux.html", target="_top", tooltip="UI/UX and design systems — open documentation"];
   { rank=same; "person"; "install"; "host"; "agent"; }
   { rank=same; "hooks"; "controller"; "state"; }
   { rank=same; "discover"; "catalog"; "evidence"; "automation"; }
@@ -50,4 +51,6 @@ digraph architecture {
   "quality" -> "recover" [label="failure"];
   "plan" -> "autonomy-policy" [label="classify"];
   "autonomy-policy" -> "approve" [label="review IDs"];
+  "catalog" -> "ui-ux" [label="frontend profile"];
+  "ui-ux" -> "quality" [label="visual evidence"];
 }

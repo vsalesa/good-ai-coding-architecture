@@ -1,0 +1,17 @@
+// Generated from source/atlas.json. Edit the atlas source, then rebuild.
+digraph architecture {
+  graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.30", ranksep="0.64", outputorder="edgesfirst"];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, fontcolor="#18283c", penwidth=1.3, margin="0.20,0.12", width=2.3, height=0.76];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#718096", fontcolor="#45556c", arrowsize=0.7, penwidth=1.15];
+  "discovery" [label="Design system discovery\nresearch / compare", fillcolor="#fff4dc", color="#b98123", URL="../ui-ux.html#discovery", target="_top", tooltip="Design system discovery — open documentation"];
+  "contract" [label="Selection and sealed design contract\napproved selection", fillcolor="#edf2f7", color="#667a94", URL="../ui-ux.html#contract", target="_top", tooltip="Selection and sealed design contract — open documentation"];
+  "skills" [label="Specialist skills and routing\nspecialist routing", fillcolor="#fff4dc", color="#b98123", URL="../ui-ux.html#skills", target="_top", tooltip="Specialist skills and routing — open documentation"];
+  "mobile" [label="Responsive and native-platform experience\ndesktop / Android / iOS", fillcolor="#e0efff", color="#3973bd", URL="../ui-ux.html#mobile", target="_top", tooltip="Responsive and native-platform experience — open documentation"];
+  "verification" [label="Visual quality and accessibility\nchecks / receipts", fillcolor="#ffe7e8", color="#be5360", URL="../ui-ux.html#verification", target="_top", tooltip="Visual quality and accessibility — open documentation"];
+  "publication" [label="Documentation and acceptance\nCI / Pages", fillcolor="#ffe7e8", color="#be5360", URL="../ui-ux.html#publication", target="_top", tooltip="Documentation and acceptance — open documentation"];
+  "discovery" -> "contract" [label="select"];
+  "contract" -> "skills" [label="route"];
+  "skills" -> "mobile" [label="implement"];
+  "mobile" -> "verification" [label="verify"];
+  "verification" -> "publication" [label="publish"];
+}

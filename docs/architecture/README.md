@@ -27,6 +27,7 @@ How Good AI Coding Architecture v0.8 turns an AI coding request into a documente
 - [CI & acceptance](ci.md) — deterministic / opt-in model
 - [Failure & recovery](recovery.md) — bounded rework
 - [Decision ownership](approval.md#autonomy) — automatic / critical / all
+- [UI/UX and design systems](ui-ux.md) — selection / mobile / visual checks
 
 <a id="reading"></a>
 ## Read the architecture in layers
@@ -80,6 +81,7 @@ Install into a disposable project first. Run workflow.py init with the intended 
 - [15 · Designing AI agent systems](agent-systems.md)
 - [16 · Continuous integration and acceptance](ci.md)
 - [17 · Failure modes, rework and resumption](recovery.md)
+- [18 · UI/UX and design systems](ui-ux.md)
 
 ## Open the interactive portal
 
