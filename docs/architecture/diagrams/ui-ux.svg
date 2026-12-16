@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg role="group" aria-label="18 · UI/UX and design systems — linked architecture diagram" width="320pt" height="642pt"
+ viewBox="0.00 0.00 319.68 641.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.84 625.84)">
+<title>architecture</title>
+<!-- discovery&#45;&gt;contract -->
+<g id="edge1" class="edge">
+<title>discovery&#45;&gt;contract</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M144,-554.84C144,-540.32 144,-522.2 144,-506.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="146.45,-506.27 144,-499.27 141.55,-506.27 146.45,-506.27"/>
+<text text-anchor="middle" x="157.5" y="-524.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">select</text>
+</g>
+<!-- contract&#45;&gt;skills -->
+<g id="edge2" class="edge">
+<title>contract&#45;&gt;skills</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M144,-443.84C144,-429.32 144,-411.2 144,-395.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="146.45,-395.27 144,-388.27 141.55,-395.27 146.45,-395.27"/>
+<text text-anchor="middle" x="156.5" y="-413.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">route</text>
+</g>
+<!-- skills&#45;&gt;mobile -->
+<g id="edge3" class="edge">
+<title>skills&#45;&gt;mobile</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M144,-332.84C144,-318.32 144,-300.2 144,-284.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="146.45,-284.27 144,-277.27 141.55,-284.27 146.45,-284.27"/>
+<text text-anchor="middle" x="168.5" y="-302.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">implement</text>
+</g>
+<!-- mobile&#45;&gt;verification -->
+<g id="edge4" class="edge">
+<title>mobile&#45;&gt;verification</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M144,-221.84C144,-207.32 144,-189.2 144,-173.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="146.45,-173.27 144,-166.27 141.55,-173.27 146.45,-173.27"/>
+<text text-anchor="middle" x="156.5" y="-191.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">verify</text>
+</g>
+<!-- verification&#45;&gt;publication -->
+<g id="edge5" class="edge">
+<title>verification&#45;&gt;publication</title>
+<path fill="none" stroke="#718096" stroke-width="1.15" d="M144,-110.84C144,-96.32 144,-78.2 144,-62.66"/>
+<polygon fill="#718096" stroke="#718096" stroke-width="1.15" points="146.45,-62.27 144,-55.27 141.55,-62.27 146.45,-62.27"/>
+<text text-anchor="middle" x="161" y="-80.8" font-family="DejaVu Sans" font-size="9.00" fill="#45556c">publish</text>
+</g>
+<!-- discovery -->
+<g id="node1" class="node">
+<title>discovery</title>
+<g id="a_node1"><a xlink:href="../ui-ux.html#discovery" xlink:title="Design system discovery — open documentation" target="_top">
+<path fill="#fff4dc" stroke="#b98123" stroke-width="1.3" d="M220,-610C220,-610 68,-610 68,-610 62,-610 56,-604 56,-598 56,-598 56,-567 56,-567 56,-561 62,-555 68,-555 68,-555 220,-555 220,-555 226,-555 232,-561 232,-567 232,-567 232,-598 232,-598 232,-604 226,-610 220,-610"/>
+<text text-anchor="middle" x="144" y="-585.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Design system discovery</text>
+<text text-anchor="middle" x="144" y="-572.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">research / compare</text>
+</a>
+</g>
+</g>
+<!-- contract -->
+<g id="node2" class="node">
+<title>contract</title>
+<g id="a_node2"><a xlink:href="../ui-ux.html#contract" xlink:title="Selection and sealed design contract — open documentation" target="_top">
+<path fill="#edf2f7" stroke="#667a94" stroke-width="1.3" d="M256.5,-499C256.5,-499 31.5,-499 31.5,-499 25.5,-499 19.5,-493 19.5,-487 19.5,-487 19.5,-456 19.5,-456 19.5,-450 25.5,-444 31.5,-444 31.5,-444 256.5,-444 256.5,-444 262.5,-444 268.5,-450 268.5,-456 268.5,-456 268.5,-487 268.5,-487 268.5,-493 262.5,-499 256.5,-499"/>
+<text text-anchor="middle" x="144" y="-474.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Selection and sealed design contract</text>
+<text text-anchor="middle" x="144" y="-461.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">approved selection</text>
+</a>
+</g>
+</g>
+<!-- skills -->
+<g id="node3" class="node">
+<title>skills</title>
+<g id="a_node3"><a xlink:href="../ui-ux.html#skills" xlink:title="Specialist skills and routing — open documentation" target="_top">
+<path fill="#fff4dc" stroke="#b98123" stroke-width="1.3" d="M226,-388C226,-388 62,-388 62,-388 56,-388 50,-382 50,-376 50,-376 50,-345 50,-345 50,-339 56,-333 62,-333 62,-333 226,-333 226,-333 232,-333 238,-339 238,-345 238,-345 238,-376 238,-376 238,-382 232,-388 226,-388"/>
+<text text-anchor="middle" x="144" y="-363.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Specialist skills and routing</text>
+<text text-anchor="middle" x="144" y="-350.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">specialist routing</text>
+</a>
+</g>
+</g>
+<!-- mobile -->
+<g id="node4" class="node">
+<title>mobile</title>
+<g id="a_node4"><a xlink:href="../ui-ux.html#mobile" xlink:title="Responsive and native&#45;platform experience — open documentation" target="_top">
+<path fill="#e0efff" stroke="#3973bd" stroke-width="1.3" d="M276,-277C276,-277 12,-277 12,-277 6,-277 0,-271 0,-265 0,-265 0,-234 0,-234 0,-228 6,-222 12,-222 12,-222 276,-222 276,-222 282,-222 288,-228 288,-234 288,-234 288,-265 288,-265 288,-271 282,-277 276,-277"/>
+<text text-anchor="middle" x="144" y="-252.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Responsive and native&#45;platform experience</text>
+<text text-anchor="middle" x="144" y="-239.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">desktop / Android / iOS</text>
+</a>
+</g>
+</g>
+<!-- verification -->
+<g id="node5" class="node">
+<title>verification</title>
+<g id="a_node5"><a xlink:href="../ui-ux.html#verification" xlink:title="Visual quality and accessibility — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M236.5,-166C236.5,-166 51.5,-166 51.5,-166 45.5,-166 39.5,-160 39.5,-154 39.5,-154 39.5,-123 39.5,-123 39.5,-117 45.5,-111 51.5,-111 51.5,-111 236.5,-111 236.5,-111 242.5,-111 248.5,-117 248.5,-123 248.5,-123 248.5,-154 248.5,-154 248.5,-160 242.5,-166 236.5,-166"/>
+<text text-anchor="middle" x="144" y="-141.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Visual quality and accessibility</text>
+<text text-anchor="middle" x="144" y="-128.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">checks / receipts</text>
+</a>
+</g>
+</g>
+<!-- publication -->
+<g id="node6" class="node">
+<title>publication</title>
+<g id="a_node6"><a xlink:href="../ui-ux.html#publication" xlink:title="Documentation and acceptance — open documentation" target="_top">
+<path fill="#ffe7e8" stroke="#be5360" stroke-width="1.3" d="M242.5,-55C242.5,-55 45.5,-55 45.5,-55 39.5,-55 33.5,-49 33.5,-43 33.5,-43 33.5,-12 33.5,-12 33.5,-6 39.5,0 45.5,0 45.5,0 242.5,0 242.5,0 248.5,0 254.5,-6 254.5,-12 254.5,-12 254.5,-43 254.5,-43 254.5,-49 248.5,-55 242.5,-55"/>
+<text text-anchor="middle" x="144" y="-30.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">Documentation and acceptance</text>
+<text text-anchor="middle" x="144" y="-17.9" font-family="DejaVu Sans" font-size="12.00" fill="#18283c">CI / Pages</text>
+</a>
+</g>
+</g>
+</g>
+</svg>
