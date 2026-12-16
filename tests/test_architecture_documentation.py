@@ -47,6 +47,8 @@ class DocumentationTests(unittest.TestCase):
             fn(model)
             return model
         bad = [
+            changed(lambda m: m["components"][1].update(example="TODO")),
+            changed(lambda m: m["components"][1].update(sections=[{"id":"test","title":"Test","paragraphs":["Text"],"example":""}])),
             changed(lambda m: m["components"][1].update(name="Group 1")),
             changed(lambda m: m["components"][1].update(name=m["components"][2]["name"])),
             changed(lambda m: m["components"][1].update(description="")),
@@ -106,6 +108,19 @@ class DocumentationTests(unittest.TestCase):
                     self.assertIn('id="doc-' + section["id"] + '"', html)
                     for paragraph in section["paragraphs"]:
                         self.assertIn(escape(paragraph, quote=True), html)
+            from html import escape
+            source = ROOT / "docs/architecture/source"
+            examples = json.loads((source / "gde-component-examples.json").read_text(encoding="utf-8"))
+            section_examples = json.loads((source / "gde-section-examples.json").read_text(encoding="utf-8"))
+            for key, example in examples.items():
+                html = (output / (key + ".html")).read_text(encoding="utf-8")
+                self.assertIn('class="practical-example"', html)
+                self.assertIn(escape(example, quote=True), html)
+            for chapter, sections in section_examples.items():
+                html = (output / (chapter + ".html")).read_text(encoding="utf-8")
+                for example in sections.values():
+                    self.assertIn(escape(example, quote=True), html)
+            self.assertEqual(len(list(output.glob("*.html"))), len(examples))
             for name in ("gve.html", "gde.html"):
                 self.assertTrue((output / name).is_file())
             sys.path.insert(0, str(ROOT / "tools"))
@@ -116,3 +131,16 @@ class DocumentationTests(unittest.TestCase):
                 sys.path.pop(0)
             result = subprocess.run([*command, "--check"], capture_output=True, text=True, timeout=60)
             self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_examples_are_escaped(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            self.model["components"][1]["example"] = '<script>alert(1)</script>'
+            self.model["components"][1]["sections"] = [{"id":"details","title":"Details",
+                "paragraphs":["An explanation."],"example":"Use a <button> element."}]
+            result = self.invoke(folder, self.model)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            html = (folder / "atlas/request.html").read_text(encoding="utf-8")
+            self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", html)
+            self.assertNotIn("<script>alert(1)</script>", html)
+            self.assertIn("Use a &lt;button&gt; element.", html)
