@@ -14,6 +14,34 @@ from test_mobile_atlas import QuietHandler, capture
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def assert_svg_export(page, mode, base, check_download):
+    from xml.etree import ElementTree as ET
+
+    ns = {"s": "http://www.w3.org/2000/svg"}
+    content = page.evaluate("(mode) => window.GDEExport.build(mode)", mode)
+    root = ET.fromstring(content)
+    assert root.tag == "{http://www.w3.org/2000/svg}svg"
+    assert root.find("s:title", ns) is not None
+    assert float(root.attrib["width"]) > 0 and float(root.attrib["height"]) > 0
+    assert not root.findall(".//s:script", ns)
+    assert not root.findall(".//s:foreignObject", ns)
+    links = root.findall(".//s:a", ns)
+    assert len(links) == page.locator("#" + mode + " .architecture-card").count()
+    assert all(link.attrib["href"].startswith(base) for link in links)
+    assert all(link.findall("s:text", ns) for link in links)
+    if mode == "flow":
+        paths = root.findall(".//s:path[@data-edge]", ns)
+        assert len(paths) == page.locator("#flow li[data-source]").count()
+        assert all(path.attrib["marker-end"] == "url(#arrow)" for path in paths)
+        assert len(root.findall(".//s:text[@data-edge-label]", ns)) == len(paths)
+    if check_download:
+        with page.expect_download() as downloaded:
+            page.locator('[data-export="' + mode + '"]').click()
+        download = downloaded.value
+        assert download.suggested_filename.endswith("-" + mode + ".svg")
+        assert ET.parse(download.path()).getroot().tag == root.tag
+
+
 def scenario(engine, options, base, label):
     context = engine.new_context(**options)
     page = context.new_page()
@@ -40,6 +68,7 @@ def scenario(engine, options, base, label):
     expect(page.locator("#doc-contract .practical-example")).to_be_visible()
     expect(page.locator("#doc-contract .practical-example")).to_contain_text("CSV export")
     page.get_by_role("link", name="Structure", exact=True).click()
+    assert_svg_export(page, "structure", base, not options.get("is_mobile"))
     capture(page, label + "-gde-overview")
     page.locator('#structure a.architecture-card[href="gve.html#structure"]').click()
     expect(page).to_have_url(base + "gve.html#structure")
@@ -60,6 +89,7 @@ def scenario(engine, options, base, label):
     for edge in page.locator("#flow li[data-source]").all():
         assert edge.get_attribute("data-label")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "Flow overflow"
+    assert_svg_export(page, "flow", base, not options.get("is_mobile"))
     capture(page, label + "-gde-flow")
     flow_card.click()
     expect(page).to_have_url(base + "gve-evaluator.html#flow")
