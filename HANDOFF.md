@@ -1,6 +1,6 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T08:02:15.455Z. Repository: vsalesa/good-ai-coding-architecture.
+Updated (UTC, ISO 8601): 2026-12-16T08:02:52.111Z. Repository: vsalesa/good-ai-coding-architecture.
 Active branch: feature/verification-quality. Last known main: bd0a7cc.
 Last implementation commit before this checkpoint: c1cbf73.
 
@@ -55,3 +55,5 @@ Every checkpoint must update the UTC ISO 8601 timestamp above and the last imple
 - ba39e4c: pinned collector must be argv[0] exactly './'+declared path; reviewed runner uses cwd=root and shell=False. Optional provenance now requires direct executable (POSIX-oriented; interpreter-based and Windows portability need explicit design). Shebang/dependencies, resolve_argv semantics, races and isolation still pending. Next add regression tests and run CI; update docs and Pages. No tests run.
 
 - c1cbf73: regression coverage for valid pinned collector, decorative argv, modified/missing file and symlink. Reviewed resolve_argv: resolves provisioning references only; still inspect reference grammar. Next prioritize actual test execution/CI, fix failures, then explicit interpreter profiles and docs/Pages. Tests not run.
+
+- CI observed for checkpoint c2b886a: existing PR; GAICA tests run 49749284468 and Build GAICA documentation run 49749284441 both in_progress. Next fetch conclusions and failed job logs, fix failures before merge. This checkpoint may trigger newer runs; verify exact head SHA. Pages deployment not verified.
