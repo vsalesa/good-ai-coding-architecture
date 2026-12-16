@@ -589,5 +589,379 @@
     "approval/person": "index/person",
     "approval/autonomy": "index/autonomy-policy",
     "integration/workflow": "index/controller"
+  },
+  "extensions": {
+    "components": [
+      {
+        "id": "gve",
+        "name": "Verification Engine",
+        "description": "Evaluate approved quantitative criteria against bound verification receipts and block invalid completion.",
+        "type": "gate",
+        "status": "implemented",
+        "parent": "quality",
+        "sources": [
+          ".claude/engineering/verification_quality.py",
+          ".claude/engineering/visual_evidence.py",
+          ".claude/engineering/workflow.py"
+        ],
+        "layers": [
+          {
+            "id": "gve-contract-layer",
+            "name": "Measurement requirements",
+            "members": [
+              "gve-contract",
+              "gve-provenance"
+            ]
+          },
+          {
+            "id": "gve-acquisition-layer",
+            "name": "Measurement collection",
+            "members": [
+              "gve-collector",
+              "gve-parser"
+            ]
+          },
+          {
+            "id": "gve-acceptance-layer",
+            "name": "Evidence-based acceptance",
+            "members": [
+              "gve-receipt",
+              "gve-evaluator",
+              "quality-gate"
+            ]
+          },
+          {
+            "id": "gve-trust-layer",
+            "name": "Future independent trust controls",
+            "members": [
+              "gve-isolation",
+              "gve-attestation"
+            ]
+          }
+        ],
+        "flow": {
+          "rows": [
+            [
+              "gve-contract"
+            ],
+            [
+              "gve-provenance"
+            ],
+            [
+              "gve-collector"
+            ],
+            [
+              "gve-parser"
+            ],
+            [
+              "gve-receipt"
+            ],
+            [
+              "gve-evaluator"
+            ],
+            [
+              "quality-gate"
+            ]
+          ],
+          "edges": [
+            {
+              "source": "gve-contract",
+              "target": "gve-provenance",
+              "label": "validate reviewed checks"
+            },
+            {
+              "source": "gve-provenance",
+              "target": "gve-collector",
+              "label": "verify pinned files"
+            },
+            {
+              "source": "gve-collector",
+              "target": "gve-parser",
+              "label": "capture stdout"
+            },
+            {
+              "source": "gve-parser",
+              "target": "gve-receipt",
+              "label": "record metrics"
+            },
+            {
+              "source": "gve-receipt",
+              "target": "gve-evaluator",
+              "label": "evaluate bound observations"
+            },
+            {
+              "source": "gve-evaluator",
+              "target": "quality-gate",
+              "label": "require passing thresholds"
+            }
+          ]
+        }
+      },
+      {
+        "id": "gve-contract",
+        "name": "Metric acceptance contract",
+        "description": "Map authorized checks to quantitative minimum and maximum thresholds.",
+        "type": "artifact",
+        "status": "implemented",
+        "parent": "gve",
+        "sources": [
+          ".claude/engineering/design_contract.py"
+        ]
+      },
+      {
+        "id": "gve-provenance",
+        "name": "Collector provenance",
+        "description": "Check reviewed collector fingerprints and approved execution profile; interpreter extension is under review.",
+        "type": "engine",
+        "status": "in-progress",
+        "parent": "gve",
+        "sources": [
+          ".claude/engineering/collector_profiles.py",
+          ".claude/engineering/design_contract.py"
+        ]
+      },
+      {
+        "id": "gve-collector",
+        "name": "Reviewed measurement runner",
+        "description": "Run approved commands and retain their execution results.",
+        "type": "engine",
+        "status": "implemented",
+        "parent": "gve",
+        "sources": [
+          ".claude/engineering/tool_operations.py"
+        ]
+      },
+      {
+        "id": "gve-parser",
+        "name": "Structured metric parser",
+        "description": "Require one valid GAICA_METRICS record with finite numeric values.",
+        "type": "engine",
+        "status": "implemented",
+        "parent": "gve",
+        "sources": [
+          ".claude/engineering/verification_quality.py"
+        ]
+      },
+      {
+        "id": "gve-receipt",
+        "name": "Verification receipt binding",
+        "description": "Bind receipts to inventory, command configuration, task and sealed bundle.",
+        "type": "gate",
+        "status": "implemented",
+        "parent": "gve",
+        "sources": [
+          ".claude/engineering/visual_evidence.py",
+          ".claude/engineering/workflow.py"
+        ]
+      },
+      {
+        "id": "gve-evaluator",
+        "name": "Metric evaluator",
+        "description": "Compare finite numeric observations against approved limits.",
+        "type": "gate",
+        "status": "implemented",
+        "parent": "gve",
+        "sources": [
+          ".claude/engineering/verification_quality.py"
+        ]
+      },
+      {
+        "id": "gve-isolation",
+        "name": "Independent verifier isolation",
+        "description": "Separate the evidence writer and verifier from the agent's writable scope.",
+        "type": "engine",
+        "status": "planned",
+        "parent": "gve",
+        "sources": [
+          "docs/verification-trust-model.md"
+        ]
+      },
+      {
+        "id": "gve-attestation",
+        "name": "Authenticated measurement evidence",
+        "description": "Verify evidence against an independently controlled trust anchor.",
+        "type": "gate",
+        "status": "planned",
+        "parent": "gve",
+        "sources": [
+          "docs/verification-trust-model.md"
+        ]
+      },
+      {
+        "id": "gde",
+        "name": "Documentation Engine",
+        "description": "Generate a navigable structural and flow atlas from a versioned semantic JSON model.",
+        "type": "engine",
+        "status": "in-progress",
+        "parent": "index",
+        "sources": [
+          ".claude/skills/architecture-documentation/SKILL.md",
+          ".claude/skills/architecture-documentation/tools/generate.py"
+        ],
+        "layers": [
+          {
+            "id": "gde-input-layer",
+            "name": "Declarative documentation inputs",
+            "members": [
+              "gde-contract"
+            ]
+          },
+          {
+            "id": "gde-generation-layer",
+            "name": "Trusted generation mechanisms",
+            "members": [
+              "gde-validation",
+              "gde-renderer",
+              "gde-assets"
+            ]
+          },
+          {
+            "id": "gde-output-layer",
+            "name": "Generated documentation artifacts",
+            "members": [
+              "gde-output",
+              "gde-manifest"
+            ]
+          }
+        ],
+        "flow": {
+          "rows": [
+            [
+              "gde-contract"
+            ],
+            [
+              "gde-validation"
+            ],
+            [
+              "gde-renderer",
+              "gde-assets"
+            ],
+            [
+              "gde-output"
+            ],
+            [
+              "gde-manifest"
+            ]
+          ],
+          "edges": [
+            {
+              "source": "gde-contract",
+              "target": "gde-validation",
+              "label": "validate semantic model"
+            },
+            {
+              "source": "gde-validation",
+              "target": "gde-renderer",
+              "label": "render trusted cards"
+            },
+            {
+              "source": "gde-validation",
+              "target": "gde-assets",
+              "label": "assemble fixed assets"
+            },
+            {
+              "source": "gde-renderer",
+              "target": "gde-output",
+              "label": "emit pages"
+            },
+            {
+              "source": "gde-assets",
+              "target": "gde-output",
+              "label": "attach navigation"
+            },
+            {
+              "source": "gde-output",
+              "target": "gde-manifest",
+              "label": "hash generated contents"
+            }
+          ]
+        }
+      },
+      {
+        "id": "gde-contract",
+        "name": "Architecture JSON contract",
+        "description": "Describe identities, responsibilities, types, layers and explicit directed transitions without layout code.",
+        "type": "artifact",
+        "status": "in-progress",
+        "parent": "gde",
+        "sources": [
+          ".claude/skills/architecture-documentation/schema/architecture-v1.schema.json",
+          ".claude/skills/architecture-documentation/examples/minimal.json"
+        ]
+      },
+      {
+        "id": "gde-validation",
+        "name": "Semantic model validator",
+        "description": "Reject duplicate names, broken references, invalid types and cyclic ownership.",
+        "type": "gate",
+        "status": "in-progress",
+        "parent": "gde",
+        "sources": [
+          ".claude/skills/architecture-documentation/tools/model.py"
+        ]
+      },
+      {
+        "id": "gde-renderer",
+        "name": "Shared architecture card renderer",
+        "description": "Use one linked card representation in both diagram perspectives.",
+        "type": "engine",
+        "status": "in-progress",
+        "parent": "gde",
+        "sources": [
+          ".claude/skills/architecture-documentation/tools/render.py"
+        ]
+      },
+      {
+        "id": "gde-assets",
+        "name": "Static navigation and design assets",
+        "description": "Apply semantic colors, responsive card layouts and flow connector geometry.",
+        "type": "engine",
+        "status": "in-progress",
+        "parent": "gde",
+        "sources": [
+          ".claude/skills/architecture-documentation/tools/assets/atlas.css",
+          ".claude/skills/architecture-documentation/tools/assets/atlas.js"
+        ]
+      },
+      {
+        "id": "gde-output",
+        "name": "Generated atlas files",
+        "description": "Produce static HTML and textual alternatives from canonical data.",
+        "type": "artifact",
+        "status": "in-progress",
+        "parent": "gde",
+        "sources": [
+          ".claude/skills/architecture-documentation/tools/generate.py"
+        ]
+      },
+      {
+        "id": "gde-manifest",
+        "name": "Documentation integrity manifest",
+        "description": "Fingerprint generated content and detect output drift.",
+        "type": "artifact",
+        "status": "in-progress",
+        "parent": "gde",
+        "sources": [
+          ".claude/skills/architecture-documentation/tools/generate.py"
+        ]
+      }
+    ],
+    "structural_references": [
+      {
+        "parent": "index",
+        "layer": "index-layer-6",
+        "members": [
+          "gve",
+          "gde"
+        ]
+      },
+      {
+        "parent": "quality",
+        "layer": "quality-layer-2",
+        "members": [
+          "gve"
+        ]
+      }
+    ]
   }
 }
