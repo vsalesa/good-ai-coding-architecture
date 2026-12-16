@@ -430,7 +430,8 @@ def completion_problem(root, policy, decision):
         step, current = boundary(root, state, bundle, policy)
         if state["phase"] != "COMPLETE" or step is not None or state.get("final") != digest(current):
             return "Workflow incomplete; run status, execute remaining slices and finish."
-        visual_evidence.validate_receipts(bundle["plan"], state.get("visual_receipts"), current)
+        visual_evidence.validate_receipts(bundle["plan"], state.get("visual_receipts"), current,
+                                          commands(policy, "commands"))
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return str(exc)
     return None
@@ -512,8 +513,10 @@ def execute(root, state, policy, decision, action, step_id):
                                     commands(policy, "operations"))
             if inventory(root, policy) != current:
                 raise ValueError("Final visual checks mutated inventoried files")
-            receipts = [{**row, "inventory_sha256": digest(current)} for row in receipts]
-            visual_evidence.validate_receipts(bundle["plan"], receipts, current)
+            pool = commands(policy, "commands")
+            receipts = [{**row, "inventory_sha256": digest(current),
+                         "command_sha256": digest(pool[row["id"]])} for row in receipts]
+            visual_evidence.validate_receipts(bundle["plan"], receipts, current, pool)
             state["visual_receipts"] = receipts
         result = quality.assess(root, "check", workflow_final=False)
         if result["status"] != "PASS" or inventory(root, policy) != current:
