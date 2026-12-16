@@ -16,6 +16,18 @@ def validate_receipts(plan, receipts, inventory):
     expected = digest(inventory)
     if not isinstance(receipts, list):
         raise ValueError("Visual verification receipts must be a list")
+    mapped = {identity for category in CHECK_CATEGORIES for identity in mapping[category]}
+    seen = set()
+    for row in receipts:
+        if not isinstance(row, dict):
+            raise ValueError("Invalid visual verification receipt")
+        identity = row.get("id")
+        if not isinstance(identity, str) or not identity:
+            raise ValueError("Invalid visual receipt identity")
+        if identity in mapped:
+            if identity in seen:
+                raise ValueError("Duplicate visual receipt: " + identity)
+            seen.add(identity)
     for category in CHECK_CATEGORIES:
         for identity in mapping[category]:
             if not any(
