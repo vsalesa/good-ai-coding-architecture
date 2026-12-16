@@ -38,3 +38,50 @@ class MetricTests(unittest.TestCase):
                           {"id": "x", "operator": "max", "threshold": True}):
             with self.assertRaises(ValueError):
                 evaluate([criterion], {"x": 0})
+
+
+class CollectorTests(unittest.TestCase):
+    def test_protocol(self):
+        from verification_quality import parse_stdout
+        self.assertEqual(parse_stdout('log\nGAICA_METRICS {"count":0}\n' + "x" * 4000), {"count": 0})
+
+    def test_invalid_protocol(self):
+        from verification_quality import parse_stdout
+        for output in ("log", 'GAICA_METRICS {"x":1,"x":2}',
+                       'GAICA_METRICS {"x":NaN}', 'GAICA_METRICS {"x":true}',
+                       'GAICA_METRICS {"x":1}\nGAICA_METRICS {"x":2}',
+                       'GAICA_METRICS []', 'GAICA_METRICS {"x":' + "1" * 65536 + "}"):
+            with self.subTest(output=output[:80]), self.assertRaises(ValueError):
+                parse_stdout(output)
+
+    def test_executor(self):
+        import tool_operations
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            row = {"id": "test", "argv": [sys.executable, "-c",
+                   'print(\'GAICA_METRICS {"count":0}\'); print("x"*4000)'],
+                   "capture_metrics": True}
+            receipt = tool_operations.execute(Path(directory), row)
+            self.assertEqual(receipt["metrics"], {"count": 0})
+            self.assertEqual(receipt["exit_code"], 0)
+            row["capture_metrics"] = False
+            self.assertNotIn("metrics", tool_operations.execute(Path(directory), row))
+
+    def test_final_gate(self):
+        from design_contract import CHECK_CATEGORIES
+        from visual_evidence import validate_receipts
+        from workflow_catalog import digest
+        inventory = {"file": "fingerprint"}
+        rules = [{"id": "count", "operator": "max", "threshold": 0}]
+        plan = {"design_contract": {
+            "verification_checks": {key: [key] for key in CHECK_CATEGORIES},
+            "metric_criteria": {key: {key: rules} for key in CHECK_CATEGORIES}}}
+        receipts = [{"id": key, "exit_code": 0, "inventory_sha256": digest(inventory),
+                     "metrics": {"count": 0}} for key in CHECK_CATEGORIES]
+        validate_receipts(plan, receipts, inventory)
+        receipts[0]["metrics"]["count"] = 1
+        with self.assertRaises(ValueError):
+            validate_receipts(plan, receipts, inventory)
+        receipts[0]["metrics"]["count"] = 0
+        with self.assertRaises(ValueError):
+            validate_receipts(plan, receipts + [receipts[0]], inventory)
