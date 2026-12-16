@@ -1,8 +1,8 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T07:57:44.174Z.157Z. Repository: vsalesa/good-ai-coding-architecture.
+Updated (UTC, ISO 8601): 2026-12-16T07:58:25.686Z. Repository: vsalesa/good-ai-coding-architecture.
 Active branch: feature/verification-quality. Last known main: bd0a7cc.
-Last implementation commit before this checkpoint: cce8fbb.
+Last implementation commit before this checkpoint: 89dc1db.
 
 ## Resume procedure
 Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.
@@ -41,3 +41,5 @@ Continue without repeatedly asking permission for routine development. Modular c
 Every checkpoint must update the UTC ISO 8601 timestamp above and the last implementation commit. On resumption, fetch this file from the live remote, inspect current branch HEAD, main, newer commits and any competing development branches or PRs. Compare timestamps and commit ancestry; a timestamp alone is not proof of freshness. If this checkpoint is stale, reconcile newer changes and consult their checkpoint or the previous conversation if necessary before editing. If conflicting or unverifiable, report the discrepancy rather than assuming this is the latest state. Never rely on a cached copy alone.
 
 - cce8fbb: added command binding regression tests for changed argv, missing/incorrect digest and legacy direct calls. Execution unverified. Next inspect policy sealing and replay protection, then run CI and document migration.
+
+- 721f495 / 89dc1db: bind visual receipts to task UUID and sealed bundle digest at finish and completion. Reject unmodified receipts from other tasks/bundles; not protection against an attacker able to rewrite hashes. Next verify exact workflow diff, add context regression tests, assess trusted collector boundary, run CI. Older persisted receipts require reverification. No tests run yet.
