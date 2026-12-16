@@ -100,7 +100,8 @@ def verify_collector_files(root, plan, policy):
                 raise ValueError("Symlinked collector path: " + identity)
         if not candidate.is_file() or not candidate.resolve().is_relative_to(root):
             raise ValueError("Missing or external collector: " + identity)
-        if relative not in commands[identity].get("argv", []):
-            raise ValueError("Collector path not explicitly present in argv: " + identity)
+        argv = commands[identity].get("argv", [])
+        if not argv or argv[0] != "./" + relative:
+            raise ValueError("Pinned collector must be the direct executable: " + identity)
         if sha256(candidate.read_bytes()).hexdigest() != entry["sha256"]:
             raise ValueError("Collector fingerprint mismatch: " + identity)
