@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 
 TYPES = {"human", "agent", "knowledge", "engine", "artifact", "gate", "external"}
-STATUSES = {"implemented", "in-progress", "planned"}
+STATUSES = {"implemented", "in-progress", "planned", "reference"}
 IDENTIFIER = re.compile(r"[a-z][a-z0-9-]*\Z")
 PLACEHOLDER = re.compile(r"(?:component(?: group)?|group|layer)\s+(?:\d+|x+)|tbd|todo|placeholder", re.I)
 
