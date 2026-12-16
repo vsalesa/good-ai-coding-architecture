@@ -131,3 +131,37 @@ def verify(payload, signature, public_key, expected, openssl):
     return {"status": "verified", "evidence_sha256": sha256(payload),
             "public_key_sha256": expected["public_key_sha256"],
             "context": expected["context"], "checks": sorted(expected["checks"])}
+
+
+def bounded_read(path, limit):
+    with Path(path).open("rb") as stream:
+        data = stream.read(limit + 1)
+    require(len(data) <= limit, "Evidence input exceeds size limit")
+    return data
+
+
+def main():
+    import argparse
+    import sys
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--expected", required=True, type=Path,
+                        help="Operator-owned expected contract; never derive trust from the evidence")
+    parser.add_argument("--payload", required=True, type=Path)
+    parser.add_argument("--signature", required=True, type=Path)
+    parser.add_argument("--public-key", required=True, type=Path, help="Ed25519 DER SubjectPublicKeyInfo")
+    parser.add_argument("--openssl", required=True, type=Path, help="Trusted absolute OpenSSL 3 path")
+    args = parser.parse_args()
+    try:
+        result = verify(bounded_read(args.payload, MAX_JSON_BYTES), bounded_read(args.signature, 64),
+                        bounded_read(args.public_key, 44),
+                        load_json(bounded_read(args.expected, MAX_JSON_BYTES)), args.openssl)
+        print(json.dumps(result, sort_keys=True))
+        return 0
+    except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as error:
+        print(json.dumps({"status": "blocked", "reason": str(error)}), file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
