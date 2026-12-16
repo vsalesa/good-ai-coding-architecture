@@ -584,6 +584,10 @@
     "ui-ux": "ui-ux"
   },
   "shared_nodes": {
-    "state/tools": "provisioning/tool"
+    "state/tools": "provisioning/tool",
+    "ci/review": "index/person",
+    "approval/person": "index/person",
+    "approval/autonomy": "index/autonomy-policy",
+    "integration/workflow": "index/controller"
   }
 }
