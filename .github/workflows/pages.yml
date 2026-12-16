@@ -75,7 +75,9 @@ jobs:
         env:
           GAICA_PUBLIC_URL: ${{ needs.deploy.outputs.page_url }}
           GAICA_SCREENSHOT_DIR: public-screenshots
-        run: python tools/test_mobile_atlas.py
+        run: |
+          python tools/test_mobile_atlas.py
+          python tools/test_gde_browser.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
