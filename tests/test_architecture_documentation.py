@@ -87,3 +87,26 @@ class DocumentationTests(unittest.TestCase):
             self.assertIn('id="flow"', html)
             result = self.invoke(folder, self.model, "--source-base-url", "javascript:alert(1)")
             self.assertNotEqual(result.returncode, 0, result.stderr)
+
+    def test_gaica_atlas_projection(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "gde"
+            command = [sys.executable, str(ROOT / "tools/build_gde_atlas.py"),
+                       "--output", str(output)]
+            result = subprocess.run(command, capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            atlas = json.loads((ROOT / "docs/architecture/source/atlas.json").read_text(encoding="utf-8"))
+            for chapter in atlas["pages"]:
+                html = (output / (chapter["id"] + ".html")).read_text(encoding="utf-8")
+                self.assertIn('id="structure"', html)
+                self.assertIn('id="flow"', html)
+            for name in ("gve.html", "gde.html"):
+                self.assertTrue((output / name).is_file())
+            sys.path.insert(0, str(ROOT / "tools"))
+            try:
+                from check_atlas_links import audit
+                self.assertEqual(audit(output), [])
+            finally:
+                sys.path.pop(0)
+            result = subprocess.run([*command, "--check"], capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stderr)
