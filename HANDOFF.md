@@ -1,6 +1,6 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-16T07:58:55.855Z. Repository: vsalesa/good-ai-coding-architecture.
+Updated (UTC, ISO 8601): 2026-12-16T07:59:30.604Z. Repository: vsalesa/good-ai-coding-architecture.
 Active branch: feature/verification-quality. Last known main: bd0a7cc.
 Last implementation commit before this checkpoint: 5b6a97a.
 
@@ -45,3 +45,5 @@ Every checkpoint must update the UTC ISO 8601 timestamp above and the last imple
 - 721f495 / 89dc1db: bind visual receipts to task UUID and sealed bundle digest at finish and completion. Reject unmodified receipts from other tasks/bundles; not protection against an attacker able to rewrite hashes. Next verify exact workflow diff, add context regression tests, assess trusted collector boundary, run CI. Older persisted receipts require reverification. No tests run yet.
 
 - 5b6a97a: context binding regression tests added (valid context, changed task, changed bundle, missing digest). Next verify workflow diff and trusted collector boundary, run tests/CI, document and deploy. Tests not executed in this iteration.
+
+- 1cd2e26: docs/verification-trust-model.md documents trust boundary, migration and independent attestation requirements. Reviewed workflow context call sites and governance sealing. Last code commit remains 5b6a97a. Next implement reviewed collector provenance and isolation policy, integrate doc navigation, run CI and verify Pages. No deployment verified.
