@@ -99,7 +99,8 @@ def main():
     cases = json.loads(args.cases.read_text(encoding="utf-8"))
     semantic = QMDProject(args.root) if args.qmd else None
     records = []
-    for item in build_inputs(args.root, cases, semantic=semantic, limit=args.limit,
+    for item in build_inputs(args.root, cases, semantic=semantic,
+                             direct_semantic=semantic.direct_query if semantic else None, limit=args.limit,
                              budget=args.budget, skills_root=args.skills_root):
         row = {k: v for k, v in item.items() if k != "context" or args.export_contexts}
         row["context_sha256"] = hashlib.sha256(item["context"].encode()).hexdigest()

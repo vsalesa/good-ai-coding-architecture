@@ -23,7 +23,7 @@ class ManagedQMDTests(unittest.TestCase):
                 self.assertTrue(project.enabled)
                 self.assertEqual(project("query", 3), [])
                 calls = run.call_args_list
-                self.assertEqual([x.args[0][3] for x in calls], ["update", "embed", "query"])
+                self.assertEqual([x.args[0][3] for x in calls], ["update", "embed", "vsearch"])
                 for call in calls:
                     self.assertEqual(call.args[0][:3], ["qmd", "--index", "gaica"])
                     env = call.kwargs["env"]
@@ -38,6 +38,17 @@ class ManagedQMDTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     project("query", 3)
                 self.assertEqual(run.call_count, 3)
+
+    def test_direct_baseline_preserves_full_qmd_query(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = QMDProject(directory)
+            project.references.mkdir(parents=True)
+            with patch("gcr_qmd_project.subprocess.run") as run:
+                run.return_value.stdout = "[]"
+                self.assertEqual(project.reindex(), "indexed")
+                self.assertEqual(project.direct_query("fact", 3), [])
+                self.assertEqual(run.call_args.args[0][3], "query")
+                self.assertGreater(run.call_args.kwargs["timeout"], 120)
 
     def test_failed_embed_disables_query(self):
         with tempfile.TemporaryDirectory() as directory:

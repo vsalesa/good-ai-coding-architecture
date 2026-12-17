@@ -96,6 +96,14 @@ class QMDProject:
         return "indexed"
 
     def __call__(self, query, limit):
+        """Vector retrieval only; GCR owns lexical search and rank fusion."""
+        return self._retrieve("vsearch", query, limit, timeout=120)
+
+    def direct_query(self, query, limit):
+        """Independent full-QMD baseline; may load expansion/reranking models."""
+        return self._retrieve("query", query, limit, timeout=600)
+
+    def _retrieve(self, command, query, limit, *, timeout):
         ready = self._checked(self.state / "ready")
         if not ready.is_file() or ready.read_text(encoding="utf-8") != corpus_fingerprint(self.root):
             raise ValueError("Managed QMD requires a successful reindex")
@@ -103,8 +111,8 @@ class QMDProject:
             raise ValueError("Invalid limit")
         if not isinstance(query, str) or not query.strip():
             return []
-        payload = json.loads(self._run("query", "-c", COLLECTION, "-n", str(limit),
-                                       "--json", "--", query, timeout=120))
+        payload = json.loads(self._run(command, "-c", COLLECTION, "-n", str(limit),
+                                       "--json", "--", query, timeout=timeout))
         if not isinstance(payload, list) or any(not isinstance(item, dict) for item in payload):
             raise ValueError("Unexpected QMD response")
         return payload[:limit]

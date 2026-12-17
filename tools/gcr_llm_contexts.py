@@ -27,7 +27,7 @@ def render(documents):
     return "\n\n".join(f"--- SOURCE: {path} ---\n{body}" for path, body in documents)
 
 
-def build_inputs(root, cases, *, semantic=None, limit=5, budget=2500,
+def build_inputs(root, cases, *, semantic=None, direct_semantic=None, limit=5, budget=2500,
                  skills_root=Path(".claude/skills")):
     root = Path(root).resolve(strict=True)
     skill_dir = root / skills_root
@@ -54,9 +54,9 @@ def build_inputs(root, cases, *, semantic=None, limit=5, budget=2500,
                     if variant == "fts5-bm25":
                         hits = search(db, query, limit)
                     elif variant == "qmd-direct":
-                        if semantic is None:
-                            raise ValueError("QMD not configured")
-                        hits = fuse(db, [], semantic(query, limit), collection=COLLECTION, limit=limit)
+                        if direct_semantic is None:
+                            raise ValueError("Full QMD baseline not configured")
+                        hits = fuse(db, [], direct_semantic(query, limit), collection=COLLECTION, limit=limit)
                     elif variant in ("gcr-lexical", "gcr-hybrid"):
                         if variant == "gcr-hybrid" and semantic is None:
                             raise ValueError("QMD not configured")

@@ -30,7 +30,12 @@ class LLMContextTests(unittest.TestCase):
                 (path / "SKILL.md").write_text(body, encoding="utf-8")
             cases = [{"id": "test", "question": "What is canonical fact?", "flow": "audit", "terms": ["fact"]}]
             semantic = lambda query, limit: [{"file": "qmd://gaica-references/one.md"}]
-            results = list(build_inputs(root, cases, semantic=semantic))
+            calls = []
+            def direct(query, limit):
+                calls.append("full")
+                return semantic(query, limit)
+            results = list(build_inputs(root, cases, semantic=semantic, direct_semantic=direct))
+            self.assertEqual(calls, ["full"])
             self.assertEqual([x["variant"] for x in results],
                              ["all-markdown", "fts5-bm25", "qmd-direct", "gcr-lexical", "gcr-hybrid"])
             full = results[0]["context"]
