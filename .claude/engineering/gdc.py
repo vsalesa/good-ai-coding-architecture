@@ -56,6 +56,13 @@ def resolve(root, policy, event):
     cwd = payload.get("workdir", event.get("cwd"))
     if not argv or not isinstance(cwd, str) or not Path(cwd).is_absolute() or Path(cwd).resolve() != root.resolve():
         return result
+    # Exact canonical GCR context invocations are recognized separately.
+    # Do not redirect arbitrary GCR flags, alternative roots or shell syntax.
+    if (len(argv) >= 3 and argv[0] in ("python", "python3")
+            and argv[1] in (".claude/engineering/gcr.py", "./.claude/engineering/gcr.py")
+            and argv[2] == "context"):
+        return {**result, "classification": "DIRECT_GCR_CONTEXT",
+                "reason": "Prefer GDC gcr.context for independently validated retrieval; direct CLI remains compatible."}
     ops = [r["id"] for r in policy.get("operations", [])
            if r.get("kind", "command") == "command" and r.get("argv") == argv]
     checks = [r["id"] for r in policy.get("commands", [])
