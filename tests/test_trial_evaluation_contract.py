@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / ".claude" / "engineering"))
-from workflow_catalog import draft_row, evaluation_contract, validate
+from workflow_catalog import draft_row, evaluation_contract, validate, EvaluationValidationError
 
 
 def candidate(identity):
@@ -29,8 +29,8 @@ class TrialEvaluationTests(unittest.TestCase):
     def test_multiple_invalid_rows(self):
         with self.assertRaises(ValueError) as caught:
             self.validate_rows([draft_row(candidate("a")), draft_row(candidate("b"))])
-        self.assertIn("/0:", str(caught.exception))
-        self.assertIn("/1:", str(caught.exception))
+        self.assertIn("/0/decision:", str(caught.exception))
+        self.assertIn("/1/decision:", str(caught.exception))
 
     def test_duplicate_and_missing(self):
         with self.assertRaises(ValueError) as caught:
@@ -42,12 +42,20 @@ class TrialEvaluationTests(unittest.TestCase):
         with self.assertRaises(ValueError) as caught:
             self.validate_rows([None, valid_row("unknown")])
         self.assertIn("/0: Candidate must be an object", str(caught.exception))
-        self.assertIn("/1:", str(caught.exception))
+        self.assertIn("/1/id:", str(caught.exception))
         self.assertIn("Missing 2 candidates", str(caught.exception))
 
     def test_valid_rows_return_canonical_order(self):
         self.assertEqual(["a", "b"], [r["id"] for r in self.validate_rows(
             [valid_row("b"), valid_row("a")])])
+
+    def test_structured_field_errors(self):
+        row = draft_row(candidate("a"))
+        with self.assertRaises(EvaluationValidationError) as caught:
+            self.validate_rows([row, valid_row("b")])
+        paths = {item["path"] for item in caught.exception.diagnostics}
+        self.assertTrue({"/0/decision", "/0/source", "/0/reason", "/0/automation"} <= paths)
+        self.assertTrue(all(item["code"] for item in caught.exception.diagnostics))
 
     def test_contract_mode_and_vocabulary(self):
         green = evaluation_contract("greenfield")
