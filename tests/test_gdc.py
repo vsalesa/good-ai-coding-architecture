@@ -121,3 +121,13 @@ class GDCTests(unittest.TestCase):
             self.assertEqual(self.resolve(prefix + args)["classification"], "UNCLASSIFIED")
         self.policy["deterministic_dispatch"] = "observe"
         self.assertEqual(self.resolve(prefix + "--patch repair.json")["action"], "CONTINUE")
+
+    def test_multiple_operation_ids_require_explicit_selection(self):
+        self.policy["operations"].append({"id":"other-format", "argv":["ruff","format","."]})
+        out = self.resolve("ruff format .")
+        self.assertEqual(out["classification"], "AMBIGUOUS_OPERATION")
+        self.assertEqual(out["registered_ids"], ["format", "other-format"])
+        self.assertEqual(out["action"], "REDIRECT")
+        self.assertFalse(out["authorization"])
+        self.policy["deterministic_dispatch"] = "observe"
+        self.assertEqual(self.resolve("ruff format .")["action"], "CONTINUE")
