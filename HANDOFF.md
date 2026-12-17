@@ -1,5 +1,9 @@
 # GAICA — Development handoff
 
+### Evidence diagnostics checkpoint — 2026-12-17
+- 1fad19b9240354d029747bfbc1db0f80a40bdec2 adds evidence array, anchor type, initial path, kind, observation and span diagnostics. Existing evidence receipt validation remains authoritative; aggregate errors may overlap.
+- 1d62e0cbdd5b80823ceb5086ab5cfcee97a07ea2 adds ninth focused regression test. Tests not executed; no CI success claimed. Next: verify suite, schema and diagnostic parity, safe selective repair. No release or approval changes.
+
 ### CLI and nested diagnostics checkpoint — 2026-12-17
 - 83374264785d9c808a388d77a404a59a7abfe7d4 exposes diagnostics in CLI BLOCKED stderr and status validation output; exit code remains 2 for failures.
 - 3358c0fee8cf9aa0bdae211e5d71ca0bc6476be0 adds independent argument, automation and PERSIST proposal field diagnostics; existing semantic validators still execute. Evidence anchors and cross-field constraints still need granular diagnostics; some aggregate errors overlap field errors.
