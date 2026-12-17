@@ -49,6 +49,7 @@ def scenario(engine, options, base, label):
     technical_cases = {s["id"]: s for s in json.loads(
         (DOCS / "architecture/source/explorer-scenarios.json").read_text(encoding="utf-8")
     )["scenarios"]}
+    activation = json.loads((DOCS / "architecture/source/explorer-activation.json").read_text(encoding="utf-8"))
     verified_links = set()
     for item in CASES:
         ref = item["simulation"]["scenario_ref"]
@@ -56,9 +57,30 @@ def scenario(engine, options, base, label):
             continue
         page.locator("#case").select_option(item["id"])
         page.get_by_text("Ver el flujo técnico de este ejemplo", exact=True).click()
-        expect(page.locator("#example details ol > li")).to_have_count(len(technical_cases[ref]["steps"]))
-        expect(page.locator("#example details")).to_contain_text("Contrato")
-        for href in set(page.locator("#example details a").evaluate_all("links => links.map(a => a.href)")):
+        steps = technical_cases[ref]["steps"]
+        count = len(steps)
+        detail = page.locator("#example > details")
+        expect(detail.locator("ol.technical-steps > li")).to_have_count(count)
+        expect(detail.locator(".technical-step:visible")).to_have_count(1)
+        expect(detail.locator(".technical-step:visible")).to_contain_text("Contrato ilustrativo")
+        expect(detail.locator(".step-progress")).to_have_text(f"Paso 1 de {count}")
+        expect(detail.get_by_role("button", name="Anterior")).to_be_disabled()
+        detail.get_by_text("Ver el mapa de activación del atlas", exact=True).click()
+        active = detail.locator(".activation-tile[data-activation=current]")
+        expect(active).to_have_count(1)
+        expect(active).to_have_attribute("data-component", activation["scenarios"][ref][steps[0]["id"]])
+        if count > 1:
+            detail.get_by_role("button", name="Siguiente").click()
+            expect(detail.locator(".step-progress")).to_have_text(f"Paso 2 de {count}")
+            expect(active).to_have_attribute("data-component", activation["scenarios"][ref][steps[1]["id"]])
+            detail.get_by_role("button", name="Anterior").click()
+            expect(detail.locator(".step-progress")).to_have_text(f"Paso 1 de {count}")
+        detail.get_by_text("Índice de pasos", exact=True).click()
+        detail.locator(".technical-steps button").last.click()
+        expect(detail.locator(".step-progress")).to_have_text(f"Paso {count} de {count}")
+        expect(detail.get_by_role("button", name="Siguiente")).to_be_disabled()
+        expect(active).to_have_attribute("data-component", activation["scenarios"][ref][steps[-1]["id"]])
+        for href in set(detail.locator("a").evaluate_all("links => links.map(a => a.href)")):
             target = href.split("#")[0]
             if target not in verified_links:
                 assert page.request.get(target).ok, href
