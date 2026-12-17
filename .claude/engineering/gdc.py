@@ -25,6 +25,17 @@ def configuration(policy):
     return mode
 
 
+def capability_mode(policy, capability):
+    mode = configuration(policy)
+    overrides = policy.get("deterministic_capabilities", {})
+    if not isinstance(overrides, dict) or any(value not in ("observe", "enforce", "off") for value in overrides.values()):
+        raise ValueError("Invalid deterministic capability policy")
+    # A capability cannot silently weaken global enforcement.
+    if mode == "enforce" and overrides.get(capability, mode) != "enforce":
+        raise ValueError("Capability override cannot weaken global enforcement")
+    return mode if mode == "off" else overrides.get(capability, mode)
+
+
 def literal_argv(value):
     if not isinstance(value, str) or not value.strip() or "\n" in value or "\r" in value:
         return None
@@ -90,16 +101,20 @@ def resolve(root, policy, event):
                  or (argv[3] == "--patch" and not Path(argv[4]).is_absolute()
                      and ".." not in Path(argv[4]).parts and Path(argv[4]).suffix == ".json"
                      and not argv[4].startswith("-") and ":" not in argv[4]))):
+        selected = capability_mode(policy, "workflow.repair")
         return {**result, "classification": "DIRECT_WORKFLOW_REPAIR",
-                "action": "REDIRECT" if mode == "enforce" else "CONTINUE",
+                "action": "REDIRECT" if selected == "enforce" else "CONTINUE",
                 "reason": "Use GDC workflow.repair with syntax_sha or project-relative patch_file; existing workflow approval and repair limits still apply."}
     # Exact canonical GCR context invocations are recognized separately.
     # Do not redirect arbitrary GCR flags, alternative roots or shell syntax.
     if (len(argv) >= 3 and argv[0] in ("python", "python3")
             and argv[1] in (".claude/engineering/gcr.py", "./.claude/engineering/gcr.py")
             and argv[2] == "context"):
+        selected = capability_mode(policy, "gcr.context")
+        mandatory = policy.get("deterministic_capabilities", {}).get("gcr.context") == "enforce"
         return {**result, "classification": "DIRECT_GCR_CONTEXT",
-                "reason": "Prefer GDC gcr.context for independently validated retrieval; direct CLI remains compatible."}
+                "action": "REDIRECT" if selected == "enforce" and mandatory else "CONTINUE",
+                "reason": "Use GDC gcr.context for independently validated retrieval; direct CLI is advisory unless explicitly mandatory."}
     return result
 
 
