@@ -108,38 +108,6 @@ class WorkflowTests(unittest.TestCase):
         self.fill()
         self.assertFalse(self.cli("plan", "--harness", "claude")["native_planning"]["trigger"])
 
-    def test_gdc_real_repair_preserves_draft_and_budget(self):
-        self.cli("init")
-        original = self.fill()
-        draft = self.root / workflow.DRAFT
-        def invoke(**params):
-            result = subprocess.run([sys.executable, str(self.core / "gdc.py"), "--root",
-                                     str(self.root), "--invoke"], cwd=self.root, text=True,
-                                    input=json.dumps({"schema_version": 1, "capability_id": "workflow.repair",
-                                                      "parameters": params}), capture_output=True)
-            return result, json.loads(result.stdout)
-        malformed = ("\x60\x60\x60json\n" + json.dumps(original)[:-1] + ",]\n\x60\x60\x60\n").encode()
-        draft.write_bytes(malformed)
-        status = self.cli("status")
-        proc, result = invoke(syntax_sha=status["draft_sha256"])
-        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertEqual(result["status"], "DETERMINISTIC")
-        self.assertEqual((self.root / result["result"]["backup"]).read_bytes(), malformed)
-        self.assertEqual(quality.read_json(draft), original)
-        broken = copy.deepcopy(original)
-        broken[0]["reason"] = ""
-        workflow.write(draft, broken)
-        patch_file = self.root / ".hms-state/audit/repair-request.json"
-        workflow.write(patch_file, {"draft_sha256": self.cli("status")["draft_sha256"],
-                                    "patches": [{"op": "replace", "path": "/0/reason", "value": original[0]["reason"]}]})
-        proc, result = invoke(patch_file=patch_file.relative_to(self.root).as_posix())
-        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertFalse(result["authorization"])
-        self.assertEqual(quality.read_json(draft), original)
-        self.assertEqual(self.cli("status")["repair_attempts_remaining"], 1)
-        self.assertEqual(self.cli("status")["phase"], "DISCOVERY")
-        self.assertEqual(self.cli("plan")["phase"], "PLANNING")
-
     def test_repair_cli_preserves_valid_fields_and_phase(self):
         self.cli("init")
         original = self.fill()
@@ -533,6 +501,38 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(self.cli("status")["repair_attempts_remaining"], remaining)
         self.assertIn("budget exhausted", self.cli("repair", "--syntax", status["draft_sha256"], ok=False)["reason"])
         self.assertEqual(draft.read_text(), "[{")
+
+    def test_gdc_real_repair_preserves_draft_and_budget(self):
+        self.cli("init")
+        original = self.fill()
+        draft = self.root / workflow.DRAFT
+        def invoke(**params):
+            result = subprocess.run([sys.executable, str(self.core / "gdc.py"), "--root",
+                                     str(self.root), "--invoke"], cwd=self.root, text=True,
+                                    input=json.dumps({"schema_version": 1, "capability_id": "workflow.repair",
+                                                      "parameters": params}), capture_output=True)
+            return result, json.loads(result.stdout)
+        malformed = ("\x60\x60\x60json\n" + json.dumps(original)[:-1] + ",]\n\x60\x60\x60\n").encode()
+        draft.write_bytes(malformed)
+        status = self.cli("status")
+        proc, result = invoke(syntax_sha=status["draft_sha256"])
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(result["status"], "DETERMINISTIC")
+        self.assertEqual((self.root / result["result"]["backup"]).read_bytes(), malformed)
+        self.assertEqual(quality.read_json(draft), original)
+        broken = copy.deepcopy(original)
+        broken[0]["reason"] = ""
+        workflow.write(draft, broken)
+        patch_file = self.root / ".hms-state/audit/repair-request.json"
+        workflow.write(patch_file, {"draft_sha256": self.cli("status")["draft_sha256"],
+                                    "patches": [{"op": "replace", "path": "/0/reason", "value": original[0]["reason"]}]})
+        proc, result = invoke(patch_file=patch_file.relative_to(self.root).as_posix())
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertFalse(result["authorization"])
+        self.assertEqual(quality.read_json(draft), original)
+        self.assertEqual(self.cli("status")["repair_attempts_remaining"], 1)
+        self.assertEqual(self.cli("status")["phase"], "DISCOVERY")
+        self.assertEqual(self.cli("plan")["phase"], "PLANNING")
 
 if __name__ == "__main__":
     unittest.main()
