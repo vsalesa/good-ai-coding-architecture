@@ -305,3 +305,5 @@ Sequence: baseline CI checkpoint; mandatory routing and native dispatch; orchest
 - 2026-12-17: bd1f83f extracts a registered read-only sequence executor with explicit field bindings, receipt verification and fail-stop semantics. Added tests rejecting recursive, unknown and mutating steps. Not yet a DAG executor; CI pending.
 
 - 2026-12-17: sequence preflight now checks all registered steps and supported bindings before dispatch, with a 16-step ceiling and regression tests for invalid later steps. CI pending. Current bindings deliberately support only the JSON document pipeline; general typed DAG remains pending.
+
+- 2026-12-17: 131162d adds registered read-only graph compilation, explicit node IDs, single-source typed dependencies, stable topological order, shared dependency fan-out, cycle/missing/duplicate rejection before execution. Tests added. Current graph supports one input dependency per node and sequential execution; multi-input joins, conditions and parallel scheduling remain pending. CI pending.
