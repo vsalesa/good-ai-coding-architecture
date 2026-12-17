@@ -247,6 +247,14 @@ def workflow_repair_call(root, params):
     return result
 
 
+def contract_digest(capability):
+    contract = {"schema": CAPABILITIES[capability]}
+    if capability in SEQUENCES:
+        contract["program"] = SEQUENCES[capability]
+        contract["step_contracts"] = {name: CAPABILITIES[name] for name in ("json.normalize", "json.validate")}
+    return canonical_digest(contract)
+
+
 def canonical_digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=True, allow_nan=False).encode()).hexdigest()
 
@@ -260,7 +268,7 @@ def verify_receipt(request, response):
             return False
         receipt = response["receipt"]
         return (receipt["request_sha256"] == canonical_digest(request)
-                and receipt["contract_sha256"] == canonical_digest(CAPABILITIES[capability])
+                and receipt["contract_sha256"] == contract_digest(capability)
                 and receipt["result_sha256"] == canonical_digest(response["result"]))
     except (ValueError, TypeError, KeyError, RecursionError):
         return False
@@ -372,7 +380,7 @@ def invoke(root, request):
         else:
             result = gcr_context(root.resolve(), params)
         receipt = {"request_sha256": request_digest,
-                   "contract_sha256": canonical_digest(CAPABILITIES[capability]),
+                   "contract_sha256": contract_digest(capability),
                    "result_sha256": canonical_digest(result),
                    "evidence": "Adapter output validation only; not source-write or acceptance approval."}
         return outcome(capability, "DETERMINISTIC", "Deterministic adapter selection and validated output; retrieval content may vary.", result=result, receipt=receipt)
