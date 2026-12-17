@@ -185,5 +185,18 @@ class CapabilityTests(unittest.TestCase):
         self.assertNotIn("receipt", failed)
         self.assertEqual(gdc.invoke(self.root, request("json.normalize_validate", document="1", steps=[]))["status"], "BLOCKED")
 
+    def test_receipt_binds_request_and_contract_even_when_result_is_equal(self):
+        a = request("json.validate", document="1")
+        b = request("json.validate", document="2")
+        first = gdc.invoke(self.root, a)["receipt"]
+        second = gdc.invoke(self.root, b)["receipt"]
+        self.assertEqual(first["result_sha256"], second["result_sha256"])
+        self.assertNotEqual(first["request_sha256"], second["request_sha256"])
+        self.assertEqual(first["contract_sha256"], second["contract_sha256"])
+        expected = hashlib.sha256(json.dumps(a, sort_keys=True, ensure_ascii=True).encode()).hexdigest()
+        self.assertEqual(first["request_sha256"], expected)
+        with patch.dict(gdc.CAPABILITIES["json.validate"], {"output": "changed contract"}):
+            self.assertNotEqual(first["contract_sha256"], gdc.invoke(self.root, a)["receipt"]["contract_sha256"])
+
 if __name__ == "__main__":
     unittest.main()
