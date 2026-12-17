@@ -18,6 +18,7 @@ import visual_evidence
 import autonomy
 import dossier_report
 import workflow_draft
+import workflow_repair
 import tool_operations
 import quality
 import scorecard
@@ -227,6 +228,38 @@ def add_option(root, state, group, name, reference):
     extras.append(candidate)
     write(root / STATE, state)
     return {"phase": "DISCOVERY", "registered": candidate, "evaluation": DRAFT.as_posix()}
+
+
+def repair_evaluation(root, state, policy, patch_file):
+    if state["phase"] != "DISCOVERY":
+        raise ValueError("Repair is only available during DISCOVERY")
+    if patch_file is None:
+        raise ValueError("Repair requires --patch")
+    draft = root / DRAFT
+    if draft.is_symlink() or any(p.is_symlink() for p in draft.parents if p != root and p.is_relative_to(root)):
+        raise ValueError("Symlinked evaluation draft")
+    original_sha = sha(draft)
+    rows = read_json(draft)
+    queue = effective_catalogue(state["catalogue"], state.get("extensions", []))["queue"]
+    def check(value):
+        return validate(queue, value, mode=state["mode"], initial=state["initial"], root=root)
+    try:
+        check(rows)
+    except EvaluationValidationError as exc:
+        diagnostics = exc.diagnostics
+    else:
+        raise ValueError("Evaluation already valid; no repair required")
+    request = read_json(patch_file)
+    if not isinstance(request, dict) or set(request) != {"draft_sha256", "patches"}:
+        raise ValueError("Repair requires draft_sha256 and patches")
+    if request["draft_sha256"] != original_sha:
+        raise ValueError("Stale repair request; refresh diagnostics")
+    result = workflow_repair.repair(rows, diagnostics, request["patches"], validate=check)
+    if sha(draft) != original_sha:
+        raise ValueError("Evaluation changed during repair")
+    write(draft, result)
+    return {"phase": "DISCOVERY", "status": "REPAIRED", "patches": len(request["patches"]),
+            "draft_sha256": sha(draft), "next": "Run plan to validate and advance."}
 
 
 def plan_phase(root, state, policy):
@@ -583,6 +616,7 @@ def status(root, state, policy, decision):
                 decided.add(identity)
             except (ValueError, KeyError, TypeError, OSError) as exc:
                 errors[identity] = str(exc)
+        result["draft_sha256"] = sha(root / DRAFT)
         result["evidence_errors"] = errors
         result["remaining"] = [r for r in queue if r["id"] not in decided]
         result["next"] = "Complete candidate decisions, then run plan to validate the matrix."
@@ -611,13 +645,14 @@ def status(root, state, policy, decision):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract"))
+    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract", "repair"))
     parser.add_argument("step", nargs="?")
     parser.add_argument("--profile", action="append", default=[])
     parser.add_argument("--restart", action="store_true")
     parser.add_argument("--mode", choices=("auto", "greenfield", "rework"), default="auto",
                         help="Initial evidence mode; existing project artifacts cannot opt into greenfield")
     parser.add_argument("--plan", type=Path)
+    parser.add_argument("--patch", type=Path)
     parser.add_argument("--group", default="tools")
     parser.add_argument("--name")
     parser.add_argument("--reference")
@@ -642,6 +677,8 @@ def main():
                     result = init(root, policy, args.profile, args.restart, args.mode)
                 elif args.action == "run":
                     result = run_approved(root, policy, decision)
+                elif args.action == "repair":
+                    result = repair_evaluation(root, load(root), policy, args.patch)
                 elif args.action == "review":
                     result = review_preview(root, load(root), policy, args.plan or root / PLAN)
                 elif args.action == "configure-tools":
