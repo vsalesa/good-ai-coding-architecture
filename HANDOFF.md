@@ -1,5 +1,10 @@
 # GAICA — Development handoff
 
+### Structured diagnostics checkpoint — 2026-12-17
+- b14f0cd676153cc61d636db2ae67930db0ceef5f introduces EvaluationValidationError(ValueError) with path/code/message diagnostics, independent identity/decision/text checks, and existing evidence and automation validators. Nested evidence/argument and automation checks still aggregate at object level. CLI serialization and repair are not implemented. Existing human error prefix retained, exact field paths changed.
+- 1fbe9fb74cd3259ac77e2ec9cc5e021626563007 updates regression assertions and adds sixth focused test. No tests executed; verify compatibility with existing suite and exact-head CI before merge.
+- Next: expose diagnostics in workflow CLI, nested field checks, contract schema parity, safe selective patch and bounded retries. Preserve semantic validation and approval gates.
+
 ### Corrective regression batch — 2026-12-17
 - Commit 8773a55130cfc4b6f4fe7dcaba4b4bf190d7cd8c adds tests/test_trial_evaluation_contract.py: five unittest cases covering multi-row errors, duplicate/missing IDs, malformed/unknown rows, canonical order and mode-specific vocabulary. Tests authored, not executed; no passing result claimed.
 - Next run focused tests and exact-head CI; implement structured field diagnostics without relaxing existing semantic validation. Keep release and approval gates unchanged.
