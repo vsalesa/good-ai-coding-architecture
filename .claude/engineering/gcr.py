@@ -2,6 +2,7 @@
 import argparse
 import json
 import sqlite3
+import time
 from pathlib import Path
 
 from gcr_routes import load_registry, resolve, read_required
@@ -12,6 +13,7 @@ from gcr_qmd_project import COLLECTION, QMDProject
 from gcr_exact import lookup
 from gcr_fusion import fuse
 from gcr_context import assemble
+import gcr_observability
 
 
 def main():
@@ -24,6 +26,7 @@ def main():
     reindex = commands.add_parser("reindex")
     reindex.add_argument("--enable-qmd", action="store_true",
                          help="Opt into project-local QMD indexing and model downloads")
+    commands.add_parser("stats", help="Summarize locally recorded context retrieval results")
     context = commands.add_parser("context")
     context.add_argument("--flow", required=True)
     context.add_argument("--write", action="store_true")
@@ -39,6 +42,13 @@ def main():
     if not database.resolve().is_relative_to(root) or any(
             p.is_symlink() for p in (database, *database.parents) if p != root and p.is_relative_to(root)):
         parser.error("Database must be inside project without symlink components")
+    if args.command == "stats":
+        try:
+            result = gcr_observability.stats(root)
+        except (sqlite3.Error, OSError, ValueError):
+            result = {"status": "unavailable"}
+        print(json.dumps(result))
+        return
     project_qmd = QMDProject(root)
     if args.command == "reindex":
         database.parent.mkdir(parents=True, exist_ok=True)
@@ -54,6 +64,7 @@ def main():
             result["qmd_status"] = "unavailable"
         print(json.dumps(result))
         return
+    started = time.monotonic()
     registry = load_registry(root / ".claude/engineering/routes.json")
     skills_root = root / args.skills_root
     if not skills_root.resolve().is_relative_to(root) or any(
@@ -94,6 +105,10 @@ def main():
     result["index_status"] = index_status
     result["retrieval_source"] = retrieval["source"]
     result["retrieval_status"] = retrieval["status"]
+    try:
+        result["observation"] = gcr_observability.record(root, result, round((time.monotonic() - started) * 1000))
+    except (sqlite3.Error, OSError, ValueError):
+        result["observation"] = {"status": "unavailable"}
     print(json.dumps(result, ensure_ascii=False))
 
 

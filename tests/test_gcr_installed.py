@@ -33,12 +33,19 @@ class GCRInstalledTests(unittest.TestCase):
                     self.assertGreater(conn.execute("SELECT COUNT(*) FROM gcr_sections").fetchone()[0], 0)
                 cli = target / ".claude/engineering/gcr.py"
                 args = [cli, "--root", target, "--skills-root", skills]
+                self.assertEqual(json.loads(self.run_cli(*args, "stats"))["status"], "not_observed")
                 payload = json.loads(self.run_cli(*args, "context", "--flow", "audit",
                                                   "--query", "architecture audit", "--budget", "0"))
                 self.assertTrue(payload["required"])
                 self.assertEqual(payload["optional"], [])
+                self.assertEqual(payload["observation"]["status"], "recorded")
+                stats = json.loads(self.run_cli(*args, "stats"))
+                self.assertEqual(stats["recorded_context_calls"], 1)
+                self.assertEqual(stats["selected"], 0)
+                self.assertNotIn("architecture audit", json.dumps(stats))
                 self.run_cli(*args, "reindex")
                 self.assertTrue((target / DB).is_file())
+                self.assertEqual(json.loads(self.run_cli(*args, "stats"))["recorded_context_calls"], 1)
 
     def test_opt_in_qmd_missing_is_lexical_fallback(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -60,6 +67,8 @@ class GCRInstalledTests(unittest.TestCase):
             self.assertEqual(payload["retrieval_status"], "semantic_unavailable")
             self.assertEqual(payload["retrieval_source"], "fts5-bm25")
             self.assertTrue(payload["required"])
+            stats = json.loads(self.run_cli(cli, "--root", target, "stats"))
+            self.assertEqual(stats["retrieval_statuses"], {"semantic_unavailable": 1})
 
 
 if __name__ == "__main__":

@@ -53,3 +53,7 @@ python3 tools/benchmark_gcr_llm.py --qmd --backend codex --execute --model MODEL
 ```
 
 Run the benchmark from the indexed GAICA checkout and substitute a model available to your Codex CLI. The explicit execute option sends runtime Markdown to the chosen LLM; review the corpus and provider policy first. The Codex backend needs a working, authenticated local CLI. It includes agent overhead and does not enforce temperature or an output token cap. No actual model execution was confirmed in release CI.
+
+## Local retrieval evidence
+
+Run `python3 .claude/engineering/gcr.py --root . stats`. `not_observed` means this installation has no recorded context results; it is not evidence that an agent never used another retrieval path. Each successful `context` command records engine, fallback status, index freshness, mandatory/selected/omitted counts and runtime, without storing the query, file contents or full context. The separate project-local `.hms-state/gcr/usage.sqlite` retains up to 1000 results across reindexing. A failed receipt write is reported as unavailable without dropping mandatory context. This measures CLI activity, not model consumption or token savings.
