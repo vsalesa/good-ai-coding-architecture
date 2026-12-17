@@ -291,3 +291,5 @@ Sequence: baseline CI checkpoint; mandatory routing and native dispatch; orchest
 - 2026-12-17 checkpoint: 580870a mandatory GDC routing for exact canonical direct workflow repair calls in enforce mode; 31b5903 regression tests. Observe remains advisory; complex shell syntax and alternate roots remain subject to existing gates. CI pending. Next verify installed hook integration and native dispatch support. User requests concise updates and details in HANDOFF.
 
 - 2026-12-17: installed repair hook integration test a8fad03; ambiguous operation IDs sharing argv now require explicit workflow selection (b6d3aba), regression coverage added. CI pending. Group subsequent changes by functional block; user requests no intermediate reporting.
+
+- 2026-12-17: c4759d5/dd590c8 fail closed on check/operation ambiguity in enforce mode. 33dec97 adds first fixed registered in-memory sequence json.normalize_validate, with ordered step receipts and stop on failure; regression tests added. Not a general DAG executor yet. CI pending. Next generalize typed registered sequences and add request/policy-bound receipts; check registry-count assertions and installed CLI tests.
