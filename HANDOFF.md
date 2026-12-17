@@ -1,5 +1,11 @@
 # GAICA — Development handoff
 
+## Requested installer and Claude interaction correction — 2026-12-17T21:05:48.703870+00:00
+- Maintainer explicitly requested previous-version detection/update and native `AskUserQuestion` for Claude selections. Code revision `0359a39989ab68b36783b2f774bb8f6bd2871cf5` (tree matches tested local checkout). Target package version 0.8.1. Same corrective PR #27; GDC remains separate proposal #28.
+- Installer detects version manifest, or recognized legacy shipped file hashes (exact old version may be unknown); retains existing profiles and updates only known unmodified managed files. Preserves policy, decision, baseline and user notes; rejects downgrade, unknown modifications and active workflows. Stores backup/manifests in ignored .hms-state/installer; rolls back written files on handled failure, not a full database/crash transaction. Explicit opt-in hooks unchanged. Refreshes GCR index. npm pack dry-run verified required payload.
+- Claude native selections required by template/router and Claude-only hook prompt; group real human decisions and omit delegated ones, explicit fallback if unavailable. No claim of hard enforcement over prose or verified native Claude session; independent sealed approval is unchanged.
+- Local 228 tests passed (47.592s Python 3.12); migration exercised with actual prior source snapshots 0.3, 0.8 and main, and idempotent dry-run. Prior PR head ab4ce2c passed all four remote workflows (GAICA, documentation, portability, live QMD). New head requires fresh CI and native Claude acceptance before merge. No user-facing claims of token savings.
+
 ## Current corrective checkpoint — INC #26 (2026-12-17T20:48:52.915165+00:00)
 
 - Active branch `fix/gaica-reliability-usability`, draft PR #27. Code checkpoints `31fca3a3fb573ce49b8bbeffe4a9907370bbc196` and `7d9bdff0e98e559b5b038debbe5612cb0edc045a`. Older checkpoints below are historical. The local checkout and the API-created commit trees were verified identical before publication.
