@@ -123,30 +123,43 @@ def validate(queue, evaluations, *, mode, initial, root=None, evidence_cache=Non
     actual = {}
     arguments = set()
     cache = {} if evidence_cache is None else evidence_cache
-    for row in evaluations:
-        identity = row["id"]
-        if identity not in expected or identity in actual:
-            raise ValueError(f"Unknown or duplicate candidate: {identity}")
-        for key in ("group", "candidate", "reference"):
-            if row.get(key) != expected[identity][key]:
-                raise ValueError(f"Candidate identity changed: {identity}")
-        if row.get("decision") not in OUTCOMES:
-            raise ValueError(f"Missing/invalid decision: {identity} {row['candidate']}")
-        for key in ("source", "reason"):
-            text(row.get(key), f"{key}: {identity} {row['candidate']}")
-        if row["decision"] in {"APPLY", "EVALUATE"}:
-            text(row.get("next_action"), f"selected candidate action: {identity}")
+    errors = []
+    seen = set()
+    for index, row in enumerate(evaluations):
         try:
-            argument, evidence = evaluate(row, mode, initial, root, cache)
-            automation = assess(row)
+            if not isinstance(row, dict):
+                raise ValueError("Candidate must be an object")
+            identity = row.get("id")
+            if not isinstance(identity, str) or identity in seen:
+                raise ValueError(f"Unknown or duplicate candidate: {identity}")
+            seen.add(identity)
+            identity = row["id"]
+            if identity not in expected or identity in actual:
+                raise ValueError(f"Unknown or duplicate candidate: {identity}")
+            for key in ("group", "candidate", "reference"):
+                if row.get(key) != expected[identity][key]:
+                    raise ValueError(f"Candidate identity changed: {identity}")
+            if row.get("decision") not in OUTCOMES:
+                raise ValueError(f"Missing/invalid decision: {identity} {row['candidate']}")
+            for key in ("source", "reason"):
+                text(row.get(key), f"{key}: {identity} {row['candidate']}")
+            if row["decision"] in {"APPLY", "EVALUATE"}:
+                text(row.get("next_action"), f"selected candidate action: {identity}")
+            try:
+                argument, evidence = evaluate(row, mode, initial, root, cache)
+                automation = assess(row)
+            except (ValueError, KeyError, TypeError, OSError) as exc:
+                raise ValueError(f"{identity} {row['candidate']}: {exc}") from exc
+            signature = tuple(" ".join(argument[k].casefold().split()) for k in ARGUMENT_FIELDS)
+            if signature in arguments:
+                raise ValueError(f"Copied argument; give a candidate-specific argument: {identity} {row['candidate']}")
+            arguments.add(signature)
+            actual[identity] = {**row, "argument": argument, "evidence": evidence, "automation": automation,
+                                "next_action": row.get("next_action", "")}
         except (ValueError, KeyError, TypeError, OSError) as exc:
-            raise ValueError(f"{identity} {row['candidate']}: {exc}") from exc
-        signature = tuple(" ".join(argument[k].casefold().split()) for k in ARGUMENT_FIELDS)
-        if signature in arguments:
-            raise ValueError(f"Copied argument; give a candidate-specific argument: {identity} {row['candidate']}")
-        arguments.add(signature)
-        actual[identity] = {**row, "argument": argument, "evidence": evidence, "automation": automation,
-                            "next_action": row.get("next_action", "")}
-    if missing := expected.keys() - actual.keys():
-        raise ValueError(f"Missing {len(missing)} candidates; e.g. {sorted(missing)[:5]}")
+            errors.append(f"/{index}: {exc}")
+    if missing := expected.keys() - seen:
+        errors.append(f"Missing {len(missing)} candidates; e.g. {sorted(missing)[:5]}")
+    if errors:
+        raise ValueError("Evaluation validation failed:\n" + "\n".join(errors))
     return [actual[row["id"]] for row in queue]
