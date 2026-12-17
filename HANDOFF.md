@@ -1,5 +1,9 @@
 # GAICA — Development handoff
 
+### Formal draft schema checkpoint — 2026-12-17
+- 24b199e479a7658d944ca973bfaf7265e6deda74 exposes JSON Schema draft 2020-12 in contract v2, including strict object keys, mode-specific evidence and basis, conditional next_action and PERSIST proposal. This is a draft-generation schema, not sealed receipt schema; no schema engine enforcement yet. Semantic validation remains authoritative; parity and compatibility require testing.
+- beb2bb09267eaca3d9fbf65d4b1cbd8f38d58176 adds tenth focused test. Tests not executed. Next verify CI discovery, enforce draft schema without breaking sealed receipts, implement safe selective repair and bounded retries. No release or approval changes.
+
 ### Evidence diagnostics checkpoint — 2026-12-17
 - 1fad19b9240354d029747bfbc1db0f80a40bdec2 adds evidence array, anchor type, initial path, kind, observation and span diagnostics. Existing evidence receipt validation remains authoritative; aggregate errors may overlap.
 - 1d62e0cbdd5b80823ceb5086ab5cfcee97a07ea2 adds ninth focused regression test. Tests not executed; no CI success claimed. Next: verify suite, schema and diagnostic parity, safe selective repair. No release or approval changes.
