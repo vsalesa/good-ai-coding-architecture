@@ -3,6 +3,7 @@ import copy
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -22,6 +23,16 @@ CAPABILITIES = {
         "output": "Strictly parsed normalized JSON text; syntax only, not workflow acceptance",
         "scope": "in-memory",
         "fallback": "Return to agent for semantic correction; never invent missing values",
+    },
+    "workflow.repair": {
+        "parameters": {"patch_file": "project-relative JSON patch file", "syntax_sha": "draft SHA256; mutually exclusive with patch_file"},
+        "input_schema": {"type": "object", "additionalProperties": False,
+                         "properties": {"patch_file": {"type": "string", "maxLength": 1024},
+                                        "syntax_sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
+                         "oneOf": [{"required": ["patch_file"]}, {"required": ["syntax_sha"]}]},
+        "output": "Existing workflow repair receipt; no phase advancement or approval",
+        "scope": "existing locked DISCOVERY repair only",
+        "fallback": "Inspect workflow diagnostics; never retry automatically",
     },
     "json.validate": {
         "parameters": {"document": "JSON text (max 500000 characters)"},
@@ -192,6 +203,39 @@ def gcr_context(root, parameters):
     return result
 
 
+def workflow_repair_call(root, params):
+    if set(params) == {"syntax_sha"}:
+        value = params["syntax_sha"]
+        if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
+            raise ValueError("Invalid draft SHA")
+        options = ["--syntax", value]
+    elif set(params) == {"patch_file"}:
+        value = params["patch_file"]
+        if not isinstance(value, str) or not value or len(value) > 1024:
+            raise ValueError("Invalid patch path")
+        relative = Path(value)
+        if relative.is_absolute() or relative.drive or ".." in relative.parts or relative.suffix != ".json":
+            raise ValueError("Expected project-relative JSON patch file")
+        patch = local_path(root, relative)
+        if not patch.is_file() or patch.stat().st_size > MAX_REQUEST:
+            raise ValueError("Missing or oversized patch file")
+        options = ["--patch", str(patch)]
+    else:
+        raise ValueError("Expected exactly one repair parameter")
+    engine = local_path(root, ".claude/engineering/workflow.py")
+    process = subprocess.run([sys.executable, str(engine), "--root", str(root), "repair", *options],
+                             cwd=root, capture_output=True, timeout=120, check=False)
+    if process.returncode != 0:
+        raise ValueError("Workflow controller rejected repair; inspect workflow status")
+    result = strict_json(process.stdout)
+    if (not isinstance(result, dict) or result.get("phase") != "DISCOVERY"
+            or result.get("status") not in ("REPAIRED", "REPAIRED_SYNTAX")
+            or not isinstance(result.get("draft_sha256"), str)
+            or not re.fullmatch(r"[0-9a-f]{64}", result["draft_sha256"])):
+        raise ValueError("Invalid workflow repair receipt; inspect state before retrying")
+    return result
+
+
 def invoke(root, request):
     capability = None
     try:
@@ -217,6 +261,8 @@ def invoke(root, request):
                 normalized = normalize_syntax(original)
                 strict_json(normalized)
             result = {"document": normalized, "changed": normalized != original, "valid": True}
+        elif capability == "workflow.repair":
+            result = workflow_repair_call(root.resolve(), params)
         else:
             result = gcr_context(root.resolve(), params)
         receipt = {"result_sha256": hashlib.sha256(json.dumps(result, sort_keys=True, ensure_ascii=True).encode()).hexdigest(),
