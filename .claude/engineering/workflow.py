@@ -22,7 +22,7 @@ import tool_operations
 import quality
 import scorecard
 from quality import CONFIG, read_json
-from workflow_catalog import build, digest, validate, draft_row, extension, effective_catalogue, evaluation_contract
+from workflow_catalog import build, digest, validate, draft_row, extension, effective_catalogue, evaluation_contract, EvaluationValidationError
 from automation_assessment import backlog
 from workflow_evidence import project_mode
 from workflow_scope import DRAFTS, changes, covers, inventory, valid_scope
@@ -591,6 +591,8 @@ def status(root, state, policy, decision):
                      initial=state["initial"], root=root)
         except (ValueError, KeyError, TypeError) as exc:
             result["validation_error"] = str(exc)
+            if isinstance(exc, EvaluationValidationError):
+                result["diagnostics"] = exc.diagnostics
     elif state["phase"] == "PLANNING":
         result["next"] = "Complete the structured plan; run review to preview questions, then seal for human approval."
     else:
@@ -654,7 +656,10 @@ def main():
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return 0
     except (OSError, ValueError, KeyError, TypeError) as exc:
-        print(json.dumps({"phase": "BLOCKED", "reason": str(exc)}), file=sys.stderr)
+        error = {"phase": "BLOCKED", "reason": str(exc)}
+        if isinstance(exc, EvaluationValidationError):
+            error["diagnostics"] = exc.diagnostics
+        print(json.dumps(error), file=sys.stderr)
         return 2
 
 
