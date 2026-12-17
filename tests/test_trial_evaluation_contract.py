@@ -76,6 +76,16 @@ class TrialEvaluationTests(unittest.TestCase):
         for field in ("basis", "premise", "analysis", "tradeoff", "conclusion"):
             self.assertIn("/0/argument/" + field, paths)
 
+    def test_evidence_anchor_fields(self):
+        row = valid_row("a")
+        row["evidence"] = [{"path": "missing.py", "kind": "lines",
+                            "start_line": 0, "end_line": 2, "observation": ""}]
+        with self.assertRaises(EvaluationValidationError) as caught:
+            self.validate_rows([row, valid_row("b")])
+        paths = {item["path"] for item in caught.exception.diagnostics}
+        self.assertTrue({"/0/evidence/0/path", "/0/evidence/0/observation",
+                         "/0/evidence/0"} <= paths)
+
     def test_contract_mode_and_vocabulary(self):
         green = evaluation_contract("greenfield")
         rework = evaluation_contract("rework")
