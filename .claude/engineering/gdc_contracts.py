@@ -269,43 +269,70 @@ def verify_receipt(request, response):
 # Only trusted, registered, read-only steps; callers cannot supply a program.
 SEQUENCES = {
     "json.normalize_validate": (
-        ("json.normalize", None),
-        ("json.validate", {"document": "document"}),
+        ("normalize", "json.normalize", None),
+        ("validate", "json.validate", "normalize"),
     ),
 }
 
 
-def execute_sequence(root, capability, params):
-    program = SEQUENCES[capability]
+def plan_sequence(program):
+    """Compile trusted declarations into an ordered, typed dependency graph."""
     if not isinstance(program, tuple) or not 1 <= len(program) <= 16:
-        return outcome(capability, "BLOCKED", "Invalid registered sequence length.")
-    # Preflight the entire program before executing any step.
-    for index, (step, bindings) in enumerate(program):
-        if step not in ("json.normalize", "json.validate"):
-            return outcome(capability, "BLOCKED", "Unapproved sequence step.", failed_step=step)
-        if index == 0:
-            valid = bindings is None
+        raise ValueError("Invalid registered sequence length")
+    nodes = {}
+    for index, entry in enumerate(program):
+        if not isinstance(entry, tuple) or len(entry) not in (2, 3):
+            raise ValueError("Invalid registered node")
+        if len(entry) == 2:
+            step, bindings = entry
+            node = str(index)
+            source = None if bindings is None else str(index - 1)
         else:
-            valid = isinstance(bindings, dict) and bindings == {"document": "document"} and program[index - 1][0] == "json.normalize"
-        if not valid:
-            return outcome(capability, "BLOCKED", "Invalid registered step binding.", failed_step=step)
-    previous = None
+            node, step, source = entry
+            if not isinstance(node, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", node):
+                raise ValueError("Invalid node ID")
+            bindings = None if source is None else {"document": "document"}
+        if step not in ("json.normalize", "json.validate"):
+            return None, step
+        if node in nodes or (source is not None and not isinstance(source, str)):
+            raise ValueError("Duplicate node or invalid dependency")
+        if bindings is not None and bindings != {"document": "document"}:
+            return None, step
+        nodes[node] = (step, source)
+    for step, source in nodes.values():
+        if source is not None and (source not in nodes or nodes[source][0] != "json.normalize"):
+            return None, step
+    ordered = []
+    remaining = dict(nodes)
+    while remaining:
+        ready = [node for node, (_, source) in remaining.items() if source is None or source in ordered]
+        if not ready:
+            raise ValueError("Cyclic registered sequence")
+        for node in ready:
+            ordered.append(node)
+            del remaining[node]
+    return [(node, *nodes[node]) for node in ordered], None
+
+
+def execute_sequence(root, capability, params):
+    program, failed = plan_sequence(SEQUENCES[capability])
+    if program is None:
+        return outcome(capability, "BLOCKED", "Unapproved step or invalid dependency.", failed_step=failed)
+    outputs = {}
     steps = []
     first_result = None
-    for step, bindings in program:
-        if step not in ("json.normalize", "json.validate"):
-            return outcome(capability, "BLOCKED", "Unapproved sequence step.", failed_step=step)
-        arguments = params if bindings is None else {key: previous[value] for key, value in bindings.items()}
+    for node, step, source in program:
+        arguments = params if source is None else {"document": outputs[source]["document"]}
         request = {"schema_version": VERSION, "capability_id": step, "parameters": arguments}
         response = invoke(root, request)
         if response["status"] != "DETERMINISTIC":
             return outcome(capability, response["status"], "Sequence step failed; sequence stopped.", failed_step=step)
         if not verify_receipt(request, response):
             return outcome(capability, "BLOCKED", "Sequence receipt failed verification.", failed_step=step)
-        previous = response["result"]
+        outputs[node] = response["result"]
         if first_result is None:
-            first_result = previous
-        steps.append({"capability_id": step, "receipt": response["receipt"]})
+            first_result = outputs[node]
+        steps.append({"node_id": node, "capability_id": step, "receipt": response["receipt"]})
     return {**first_result, "steps": steps}
 
 
