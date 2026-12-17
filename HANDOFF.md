@@ -1,8 +1,15 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-17T06:05:57.469Z. Repository: vsalesa/good-ai-coding-architecture.
-Active development: RELEASE CLOSED / maintenance only. Last implementation 36af015a761c3268c34d8997b9991efb3176f2b7 (PR #16 merged; published and verified).
-No active feature branch. See deferred issue #17.
+Updated (UTC, ISO 8601): 2026-12-17T10:09:04.315Z. Repository: vsalesa/good-ai-coding-architecture.
+Active development: GCR Lite hybrid increment on feature/gcr-lite, explicitly authorized by maintainer. Stable GAICA/GEX release remains closed; other features remain deferred.
+Last GCR implementation checkpoint: 7326ff0da9b7e0040714db7562164ec8c59924ec; quickstart 4c05ce517dca747787ce874f94af20387a7bce58.
+
+## Active GCR checkpoint (supersedes historical freeze only for GCR)
+- Main/base was 2b4c07b7d3ad9cc1df2500df4988aac9dd97ddb4; branch initially 11 ahead / 0 behind. PR #20 belongs to separate documentation work; do not combine it with this implementation.
+- Initial modules: gcr_routes, gcr_index (FTS5 BM25), gcr_retrieval, gcr_qmd, gcr_fusion (RRF), gcr_context, gcr CLI. Explicit QMD hybrid scope confirmed; JEV/DCR remains deferred. No claims of measured savings.
+- Installation and CLI now use .hms-state/gcr/index.sqlite and accept explicit installed skills-root. Actual installed-profile regression tests cover Claude, Codex and OpenCode, including dry-run and reindex. Local executor unavailable; none of these tests have been executed in this session. Next open draft PR to trigger CI; retain draft until verified.
+- Pending: verify QMD CLI/live integration and coordinated indexing, exact lookup and calibrated lexical sufficiency, trusted workflow/harness activation, stale index recovery, real benchmark, portability and release. Maintain existing required routes and approval gates. Documentation/atlas/GEX integration follows functional release separately.
+- INC #21 remains deferred; no implementation.
 
 ## Resume procedure
 Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.
@@ -20,7 +27,7 @@ Read this file, inspect current branch HEAD and compare with main. Inspect CI an
 ## Current status (authoritative; historical entries below are audit history)
 **Stable release closed.** GEX issue #11 implementation completed in PRs #12–#16. Final implementation 36af015a761c3268c34d8997b9991efb3176f2b7; exact PR head 7c8d8c272f608adb6849c9c429a8dd5e6ad7a78f passed GAICA 49987607334, documentation 49987606608 and portability gate 49987606634. Main post-merge GAICA 49987969567, portability 49987969558 and live Pages build/deploy/verify 49987969578 all succeeded. Public GEX: https://vsalesa.github.io/good-ai-coding-architecture/architecture/gex/
 - 20 examples, 158 steps, 17 skills, 17 reusable contracts with real evidence, classifications, failure simulation, atlas navigation and return to exact case/step. Test implementations remain in tests/browser/. No runtime changes in this increment.
-- **No active implementation backlog.** Maintainer will try the stable release. Manual beginner usability acceptance/feedback remains with the maintainer, not a development blocker.
+- **No active implementation backlog for the stable GAICA/GEX release.** GCR is the separately authorized increment described above. Maintainer will try the stable release. Manual beginner usability acceptance/feedback remains with the maintainer, not a development blocker.
 - Only fix defects in the agreed stable release. New ideas and prior unfinished roadmap items are deferred and recorded in issue #17; create or update an issue without implementing them. Do not autonomously resume roadmap, GUI, Workflow Studio, refactor or other improvements. Explicit maintainer approval is required to start a new phase.
 - Automated follow-ups may check release health and existing bugs, but must not start new features or interpret deferred issues as active work. Historical next steps are audit history, not instructions to continue.
 
