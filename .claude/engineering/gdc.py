@@ -127,10 +127,11 @@ def main():
     modes.add_argument("--report", action="store_true", help="Aggregate local dispatch observations")
     modes.add_argument("--describe", action="store_true", help="Describe versioned capability contracts")
     modes.add_argument("--invoke", action="store_true", help="Invoke a registered capability from JSON stdin")
+    modes.add_argument("--checkpoint", action="store_true", help="Invoke a pure graph with a verified durable checkpoint")
     args = parser.parse_args()
     root = args.root.resolve()
     try:
-        if args.describe or args.invoke:
+        if args.describe or args.invoke or args.checkpoint:
             import gdc_contracts as contracts
             if args.describe:
                 result = contracts.describe(root)
@@ -143,7 +144,7 @@ def main():
                 except (ValueError, RecursionError):
                     result = contracts.outcome(None, "BLOCKED", "Malformed or oversized JSON capability request.")
                 else:
-                    result = contracts.invoke(root, request)
+                    result = contracts.invoke_checkpointed(root, request) if args.checkpoint else contracts.invoke(root, request)
             print(json.dumps(result, indent=2))
             return 0 if args.describe or result["status"] == "DETERMINISTIC" else 2
         result = report(root) if args.report else resolve(root, read_json(root / CONFIG / "policy.json"), json.load(sys.stdin))
