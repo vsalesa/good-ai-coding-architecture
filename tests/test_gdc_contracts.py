@@ -216,5 +216,17 @@ class CapabilityTests(unittest.TestCase):
                              ("result", {"valid": False}), ("receipt", {})):
             self.assertFalse(gdc.verify_receipt(item, {**result, field: value}))
 
+    def test_sequence_blocks_unverified_transition(self):
+        item = request("json.normalize_validate", document="[1,]")
+        with patch.object(gdc, "verify_receipt", return_value=False) as verify:
+            result = gdc.invoke(self.root, item)
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertEqual(result["failed_step"], "json.normalize")
+            verify.assert_called_once()
+        with patch.object(gdc, "verify_receipt", side_effect=[True, False]):
+            result = gdc.invoke(self.root, item)
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertEqual(result["failed_step"], "json.validate")
+
 if __name__ == "__main__":
     unittest.main()
