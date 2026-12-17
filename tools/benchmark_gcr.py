@@ -41,7 +41,7 @@ def evaluate(root, cases, *, semantic=None, limit=5, budget=2500):
                         hits = fuse(connection, hits, retrieved["semantic_candidates"],
                                     collection=COLLECTION, limit=limit)
                 documents = list(dict.fromkeys(Path(hit["path"]).name for hit in hits))
-                context = assemble(root, [], hits, budget)
+                context = assemble(root, [], hits, budget, query=query)
                 rank = documents.index(expected) + 1 if expected in documents else None
                 records.append({"mode": mode, "kind": case["kind"], "query": query,
                                 "expected": expected, "rank": rank, "source": source, "status": status,

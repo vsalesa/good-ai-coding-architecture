@@ -3,18 +3,21 @@ import hashlib
 import re
 import sqlite3
 from pathlib import Path
+from gcr_passages import fence_after
 
 
 def sections(text):
     heading = ""
     lines = []
+    fence = None
     for line in text.splitlines(keepends=True):
-        if re.match(r"^#{1,6}\s+", line):
+        if fence is None and re.match(r"^#{1,6}\s+", line):
             if lines:
                 yield heading, "".join(lines)
             heading = line.strip()
             lines = []
         lines.append(line)
+        fence = fence_after(line, fence)
     if lines:
         yield heading, "".join(lines)
 

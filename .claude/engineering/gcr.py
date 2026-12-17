@@ -78,7 +78,7 @@ def main():
         if retrieval["source"] == "hybrid":
             candidates = fuse(connection, candidates, retrieval["semantic_candidates"],
                               collection=collection)
-        result = assemble(root, required, candidates, args.budget)
+        result = assemble(root, required, candidates, args.budget, query=args.query)
     result["retrieval_source"] = retrieval["source"]
     result["retrieval_status"] = retrieval["status"]
     print(json.dumps(result, ensure_ascii=False))
