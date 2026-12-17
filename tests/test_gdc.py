@@ -58,6 +58,8 @@ class GDCTests(unittest.TestCase):
         self.policy["deterministic_dispatch"] = "enforce"
         self.policy["commands"].append({"id":"check", "argv":["ruff","format","."]})
         self.assertEqual(self.resolve("ruff format .")["classification"], "AMBIGUOUS")
+        self.assertEqual(self.resolve("ruff format .")["action"], "REDIRECT")
+        self.policy["deterministic_dispatch"] = "observe"
         self.assertEqual(self.resolve("ruff format .")["action"], "CONTINUE")
 
     def test_installed_hook_redirects_without_running_command(self):
