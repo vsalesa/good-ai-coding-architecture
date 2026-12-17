@@ -67,7 +67,8 @@ def resolve(root, policy, event):
                 "reason": "Multiple registered operations share argv. Resolve the approved operation explicitly through workflow.py."}
     if ops and checks:
         return {**result, "classification": "AMBIGUOUS", "registered_ids": sorted(set(ops + checks)),
-                "reason": "Registered as both check and operation; do not infer execution intent."}
+                "action": "REDIRECT" if mode == "enforce" else "CONTINUE",
+                "reason": "Registered as both check and operation; resolve explicitly through workflow.py."}
     if ops:
         return {**result, "classification": "DETERMINISTIC_OPERATION", "registered_ids": sorted(set(ops)),
                 "action": "REDIRECT" if mode == "enforce" else "CONTINUE",
