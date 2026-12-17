@@ -86,6 +86,16 @@ class TrialEvaluationTests(unittest.TestCase):
         self.assertTrue({"/0/evidence/0/path", "/0/evidence/0/observation",
                          "/0/evidence/0"} <= paths)
 
+    def test_schema_structure(self):
+        green = evaluation_contract("greenfield")["schema"]["items"]
+        rework = evaluation_contract("rework")["schema"]["items"]
+        self.assertFalse(green["additionalProperties"])
+        self.assertEqual(0, green["properties"]["evidence"]["minItems"])
+        self.assertEqual(1, rework["properties"]["evidence"]["minItems"])
+        self.assertEqual(set(draft_row(candidate("a"))), set(green["required"]))
+        self.assertNotIn("OBSERVED_PROJECT",
+                         green["properties"]["argument"]["properties"]["basis"]["enum"])
+
     def test_contract_mode_and_vocabulary(self):
         green = evaluation_contract("greenfield")
         rework = evaluation_contract("rework")
