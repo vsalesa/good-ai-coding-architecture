@@ -1,5 +1,9 @@
 # GAICA — Development handoff
 
+### Strict parsing and governance checkpoint — 2026-12-17
+- 339e81f640eb218d010be0d74ca273727eed26f2 extracts shared discovery catalogue/governance checks and invokes them before repair and before persistence.
+- 70937cba98d2956b040a7c3218f958d3ac04e7c4 introduces strict evaluation parsing, duplicate-key and nonstandard constant rejection, syntax diagnostics with line/column/offset. No automatic syntax repair yet; no tests executed. Next add parser/integration tests, bounded retries and verify exact-head CI. Preserve approval gates.
+
 ### Repair CLI checkpoint — 2026-12-17
 - eb0cbab00c28935e2df22348c12afc0f9082ae9a wires repair --patch into locked DISCOVERY only, recomputes diagnostics, checks draft SHA before and after validation, rejects symlinked draft, writes atomically and leaves phase unchanged. Status exposes draft hash. No execution/CI verification; add integration tests, check governance parity with checked_discovery, enforce retry budget and schema, handle malformed JSON. No approval changes.
 
