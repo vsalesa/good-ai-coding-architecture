@@ -285,7 +285,9 @@ def invoke(root, request):
             result = workflow_repair_call(root.resolve(), params)
         else:
             result = gcr_context(root.resolve(), params)
-        receipt = {"result_sha256": hashlib.sha256(json.dumps(result, sort_keys=True, ensure_ascii=True).encode()).hexdigest(),
+        receipt = {"request_sha256": hashlib.sha256(json.dumps(request, sort_keys=True, ensure_ascii=True, allow_nan=False).encode()).hexdigest(),
+                   "contract_sha256": hashlib.sha256(json.dumps(CAPABILITIES[capability], sort_keys=True, ensure_ascii=True).encode()).hexdigest(),
+                   "result_sha256": hashlib.sha256(json.dumps(result, sort_keys=True, ensure_ascii=True).encode()).hexdigest(),
                    "evidence": "Adapter output validation only; not source-write or acceptance approval."}
         return outcome(capability, "DETERMINISTIC", "Deterministic adapter selection and validated output; retrieval content may vary.", result=result, receipt=receipt)
     except (OSError, subprocess.TimeoutExpired):
