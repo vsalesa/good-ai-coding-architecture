@@ -45,10 +45,72 @@ function renderInteraction(item) {
 }
 
 const kinds = {
-  "deterministic": "Determinista — comprobación o comando controlado",
-  "non-deterministic": "No determinista — criterio del agente",
+  "deterministic": "Determinista",
+  "non-deterministic": "No determinista",
+  "hybrid": "Híbrida",
+  "unknown": "No verificada / externa",
   "human": "Decisión humana"
 };
+const contractStatuses = {
+  "implemented": "Implementado en GAICA",
+  "conditional-host": "Depende de la integración del host",
+  "not-enforced": "Orientación, no contrato ejecutable",
+  "not-verified-for-example": "Externo; no verificado para este ejemplo"
+};
+
+function remember(caseId, stepId) {
+  const url = new URL(location.href);
+  url.searchParams.set("case", caseId);
+  if (stepId) url.searchParams.set("step", stepId);
+  else url.searchParams.delete("step");
+  history.replaceState(null, "", url);
+}
+
+function evidenceLink(ref, revision) {
+  const link = element("a", ref.path + ":" + ref.line + (ref.symbol ? " — " + ref.symbol : ""));
+  link.href = "https://github.com/vsalesa/good-ai-coding-architecture/blob/" + revision + "/" +
+    ref.path.split("/").map(encodeURIComponent).join("/") + "#L" + ref.line;
+  return link;
+}
+
+function renderContracts(model, pattern) {
+  const panel = element("details");
+  panel.className = "contract-evidence";
+  panel.append(element("summary", "Contratos y garantías verificables"));
+  panel.addEventListener("toggle", () => {
+    if (!panel.open || panel.dataset.loaded) return;
+    panel.dataset.loaded = "true";
+    for (const id of pattern.contract_refs) {
+      const c = model.contracts[id];
+      const block = element("div");
+      block.className = "contract-definition";
+      block.append(element("h5", c.title), element("p", contractStatuses[c.status] + " · " + c.form),
+        element("p", "Entradas: " + c.inputs.join("; ")),
+        element("p", "Salidas: " + c.outputs.join("; ")),
+        element("p", "Antes: " + c.validation_before),
+        element("p", "Después: " + c.validation_after),
+        element("p", "Fallo: " + c.failure),
+        element("p", "Recuperación: " + c.retry),
+        element("p", "Límites: " + c.limitations),
+        element("small", c.version));
+      const refs = element("ul");
+      for (const ref of c.evidence) {
+        const li = element("li");
+        li.append(evidenceLink(ref, model.evidence_revision));
+        refs.append(li);
+      }
+      block.append(refs);
+      for (const sample of c.examples) {
+        block.append(element("h6", sample.label),
+          element("pre", JSON.stringify(sample.input, null, 2)),
+          element("p", "Resultado esperado: " + sample.expected),
+          element("small", sample.scope), evidenceLink(sample.evidence, model.evidence_revision));
+      }
+      panel.append(block);
+    }
+  });
+  return panel;
+}
 
 let technicalData;
 function fetchModel(path) {
@@ -62,7 +124,8 @@ function loadTechnicalData() {
   if (!technicalData) {
     technicalData = Promise.all([
       fetchModel("../source/explorer-scenarios.json"),
-      fetchModel("../source/explorer-activation.json")
+      fetchModel("../source/explorer-activation.json"),
+      fetchModel("../source/explorer-contracts.json")
     ]).catch(error => {
       technicalData = undefined;
       throw error;
@@ -121,7 +184,7 @@ function renderActivation(activation, scenario, ordered) {
   return {panel, select};
 }
 
-function renderWalkthrough(scenario, activation) {
+function renderWalkthrough(scenario, activation, contracts, caseId, initialStepId) {
   const byId = new Map(scenario.steps.map(step => [step.id, step]));
   const seen = new Set();
   const ordered = [];
@@ -156,6 +219,7 @@ function renderWalkthrough(scenario, activation) {
   content.className = "step-content";
   const buttons = [];
   const sections = [];
+  const failures = [];
   for (const [i, step] of ordered.entries()) {
     const li = element("li");
     const button = element("button", step.title);
@@ -174,13 +238,40 @@ function renderWalkthrough(scenario, activation) {
     section.tabIndex = -1;
     section.id = scenario.id + "-step-" + step.id;
     button.setAttribute("aria-controls", section.id);
-    section.append(element("h4", step.title), element("p", kinds[step.kind]),
+    const binding = contracts.transitions[scenario.id][step.id];
+    const pattern = contracts.patterns[binding.pattern];
+    const failure = element("div");
+    failure.className = "failure-branch";
+    failure.hidden = true;
+    failure.setAttribute("role", "status");
+    failure.append(element("p", "Bloqueado (simulación): " + step.on_failure.condition),
+      element("p", "Qué haría GAICA o el agente: " + pattern.alternative),
+      element("p", "Para volver a este recorrido: " + byId.get(binding.failure_target).title +
+        ". En un proyecto real, verifica los requisitos; puede requerir una nueva revisión."));
+    const toggle = element("button", "Explorar fallo (simulación)");
+    toggle.type = "button";
+    toggle.setAttribute("aria-expanded", "false");
+    failure.id = section.id + "-failure";
+    toggle.setAttribute("aria-controls", failure.id);
+    toggle.addEventListener("click", () => {
+      failure.hidden = !failure.hidden;
+      toggle.textContent = failure.hidden ? "Explorar fallo (simulación)" : "Volver al recorrido";
+      toggle.setAttribute("aria-expanded", String(!failure.hidden));
+      next.disabled = !failure.hidden || selected === ordered.length - 1;
+    });
+    failures.push({failure, toggle});
+    section.append(element("h4", step.title),
       atlasLink(step.component, "Componente: " + step.component),
       element("p", "Acción: " + step.action),
       element("p", "Archivos: " + (step.files.length ? step.files.join(", ") : "No hay ficheros concretos en este paso.")),
-      element("p", "Contrato ilustrativo (" + step.contract.type + "): " + step.contract.required_result),
-      element("p", "Si el resultado esperado se cumple: " + (ordered[i + 1]?.title || "fin de este recorrido ilustrativo")),
-      element("p", "Si falla: " + step.on_failure.condition + " El recorrido se detiene; resolver el bloqueo antes de continuar."));
+      element("p", "Quién actúa: " + pattern.actor),
+      element("p", "Ejecución: " + kinds[pattern.execution] + ". Selección del siguiente paso: " + kinds[pattern.selection] + "."),
+      element("p", "Quién selecciona: " + pattern.selector),
+      element("p", "Contrato ilustrativo: " + step.contract.required_result),
+      element("p", "Condición de éxito: " + pattern.success_condition),
+      element("p", "Si el resultado esperado se cumple: " + (byId.get(binding.next)?.title || "fin de este recorrido ilustrativo")),
+      element("small", "Límite: " + pattern.limitation),
+      renderContracts(contracts, pattern), toggle, failure);
     content.append(section);
     sections.push(section);
   }
@@ -188,6 +279,12 @@ function renderWalkthrough(scenario, activation) {
   let selected = 0;
   function selectStep(i) {
     selected = Math.max(0, Math.min(i, ordered.length - 1));
+    for (const {failure, toggle} of failures) {
+      failure.hidden = true;
+      toggle.textContent = "Explorar fallo (simulación)";
+      toggle.setAttribute("aria-expanded", "false");
+    }
+    remember(caseId, ordered[selected].id);
     for (const [j, section] of sections.entries()) {
       section.hidden = j !== selected;
       if (j === selected) buttons[j].setAttribute("aria-current", "step");
@@ -204,11 +301,11 @@ function renderWalkthrough(scenario, activation) {
     element("p", "Skills relacionadas: " + scenario.usage.skills.join(", ")),
     element("p", "Antes de empezar: " + scenario.usage.prerequisites.join("; ")),
     progress, nav, content, index, map.panel);
-  selectStep(0);
+  selectStep(Math.max(0, ordered.findIndex(step => step.id === initialStepId)));
   return body;
 }
 
-function renderTechnical(item) {
+function renderTechnical(item, initialStepId) {
   const panel = element("details");
   panel.append(element("summary", "Ver el flujo técnico de este ejemplo"));
   const body = element("div");
@@ -218,19 +315,21 @@ function renderTechnical(item) {
     body.dataset.loaded = "true";
     body.replaceChildren(element("p", "Cargando recorrido…"));
     try {
-      const [model, activation] = await loadTechnicalData();
+      const [model, activation, contracts] = await loadTechnicalData();
+      if (!panel.isConnected) return;
       const scenario = model.scenarios.find(s => s.id === item.simulation.scenario_ref);
       if (!scenario) throw new Error("Unknown scenario");
-      body.replaceChildren(renderWalkthrough(scenario, activation));
+      body.replaceChildren(renderWalkthrough(scenario, activation, contracts, item.id, initialStepId));
     } catch {
       body.replaceChildren(element("p", "No se pudo cargar el recorrido técnico. Cierra y vuelve a abrir para reintentar."));
       delete body.dataset.loaded;
     }
   });
+  if (initialStepId) panel.open = true;
   return panel;
 }
 
-function render(item) {
+function render(item, initialStepId) {
   example.replaceChildren(element("h3", item.title), element("h4", "Qué pedir al asistente"), element("pre", item.prompt));
   const copy = element("button", "Copiar prompt");
   copy.type = "button";
@@ -242,7 +341,7 @@ function render(item) {
   for (const [label, key] of [["Qué preparar","prepare"],["Qué hace GAICA","agent"],["Cómo comprobarlo","check"],["Si algo falla","if_blocked"],["Cuándo intervenir","approval"]]) {
     example.append(element("h4", label), element("p", item.walkthrough[key]));
   }
-  if (item.simulation.scenario_ref) example.append(renderTechnical(item));
+  if (item.simulation.scenario_ref) example.append(renderTechnical(item, initialStepId));
   example.hidden = false;
 }
 
@@ -257,10 +356,17 @@ async function load() {
       option.value = item.id;
       select.append(option);
     }
-    select.addEventListener("change", () => { status.textContent = ""; render(model.cases.find(item => item.id === select.value)); });
+    select.addEventListener("change", () => {
+      status.textContent = "";
+      remember(select.value);
+      render(model.cases.find(item => item.id === select.value));
+    });
     select.disabled = false;
     status.textContent = model.cases.length + " ejemplos disponibles.";
-    render(model.cases[0]);
+    const params = new URLSearchParams(location.search);
+    const initial = model.cases.find(item => item.id === params.get("case")) || model.cases[0];
+    select.value = initial.id;
+    render(initial, initial.id === params.get("case") ? params.get("step") : null);
   } catch {
     status.textContent = "No se pudo cargar el catálogo. Recarga la página para volver a intentarlo.";
   }

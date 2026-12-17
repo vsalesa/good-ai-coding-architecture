@@ -1,0 +1,2275 @@
+{
+  "version": 1,
+  "contracts": {
+    "route": {
+      "title": "Selección de skills y alternativas",
+      "form": "guidance",
+      "status": "not-enforced",
+      "version": "No hay una versión independiente de esta interfaz declarada aquí.",
+      "inputs": [
+        "Petición y contexto del proyecto",
+        "routes.json: rutas y responsabilidades"
+      ],
+      "outputs": [
+        "Propuesta de las skills aplicables y alternativas"
+      ],
+      "validation_before": "La tabla de rutas orienta; el agente interpreta la intención.",
+      "validation_after": "La selección no constituye un resultado de función validado ni autorización.",
+      "failure": "Pedir aclaración o revisar alternativas si el objetivo no está claro.",
+      "retry": "No hay reintento automático de razonamiento demostrado.",
+      "limitations": "No se ha identificado un clasificador determinista de la intención ni un contrato JSON de la respuesta del modelo.",
+      "evidence": [
+        {
+          "path": ".claude/engineering/routes.json",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "tests/test_hooks_and_routes.py",
+          "symbol": "test_routes_resolve",
+          "line": 33
+        }
+      ],
+      "examples": []
+    },
+    "init": {
+      "title": "Inicialización y estado de descubrimiento",
+      "form": "cli-state",
+      "status": "implemented",
+      "version": "No hay una versión independiente de esta interfaz declarada aquí.",
+      "inputs": [
+        "CLI workflow.py init: --profile, --mode auto/greenfield/rework, --restart opcional",
+        "Política e inventario del proyecto"
+      ],
+      "outputs": [
+        "Estado DISCOVERY con task, catálogo, modo, inventario inicial y rutas de evaluación/plan",
+        "Borrador de candidatos y estado pendiente de evidencia"
+      ],
+      "validation_before": "No permite reiniciar tarea activa salvo --restart; valida autonomía y modo de evidencia.",
+      "validation_after": "Escribe estado, borrador y evidencia PENDING; genera identificador único de tarea.",
+      "failure": "ValueError se transforma en JSON phase BLOCKED, reason y código 2 en CLI.",
+      "retry": "Reanudar la tarea o reiniciar explícitamente: un restart invalida la aprobación anterior.",
+      "limitations": "El task ID usa UUID; inventario y perfil dependen del proyecto. No se garantiza igualdad de bytes entre inicializaciones.",
+      "evidence": [
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "init",
+          "line": 120
+        },
+        {
+          "path": ".claude/engineering/workflow_evidence.py",
+          "symbol": "project_mode",
+          "line": 22
+        },
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "main",
+          "line": 608
+        },
+        {
+          "path": "tests/test_workflow.py",
+          "symbol": "test_approval_report_policy_and_restart",
+          "line": 160
+        }
+      ],
+      "examples": [
+        {
+          "label": "Inicialización usada por la prueba",
+          "input": [
+            "init",
+            "--profile",
+            "Python"
+          ],
+          "expected": "DISCOVERY; el perfil es el de la fixture.",
+          "scope": "Fragmento de una prueba o llamada; depende del estado de su fixture.",
+          "evidence": {
+            "path": "tests/test_workflow.py",
+            "symbol": "seal",
+            "line": 67
+          }
+        },
+        {
+          "label": "Reinicio no autorizado de una tarea activa",
+          "input": [
+            "init"
+          ],
+          "expected": "Rechazado mientras existe una tarea activa; --restart debe ser explícito.",
+          "scope": "Fragmento de una prueba o llamada; depende del estado de su fixture.",
+          "evidence": {
+            "path": "tests/test_workflow.py",
+            "symbol": "test_approval_report_policy_and_restart",
+            "line": 160
+          }
+        }
+      ]
+    },
+    "candidate-evidence": {
+      "title": "Matriz y evidencia de cada opción",
+      "form": "artifact-state",
+      "status": "implemented",
+      "version": "No hay una versión independiente de esta interfaz declarada aquí.",
+      "inputs": [
+        "evaluation.json: lista; id, group, candidate, reference, decision, source, reason",
+        "argument: basis, premise, analysis, tradeoff, conclusion",
+        "evidence: anchors del inventario (en rework) y evaluación de automatización"
+      ],
+      "outputs": [
+        "Filas evaluadas en orden del catálogo",
+        "Recibos de archivo/rango calculados localmente; argumento estructurado"
+      ],
+      "validation_before": "Comprueba IDs completos, sin duplicados, identidad, decisión, argumento sustantivo, modo, evidencia y automatización.",
+      "validation_after": "plan captura recibos desde bytes iniciales; ignora recibos aportados por el agente como fuente de autoridad.",
+      "failure": "Candidato ausente, evidencia ficticia, argumento copiado o rango inválido: rechazo.",
+      "retry": "Completar el borrador mientras DISCOVERY. Si cambió el inventario o la decisión sellada, se requiere restaurar o reiniciar/revisar.",
+      "limitations": "La validación de estructura y huellas no demuestra que la conclusión semántica del agente sea correcta.",
+      "evidence": [
+        {
+          "path": ".claude/engineering/workflow_catalog.py",
+          "symbol": "validate",
+          "line": 119
+        },
+        {
+          "path": ".claude/engineering/workflow_evidence.py",
+          "symbol": "anchor_receipt",
+          "line": 100
+        },
+        {
+          "path": ".claude/engineering/workflow_evidence.py",
+          "symbol": "argument",
+          "line": 41
+        },
+        {
+          "path": "tests/test_workflow.py",
+          "symbol": "test_existing_option_evidence_is_mandatory_and_verified",
+          "line": 189
+        },
+        {
+          "path": "tests/test_workflow.py",
+          "symbol": "test_greenfield_requires_argument_not_faked_project_evidence",
+          "line": 238
+        }
+      ],
+      "examples": [
+        {
+          "label": "Fragmento real: ancla al archivo de la fixture",
+          "input": {
+            "kind": "lines",
+            "path": "page.txt",
+            "start_line": 1,
+            "end_line": 1,
+            "observation": "The fixture provides a preexisting project artifact."
+          },
+          "expected": "Aceptada al pertenecer al inventario inicial; recibo calculado de old page\\n.",
+          "scope": "Fragmento de una prueba o llamada; depende del estado de su fixture.",
+          "evidence": {
+            "path": "tests/test_workflow.py",
+            "symbol": "fill",
+            "line": 48
+          }
+        },
+        {
+          "label": "Mutación de rechazo real",
+          "input": {
+            "path": "imaginary.py"
+          },
+          "expected": "plan rechaza evidencia fuera del inventario, incluso si hay argumento.",
+          "scope": "Mutación de un campo de un ancla previamente válida, no payload completo.",
+          "evidence": {
+            "path": "tests/test_workflow.py",
+            "symbol": "test_existing_option_evidence_is_mandatory_and_verified",
+            "line": 189
+          }
+        }
+      ]
+    },
+    "plan-phase": {
+      "title": "Transición DISCOVERY → PLANNING",
+      "form": "cli-state",
+      "status": "implemented",
+      "version": "No hay una versión independiente de esta interfaz declarada aquí.",
+      "inputs": [
+        "CLI workflow.py plan; estado DISCOVERY",
+        "Matriz válida, catálogo, política e inventario originales"
+      ],
+      "outputs": [
+        "Borrador plan.json, evidencia CAPTURED, backlog PROPOSED",
+        "Estado PLANNING con digest de evaluación"
+      ],
+      "validation_before": "Solo DISCOVERY; verifica que catálogo, inventario y gobernanza no hayan cambiado.",
+      "validation_after": "Captura evidencia, digiere evaluación y escribe estado PLANNING.",
+      "failure": "Si falta evidencia o cambió el proyecto, BLOCKED con motivo.",
+      "retry": "Corregir evidencia o restaurar/reiniciar descubrimiento antes de volver a planificar.",
+      "limitations": "Genera un borrador; no elige arquitectura ni autoriza implementación.",
+      "evidence": [
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "plan_phase",
+          "line": 231
+        },
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "checked_discovery",
+          "line": 177
+        },
+        {
+          "path": "tests/test_workflow.py",
+          "symbol": "test_preapproval_and_missing_checks",
+          "line": 177
+        }
+      ],
+      "examples": [
+        {
+          "label": "Llamada de prueba",
+          "input": [
+            "plan"
+          ],
+          "expected": "PLANNING únicamente después de fill() en la fixture.",
+          "scope": "Fragmento de una prueba o llamada; depende del estado de su fixture.",
+          "evidence": {
+            "path": "tests/test_workflow.py",
+            "symbol": "seal",
+            "line": 67
+          }
+        }
+      ]
+    },
+    "plan-artifact": {
+      "title": "Contrato de plan estructurado",
+      "form": "artifact",
+      "status": "implemented",
+      "version": "No hay una versión independiente de esta interfaz declarada aquí.",
+      "inputs": [
+        "plan.json: title, mode, goal, architecture, scaffold, constraints, unknowns",
+        "skill_discovery, superpowers, options, patterns, current/target, tools, contracts, changes, targets",
+        "Por cambio: id, title, risk, method, reason, paths, depends_on, tools, contracts, verification, rollback, check_ids; operation_ids si aplica"
+      ],
+      "outputs": [
+        "Plan validado contra esquema procedimental, política y evaluación de candidatos"
+      ],
+      "validation_before": "plan_report.validate valida formato, grafos, orden y contratos; workflow.validate_plan comprueba rutas, IDs de operaciones y checks; design_contract según caso.",
+      "validation_after": "seal conserva el plan exacto y reportes. La evaluación no puede cambiar tras planificar.",
+      "failure": "Rutas inválidas, dependencias hacia delante, check_ids vacío o inexistente, método sin operación requerida: rechazo.",
+      "retry": "Completar el borrador antes del sello; si cambia evaluación o paquete sellado requiere nueva revisión.",
+      "limitations": "No existe un resultado tool-call universal; las alternativas y pruebas las propone el agente; estructura válida no implica diseño correcto.",
+      "evidence": [
+        {
+          "path": ".claude/engineering/plan_report.py",
+          "symbol": "validate",
+          "line": 55
+        },
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "validate_plan",
+          "line": 140
+        },
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "planning_inputs",
+          "line": 247
+        },
+        {
+          "path": "examples/preimplementation-plan.json",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "tests/test_preimplementation.py",
+          "symbol": "test_invalid_plan_rejected",
+          "line": 85
+        },
+        {
+          "path": "tests/test_workflow.py",
+          "symbol": "test_preapproval_and_missing_checks",
+          "line": 177
+        }
+      ],
+      "examples": [
+        {
+          "label": "Fragmento de la fixture de planificación",
+          "input": {
+            "mode": "rework",
+            "goal": "Separate presentation, interactions and content while retaining save behavior."
+          },
+          "expected": "El ejemplo completo se encuentra en examples/preimplementation-plan.json.",
+          "scope": "Solo dos campos del artefacto de ejemplo; no es un plan completo.",
+          "evidence": {
+            "path": "examples/preimplementation-plan.json",
+            "symbol": null,
+            "line": 1
+          }
+        },
+        {
+          "label": "Mutación de rechazo de la prueba",
+          "input": {
+            "check_ids": []
+          },
+          "expected": "seal rechaza el cambio porque necesita al menos una comprobación ejecutable aprobada.",
+          "scope": "Campo modificado en un cambio de un plan de prueba.",
+          "evidence": {
+            "path": "tests/test_workflow.py",
+            "symbol": "test_preapproval_and_missing_checks",
+            "line": 177
+          }
+        }
+      ]
+    },
+    "seal": {
+      "title": "Sellado de paquete y reporte",
+      "form": "cli-artifact",
+      "status": "implemented",
+      "version": "No hay una versión independiente de esta interfaz declarada aquí.",
+      "inputs": [
+        "CLI workflow.py seal; estado PLANNING; plan y evaluación válidos",
+        "Política y componentes de gobernanza"
+      ],
+      "outputs": [
+        "bundle.json, report.md y manifiesto de páginas",
+        "Estado APPROVAL; human_decision_fields con task, hashes, arquitectura, scaffold, modo y revisión si aplica"
+      ],
+      "validation_before": "Valida planificación, evaluación, contrato visual y operaciones aprobadas.",
+      "validation_after": "Guarda digest del paquete y reporte; crea los campos a revisar. No modifica la decisión humana.",
+      "failure": "Rechaza plan inválido o evaluación/gobernanza cambiada.",
+      "retry": "Revisar el borrador mientras sea válido; para cambios posteriores al sello se debe reiniciar/revisar según el controlador.",
+      "limitations": "Un sello protege la correspondencia de bytes, no significa que las decisiones sean correctas ni que un humano las haya aprobado.",
+      "evidence": [
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "seal",
+          "line": 273
+        },
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "planning_inputs",
+          "line": 247
+        },
+        {
+          "path": "tests/test_workflow.py",
+          "symbol": "seal",
+          "line": 67
+        }
+      ],
+      "examples": [
+        {
+          "label": "Invocación real",
+          "input": [
+            "seal"
+          ],
+          "expected": "APPROVAL, human_decision_fields y required_decision_ids de la fixture.",
+          "scope": "Fragmento de una prueba o llamada; depende del estado de su fixture.",
+          "evidence": {
+            "path": "tests/test_workflow.py",
+            "symbol": "seal",
+            "line": 67
+          }
+        }
+      ]
+    },
+    "approval": {
+      "title": "Decisión humana y correspondencia exacta",
+      "form": "artifact-state",
+      "status": "implemented",
+      "version": "No hay una versión independiente de esta interfaz declarada aquí.",
+      "inputs": [
+        "decision.json: status, approved_by, mode, architecture, scaffold, workflow_task_id, workflow_sha256, report_path, report_sha256",
+        "decision_review_sha256 y reviewed_decision_ids si hay revisión"
+      ],
+      "outputs": [
+        "Paquete aceptado por approved_bundle al coincidir tarea, huellas, selección, revisión, gobernanza y páginas"
+      ],
+      "validation_before": "Humano revisa el paquete exacto y registra su decisión; el controlador no se autoaprueba.",
+      "validation_after": "Al iniciar o reanudar, comprueba los hashes y el estado; vuelve a validar el plan, catálogo y manifiesto.",
+      "failure": "Aprobación pendiente, discordancia, reporte alterado o revisión incompleta: bloquea.",
+      "retry": "Obtener aprobación válida del mismo paquete o reiniciar/nuevo sello si cambian artefactos.",
+      "limitations": "El archivo no acredita por sí mismo identidad criptográfica del revisor; exige revisión humana según el flujo y protege correspondencia.",
+      "evidence": [
+        {
+          "path": ".claude/engineering/decision.json",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "approved_bundle",
+          "line": 300
+        },
+        {
+          "path": ".claude/engineering/autonomy.py",
+          "symbol": "verify",
+          "line": 138
+        },
+        {
+          "path": "tests/test_workflow.py",
+          "symbol": "test_approval_report_policy_and_restart",
+          "line": 160
+        },
+        {
+          "path": "tests/test_workflow.py",
+          "symbol": "test_autonomy_requires_exact_review_and_preserves_final_gate",
+          "line": 81
+        }
+      ],
+      "examples": [
+        {
+          "label": "Decisión pendiente real de la plantilla",
+          "input": {
+            "status": "pending",
+            "approved_by": "",
+            "workflow_task_id": "",
+            "workflow_sha256": ""
+          },
+          "expected": "No autoriza start ni ningún cambio.",
+          "scope": "Fragmento del archivo de plantilla, no decisión completa.",
+          "evidence": {
+            "path": ".claude/engineering/decision.json",
+            "symbol": null,
+            "line": 1
+          }
+        },
+        {
+          "label": "Mutación rechazada",
+          "input": {
+            "architecture": "different"
+          },
+          "expected": "No coincide con arquitectura sellada y se rechaza.",
+          "scope": "Mutación a partir de una aprobación de fixture válida.",
+          "evidence": {
+            "path": "tests/test_workflow.py",
+            "symbol": "test_approval_report_policy_and_restart",
+            "line": 160
+          }
+        }
+      ]
+    },
+    "manual-step": {
+      "title": "Inicio y edición de un cambio manual",
+      "form": "cli-state",
+      "status": "implemented",
+      "version": "No hay una versión independiente de esta interfaz declarada aquí.",
+      "inputs": [
+        "CLI workflow.py start <id>; paquete exacto aprobado",
+        "Paso siguiente del plan, rutas y operaciones autorizadas"
+      ],
+      "outputs": [
+        "Estado EXECUTING con active.id, attempts y operations",
+        "run devuelve MANUAL_REQUIRED si el método es manual"
+      ],
+      "validation_before": "Comprueba aprobación, secuencia, inventario y límites; start solo acepta el siguiente ID.",
+      "validation_after": "La comprobación boundary inspecciona el inventario y cambios reales; verify exige los recibos y operaciones correspondientes.",
+      "failure": "Inicio fuera de orden, rutas ajenas al alcance o falta de operación aprobada: bloqueo.",
+      "retry": "Si el error es corregible dentro del alcance, revisar diagnóstico; si se necesita ampliarlo, replanificar y obtener aprobación.",
+      "limitations": "RUN no escribe código de producto; el agente realiza la edición manual. Gates/hook no sustituyen sandbox OS ni prueban toda conducta.",
+      "evidence": [
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "execute",
+          "line": 468
+        },
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "run_approved",
+          "line": 538
+        },
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "boundary",
+          "line": 366
+        },
+        {
+          "path": "tests/test_workflow.py",
+          "symbol": "test_end_to_end_and_changed_files",
+          "line": 133
+        },
+        {
+          "path": "tests/test_workflow.py",
+          "symbol": "test_run_approved_pauses_manual_then_finishes_deterministic_slice",
+          "line": 362
+        }
+      ],
+      "examples": [
+        {
+          "label": "Inicio permitido tras aprobación exacta",
+          "input": [
+            "start",
+            "C1"
+          ],
+          "expected": "EXECUTING para el primer paso C1 de la fixture.",
+          "scope": "Fragmento de una prueba o llamada; depende del estado de su fixture.",
+          "evidence": {
+            "path": "tests/test_workflow.py",
+            "symbol": "test_end_to_end_and_changed_files",
+            "line": 133
+          }
+        },
+        {
+          "label": "Inicio fuera de orden",
+          "input": [
+            "start",
+            "C2"
+          ],
+          "expected": "Rechazado cuando C1 es el siguiente paso de la fixture.",
+          "scope": "Fragmento de una prueba o llamada; depende del estado de su fixture.",
+          "evidence": {
+            "path": "tests/test_workflow.py",
+            "symbol": "test_end_to_end_and_changed_files",
+            "line": 133
+          }
+        }
+      ]
+    },
+    "bridge": {
+      "title": "Puente JSON de eventos para harness compatible",
+      "form": "event-json",
+      "status": "conditional-host",
+      "version": "No hay una versión independiente de esta interfaz declarada aquí.",
+      "inputs": [
+        "event: start, prompt, pre_tool, post_tool, compact, stop, task_complete",
+        "session_id: string no vacío; prompt/tool_name/tool_input/harness opcionales"
+      ],
+      "outputs": [
+        "decision: continue, deny, rework o blocked; message, hook_exit_code, event en respuesta normal",
+        "En error del bridge: decision blocked y message"
+      ],
+      "validation_before": "dispatch exige event reconocido y session_id estable no vacío; traduce al hook.",
+      "validation_after": "Reutiliza hooks; resultado no cero no se interpreta como aceptación; post_tool/stop pueden generar rework.",
+      "failure": "Denegación de escritura antes de aprobación; error de bridge se devuelve como blocked.",
+      "retry": "Depende del host conectar los eventos; no se prueba reintento ni ejecución nativa de todos los proveedores.",
+      "limitations": "Es un contrato de evento estructurado, no una API universal de tool-call ni una garantía cuando el host no llama al bridge.",
+      "evidence": [
+        {
+          "path": ".claude/engineering/harness_api.py",
+          "symbol": "dispatch",
+          "line": 18
+        },
+        {
+          "path": ".claude/engineering/harness_api.py",
+          "symbol": "main",
+          "line": 60
+        },
+        {
+          "path": "tests/test_harnesses.py",
+          "symbol": "test_portable_bridge_denial_and_rework",
+          "line": 94
+        },
+        {
+          "path": "tests/test_harnesses.py",
+          "symbol": "bridge",
+          "line": 88
+        }
+      ],
+      "examples": [
+        {
+          "label": "Evento válido probado",
+          "input": {
+            "event": "start",
+            "session_id": "portable-fixture"
+          },
+          "expected": "decision=continue en la fixture legacy del puente.",
+          "scope": "Fragmento de una prueba o llamada; depende del estado de su fixture.",
+          "evidence": {
+            "path": "tests/test_harnesses.py",
+            "symbol": "test_portable_bridge_denial_and_rework",
+            "line": 94
+          }
+        },
+        {
+          "label": "Evento válido cuya acción se deniega",
+          "input": {
+            "event": "pre_tool",
+            "session_id": "portable-fixture",
+            "tool_name": "Write",
+            "tool_input": {
+              "file_path": "page.html",
+              "content": "<style>p{color:red}</style>"
+            }
+          },
+          "expected": "decision=deny en la fixture antes de aprobar.",
+          "scope": "Fragmento de una prueba o llamada; depende del estado de su fixture.",
+          "evidence": {
+            "path": "tests/test_harnesses.py",
+            "symbol": "test_portable_bridge_denial_and_rework",
+            "line": 94
+          }
+        }
+      ]
+    },
+    "verify": {
+      "title": "Comprobaciones y recibos del paso",
+      "form": "cli-state",
+      "status": "implemented",
+      "version": "No hay una versión independiente de esta interfaz declarada aquí.",
+      "inputs": [
+        "workflow.py verify <id> con paso EXECUTING y operaciones aprobadas ya aplicadas",
+        "check_ids y comandos revisados: argv no vacío de strings, capture_metrics booleano opcional"
+      ],
+      "outputs": [
+        "Recibos por ID con exit_code y output; si todos pasan, estado READY o VALIDATION",
+        "Registra attempts y last_attempt para el diagnóstico"
+      ],
+      "validation_before": "Revalida aprobación, paso activo, secuencia, límite max_rework y operaciones aplicadas.",
+      "validation_after": "Revalida sello, inventario y alcance después del comando; exit_code distinto de 0 bloquea; verify no admite mutar inventario.",
+      "failure": "Command failed, rework limit, cambios no autorizados o verificación que modifica archivos: bloqueo.",
+      "retry": "max_rework de política (por defecto 3, mínimo 1); requiere revisión/replan al agotarse. No reintento ciego ni idempotencia garantizada.",
+      "limitations": "El controlador decide por recibos reproducibles; el resultado del ejecutable depende de entorno, datos y prueba, no garantiza semántica completa.",
+      "evidence": [
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "execute",
+          "line": 468
+        },
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "next_step",
+          "line": 348
+        },
+        {
+          "path": ".claude/engineering/tool_operations.py",
+          "symbol": "validate",
+          "line": 38
+        },
+        {
+          "path": ".claude/engineering/tool_operations.py",
+          "symbol": "argv_result",
+          "line": 145
+        },
+        {
+          "path": "tests/test_workflow.py",
+          "symbol": "test_end_to_end_and_changed_files",
+          "line": 133
+        }
+      ],
+      "examples": [
+        {
+          "label": "Verificación de C1 en fixture",
+          "input": [
+            "verify",
+            "C1"
+          ],
+          "expected": "READY mientras existe C2 pendiente; no COMPLETE.",
+          "scope": "Fragmento de una prueba o llamada; depende del estado de su fixture.",
+          "evidence": {
+            "path": "tests/test_workflow.py",
+            "symbol": "test_end_to_end_and_changed_files",
+            "line": 133
+          }
+        },
+        {
+          "label": "Verificar C2 antes de apply",
+          "input": [
+            "verify",
+            "C2"
+          ],
+          "expected": "Se rechaza porque faltan las operaciones aprobadas.",
+          "scope": "Fragmento de una prueba o llamada; depende del estado de su fixture.",
+          "evidence": {
+            "path": "tests/test_workflow.py",
+            "symbol": "test_end_to_end_and_changed_files",
+            "line": 133
+          }
+        }
+      ]
+    },
+    "finish": {
+      "title": "Finalización y puerta de calidad",
+      "form": "cli-state",
+      "status": "implemented",
+      "version": "No hay una versión independiente de esta interfaz declarada aquí.",
+      "inputs": [
+        "workflow.py finish cuando phase VALIDATION y no hay pasos pendientes; quality.py check después",
+        "Paquete, recibos, inventario, política y checks finales"
+      ],
+      "outputs": [
+        "COMPLETE con digest final si quality.assess PASS y archivos no cambian; quality.py check puede dar PASS, FAIL, BLOCKED o VALIDATOR_ERROR"
+      ],
+      "validation_before": "finish requiere todos los pasos ordenados verificados y aprobación válida.",
+      "validation_after": "Verifica contrato visual cuando procede, ejecuta quality.assess y revalida el sello; el check posterior valida completion_problem.",
+      "failure": "No hay PASS si la aprobación/recibos/digest son inválidos; resultados de prueba fallidos o errores se reportan.",
+      "retry": "Resolver causa; revisar autorización y volver a verificar. No hay promesa de conclusión automática.",
+      "limitations": "PASS se limita a las verificaciones configuradas, no certifica seguridad, calidad absoluta ni ausencia de errores.",
+      "evidence": [
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "execute",
+          "line": 468
+        },
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "completion_problem",
+          "line": 430
+        },
+        {
+          "path": ".claude/engineering/quality.py",
+          "symbol": "assess",
+          "line": 169
+        },
+        {
+          "path": "tests/test_workflow.py",
+          "symbol": "test_end_to_end_and_changed_files",
+          "line": 133
+        },
+        {
+          "path": "tests/test_quality.py",
+          "symbol": "test_validator_failure_is_not_pass",
+          "line": 56
+        }
+      ],
+      "examples": [
+        {
+          "label": "Finalización de la fixture",
+          "input": [
+            "finish"
+          ],
+          "expected": "COMPLETE únicamente tras verificar C1 y C2; quality.assess PASS.",
+          "scope": "Fragmento de una prueba o llamada; depende del estado de su fixture.",
+          "evidence": {
+            "path": "tests/test_workflow.py",
+            "symbol": "test_end_to_end_and_changed_files",
+            "line": 133
+          }
+        },
+        {
+          "label": "Antes de acabar los pasos",
+          "input": [
+            "verify",
+            "C1"
+          ],
+          "expected": "En fixture queda C2; quality.assess BLOCKED.",
+          "scope": "Fragmento de una prueba o llamada; depende del estado de su fixture.",
+          "evidence": {
+            "path": "tests/test_workflow.py",
+            "symbol": "test_end_to_end_and_changed_files",
+            "line": 133
+          }
+        }
+      ]
+    },
+    "status": {
+      "title": "Consulta de estado y siguiente operación",
+      "form": "cli-state",
+      "status": "implemented",
+      "version": "No hay una versión independiente de esta interfaz declarada aquí.",
+      "inputs": [
+        "workflow.py status; estado, política y decisión actuales"
+      ],
+      "outputs": [
+        "task, phase, profiles, completed, active, mode; next/remaining/evidence_errors/blocked según fase"
+      ],
+      "validation_before": "Lee estado y política; en fases posteriores verifica bundle y boundary para indicar bloqueo.",
+      "validation_after": "No ejecuta la siguiente acción: devuelve diagnóstico y campos de avance.",
+      "failure": "No hay estado válido o se detecta paquete/límites inválidos: error o blocked.",
+      "retry": "Consultar de nuevo después de corregir las condiciones; no autoriza reiniciar.",
+      "limitations": "La consulta es informativa; no prueba que una ejecución posterior tenga éxito.",
+      "evidence": [
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "status",
+          "line": 562
+        },
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "main",
+          "line": 608
+        },
+        {
+          "path": "tests/test_workflow.py",
+          "symbol": "test_existing_option_evidence_is_mandatory_and_verified",
+          "line": 189
+        }
+      ],
+      "examples": []
+    },
+    "autonomy": {
+      "title": "Configuración de decisiones delegables",
+      "form": "artifact",
+      "status": "implemented",
+      "version": "No hay una versión independiente de esta interfaz declarada aquí.",
+      "inputs": [
+        "policy.autonomy: mode automatic/critical/all; overrides opcional map categoría → ask/delegate"
+      ],
+      "outputs": [
+        "effective, non_delegable y final_sealed_approval_required"
+      ],
+      "validation_before": "Solo campos mode y overrides; categorías y valores conocidos; categorías HARD no delegables.",
+      "validation_after": "Construye configuración efectiva; la revisión y aprobación final exacta permanecen.",
+      "failure": "Modo desconocido, categoría inventada o delegación prohibida: ValueError.",
+      "retry": "Humano revisa/corrige política; si estaba sellada una tarea, cambios de gobernanza requieren reinicio/revisión.",
+      "limitations": "Delegar una decisión no vuelve determinista al modelo, ni elimina aprobación del paquete.",
+      "evidence": [
+        {
+          "path": ".claude/engineering/autonomy.py",
+          "symbol": "configuration",
+          "line": 37
+        },
+        {
+          "path": ".claude/engineering/autonomy.py",
+          "symbol": "verify",
+          "line": 138
+        },
+        {
+          "path": "tests/test_autonomy.py",
+          "symbol": "test_modes_and_non_delegable_categories",
+          "line": 16
+        }
+      ],
+      "examples": [
+        {
+          "label": "Configuración válida de la prueba",
+          "input": {
+            "autonomy": {
+              "mode": "automatic",
+              "overrides": {
+                "candidate": "ask"
+              }
+            }
+          },
+          "expected": "effective.candidate=ask y aprobación final requerida.",
+          "scope": "Fragmento de una prueba o llamada; depende del estado de su fixture.",
+          "evidence": {
+            "path": "tests/test_autonomy.py",
+            "symbol": "test_modes_and_non_delegable_categories",
+            "line": 16
+          }
+        },
+        {
+          "label": "Configuración inválida real",
+          "input": {
+            "autonomy": {
+              "mode": "automatic",
+              "overrides": {
+                "made_up": "ask"
+              }
+            }
+          },
+          "expected": "Rechazo por categoría desconocida.",
+          "scope": "Fragmento de una prueba o llamada; depende del estado de su fixture.",
+          "evidence": {
+            "path": "tests/test_autonomy.py",
+            "symbol": "test_modes_and_non_delegable_categories",
+            "line": 16
+          }
+        }
+      ]
+    },
+    "resume": {
+      "title": "Recuperación y rework acotado",
+      "form": "cli-state",
+      "status": "implemented",
+      "version": "No hay una versión independiente de esta interfaz declarada aquí.",
+      "inputs": [
+        "Estado persistido, paquete sellado, decisión, inventario y recibos previos"
+      ],
+      "outputs": [
+        "Siguiente acción según fase y estado activo, o bloqueo explícito"
+      ],
+      "validation_before": "status y run contrastan paquete, secuencia y boundary. Rework aplica presupuesto de intentos en execute.",
+      "validation_after": "Los recibos completados deben seguir orden y ser exitosos; no repetir una operación ya aplicada en el mismo paso.",
+      "failure": "Paquete obsoleto, estado inválido, cambios fuera de alcance o límite agotado: bloqueo.",
+      "retry": "Consultar status y resolver dentro del alcance aprobado; nueva revisión si cambia el paquete. No garantizar rollback automático.",
+      "limitations": "La sesión conversacional no se reconstruye automáticamente; el estado persistido es el que se comprueba.",
+      "evidence": [
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "status",
+          "line": 562
+        },
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "next_step",
+          "line": 348
+        },
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "run_approved",
+          "line": 538
+        },
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "execute",
+          "line": 468
+        },
+        {
+          "path": "tests/test_hooks_and_routes.py",
+          "symbol": "test_restart_recovers_and_revalidates_previous_failure",
+          "line": 115
+        }
+      ],
+      "examples": []
+    },
+    "install": {
+      "title": "Instalación en un harness",
+      "form": "cli",
+      "status": "implemented",
+      "version": "No hay una versión independiente de esta interfaz declarada aquí.",
+      "inputs": [
+        "install.py --target, --harness (perfil conocido), --dry-run, --enable-hooks/--github-ci opcionales; npm distribuye el instalador"
+      ],
+      "outputs": [
+        "Plan de escrituras o instalación; instrucciones, skills y motor; configuración de hooks optativa"
+      ],
+      "validation_before": "Valida perfil y rutas de instalación, rechaza ruta symlink; dry-run solo informa.",
+      "validation_after": "Escribe archivos previstos si se autoriza; omite archivos idénticos y conserva configuración según el plan.",
+      "failure": "Ruta no válida, conflicto de CI, error de instalación: detener.",
+      "retry": "Revisar dry-run y diferencias antes de repetir; no afirmar rollback transaccional.",
+      "limitations": "Native hooks solo si perfil y host los soportan y están opt-in; no traslada conversaciones ni aprueba tareas.",
+      "evidence": [
+        {
+          "path": "install.py",
+          "symbol": "plan",
+          "line": 73
+        },
+        {
+          "path": "install.py",
+          "symbol": "install",
+          "line": 113
+        },
+        {
+          "path": "install.py",
+          "symbol": "main",
+          "line": 138
+        },
+        {
+          "path": "tests/test_harnesses.py",
+          "symbol": "test_dry_run_and_generic_custom_paths",
+          "line": 39
+        },
+        {
+          "path": "tests/test_harnesses.py",
+          "symbol": "test_add_profile_preserves_approved_policy_and_instructions",
+          "line": 61
+        }
+      ],
+      "examples": [
+        {
+          "label": "Argumentos de prueba dry-run",
+          "input": [
+            "--harness",
+            "generic",
+            "--skills-path",
+            "custom/skills",
+            "--instructions-path",
+            "CUSTOM.md",
+            "--dry-run"
+          ],
+          "expected": "No se escriben archivos en el directorio de prueba.",
+          "scope": "Argumentos de fixture; --target se añade en el helper de prueba.",
+          "evidence": {
+            "path": "tests/test_harnesses.py",
+            "symbol": "test_dry_run_and_generic_custom_paths",
+            "line": 39
+          }
+        }
+      ]
+    },
+    "human-choice": {
+      "title": "Preferencia u orientación del usuario",
+      "form": "guidance",
+      "status": "not-enforced",
+      "version": "No hay una versión independiente de esta interfaz declarada aquí.",
+      "inputs": [
+        "Pregunta y alternativas explicadas",
+        "Preferencia del usuario"
+      ],
+      "outputs": [
+        "Objetivo o límite de la tarea; no autorización del motor"
+      ],
+      "validation_before": "El usuario debe entender las opciones; no se identifica contrato de función para un clic didáctico.",
+      "validation_after": "La preferencia se integra en la propuesta si procede; aprobación exacta sigue separada.",
+      "failure": "Si la elección no se entiende o es incompatible, aclarar en lugar de ejecutar.",
+      "retry": "El usuario puede revisar alternativas; sin aprobación válida no continuar acciones gobernadas.",
+      "limitations": "La interacción GEX no escribe estado, no ejecuta herramientas ni emite aprobación.",
+      "evidence": [
+        {
+          "path": "tools/validate_interaction_cases.py",
+          "symbol": "validate",
+          "line": 13
+        },
+        {
+          "path": ".claude/engineering/workflow.py",
+          "symbol": "approved_bundle",
+          "line": 300
+        }
+      ],
+      "examples": []
+    },
+    "external-ci": {
+      "title": "Build, publicación y verificación externos",
+      "form": "external",
+      "status": "not-verified-for-example",
+      "version": "No hay una versión independiente de esta interfaz declarada aquí.",
+      "inputs": [
+        "Workflow de CI y despliegue existente, destino y artefacto del proyecto objetivo"
+      ],
+      "outputs": [
+        "Identificador, estados, URL y pruebas de la plataforma, si disponibles"
+      ],
+      "validation_before": "Se requiere workflow, configuración y permiso específicos del proyecto. GAICA no define contrato universal de despliegue.",
+      "validation_after": "Contrastar revisión, estado confirmado y verificación pública con el artefacto publicado.",
+      "failure": "CI fallida, permisos o servicio no disponibles: no declarar publicación.",
+      "retry": "Consultar el workflow real y sus límites; no asumir reintento, idempotencia ni fallback universal.",
+      "limitations": "Los workflows de este repositorio son un ejemplo de CI propia de GAICA, no la prueba de que cualquier proyecto se pueda desplegar.",
+      "evidence": [
+        {
+          "path": ".github/workflows/pages.yml",
+          "symbol": null,
+          "line": 1
+        },
+        {
+          "path": "tools/verify_published_docs.py",
+          "symbol": "verify",
+          "line": 11
+        },
+        {
+          "path": "tests/test_verify_published_docs.py",
+          "symbol": null,
+          "line": 1
+        }
+      ],
+      "examples": []
+    }
+  },
+  "patterns": {
+    "route": {
+      "actor": "Agente y usuario",
+      "execution": "non-deterministic",
+      "selection": "non-deterministic",
+      "contract_refs": [
+        "route",
+        "human-choice"
+      ],
+      "selector": "Agente, según objetivo y respuesta del usuario",
+      "success_condition": "Se entiende el objetivo y se propone la ruta",
+      "alternative": "Si falta intención, preguntar de nuevo; no ejecutar",
+      "limitation": "El destino es una elección didáctica, no un clasificador probado."
+    },
+    "init": {
+      "actor": "Controlador local",
+      "execution": "deterministic",
+      "selection": "deterministic",
+      "contract_refs": [
+        "init"
+      ],
+      "selector": "workflow.init",
+      "success_condition": "Estado DISCOVERY creado",
+      "alternative": "Si tarea activa, modo inválido o política incorrecta: restaurar/reanudar o reiniciar explícitamente",
+      "limitation": "Determinismo de la regla; UUID e inventario dependen del contexto."
+    },
+    "research": {
+      "actor": "Agente propone; controlador valida",
+      "execution": "non-deterministic",
+      "selection": "hybrid",
+      "contract_refs": [
+        "candidate-evidence",
+        "plan-phase"
+      ],
+      "selector": "Agente solicita plan; controlador exige matriz completa",
+      "success_condition": "Candidatos y evidencia válidos antes de entrar en PLANNING",
+      "alternative": "Completar filas faltantes; restaurar/reiniciar si cambió el proyecto",
+      "limitation": "El contenido del argumento puede variar; el validador no certifica su conclusión."
+    },
+    "draft": {
+      "actor": "Controlador local",
+      "execution": "deterministic",
+      "selection": "unknown",
+      "contract_refs": [
+        "plan-phase",
+        "plan-artifact"
+      ],
+      "selector": "workflow.plan_phase genera el borrador; el agente decide cómo completarlo",
+      "success_condition": "Estado PLANNING y plan generado",
+      "alternative": "Corregir evidencia o reiniciar si ya no corresponde al inventario",
+      "limitation": "La elección de quién completa el borrador no es un salto automáticamente ejecutado."
+    },
+    "design": {
+      "actor": "Agente propone; humano puede orientar",
+      "execution": "non-deterministic",
+      "selection": "hybrid",
+      "contract_refs": [
+        "plan-artifact",
+        "seal"
+      ],
+      "selector": "Agente solicita seal; controlador valida plan",
+      "success_condition": "Plan completo y coherente con la evidencia",
+      "alternative": "Corregir plan; si cambió evaluación, revisar/reiniciar",
+      "limitation": "No hay garantía semántica de la arquitectura elegida."
+    },
+    "seal": {
+      "actor": "Controlador local",
+      "execution": "deterministic",
+      "selection": "deterministic",
+      "contract_refs": [
+        "plan-artifact",
+        "seal"
+      ],
+      "selector": "workflow.seal",
+      "success_condition": "Validación y escritura correctas: APPROVAL",
+      "alternative": "No se llega a APPROVAL si el plan es inválido",
+      "limitation": "El sello es exactitud de artefactos, no consentimiento."
+    },
+    "approve": {
+      "actor": "Humano, con validación posterior del controlador",
+      "execution": "human",
+      "selection": "hybrid",
+      "contract_refs": [
+        "approval"
+      ],
+      "selector": "Humano decide; approved_bundle verifica antes de ejecutar",
+      "success_condition": "Aprobación exacta comprobable si se intenta continuar",
+      "alternative": "Rechazo o falta de aprobación: no implementar; nuevo sello si cambian datos",
+      "limitation": "Una selección en GEX nunca autoriza."
+    },
+    "manual": {
+      "actor": "Agente y controlador",
+      "execution": "non-deterministic",
+      "selection": "hybrid",
+      "contract_refs": [
+        "manual-step",
+        "bridge",
+        "verify"
+      ],
+      "selector": "Agente edita; controlador verifica autorización, alcance y recibos",
+      "success_condition": "Paso activo aprobado y edición candidata lista para checks",
+      "alternative": "Si cambia alcance o falta autorización, bloquear y revisar",
+      "limitation": "Bridge condicional al host; no es aislamiento completo."
+    },
+    "verify": {
+      "actor": "Controlador y comandos externos aprobados",
+      "execution": "hybrid",
+      "selection": "deterministic",
+      "contract_refs": [
+        "verify",
+        "finish"
+      ],
+      "selector": "workflow.execute: verify",
+      "success_condition": "Recibos exitosos; READY si hay más pasos o VALIDATION si no quedan",
+      "alternative": "Si falla, inspeccionar last_attempt y rework acotado; al agotarse replanificar",
+      "limitation": "Selección de fase determinista; resultado de pruebas depende de entorno."
+    },
+    "finish": {
+      "actor": "Controlador y comandos de calidad",
+      "execution": "hybrid",
+      "selection": "deterministic",
+      "contract_refs": [
+        "finish"
+      ],
+      "selector": "workflow.execute: finish / quality.assess",
+      "success_condition": "Todos verificados, PASS, digest final: COMPLETE",
+      "alternative": "Si falla, no COMPLETE; recuperar o revisar",
+      "limitation": "No es demostración de corrección universal."
+    },
+    "status": {
+      "actor": "Controlador local",
+      "execution": "deterministic",
+      "selection": "unknown",
+      "contract_refs": [
+        "status",
+        "resume"
+      ],
+      "selector": "workflow.status informa el próximo paso; agente interpreta qué hacer",
+      "success_condition": "Estado y requisitos disponibles",
+      "alternative": "Consultar motivo de bloqueo; no ejecutar por intuición",
+      "limitation": "El status no ejecuta ni selecciona una acción del agente."
+    },
+    "review": {
+      "actor": "Agente/humano",
+      "execution": "non-deterministic",
+      "selection": "unknown",
+      "contract_refs": [
+        "plan-artifact",
+        "human-choice"
+      ],
+      "selector": "Persona o agente revisa propuesta",
+      "success_condition": "Artefacto comprendido o propuesta documentada",
+      "alternative": "Pedir información o corregir antes de sellar",
+      "limitation": "Es una acción de revisión, no transición automática."
+    },
+    "scope-inspect": {
+      "actor": "Agente",
+      "execution": "non-deterministic",
+      "selection": "hybrid",
+      "contract_refs": [
+        "plan-artifact",
+        "manual-step"
+      ],
+      "selector": "Agente propone rutas; controlador valida alcance del plan",
+      "success_condition": "Rutas y límites verificables para el plan",
+      "alternative": "Si se requiere ruta nueva, solicitar revisión",
+      "limitation": "No afirmar sandbox de sistema operativo."
+    },
+    "autonomy-query": {
+      "actor": "Controlador local",
+      "execution": "deterministic",
+      "selection": "unknown",
+      "contract_refs": [
+        "autonomy"
+      ],
+      "selector": "workflow.py autonomy informa configuración",
+      "success_condition": "Configuración real disponible para revisar",
+      "alternative": "Ante configuración inválida, corregir con humano",
+      "limitation": "Consultar configuración no modifica policy."
+    },
+    "autonomy-proposal": {
+      "actor": "Agente/humano",
+      "execution": "non-deterministic",
+      "selection": "hybrid",
+      "contract_refs": [
+        "autonomy",
+        "human-choice"
+      ],
+      "selector": "El humano elige modo, reglas validan categorías",
+      "success_condition": "Elección compatible con las restricciones",
+      "alternative": "Si se intenta delegar categoría no delegable, rechazar",
+      "limitation": "Preferencia no es aprobación exacta."
+    },
+    "human-choice": {
+      "actor": "Humano",
+      "execution": "human",
+      "selection": "unknown",
+      "contract_refs": [
+        "human-choice"
+      ],
+      "selector": "Persona decide o solicita más información",
+      "success_condition": "Preferencia registrada de manera didáctica",
+      "alternative": "Si no se decide, mantener sin cambios",
+      "limitation": "No se ha identificado un salto automático por esta elección."
+    },
+    "decision-review": {
+      "actor": "Agente explica; humano revisa",
+      "execution": "non-deterministic",
+      "selection": "hybrid",
+      "contract_refs": [
+        "seal",
+        "approval"
+      ],
+      "selector": "Humano revisa artefacto; controlador verifica al avanzar",
+      "success_condition": "Paquete entendido y listo para decisión humana",
+      "alternative": "Si cambió paquete, volver a plan/revisión",
+      "limitation": "Explicar campos no equivale aprobar."
+    },
+    "recover-diagnose": {
+      "actor": "Agente",
+      "execution": "non-deterministic",
+      "selection": "hybrid",
+      "contract_refs": [
+        "status",
+        "resume",
+        "verify"
+      ],
+      "selector": "Agente investiga; controlador conserva límites y fase",
+      "success_condition": "Diagnóstico sustentado, corrección dentro del alcance o nueva revisión",
+      "alternative": "Agotar presupuesto o necesitar nuevo alcance: detener/replan",
+      "limitation": "El controlador no genera la solución del error."
+    },
+    "recover-boundary": {
+      "actor": "Agente y controlador",
+      "execution": "hybrid",
+      "selection": "hybrid",
+      "contract_refs": [
+        "resume",
+        "approval",
+        "manual-step"
+      ],
+      "selector": "Agente contrasta propuesta; gates validan bundle y rutas",
+      "success_condition": "Aprobación todavía válida y corrección autorizada",
+      "alternative": "Si cambió paquete/rutas, nueva revisión",
+      "limitation": "La interpretación técnica del agente no sustituye validación de estado."
+    },
+    "resume-run": {
+      "actor": "Controlador y comandos autorizados",
+      "execution": "hybrid",
+      "selection": "deterministic",
+      "contract_refs": [
+        "resume",
+        "manual-step",
+        "verify"
+      ],
+      "selector": "workflow.run_approved",
+      "success_condition": "Avanza pasos deterministas o MANUAL_REQUIRED",
+      "alternative": "Bloquea si estado/recibos/autorización no coinciden",
+      "limitation": "No genera código de producto; si requiere manual, agente actúa tras start."
+    },
+    "resume-manual": {
+      "actor": "Agente y controlador",
+      "execution": "non-deterministic",
+      "selection": "hybrid",
+      "contract_refs": [
+        "resume",
+        "manual-step",
+        "verify"
+      ],
+      "selector": "Agente trabaja dentro del paso activo, controller verifica",
+      "success_condition": "Trabajo candidato o recibos del paso",
+      "alternative": "Si falla/varía alcance, detener y revisar",
+      "limitation": "No confundir recuperación de estado con transferencia de conversación."
+    },
+    "install-context": {
+      "actor": "Agente",
+      "execution": "non-deterministic",
+      "selection": "unknown",
+      "contract_refs": [
+        "install",
+        "route"
+      ],
+      "selector": "Agente compara harnesses y requisitos",
+      "success_condition": "Destino y requisitos aclarados",
+      "alternative": "Si falta soporte, advertir",
+      "limitation": "No se prueba equivalencia de capacidades entre hosts."
+    },
+    "install-preview": {
+      "actor": "Instalador local",
+      "execution": "deterministic",
+      "selection": "unknown",
+      "contract_refs": [
+        "install"
+      ],
+      "selector": "--dry-run previsualiza; humano decide si autoriza",
+      "success_condition": "Plan de escrituras sin aplicarlas",
+      "alternative": "Si ruta/impacto inesperados, revisar antes de instalar",
+      "limitation": "El plan no autoriza escrituras reales."
+    },
+    "install-apply": {
+      "actor": "Instalador local",
+      "execution": "deterministic",
+      "selection": "unknown",
+      "contract_refs": [
+        "install"
+      ],
+      "selector": "Instalador aplica plan revisado",
+      "success_condition": "Archivos instalados según plan",
+      "alternative": "Si conflicto/error, detener e inspeccionar",
+      "limitation": "No implica que el nuevo host pueda transferir la conversación."
+    },
+    "external-review": {
+      "actor": "Agente/humano",
+      "execution": "non-deterministic",
+      "selection": "unknown",
+      "contract_refs": [
+        "external-ci",
+        "human-choice"
+      ],
+      "selector": "Proyecto y proveedor determinan su flujo propio",
+      "success_condition": "Destino y artefacto revisados",
+      "alternative": "Si no hay permisos o workflow real, no publicar",
+      "limitation": "No hay evidencia de un selector universal en GAICA."
+    },
+    "external-build": {
+      "actor": "CI del proyecto",
+      "execution": "unknown",
+      "selection": "unknown",
+      "contract_refs": [
+        "external-ci"
+      ],
+      "selector": "Workflow concreto del proyecto, no GAICA genérico",
+      "success_condition": "Build y pruebas confirmadas por CI",
+      "alternative": "Si build o pruebas fallan, bloquear despliegue",
+      "limitation": "Sin workflow real de este caso no se clasifica como ejecución determinista."
+    },
+    "external-deploy": {
+      "actor": "Proveedor de hosting y agente",
+      "execution": "unknown",
+      "selection": "unknown",
+      "contract_refs": [
+        "external-ci"
+      ],
+      "selector": "Servicio externo y reglas de su workflow",
+      "success_condition": "Resultado de despliegue confirmado",
+      "alternative": "Si falla o faltan permisos, informar y bloquear",
+      "limitation": "No hay contrato universal de publicación en GAICA."
+    },
+    "external-accept": {
+      "actor": "Agente y comprobaciones externas",
+      "execution": "unknown",
+      "selection": "unknown",
+      "contract_refs": [
+        "external-ci"
+      ],
+      "selector": "Comparar revisión publicada y resultado de pruebas públicas",
+      "success_condition": "Evidencia externa concreta si existe",
+      "alternative": "Si web o revisión no coincide, pendientes",
+      "limitation": "No se afirma que el servicio o pruebas externos sean deterministas."
+    },
+    "external-human": {
+      "actor": "Humano",
+      "execution": "human",
+      "selection": "unknown",
+      "contract_refs": [
+        "human-choice",
+        "external-ci"
+      ],
+      "selector": "Persona autoriza destino y publicación concreta",
+      "success_condition": "Autorización expresa, no implícita por un permiso de código",
+      "alternative": "Sin autorización, no publicar",
+      "limitation": "La decisión de publicación es independiente del consentimiento didáctico."
+    },
+    "resume-inspect": {
+      "actor": "Agente",
+      "execution": "non-deterministic",
+      "selection": "unknown",
+      "contract_refs": [
+        "status",
+        "resume"
+      ],
+      "selector": "Agente contrasta checkpoint con Git y estado",
+      "success_condition": "Tarea identificada con evidencia sobre qué estado persiste",
+      "alternative": "Si hay discrepancias, detener y revisar",
+      "limitation": "Checkpoint no es autoridad ni traspasa conversación."
+    },
+    "autonomy-choose": {
+      "actor": "Humano",
+      "execution": "human",
+      "selection": "unknown",
+      "contract_refs": [
+        "human-choice",
+        "autonomy"
+      ],
+      "selector": "Persona decide o solicita más información",
+      "success_condition": "Preferencia registrada de manera didáctica",
+      "alternative": "Si no se decide, mantener sin cambios",
+      "limitation": "No se ha identificado un salto automático por esta elección."
+    },
+    "portability-choose": {
+      "actor": "Humano",
+      "execution": "human",
+      "selection": "unknown",
+      "contract_refs": [
+        "human-choice",
+        "install"
+      ],
+      "selector": "Persona decide o solicita más información",
+      "success_condition": "Preferencia registrada de manera didáctica",
+      "alternative": "Si no se decide, mantener sin cambios",
+      "limitation": "No se ha identificado un salto automático por esta elección."
+    }
+  },
+  "transitions": {
+    "responsive-settings": {
+      "route": {
+        "pattern": "route",
+        "next": "init",
+        "failure_target": "route"
+      },
+      "init": {
+        "pattern": "init",
+        "next": "research",
+        "failure_target": "init"
+      },
+      "research": {
+        "pattern": "research",
+        "next": "draft",
+        "failure_target": "research"
+      },
+      "draft": {
+        "pattern": "draft",
+        "next": "design",
+        "failure_target": "draft"
+      },
+      "design": {
+        "pattern": "design",
+        "next": "seal",
+        "failure_target": "design"
+      },
+      "seal": {
+        "pattern": "seal",
+        "next": "approve",
+        "failure_target": "seal"
+      },
+      "approve": {
+        "pattern": "approve",
+        "next": "implement",
+        "failure_target": "approve"
+      },
+      "implement": {
+        "pattern": "manual",
+        "next": "verify",
+        "failure_target": "implement"
+      },
+      "verify": {
+        "pattern": "verify",
+        "next": "gate",
+        "failure_target": "verify"
+      },
+      "gate": {
+        "pattern": "finish",
+        "next": null,
+        "failure_target": "gate"
+      }
+    },
+    "first-web": {
+      "route": {
+        "pattern": "route",
+        "next": "init",
+        "failure_target": "route"
+      },
+      "init": {
+        "pattern": "init",
+        "next": "research",
+        "failure_target": "init"
+      },
+      "research": {
+        "pattern": "research",
+        "next": "draft",
+        "failure_target": "research"
+      },
+      "draft": {
+        "pattern": "draft",
+        "next": "design",
+        "failure_target": "draft"
+      },
+      "design": {
+        "pattern": "design",
+        "next": "seal",
+        "failure_target": "design"
+      },
+      "seal": {
+        "pattern": "seal",
+        "next": "approve",
+        "failure_target": "seal"
+      },
+      "approve": {
+        "pattern": "approve",
+        "next": "implement",
+        "failure_target": "approve"
+      },
+      "implement": {
+        "pattern": "manual",
+        "next": "verify",
+        "failure_target": "implement"
+      },
+      "verify": {
+        "pattern": "verify",
+        "next": "gate",
+        "failure_target": "verify"
+      },
+      "gate": {
+        "pattern": "finish",
+        "next": null,
+        "failure_target": "gate"
+      }
+    },
+    "bug": {
+      "route": {
+        "pattern": "route",
+        "next": "init",
+        "failure_target": "route"
+      },
+      "init": {
+        "pattern": "init",
+        "next": "research",
+        "failure_target": "init"
+      },
+      "research": {
+        "pattern": "research",
+        "next": "draft",
+        "failure_target": "research"
+      },
+      "draft": {
+        "pattern": "draft",
+        "next": "design",
+        "failure_target": "draft"
+      },
+      "design": {
+        "pattern": "design",
+        "next": "seal",
+        "failure_target": "design"
+      },
+      "seal": {
+        "pattern": "seal",
+        "next": "approve",
+        "failure_target": "seal"
+      },
+      "approve": {
+        "pattern": "approve",
+        "next": "implement",
+        "failure_target": "approve"
+      },
+      "implement": {
+        "pattern": "manual",
+        "next": "verify",
+        "failure_target": "implement"
+      },
+      "verify": {
+        "pattern": "verify",
+        "next": "gate",
+        "failure_target": "verify"
+      },
+      "gate": {
+        "pattern": "finish",
+        "next": null,
+        "failure_target": "gate"
+      }
+    },
+    "modularize": {
+      "route": {
+        "pattern": "route",
+        "next": "init",
+        "failure_target": "route"
+      },
+      "init": {
+        "pattern": "init",
+        "next": "research",
+        "failure_target": "init"
+      },
+      "research": {
+        "pattern": "research",
+        "next": "draft",
+        "failure_target": "research"
+      },
+      "draft": {
+        "pattern": "draft",
+        "next": "design",
+        "failure_target": "draft"
+      },
+      "design": {
+        "pattern": "design",
+        "next": "seal",
+        "failure_target": "design"
+      },
+      "seal": {
+        "pattern": "seal",
+        "next": "approve",
+        "failure_target": "seal"
+      },
+      "approve": {
+        "pattern": "approve",
+        "next": "implement",
+        "failure_target": "approve"
+      },
+      "implement": {
+        "pattern": "manual",
+        "next": "verify",
+        "failure_target": "implement"
+      },
+      "verify": {
+        "pattern": "verify",
+        "next": "gate",
+        "failure_target": "verify"
+      },
+      "gate": {
+        "pattern": "finish",
+        "next": null,
+        "failure_target": "gate"
+      }
+    },
+    "resume": {
+      "inspect": {
+        "pattern": "resume-inspect",
+        "next": "status",
+        "failure_target": "inspect"
+      },
+      "status": {
+        "pattern": "status",
+        "next": "review",
+        "failure_target": "status"
+      },
+      "review": {
+        "pattern": "recover-boundary",
+        "next": "authority",
+        "failure_target": "review"
+      },
+      "authority": {
+        "pattern": "resume-run",
+        "next": "continue",
+        "failure_target": "authority"
+      },
+      "continue": {
+        "pattern": "resume-manual",
+        "next": "final",
+        "failure_target": "continue"
+      },
+      "final": {
+        "pattern": "finish",
+        "next": null,
+        "failure_target": "final"
+      }
+    },
+    "todo": {
+      "route": {
+        "pattern": "route",
+        "next": "init",
+        "failure_target": "route"
+      },
+      "init": {
+        "pattern": "init",
+        "next": "research",
+        "failure_target": "init"
+      },
+      "research": {
+        "pattern": "research",
+        "next": "draft",
+        "failure_target": "research"
+      },
+      "draft": {
+        "pattern": "draft",
+        "next": "design",
+        "failure_target": "draft"
+      },
+      "design": {
+        "pattern": "design",
+        "next": "seal",
+        "failure_target": "design"
+      },
+      "seal": {
+        "pattern": "seal",
+        "next": "approve",
+        "failure_target": "seal"
+      },
+      "approve": {
+        "pattern": "approve",
+        "next": "implement",
+        "failure_target": "approve"
+      },
+      "implement": {
+        "pattern": "manual",
+        "next": "verify",
+        "failure_target": "implement"
+      },
+      "verify": {
+        "pattern": "verify",
+        "next": "gate",
+        "failure_target": "verify"
+      },
+      "gate": {
+        "pattern": "finish",
+        "next": null,
+        "failure_target": "gate"
+      }
+    },
+    "button": {
+      "route": {
+        "pattern": "route",
+        "next": "init",
+        "failure_target": "route"
+      },
+      "init": {
+        "pattern": "init",
+        "next": "research",
+        "failure_target": "init"
+      },
+      "research": {
+        "pattern": "research",
+        "next": "draft",
+        "failure_target": "research"
+      },
+      "draft": {
+        "pattern": "draft",
+        "next": "design",
+        "failure_target": "draft"
+      },
+      "design": {
+        "pattern": "design",
+        "next": "seal",
+        "failure_target": "design"
+      },
+      "seal": {
+        "pattern": "seal",
+        "next": "approve",
+        "failure_target": "seal"
+      },
+      "approve": {
+        "pattern": "approve",
+        "next": "implement",
+        "failure_target": "approve"
+      },
+      "implement": {
+        "pattern": "manual",
+        "next": "verify",
+        "failure_target": "implement"
+      },
+      "verify": {
+        "pattern": "verify",
+        "next": "gate",
+        "failure_target": "verify"
+      },
+      "gate": {
+        "pattern": "finish",
+        "next": null,
+        "failure_target": "gate"
+      }
+    },
+    "colors": {
+      "route": {
+        "pattern": "route",
+        "next": "init",
+        "failure_target": "route"
+      },
+      "init": {
+        "pattern": "init",
+        "next": "research",
+        "failure_target": "init"
+      },
+      "research": {
+        "pattern": "research",
+        "next": "draft",
+        "failure_target": "research"
+      },
+      "draft": {
+        "pattern": "draft",
+        "next": "design",
+        "failure_target": "draft"
+      },
+      "design": {
+        "pattern": "design",
+        "next": "seal",
+        "failure_target": "design"
+      },
+      "seal": {
+        "pattern": "seal",
+        "next": "approve",
+        "failure_target": "seal"
+      },
+      "approve": {
+        "pattern": "approve",
+        "next": "implement",
+        "failure_target": "approve"
+      },
+      "implement": {
+        "pattern": "manual",
+        "next": "verify",
+        "failure_target": "implement"
+      },
+      "verify": {
+        "pattern": "verify",
+        "next": "gate",
+        "failure_target": "verify"
+      },
+      "gate": {
+        "pattern": "finish",
+        "next": null,
+        "failure_target": "gate"
+      }
+    },
+    "search": {
+      "route": {
+        "pattern": "route",
+        "next": "init",
+        "failure_target": "route"
+      },
+      "init": {
+        "pattern": "init",
+        "next": "research",
+        "failure_target": "init"
+      },
+      "research": {
+        "pattern": "research",
+        "next": "draft",
+        "failure_target": "research"
+      },
+      "draft": {
+        "pattern": "draft",
+        "next": "design",
+        "failure_target": "draft"
+      },
+      "design": {
+        "pattern": "design",
+        "next": "seal",
+        "failure_target": "design"
+      },
+      "seal": {
+        "pattern": "seal",
+        "next": "approve",
+        "failure_target": "seal"
+      },
+      "approve": {
+        "pattern": "approve",
+        "next": "implement",
+        "failure_target": "approve"
+      },
+      "implement": {
+        "pattern": "manual",
+        "next": "verify",
+        "failure_target": "implement"
+      },
+      "verify": {
+        "pattern": "verify",
+        "next": "gate",
+        "failure_target": "verify"
+      },
+      "gate": {
+        "pattern": "finish",
+        "next": null,
+        "failure_target": "gate"
+      }
+    },
+    "storage": {
+      "route": {
+        "pattern": "route",
+        "next": "init",
+        "failure_target": "route"
+      },
+      "init": {
+        "pattern": "init",
+        "next": "research",
+        "failure_target": "init"
+      },
+      "research": {
+        "pattern": "research",
+        "next": "draft",
+        "failure_target": "research"
+      },
+      "draft": {
+        "pattern": "draft",
+        "next": "design",
+        "failure_target": "draft"
+      },
+      "design": {
+        "pattern": "design",
+        "next": "seal",
+        "failure_target": "design"
+      },
+      "seal": {
+        "pattern": "seal",
+        "next": "approve",
+        "failure_target": "seal"
+      },
+      "approve": {
+        "pattern": "approve",
+        "next": "implement",
+        "failure_target": "approve"
+      },
+      "implement": {
+        "pattern": "manual",
+        "next": "verify",
+        "failure_target": "implement"
+      },
+      "verify": {
+        "pattern": "verify",
+        "next": "gate",
+        "failure_target": "verify"
+      },
+      "gate": {
+        "pattern": "finish",
+        "next": null,
+        "failure_target": "gate"
+      }
+    },
+    "design": {
+      "route": {
+        "pattern": "route",
+        "next": "init",
+        "failure_target": "route"
+      },
+      "init": {
+        "pattern": "init",
+        "next": "research",
+        "failure_target": "init"
+      },
+      "research": {
+        "pattern": "research",
+        "next": "draft",
+        "failure_target": "research"
+      },
+      "draft": {
+        "pattern": "draft",
+        "next": "design",
+        "failure_target": "draft"
+      },
+      "design": {
+        "pattern": "design",
+        "next": "seal",
+        "failure_target": "design"
+      },
+      "seal": {
+        "pattern": "seal",
+        "next": "approve",
+        "failure_target": "seal"
+      },
+      "approve": {
+        "pattern": "approve",
+        "next": "implement",
+        "failure_target": "approve"
+      },
+      "implement": {
+        "pattern": "manual",
+        "next": "verify",
+        "failure_target": "implement"
+      },
+      "verify": {
+        "pattern": "verify",
+        "next": "gate",
+        "failure_target": "verify"
+      },
+      "gate": {
+        "pattern": "finish",
+        "next": null,
+        "failure_target": "gate"
+      }
+    },
+    "document": {
+      "route": {
+        "pattern": "route",
+        "next": "init",
+        "failure_target": "route"
+      },
+      "init": {
+        "pattern": "init",
+        "next": "research",
+        "failure_target": "init"
+      },
+      "research": {
+        "pattern": "research",
+        "next": "draft",
+        "failure_target": "research"
+      },
+      "draft": {
+        "pattern": "draft",
+        "next": "design",
+        "failure_target": "draft"
+      },
+      "design": {
+        "pattern": "design",
+        "next": "seal",
+        "failure_target": "design"
+      },
+      "seal": {
+        "pattern": "seal",
+        "next": "approve",
+        "failure_target": "seal"
+      },
+      "approve": {
+        "pattern": "approve",
+        "next": "implement",
+        "failure_target": "approve"
+      },
+      "implement": {
+        "pattern": "manual",
+        "next": "verify",
+        "failure_target": "implement"
+      },
+      "verify": {
+        "pattern": "verify",
+        "next": "gate",
+        "failure_target": "verify"
+      },
+      "gate": {
+        "pattern": "finish",
+        "next": null,
+        "failure_target": "gate"
+      }
+    },
+    "idea": {
+      "route": {
+        "pattern": "route",
+        "next": "init",
+        "failure_target": "route"
+      },
+      "init": {
+        "pattern": "init",
+        "next": "research",
+        "failure_target": "init"
+      },
+      "research": {
+        "pattern": "research",
+        "next": "draft",
+        "failure_target": "research"
+      },
+      "draft": {
+        "pattern": "draft",
+        "next": "review",
+        "failure_target": "draft"
+      },
+      "review": {
+        "pattern": "review",
+        "next": null,
+        "failure_target": "review"
+      }
+    },
+    "verify": {
+      "route": {
+        "pattern": "route",
+        "next": "status",
+        "failure_target": "route"
+      },
+      "status": {
+        "pattern": "status",
+        "next": "review",
+        "failure_target": "status"
+      },
+      "review": {
+        "pattern": "recover-boundary",
+        "next": "verify",
+        "failure_target": "review"
+      },
+      "verify": {
+        "pattern": "verify",
+        "next": "gate",
+        "failure_target": "verify"
+      },
+      "gate": {
+        "pattern": "finish",
+        "next": null,
+        "failure_target": "gate"
+      }
+    },
+    "scope": {
+      "intent": {
+        "pattern": "route",
+        "next": "inspect",
+        "failure_target": "intent"
+      },
+      "inspect": {
+        "pattern": "scope-inspect",
+        "next": "plan",
+        "failure_target": "inspect"
+      },
+      "plan": {
+        "pattern": "design",
+        "next": "seal",
+        "failure_target": "plan"
+      },
+      "seal": {
+        "pattern": "seal",
+        "next": "review",
+        "failure_target": "seal"
+      },
+      "review": {
+        "pattern": "approve",
+        "next": null,
+        "failure_target": "review"
+      }
+    },
+    "autonomy": {
+      "intent": {
+        "pattern": "route",
+        "next": "current",
+        "failure_target": "intent"
+      },
+      "current": {
+        "pattern": "autonomy-query",
+        "next": "proposal",
+        "failure_target": "current"
+      },
+      "proposal": {
+        "pattern": "autonomy-proposal",
+        "next": "choose",
+        "failure_target": "proposal"
+      },
+      "choose": {
+        "pattern": "autonomy-choose",
+        "next": "confirm",
+        "failure_target": "choose"
+      },
+      "confirm": {
+        "pattern": "autonomy-query",
+        "next": null,
+        "failure_target": "confirm"
+      }
+    },
+    "approval": {
+      "draft": {
+        "pattern": "review",
+        "next": "seal",
+        "failure_target": "draft"
+      },
+      "seal": {
+        "pattern": "seal",
+        "next": "details",
+        "failure_target": "seal"
+      },
+      "details": {
+        "pattern": "decision-review",
+        "next": "decision",
+        "failure_target": "details"
+      },
+      "decision": {
+        "pattern": "approve",
+        "next": "status",
+        "failure_target": "decision"
+      },
+      "status": {
+        "pattern": "status",
+        "next": null,
+        "failure_target": "status"
+      }
+    },
+    "recover-error": {
+      "status": {
+        "pattern": "status",
+        "next": "diagnose",
+        "failure_target": "status"
+      },
+      "diagnose": {
+        "pattern": "recover-diagnose",
+        "next": "boundary",
+        "failure_target": "diagnose"
+      },
+      "boundary": {
+        "pattern": "recover-boundary",
+        "next": "apply",
+        "failure_target": "boundary"
+      },
+      "apply": {
+        "pattern": "resume-manual",
+        "next": "verify",
+        "failure_target": "apply"
+      },
+      "verify": {
+        "pattern": "verify",
+        "next": "gate",
+        "failure_target": "verify"
+      },
+      "gate": {
+        "pattern": "finish",
+        "next": null,
+        "failure_target": "gate"
+      }
+    },
+    "portability": {
+      "context": {
+        "pattern": "install-context",
+        "next": "preview",
+        "failure_target": "context"
+      },
+      "preview": {
+        "pattern": "install-preview",
+        "next": "choose",
+        "failure_target": "preview"
+      },
+      "choose": {
+        "pattern": "portability-choose",
+        "next": "install",
+        "failure_target": "choose"
+      },
+      "install": {
+        "pattern": "install-apply",
+        "next": "resume",
+        "failure_target": "install"
+      },
+      "resume": {
+        "pattern": "resume-inspect",
+        "next": null,
+        "failure_target": "resume"
+      }
+    },
+    "publish": {
+      "intent": {
+        "pattern": "external-review",
+        "next": "inspect",
+        "failure_target": "intent"
+      },
+      "inspect": {
+        "pattern": "external-review",
+        "next": "approve",
+        "failure_target": "inspect"
+      },
+      "approve": {
+        "pattern": "external-human",
+        "next": "build",
+        "failure_target": "approve"
+      },
+      "build": {
+        "pattern": "external-build",
+        "next": "deploy",
+        "failure_target": "build"
+      },
+      "deploy": {
+        "pattern": "external-deploy",
+        "next": "accept",
+        "failure_target": "deploy"
+      },
+      "accept": {
+        "pattern": "external-accept",
+        "next": null,
+        "failure_target": "accept"
+      }
+    }
+  },
+  "evidence_revision": "525d5b1c24d255f2cfaa663c408ed312c86ea9ea"
+}
