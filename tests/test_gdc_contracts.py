@@ -419,5 +419,22 @@ class CapabilityTests(unittest.TestCase):
         self.assertEqual(result["status"], "BLOCKED")
         self.assertFalse(gdc.journal_path(self.root, item).exists())
 
+    def test_checkpoint_lock_rejects_competing_writer_and_releases(self):
+        item = request("json.normalize_validate", document="1")
+        with gdc.checkpoint_lock(self.root, item):
+            with patch.object(gdc, "invoke") as adapter:
+                result = gdc.invoke_checkpointed(self.root, item)
+                self.assertEqual(result["status"], "BLOCKED")
+                adapter.assert_not_called()
+        self.assertEqual(gdc.invoke_checkpointed(self.root, item)["status"], "DETERMINISTIC")
+        self.assertFalse(gdc.journal_path(self.root, item).with_suffix(".lock").exists())
+
+    def test_checkpoint_lock_released_after_exception(self):
+        item = request("json.normalize_validate", document="1")
+        with self.assertRaises(RuntimeError):
+            with gdc.checkpoint_lock(self.root, item):
+                raise RuntimeError("interrupted")
+        self.assertFalse(gdc.journal_path(self.root, item).with_suffix(".lock").exists())
+
 if __name__ == "__main__":
     unittest.main()
