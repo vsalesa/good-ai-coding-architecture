@@ -87,11 +87,56 @@ def build(root, profiles=()):
             "catalog_sha256": digest([GENERAL, SCAFFOLDS, toolbox, tracks, FRONTEND])}
 
 
+def evaluation_schema(mode):
+    """Draft schema; semantic and receipt validation remain controller-owned."""
+    def obj(properties, required=None):
+        return {"type": "object", "properties": properties,
+                "required": list(properties) if required is None else required,
+                "additionalProperties": False}
+
+    string = {"type": "string"}
+    substantive = {"type": "string", "minLength": 1}
+    enum = lambda values: {"type": "string", "enum": sorted(values)}
+    proposal = obj({"artifact_type": enum(ARTIFACTS),
+                    **{key: substantive for key in FIELDS}})
+    automation = obj({"status": enum(STATUSES), "decision": enum(DECISIONS),
+                      "reason": substantive, "existing_tool": string,
+                      "proposal": {"oneOf": [proposal, obj({})]}})
+    automation["allOf"] = [
+        {"if": {"properties": {"decision": {"const": "PERSIST"}}},
+         "then": {"properties": {"proposal": proposal}},
+         "else": {"properties": {"proposal": obj({})}}},
+        {"if": {"properties": {"status": {"enum": ["EXISTING", "PARTIAL"]}}},
+         "then": {"properties": {"existing_tool": substantive}},
+         "else": {"properties": {"existing_tool": {"const": ""}}}},
+    ]
+    anchor = obj({"path": substantive, "kind": enum({"lines", "file"}),
+                  "observation": substantive,
+                  "start_line": {"type": "integer", "minimum": 1},
+                  "end_line": {"type": "integer", "minimum": 1}},
+                 ["path", "kind", "observation"])
+    anchor["allOf"] = [{"if": {"properties": {"kind": {"const": "lines"}}},
+                        "then": {"required": ["start_line", "end_line"]}}]
+    row = obj({**{key: substantive for key in ("id", "group", "candidate", "reference")},
+               "decision": enum(OUTCOMES), "source": substantive, "reason": substantive,
+               "next_action": string,
+               "argument": obj({"basis": enum(BASIS - ({"OBSERVED_PROJECT"} if mode == "greenfield" else set())),
+                                **{key: substantive for key in ARGUMENT_FIELDS}}),
+               "evidence": {"type": "array", "items": anchor,
+                            "minItems": 1 if mode == "rework" else 0},
+               "automation": automation})
+    row["allOf"] = [{"if": {"properties": {"decision": {"enum": ["APPLY", "EVALUATE"]}}},
+                     "then": {"properties": {"next_action": substantive}}}]
+    return {"$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "array", "items": row}
+
+
 def evaluation_contract(mode):
     """Expose controller-owned vocabulary before an agent fills a draft."""
     return {
-        "version": 1,
+        "version": 2,
         "mode": mode,
+        "schema": evaluation_schema(mode),
         "immutable": ["id", "group", "candidate", "reference"],
         "decision": sorted(OUTCOMES),
         "argument": {
