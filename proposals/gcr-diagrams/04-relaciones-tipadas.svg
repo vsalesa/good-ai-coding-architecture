@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="473" viewBox="0 0 1120 473" role="img" aria-labelledby="title description">
+<title id="title">Relaciones tipadas del catálogo GAICA</title><desc id="description">Intención y fase activan Skill; cada skill posee relaciones obligatorias, opcionales y de validación. Un documento puede proporcionar contexto inferido.</desc>
+<defs>
+<marker id="arrow" markerWidth="10" markerHeight="12" refX="8" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M2 1 L8 6 L2 11" fill="none" stroke="#8B9098" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect width="1120" height="473" rx="16" fill="#FFFFFF"/>
+<path d="M 230 86 L 262 86 L 262 215 L 345 215" fill="none" stroke="#8B9098" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 230 334 L 262 334 L 262 235 L 345 235" fill="none" stroke="#8B9098" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="237.95" y="48" width="88.10" height="22" rx="5" fill="#FFFFFF" fill-opacity=".98"/>
+<text x="282" y="64" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="500" fill="#62666C"><tspan x="282" dy="0">APPLIES_TO</tspan></text>
+<rect x="264.48" y="342" width="51.05" height="22" rx="5" fill="#FFFFFF" fill-opacity=".98"/>
+<text x="290" y="358" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="500" fill="#62666C"><tspan x="290" dy="0">PHASE</tspan></text>
+<path d="M 555 211 L 571 211 L 571 86 L 750 86" fill="none" stroke="#8B9098" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 555 225 L 750 225" fill="none" stroke="#8B9098" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 555 239 L 571 239 L 571 364 L 750 364" fill="none" stroke="#8B9098" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="584.20" y="58" width="169.61" height="22" rx="5" fill="#FFFFFF" fill-opacity=".98"/>
+<text x="669" y="74" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="500" fill="#62666C"><tspan x="669" dy="0">REQUIRES: obligatorio</tspan></text>
+<rect x="583.90" y="192" width="162.20" height="22" rx="5" fill="#FFFFFF" fill-opacity=".98"/>
+<text x="665" y="208" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="500" fill="#62666C"><tspan x="665" dy="0">REFERENCES: opcional</tspan></text>
+<rect x="624.65" y="335" width="80.69" height="22" rx="5" fill="#FFFFFF" fill-opacity=".98"/>
+<text x="665" y="351" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="500" fill="#62666C"><tspan x="665" dy="0">VALIDATES</tspan></text>
+<path d="M 860 253 L 860 292 L 1025 292 L 1025 400" fill="none" stroke="#8B9098" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<rect x="891.24" y="263" width="205.52" height="21" rx="5" fill="#FFFFFF" fill-opacity=".98"/>
+<text x="994" y="278" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="500" fill="#62666C"><tspan x="994" dy="0">OPTIONAL / relación inferida</tspan></text>
+<rect x="20" y="58" width="210" height="56" rx="12" fill="#F6F7F9" stroke="#D8DBE0" stroke-width="1.3"/>
+<text x="125.0" y="91.95" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="17" font-weight="550" fill="#242629"><tspan x="125.0" dy="0">Intención</tspan></text>
+<rect x="20" y="306" width="210" height="56" rx="12" fill="#F6F7F9" stroke="#D8DBE0" stroke-width="1.3"/>
+<text x="125.0" y="339.95" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="17" font-weight="550" fill="#242629"><tspan x="125.0" dy="0">Fase del workflow</tspan></text>
+<rect x="345" y="197" width="210" height="56" rx="12" fill="#FFFFFF" stroke="#269367" stroke-width="1.7"/>
+<text x="450.0" y="230.95" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="17" font-weight="550" fill="#242629"><tspan x="450.0" dy="0">Skill</tspan></text>
+<rect x="750" y="58" width="220" height="56" rx="12" fill="#F6F7F9" stroke="#D8DBE0" stroke-width="1.3"/>
+<text x="860.0" y="91.95" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="17" font-weight="550" fill="#242629"><tspan x="860.0" dy="0">Otra skill</tspan></text>
+<rect x="750" y="197" width="220" height="56" rx="12" fill="#F6F7F9" stroke="#D8DBE0" stroke-width="1.3"/>
+<text x="860.0" y="230.95" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="17" font-weight="550" fill="#242629"><tspan x="860.0" dy="0">Sección Markdown</tspan></text>
+<rect x="750" y="336" width="185" height="56" rx="12" fill="#F6F7F9" stroke="#D8DBE0" stroke-width="1.3"/>
+<text x="842.5" y="369.95" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="17" font-weight="550" fill="#242629"><tspan x="842.5" dy="0">Gate / evidencia</tspan></text>
+<rect x="950" y="400" width="150" height="56" rx="12" fill="#FFFFFF" stroke="#D8DBE0" stroke-width="1.3"/>
+<text x="1025.0" y="423.1" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="16" font-weight="550" fill="#242629"><tspan x="1025.0" dy="0">Contexto</tspan><tspan x="1025.0" dy="21">adicional</tspan></text>
+</svg>
