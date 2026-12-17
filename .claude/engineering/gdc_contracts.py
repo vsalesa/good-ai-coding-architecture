@@ -16,6 +16,14 @@ VERSION = 1
 MAX_REQUEST = 1_000_000
 SKILLS = (".claude/skills", ".agents/skills", ".opencode/skills")
 CAPABILITIES = {
+    "json.normalize_validate": {
+        "parameters": {"document": "JSON text (max 500000 characters)"},
+        "input_schema": {"type": "object", "additionalProperties": False, "required": ["document"],
+                         "properties": {"document": {"type": "string", "maxLength": 500000}}},
+        "output": "Normalized document and ordered validated step receipts",
+        "scope": "in-memory registered sequence",
+        "fallback": "Stop on failed step; request semantic correction if needed",
+    },
     "json.normalize": {
         "parameters": {"document": "JSON text (max 500000 characters)"},
         "input_schema": {"type": "object", "additionalProperties": False, "required": ["document"],
@@ -245,7 +253,16 @@ def invoke(root, request):
         capability, params = validate_request(request)
         if capability not in CAPABILITIES:
             return outcome(capability, "NOT_SUPPORTED", "No registered adapter; existing gates still apply.")
-        if capability == "json.validate":
+        if capability == "json.normalize_validate":
+            first = invoke(root, {"schema_version": VERSION, "capability_id": "json.normalize", "parameters": params})
+            if first["status"] != "DETERMINISTIC":
+                return outcome(capability, first["status"], "Normalization step failed; sequence stopped.", failed_step="json.normalize")
+            second = invoke(root, {"schema_version": VERSION, "capability_id": "json.validate",
+                                   "parameters": {"document": first["result"]["document"]}})
+            if second["status"] != "DETERMINISTIC":
+                return outcome(capability, second["status"], "Validation step failed; sequence stopped.", failed_step="json.validate")
+            result = {**first["result"], "steps": [{"capability_id": step["capability_id"], "receipt": step["receipt"]} for step in (first, second)]}
+        elif capability == "json.validate":
             if set(params) != {"document"} or not isinstance(params["document"], str) or len(params["document"]) > 500000:
                 raise ValueError("Expected bounded JSON document text")
             try:
