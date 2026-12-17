@@ -66,6 +66,23 @@ class CapabilityTests(unittest.TestCase):
             with self.subTest(original=original):
                 self.assertEqual(gdc.invoke(self.root, request("json.normalize", document=original))["status"], "BLOCKED")
 
+    def test_workflow_repair_routes_only_bounded_parameters(self):
+        for params in ({}, {"syntax_sha": "bad"}, {"patch_file": "../outside.json"},
+                       {"patch_file": "/outside.json"}, {"patch_file": "missing.json"},
+                       {"patch_file": "a.json", "syntax_sha": "a" * 64}):
+            with patch.object(gdc.subprocess, "run") as run:
+                self.assertEqual(gdc.invoke(self.root, request("workflow.repair", **params))["status"], "BLOCKED")
+                run.assert_not_called()
+        receipt = {"phase": "DISCOVERY", "status": "REPAIRED_SYNTAX", "draft_sha256": "b" * 64}
+        with patch.object(gdc.subprocess, "run", return_value=subprocess.CompletedProcess(
+                [], 0, stdout=json.dumps(receipt).encode())) as run:
+            result = gdc.invoke(self.root, request("workflow.repair", syntax_sha="a" * 64))
+            self.assertEqual(result["status"], "DETERMINISTIC")
+            self.assertFalse(result["authorization"])
+            self.assertEqual(run.call_args.args[0][-3:], ["repair", "--syntax", "a" * 64])
+        with patch.object(gdc.subprocess, "run", return_value=subprocess.CompletedProcess([], 2, stdout=b"")):
+            self.assertEqual(gdc.invoke(self.root, request("workflow.repair", syntax_sha="a" * 64))["status"], "BLOCKED")
+
     def test_unknown_and_malformed_requests_do_not_execute(self):
         with patch.object(gdc.subprocess, "run") as run:
             self.assertEqual(gdc.invoke(self.root, request("shell", command="echo no"))["status"], "NOT_SUPPORTED")
