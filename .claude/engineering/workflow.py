@@ -22,7 +22,7 @@ import tool_operations
 import quality
 import scorecard
 from quality import CONFIG, read_json
-from workflow_catalog import build, digest, validate, draft_row, extension, effective_catalogue
+from workflow_catalog import build, digest, validate, draft_row, extension, effective_catalogue, evaluation_contract
 from automation_assessment import backlog
 from workflow_evidence import project_mode
 from workflow_scope import DRAFTS, changes, covers, inventory, valid_scope
@@ -134,6 +134,7 @@ def init(root, policy, selected, restart, requested_mode="auto"):
     write(root / BACKLOG, {"task": state["task"], "status": "PENDING", "proposals": []})
     return {"task": state["task"], "phase": state["phase"], "candidates": len(catalogue["queue"]),
             "profiles": catalogue["profiles"], "mode": mode, "autonomy": config, "evaluation": DRAFT.as_posix(), "plan": PLAN.as_posix(),
+            "contract": evaluation_contract(mode),
             "evidence_rule": "initial file anchors + argument" if mode == "rework" else "structured design argument"}
 
 
@@ -608,7 +609,7 @@ def status(root, state, policy, decision):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review"))
+    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract"))
     parser.add_argument("step", nargs="?")
     parser.add_argument("--profile", action="append", default=[])
     parser.add_argument("--restart", action="store_true")
@@ -623,7 +624,10 @@ def main():
     try:
         policy = read_json(root / CONFIG / "policy.json")
         decision = read_json(root / CONFIG / "decision.json", {})
-        if args.action == "autonomy":
+        if args.action == "contract":
+            contract = evaluation_contract(load(root)["mode"])
+            result = {"contract": contract, "sha256": digest(contract)}
+        elif args.action == "autonomy":
             result = autonomy.configuration(policy) or {"mode": "legacy", "final_sealed_approval_required": True}
         elif args.action == "tools":
             result = {"operations": {identity: tool_operations.preview(row)
