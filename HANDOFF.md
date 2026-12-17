@@ -1,5 +1,12 @@
 # GAICA — Development handoff
 
+## Current GDC checkpoint — 2026-12-17 (PR #29)
+- Runtime checkpoint c9c1bc79997145f1e8f32dc0d7f0a93704fc2c51; test checkpoint 7f79a81a8cf55da7150da4456336d0d7d8cc3ad8.
+- Added in-memory json.normalize, reusing workflow_repair.normalize_syntax and strict parsing. No semantic guesses or write authorization.
+- Added workflow.repair, dispatching fixed argv to the existing locked workflow controller with either a bounded project-relative JSON patch file or draft SHA. Existing DISCOVERY, diagnostics, stale draft, attempt budget and full validation gates remain authoritative. No automatic retry; timeout or invalid receipt requires state inspection.
+- Added negative and deterministic normalization tests and mocked repair routing tests. Exact-head CI observed: documentation passed, GAICA and live QMD running, portability queued. No local execution or real repair integration test performed for these commits.
+- Next: verify CI, add real installed repair integration, tighten registered operation enforcement within verifiable equivalence boundaries, document capability usage and limitations. Do not expand scope or claim universal interception, actual Claude acceptance or token savings. RTK excluded.
+
 ## Requested installer and Claude interaction correction — 2026-12-17T21:05:48.703870+00:00
 - Maintainer explicitly requested previous-version detection/update and native `AskUserQuestion` for Claude selections. Code revision `0359a39989ab68b36783b2f774bb8f6bd2871cf5` (tree matches tested local checkout). Target package version 0.8.1. Same corrective PR #27; GDC remains separate proposal #28.
 - Installer detects version manifest, or recognized legacy shipped file hashes (exact old version may be unknown); retains existing profiles and updates only known unmodified managed files. Preserves policy, decision, baseline and user notes; rejects downgrade, unknown modifications and active workflows. Stores backup/manifests in ignored .hms-state/installer; rolls back written files on handled failure, not a full database/crash transaction. Explicit opt-in hooks unchanged. Refreshes GCR index. npm pack dry-run verified required payload.
