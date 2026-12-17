@@ -240,5 +240,16 @@ class CapabilityTests(unittest.TestCase):
                         repair.assert_not_called()
                         context.assert_not_called()
 
+    def test_sequence_preflight_rejects_invalid_later_steps_before_dispatch(self):
+        item = request("json.normalize_validate", document="1")
+        for program in ((), (("json.normalize", None),) * 17,
+                        (("json.normalize", None), ("workflow.repair", None)),
+                        (("json.normalize", None), ("json.validate", {"document": "missing"}))):
+            with patch.dict(gdc.SEQUENCES, {"json.normalize_validate": program}):
+                with patch.object(gdc, "normalize_syntax") as normalize:
+                    result = gdc.invoke(self.root, {**item, "parameters": {"document": "[1,]"}})
+                    self.assertEqual(result["status"], "BLOCKED")
+                    normalize.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()
