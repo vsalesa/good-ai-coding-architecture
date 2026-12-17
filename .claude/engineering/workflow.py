@@ -281,6 +281,11 @@ def repair_evaluation(root, state, policy, patch_file):
         raise ValueError("Repair requires draft_sha256 and patches")
     if request["draft_sha256"] != original_sha:
         raise ValueError("Stale repair request; refresh diagnostics")
+    attempts = state.get("evaluation_repair_attempts", 0)
+    if type(attempts) is not int or not 0 <= attempts < 3:
+        raise ValueError("Evaluation repair budget exhausted; inspect diagnostics before restarting discovery")
+    state["evaluation_repair_attempts"] = attempts + 1
+    write(root / STATE, state)
     result = workflow_repair.repair(rows, diagnostics, request["patches"], validate=check)
     if sha(draft) != original_sha:
         raise ValueError("Evaluation changed during repair")
@@ -626,6 +631,7 @@ def status(root, state, policy, decision):
               "completed": [r["id"] for r in state["completed"]], "active": state["active"],
               "mode": state.get("mode")}
     if state["phase"] == "DISCOVERY":
+        result["repair_attempts_remaining"] = max(0, 3 - state.get("evaluation_repair_attempts", 0))
         result["draft_sha256"] = sha(root / DRAFT)
         try:
             rows = read_evaluation(root / DRAFT)
