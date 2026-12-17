@@ -144,10 +144,19 @@ This is not a sandbox, and does not guarantee interception for every invocation 
 
 ### Versioned capability calls (GDC)
 
+| Capability | Deterministic boundary |
+| --- | --- |
+| `json.validate` | Strict JSON syntax only |
+| `json.normalize` | Remove a single Markdown fence or unambiguous trailing commas; strictly parse again; no writes |
+| `workflow.repair` | Existing locked DISCOVERY controller; exact diagnosed fields, draft hash, attempt budget and full validation |
+| `gcr.context` | Mandatory skills and canonical optional provenance/budget verification |
+
+Example normalization request: `{"schema_version":1,"capability_id":"json.normalize","parameters":{"document":"[1,]"}}`. For workflow repair, pass either `{"patch_file":"relative/patch.json"}` (existing patch envelope with draft SHA) or `{"syntax_sha":"<current draft SHA256>"}` as parameters, never both. A successful repair does not advance the phase or grant approval. On timeout or invalid receipt, inspect workflow status before any retry.
+
 Use the installed `gdc.py --describe` to see the registered parameter JSON schemas and `gdc.py --invoke` with a JSON request on stdin. The first explicit adapters are `json.validate` (syntax/duplicate keys/nonfinite numbers only, no schema acceptance or patch) and `gcr.context` (existing GCR engine, mandatory skill content checked against the route registry, optional passages rechecked against canonical bytes and budget). Example for Claude, from project root:
 
 ```json
 {"schema_version":1,"capability_id":"gcr.context","parameters":{"flow":"audit","query":"architecture audit","write":false,"domains":[],"skills_root":".claude/skills","budget":2500}}
 ```
 
-Choose the actual flow, query, domains and write intent. Use `.agents/skills` or `.opencode/skills` for those installed profiles. There is no arbitrary command, path, database override, or QMD-enablement field. GCR may update its existing local derived index and usage state; this is not source-write approval. The result envelope reports DETERMINISTIC (selection/validation succeeded, not a guarantee of identical retrieval or timing), BLOCKED (contract failure), UNAVAILABLE (adapter failure/timeout with explicit canonical fallback), or NOT_SUPPORTED (unknown adapter). Non-success returns exit 2. A result SHA-256 identifies the returned output, not proof of model consumption or acceptance. The GDC dispatcher does not automatically retry, switch to an LLM, or grant host permissions. The existing GCR direct CLI is retained for compatibility; using the structured route is instructed, not universally intercepted. RTK and patch adapters are not implemented yet.
+Choose the actual flow, query, domains and write intent. Use `.agents/skills` or `.opencode/skills` for those installed profiles. There is no arbitrary command, path, database override, or QMD-enablement field. GCR may update its existing local derived index and usage state; this is not source-write approval. The result envelope reports DETERMINISTIC (selection/validation succeeded, not a guarantee of identical retrieval or timing), BLOCKED (contract failure), UNAVAILABLE (adapter failure/timeout with explicit canonical fallback), or NOT_SUPPORTED (unknown adapter). Non-success returns exit 2. A result SHA-256 identifies the returned output, not proof of model consumption or acceptance. The GDC dispatcher does not automatically retry, switch to an LLM, or grant host permissions. The existing GCR direct CLI is retained for compatibility; using the structured route is instructed, not universally intercepted. RTK is outside scope. `json.normalize` and `workflow.repair` are registered adapters; arbitrary JSON Patch is not supported. Direct canonical GCR context calls may be counted as DIRECT_GCR_CONTEXT observations, not proof of bypass or completed execution.
