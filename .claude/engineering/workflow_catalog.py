@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from configure import collect
-from workflow_evidence import evaluate, ARGUMENT_FIELDS, BASIS, PLACEHOLDERS, text
+from workflow_evidence import evaluate, ARGUMENT_FIELDS, BASIS, PLACEHOLDERS, text, initial_hash, span_bounds
 from automation_assessment import assess, blank, STATUSES, DECISIONS, ARTIFACTS, FIELDS
 
 CORE = Path(__file__).parent
@@ -235,6 +235,33 @@ def validate(queue, evaluations, *, mode, initial, root=None, evidence_cache=Non
                             report(path + "/automation/proposal/" + key, "invalid_text", exc)
                 else:
                     report(path + "/automation/proposal", "invalid_type", "Proposal must be an object")
+        anchors = row.get("evidence")
+        if not isinstance(anchors, list):
+            report(path + "/evidence", "invalid_type", "Evidence must be an array")
+        elif mode == "rework" and not anchors:
+            report(path + "/evidence", "required", "Rework requires initial file evidence")
+        elif isinstance(anchors, list):
+            for anchor_index, anchor in enumerate(anchors):
+                anchor_path = path + "/evidence/" + str(anchor_index)
+                if not isinstance(anchor, dict):
+                    report(anchor_path, "invalid_type", "Evidence anchor must be an object")
+                    continue
+                try:
+                    initial_hash(initial, anchor.get("path"))
+                except (ValueError, TypeError) as exc:
+                    report(anchor_path + "/path", "invalid_anchor_path", exc)
+                kind = anchor.get("kind")
+                if kind not in ("lines", "file"):
+                    report(anchor_path + "/kind", "invalid_enum", "Evidence kind must be lines or file")
+                try:
+                    text(anchor.get("observation"), "file observation")
+                except ValueError as exc:
+                    report(anchor_path + "/observation", "invalid_text", exc)
+                if kind == "lines":
+                    try:
+                        span_bounds(anchor)
+                    except ValueError as exc:
+                        report(anchor_path, "invalid_span", exc)
         try:
             argument, evidence = evaluate(row, mode, initial, root, cache)
         except (ValueError, KeyError, TypeError, OSError) as exc:
