@@ -276,10 +276,23 @@ SEQUENCES = {
 
 
 def execute_sequence(root, capability, params):
+    program = SEQUENCES[capability]
+    if not isinstance(program, tuple) or not 1 <= len(program) <= 16:
+        return outcome(capability, "BLOCKED", "Invalid registered sequence length.")
+    # Preflight the entire program before executing any step.
+    for index, (step, bindings) in enumerate(program):
+        if step not in ("json.normalize", "json.validate"):
+            return outcome(capability, "BLOCKED", "Unapproved sequence step.", failed_step=step)
+        if index == 0:
+            valid = bindings is None
+        else:
+            valid = isinstance(bindings, dict) and bindings == {"document": "document"} and program[index - 1][0] == "json.normalize"
+        if not valid:
+            return outcome(capability, "BLOCKED", "Invalid registered step binding.", failed_step=step)
     previous = None
     steps = []
     first_result = None
-    for step, bindings in SEQUENCES[capability]:
+    for step, bindings in program:
         if step not in ("json.normalize", "json.validate"):
             return outcome(capability, "BLOCKED", "Unapproved sequence step.", failed_step=step)
         arguments = params if bindings is None else {key: previous[value] for key, value in bindings.items()}
