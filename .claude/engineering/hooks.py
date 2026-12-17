@@ -39,7 +39,7 @@ def save(path, value):
 def route(prompt):
     registry = read_json(ROOT / CONFIG / "routes.json")
     matches = [name for name, terms in registry["triggers"].items() if any(term in prompt.lower() for term in terms)]
-    return "Read the installed good-ai-coding-architecture/SKILL.md and .claude/engineering/routes.json. Candidate routes: " + ", ".join(matches or ["classify task first"]) + "." + " Use installed GCR context command after classifying the task (see project instructions); its optional results do not authorize writes."
+    return "Read the installed good-ai-coding-architecture/SKILL.md and .claude/engineering/routes.json. Candidate routes: " + ", ".join(matches or ["classify task first"]) + "." + " Use GDC gdc.py --describe and --invoke with gcr.context after classifying the actual task (see project instructions); optional results do not authorize writes."
 
 def message(report):
     violations = [f'{v["rule"]}: {v["path"]}:{v["line"]} {v["message"]}' for v in report.get("blocking", [])][:12]

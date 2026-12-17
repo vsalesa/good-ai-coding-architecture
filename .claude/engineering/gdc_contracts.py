@@ -1,0 +1,209 @@
+"""Versioned opt-in capability invocation. No arbitrary commands or source changes."""
+import copy
+import hashlib
+import json
+import math
+from pathlib import Path
+import subprocess
+import sys
+
+from gcr_routes import load_registry, read_required, resolve
+from gcr_index import sections
+
+VERSION = 1
+MAX_REQUEST = 1_000_000
+SKILLS = (".claude/skills", ".agents/skills", ".opencode/skills")
+CAPABILITIES = {
+    "json.validate": {
+        "parameters": {"document": "JSON text (max 500000 characters)"},
+        "input_schema": {"type": "object", "additionalProperties": False, "required": ["document"],
+                         "properties": {"document": {"type": "string", "maxLength": 500000}}},
+        "output": "valid boolean; syntax only, not workflow/schema acceptance",
+        "scope": "in-memory",
+        "fallback": "repair the supplied JSON; never guess semantic fields",
+    },
+    "gcr.context": {
+        "parameters": {"flow": "registered flow", "query": "nonempty text (max 16000 characters)",
+                       "write": "boolean", "domains": "unique registered domains",
+                       "skills_root": list(SKILLS), "budget": "integer 0..10000 (optional; default 2500)"},
+        "input_schema": {"type": "object", "additionalProperties": False,
+                         "required": ["flow", "query", "write", "domains", "skills_root"],
+                         "properties": {"flow": {"type": "string"}, "query": {"type": "string", "minLength": 1, "maxLength": 16000},
+                                        "write": {"type": "boolean"}, "domains": {"type": "array", "uniqueItems": True, "items": {"type": "string"}},
+                                        "skills_root": {"enum": list(SKILLS) + [path + "/" for path in SKILLS]},
+                                        "budget": {"type": "integer", "minimum": 0, "maximum": 10000, "default": 2500}}},
+        "output": "GCR context with exact full mandatory skills and optional provenance",
+        "scope": "project-local GCR retrieval/index and usage state",
+        "fallback": "read mandatory skills and canonical references directly if retrieval unavailable",
+    },
+}
+
+
+def unique(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON key")
+        result[key] = value
+    return result
+
+
+def finite(token):
+    value = float(token)
+    if not math.isfinite(value):
+        raise ValueError("Nonfinite JSON number")
+    return value
+
+
+def invalid_constant(_):
+    raise ValueError("Nonfinite JSON constant")
+
+
+def strict_json(value):
+    return json.loads(value, object_pairs_hook=unique, parse_float=finite, parse_constant=invalid_constant)
+
+
+def describe(root):
+    capabilities = copy.deepcopy(CAPABILITIES)
+    try:
+        routes = load_registry(local_path(root.resolve(), ".claude/engineering/routes.json"))
+        props = capabilities["gcr.context"]["input_schema"]["properties"]
+        props["flow"]["enum"] = sorted(routes["flows"])
+        props["domains"]["items"]["enum"] = sorted(routes["domain_flows"])
+    except (OSError, ValueError, TypeError, KeyError, RuntimeError):
+        capabilities["gcr.context"]["registry_status"] = "unavailable"
+    return {"schema_version": VERSION, "capabilities": capabilities, "authorization": False,
+            "notice": "Explicit local invocation; no host permission or workflow approval is granted."}
+
+
+def outcome(capability, status, reason, **extra):
+    return {"schema_version": VERSION, "capability_id": capability, "status": status,
+            "reason": reason, "authorization": False, **extra}
+
+
+def validate_request(request):
+    if not isinstance(request, dict) or set(request) != {"schema_version", "capability_id", "parameters"}:
+        raise ValueError("Expected schema_version, capability_id and parameters")
+    if type(request["schema_version"]) is not int or request["schema_version"] != VERSION:
+        raise ValueError("Unsupported capability contract version")
+    if not isinstance(request["capability_id"], str) or not isinstance(request["parameters"], dict):
+        raise ValueError("Invalid capability ID or parameters")
+    return request["capability_id"], request["parameters"]
+
+
+def local_path(root, relative):
+    path = root / relative
+    if not path.resolve().is_relative_to(root) or any(
+            candidate.is_symlink() for candidate in (path, *path.parents)
+            if candidate != root and candidate.is_relative_to(root)):
+        raise ValueError("Capability path escapes project or uses symlinks")
+    return path
+
+
+def validate_optional(root, result, budget):
+    """Independently check the returned text against canonical source bytes."""
+    total, seen = 0, set()
+    for entry in result["optional"]:
+        relative = Path(entry["path"])
+        if relative.is_absolute() or relative.parts[:3] != (".claude", "engineering", "references") or ".." in relative.parts or relative.suffix != ".md":
+            raise ValueError("Invalid optional reference path")
+        raw = local_path(root, relative).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != entry["sha256"]:
+            raise ValueError("Stale optional reference")
+        body = entry["body"].encode("utf-8")
+        partial_keys = {"section_sha256", "section_start_byte", "section_end_byte"}
+        partial = partial_keys.intersection(entry)
+        if partial and partial != partial_keys:
+            raise ValueError("Incomplete optional passage provenance")
+        matched = False
+        for heading, text in sections(raw.decode("utf-8")):
+            if heading != entry["heading"]:
+                continue
+            full = text.encode("utf-8")
+            digest = hashlib.sha256(full).hexdigest()
+            identity = (relative, heading, digest)
+            if partial:
+                start, end = entry["section_start_byte"], entry["section_end_byte"]
+                if type(start) is not int or type(end) is not int or not 0 <= start < end <= len(full):
+                    continue
+                equal = digest == entry["section_sha256"] and full[start:end] == body
+            else:
+                equal = full == body
+            if equal and identity not in seen:
+                seen.add(identity)
+                matched = True
+                break
+        if not matched:
+            raise ValueError("Optional text is not a unique canonical section/passage")
+        total += len(body)
+    if total != result["optional_estimated_tokens"] or total > budget:
+        raise ValueError("Optional output budget mismatch")
+
+
+def gcr_context(root, parameters):
+    required_fields = {"flow", "query", "write", "domains", "skills_root"}
+    if not required_fields <= set(parameters) or set(parameters) - required_fields - {"budget"}:
+        raise ValueError("Invalid GCR parameter fields")
+    flow, query, write, domains, skills = (parameters[k] for k in ("flow", "query", "write", "domains", "skills_root"))
+    budget = parameters.get("budget", 2500)
+    if not isinstance(flow, str) or not isinstance(query, str) or not query.strip() or len(query) > 16000 or "\x00" in query:
+        raise ValueError("Invalid flow/query")
+    if type(write) is not bool or not isinstance(domains, list) or not all(isinstance(d, str) for d in domains) or len(set(domains)) != len(domains):
+        raise ValueError("Invalid write/domains")
+    if isinstance(skills, str) and skills.endswith("/"):
+        skills = skills[:-1]
+    if skills not in SKILLS or type(budget) is not int or not 0 <= budget <= 10000:
+        raise ValueError("Invalid skills root or budget")
+    registry = load_registry(local_path(root, ".claude/engineering/routes.json"))
+    selection = resolve(registry, flow=flow, write=write, domains=domains, query=query)
+    expected = read_required(local_path(root, skills), selection)
+    engine = local_path(root, ".claude/engineering/gcr.py")
+    if not engine.is_file():
+        raise OSError("GCR unavailable")
+    args = [sys.executable, str(engine), "--root", str(root), "--skills-root", skills,
+            "context", "--flow=" + flow, "--query=" + query, "--budget=" + str(budget)]
+    if write:
+        args.append("--write")
+    for domain in domains:
+        args.append("--domain=" + domain)
+    # No shell, arbitrary command, external collection or QMD opt-in parameter.
+    process = subprocess.run(args, cwd=root, capture_output=True, timeout=120, check=False)
+    if process.returncode != 0:
+        raise OSError("GCR execution failed")
+    result = strict_json(process.stdout)
+    if not isinstance(result, dict) or result.get("required") != expected:
+        raise ValueError("GCR mandatory output does not match canonical skills")
+    if not all(isinstance(result.get(k), list) for k in ("optional", "ledger")):
+        raise ValueError("Invalid GCR output lists")
+    if not all(isinstance(result.get(k), str) for k in ("retrieval_status", "retrieval_source", "index_status")):
+        raise ValueError("Invalid GCR output status")
+    if type(result.get("optional_estimated_tokens")) is not int or not 0 <= result["optional_estimated_tokens"] <= budget:
+        raise ValueError("GCR output exceeds optional budget")
+    validate_optional(root, result, budget)
+    return result
+
+
+def invoke(root, request):
+    capability = None
+    try:
+        capability, params = validate_request(request)
+        if capability not in CAPABILITIES:
+            return outcome(capability, "NOT_SUPPORTED", "No registered adapter; existing gates still apply.")
+        if capability == "json.validate":
+            if set(params) != {"document"} or not isinstance(params["document"], str) or len(params["document"]) > 500000:
+                raise ValueError("Expected bounded JSON document text")
+            try:
+                strict_json(params["document"])
+            except (ValueError, RecursionError):
+                return outcome(capability, "BLOCKED", "Invalid JSON syntax, duplicate key or nonfinite number.", result={"valid": False})
+            result = {"valid": True}
+        else:
+            result = gcr_context(root.resolve(), params)
+        receipt = {"result_sha256": hashlib.sha256(json.dumps(result, sort_keys=True, ensure_ascii=True).encode()).hexdigest(),
+                   "evidence": "Adapter output validation only; not source-write or acceptance approval."}
+        return outcome(capability, "DETERMINISTIC", "Deterministic adapter selection and validated output; retrieval content may vary.", result=result, receipt=receipt)
+    except (OSError, subprocess.TimeoutExpired):
+        return outcome(capability, "UNAVAILABLE", "Adapter unavailable; no automatic retry.",
+                       fallback=CAPABILITIES.get(capability, {}).get("fallback"))
+    except (ValueError, TypeError, KeyError, RecursionError, RuntimeError):
+        return outcome(capability, "BLOCKED", "Request or adapter output failed contract validation.")

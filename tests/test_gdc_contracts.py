@@ -1,0 +1,117 @@
+"""Contract boundaries, real installed adapters, and negative paths."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+KIT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(KIT / ".claude/engineering"))
+import gdc_contracts as gdc
+
+
+def request(capability, **parameters):
+    return {"schema_version": 1, "capability_id": capability, "parameters": parameters}
+
+
+class CapabilityTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+
+    def install(self, profile="claude"):
+        subprocess.run([sys.executable, str(KIT / "install.py"), "--target", str(self.root),
+                        "--harness", profile], check=True, capture_output=True)
+
+    def cli(self, *args, data=""):
+        return subprocess.run([sys.executable, str(self.root / ".claude/engineering/gdc.py"), *args],
+                              cwd=self.root, input=data, text=True, capture_output=True)
+
+    def context(self, **overrides):
+        params = dict(flow="audit", query="architecture audit", write=False,
+                      domains=[], skills_root=".claude/skills", budget=0)
+        params.update(overrides)
+        return request("gcr.context", **params)
+
+    def test_strict_json_validation(self):
+        for doc in ('{"x":1,"x":2}', '{"x":NaN}', '{"x":1e999}', '{"x":}', "[1,]"):
+            with self.subTest(doc=doc):
+                result = gdc.invoke(self.root, request("json.validate", document=doc))
+                self.assertEqual(result["status"], "BLOCKED")
+                self.assertFalse(result["result"]["valid"])
+        item = request("json.validate", document='{"x":1,"y":[null,true]}')
+        result = gdc.invoke(self.root, item)
+        self.assertEqual(result, gdc.invoke(self.root, item))
+        self.assertTrue(result["result"]["valid"])
+        self.assertFalse(result["authorization"])
+
+    def test_unknown_and_malformed_requests_do_not_execute(self):
+        with patch.object(gdc.subprocess, "run") as run:
+            self.assertEqual(gdc.invoke(self.root, request("shell", command="echo no"))["status"], "NOT_SUPPORTED")
+            for item in ([], {}, {**request("json.validate", document="1"), "schema_version": True},
+                         self.context(skills_root="../elsewhere"), self.context(write=1),
+                         self.context(budget=True), self.context(query=""), self.context(command="echo no"),
+                         self.context(domains=["frontend", "frontend"])):
+                self.assertEqual(gdc.invoke(self.root, item)["status"], "BLOCKED")
+            run.assert_not_called()
+
+    def test_installed_context_and_receipt(self):
+        self.install("codex")
+        described = self.cli("--describe")
+        self.assertEqual(described.returncode, 0)
+        catalog = json.loads(described.stdout)["capabilities"]
+        self.assertIn("gcr.context", catalog)
+        props = catalog["gcr.context"]["input_schema"]["properties"]
+        self.assertIn("audit", props["flow"]["enum"])
+        self.assertIn("frontend", props["domains"]["items"]["enum"])
+        item = self.context(skills_root=".agents/skills/", write=True, domains=["frontend"])
+        out = self.cli("--invoke", data=json.dumps(item))
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        result = json.loads(out.stdout)
+        self.assertEqual(result["status"], "DETERMINISTIC")
+        names = {skill["skill"] for skill in result["result"]["required"]}
+        self.assertIn("deterministic-tooling", names)
+        self.assertIn("frontend-design", names)
+        self.assertEqual(result["result"]["optional"], [])
+        self.assertFalse(result["authorization"])
+        self.assertEqual(len(result["receipt"]["result_sha256"]), 64)
+        self.assertIn('gdc.py --invoke', (self.root / "AGENTS.md").read_text())
+
+    def test_optional_context_provenance(self):
+        self.install()
+        item = self.context(query="architecture audit maintainability refactor", budget=10000)
+        result = gdc.invoke(self.root, item)
+        self.assertEqual(result["status"], "DETERMINISTIC", result)
+        context = result["result"]
+        self.assertTrue(context["optional"])
+        context["optional"][0]["body"] += " altered"
+        with patch.object(gdc.subprocess, "run", return_value=subprocess.CompletedProcess(
+                [], 0, stdout=json.dumps(context).encode())):
+            self.assertEqual(gdc.invoke(self.root, item)["status"], "BLOCKED")
+
+    def test_output_mismatch_and_timeout_are_not_success(self):
+        self.install()
+        with patch.object(gdc.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, stdout=b'{"required":[]}')):
+            self.assertEqual(gdc.invoke(self.root, self.context())["status"], "BLOCKED")
+        with patch.object(gdc.subprocess, "run", side_effect=subprocess.TimeoutExpired([], 120)) as run:
+            result = gdc.invoke(self.root, self.context())
+            self.assertEqual(result["status"], "UNAVAILABLE")
+            self.assertIn("mandatory skills", result["fallback"])
+            run.assert_called_once()
+
+    def test_cli_rejects_duplicate_envelope_fields_and_unknown(self):
+        self.install()
+        for raw in ('{"schema_version":1,"schema_version":1,"capability_id":"json.validate","parameters":{"document":"1"}}',
+                    json.dumps(request("unsupported"))):
+            result = self.cli("--invoke", data=raw)
+            self.assertEqual(result.returncode, 2)
+            payload = json.loads(result.stdout)
+            self.assertFalse(payload["authorization"])
+            self.assertIn(payload["status"], ("BLOCKED", "NOT_SUPPORTED"))
+
+
+if __name__ == "__main__":
+    unittest.main()

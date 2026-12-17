@@ -1,6 +1,7 @@
 """Balanced deterministic dispatch for exact registered operations.
 
-No shell interpretation, subprocess invocation, permission grant or auto-execution.
+Shell classification does not execute or interpret commands. Explicit --invoke
+uses only registered capability adapters; no permission grants.
 Unclassified calls continue under the existing path, phase and verification gates.
 """
 import argparse
@@ -92,13 +93,32 @@ def report(root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("--report", action="store_true", help="Aggregate local dispatch observations")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--report", action="store_true", help="Aggregate local dispatch observations")
+    modes.add_argument("--describe", action="store_true", help="Describe versioned capability contracts")
+    modes.add_argument("--invoke", action="store_true", help="Invoke a registered capability from JSON stdin")
     args = parser.parse_args()
     root = args.root.resolve()
     try:
+        if args.describe or args.invoke:
+            import gdc_contracts as contracts
+            if args.describe:
+                result = contracts.describe(root)
+            else:
+                try:
+                    raw = sys.stdin.read(contracts.MAX_REQUEST + 1)
+                    if len(raw) > contracts.MAX_REQUEST:
+                        raise ValueError("Capability request exceeds size limit")
+                    request = contracts.strict_json(raw)
+                except (ValueError, RecursionError):
+                    result = contracts.outcome(None, "BLOCKED", "Malformed or oversized JSON capability request.")
+                else:
+                    result = contracts.invoke(root, request)
+            print(json.dumps(result, indent=2))
+            return 0 if args.describe or result["status"] == "DETERMINISTIC" else 2
         result = report(root) if args.report else resolve(root, read_json(root / CONFIG / "policy.json"), json.load(sys.stdin))
         print(json.dumps(result, indent=2))
-    except (OSError, ValueError, TypeError, KeyError) as exc:
+    except (OSError, ValueError, TypeError, KeyError, RecursionError) as exc:
         print(json.dumps({"action": "ERROR", "reason": str(exc), "authorization": False}))
         return 2
     return 0
