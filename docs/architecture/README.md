@@ -36,6 +36,8 @@ Start with the context and deployment views. The lifecycle view is the control-f
 
 This atlas documents the repository at v0.8.0. It distinguishes implemented mechanisms from harness responsibilities and recommended deployment practices. A project may use the older standalone quality gate, but new installations default to the strict workflow.
 
+GCR Lite is the installed context retrieval layer: full mandatory skills plus bounded canonical reference passages. FTS5/BM25 is the default, with optional QMD vector retrieval and RRF; the workflow and approvals are unchanged. See the GCR walkthrough.
+
 
 <a id="contract"></a>
 ## The engineering contract
@@ -61,10 +63,11 @@ Install into a disposable project first. Run workflow.py init with the intended 
 - [README.md](../../README.md)
 - [docs/guide/06-executable-workflow.md](../../docs/guide/06-executable-workflow.md)
 - [docs/guide/08-deterministic-apply-and-persistence.md](../../docs/guide/08-deterministic-apply-and-persistence.md)
+- [proposals/GCR-QUICKSTART.md](../../proposals/GCR-QUICKSTART.md)
 
 ## Getting started
 
-[Guided Explorer — beginner guide (ES)](gex/index.html)
+[Guided Explorer — beginner guide (ES)](gex/index.html) · [GCR Lite — context retrieval (ES)](gcr/index.html)
 
 ## All component guides
 

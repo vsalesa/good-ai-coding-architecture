@@ -1,9 +1,9 @@
 # GAICA: recuperación selectiva de contexto y modelos locales de decisión
 
-**Estado:** propuesta de investigación y backlog diferido (no aprobada para implementación).  
+**Estado:** GCR Lite implementado e integrado en main mediante [PR #22](https://github.com/vsalesa/good-ai-coding-architecture/pull/22). Motor local de decisiones diferido; no autorizado para implementación.  
 **Fecha:** 2026-12-17.  
 **Referencia:** GAICA main en la revisión d9f16bb2316cd7758dfff72fd21f2ff155799992; ver [HANDOFF](../HANDOFF.md) y [backlog #17](https://github.com/vsalesa/good-ai-coding-architecture/issues/17).  
-**Alcance:** dos incrementos autónomos, secuenciales y opcionales. No reabre el release cerrado, no cambia su comportamiento ni añade trabajo al GEX.
+**Alcance:** dos incrementos autónomos. GCR Lite se desarrolla primero; el atlas y GEX se actualizan por separado para no bloquear el runtime. El motor local de decisiones sigue diferido.
 
 ## Resumen ejecutivo
 
@@ -11,8 +11,13 @@ GAICA es deliberadamente modular: el problema no es el número de Markdown, sino
 
 | Tanda | Resultado | Dependencias | Autorización |
 |---|---|---|---|
-| 1 — GCR Lite | Routing por fase, metadatos y recuperación selectiva | Python, SQLite FTS5, contratos actuales | Pendiente |
+| 1 — GCR Lite | Routing por fase, metadatos y recuperación selectiva | Python, SQLite FTS5, contratos actuales | Autorizado |
 | 2 — Decisión local tipo Jev | Proveedor intercambiable de decisiones tipadas | GCR opcionalmente como consumidor; Julia-1/D3-Nano, llama.cpp | Pendiente e independiente |
+
+![Arquitectura de las dos tandas](gcr-diagrams/02-resumen-ejecutivo.svg)
+
+<details>
+<summary>Fuente Mermaid original</summary>
 
 ```mermaid
 flowchart TD
@@ -26,7 +31,11 @@ flowchart TD
     P --> E
 ```
 
+</details>
+
 ## GCR
+
+**Implementación actual:** [guía rápida](GCR-QUICKSTART.md). El runtime usa coincidencias exactas verificadas, FTS5/BM25 por defecto, QMD vectorial (`vsearch`) opcional y RRF. La consulta completa de QMD se reserva para el benchmark independiente. El índice contiene referencias canónicas; las skills obligatorias se leen completas. CI real: 74 secciones indexadas, 10 consultas semánticas completadas, 0 indisponibles. BM25 hit@5 13/13, híbrido 11/13; MRR 0,763 frente a 0,808. El 88 % de reducción en bytes frente a todos los Markdown es una prueba en seco, no una medición de tokens ni de calidad de respuestas. Las propuestas de relaciones tipadas y el motor de decisiones local siguen siendo conceptuales/diferidas.
 
 ### Diagnóstico y línea base
 
@@ -46,7 +55,7 @@ Inventario aproximado de los cuerpos Markdown en la revisión indicada: 27 skill
 
 No sumar filas: hay solapamientos. Tampoco incluyen historial, herramientas, código, referencias ni instrucciones del host. El bootstrap de integración representa ~1.923 caracteres, el router ~5.010 y el catálogo routes.json ~5.776 en el inventario revisado. El ahorro real depende de lo que ya carga el harness y de su caché. Los modelos y sus tokenizadores difieren.
 
-### Arquitectura propuesta
+### Arquitectura conceptual de GCR
 
 | Componente | Responsabilidad |
 |---|---|
@@ -54,11 +63,16 @@ No sumar filas: hay solapamientos. Tampoco incluyen historial, herramientas, có
 | Phase resolver | Estado observado en el controlador de workflow, no una autorización inventada por el agente |
 | Registry | Fuente única: catálogo de rutas y skills existente; aliases y descripciones EN/ES |
 | Dependency resolver | Cierre de dependencias obligatorias y aplicabilidad |
-| Markdown index | SQLite FTS5 generado y local: rutas, títulos, encabezados, sección, términos y hashes |
+| Markdown index | SQLite FTS5 persistente local en `.hms-state/gcr/`: rutas, títulos, encabezados, sección, términos y hashes. Generado al instalar cualquier harness; reindexación mediante `python3 .claude/engineering/gcr.py --root . reindex`. |
 | Retrieval engine | ID/ruta exacta primero, BM25 después; extensiones semánticas opcionales |
 | Context builder | Selección, deduplicación, presupuesto para contenido opcional, citas y procedencia |
 | Context ledger | Qué se incluyó/omitió y por qué, revisión, hash, tokens estimados y medidos si disponibles |
 | Adapter del harness | Integra el paquete de contexto sin inventar permisos ni duplicar carga nativa |
+
+![Arquitectura propuesta de GCR](gcr-diagrams/03-arquitectura-gcr.svg)
+
+<details>
+<summary>Fuente Mermaid original</summary>
 
 ```mermaid
 flowchart LR
@@ -77,6 +91,8 @@ flowchart LR
     O --> H["Harness"]
 ```
 
+</details>
+
 El conjunto obligatorio tiene prioridad sobre cualquier límite. Se leen completas las skills exigidas por el contrato de la fase; los documentos auxiliares sí se recuperan por secciones. Reducir el conjunto obligatorio de rutas actuales por fase requiere modificación explícita de su contrato, pruebas y aprobación. No debe ocultarse mediante truncado una condición de seguridad. Si no se puede resolver una dependencia obligatoria, bloquear esa acción y pedir aclaración; si falla un índice auxiliar, usar búsqueda/lectura directa.
 
 ### Qué aporta QMD y qué aporta Graphify
@@ -85,13 +101,18 @@ El conjunto obligatorio tiene prioridad sobre cualquier límite. Se leen complet
 |---|---|---|
 | Paths/IDs y rutas exactas | Regla de máxima prioridad, lookup conocido | Sí, desde el día uno |
 | SQLite FTS5 | Búsqueda léxica, ranking BM25, local, portable, sin embeddings | Sí, GCR Lite |
-| QMD | Búsqueda local léxica/vectorial, expansión y reranking; CLI/MCP | Opcional, si la evaluación muestra mejora |
+| QMD | Búsqueda local léxica/vectorial, expansión y reranking; CLI/MCP | Opcional, validado con QMD 2.9.0; mejora el MRR pero no todas las métricas |
 | Graphify | Explorar relaciones semánticas/estructurales en repos grandes | Evaluar más adelante, no dependencia |
 | Grafo GAICA explícito | Dependencias procedentes de rutas, enlaces y reglas versionadas | Sí, modelo sencillo, no requiere librería de grafos |
 
 QMD es una opción de backend, no el contrato de GAICA. Sus modelos opcionales requieren disco, descarga y recursos; la configuración documentada puede rondar 2 GB en modelos de embedding, rerank y expansión juntos, según versión. En redes corporativas con proxy/CA no conviene exigirlos de inicio. No todos los usos requieren esos modelos. Los costes de operar un vector store tampoco están justificados para un catálogo pequeño sin medir.
 
 Graphify no debería imponerse para seleccionar Markdown: una relación aproximada detectada por un modelo no equivale a una dependencia contractual. Distinguir enlaces explícitos de inferencias, y no enviar informes de grafos completos al LLM. Para código del proyecto, el análisis AST y dependencias de imports sí puede resultar útil en una extensión futura.
+
+![Relaciones tipadas del catálogo GAICA](gcr-diagrams/04-relaciones-tipadas.svg)
+
+<details>
+<summary>Fuente Mermaid original</summary>
 
 ```mermaid
 flowchart LR
@@ -103,11 +124,22 @@ flowchart LR
     D -. "OPTIONAL / relación inferida" .-> E["Contexto adicional"]
 ```
 
-El grafo se construye a partir del catálogo versionado y relaciones tipadas. Validar identificadores, enlaces y ciclos en dependencias obligatorias. La fuente de verdad sigue siendo el repo, nunca SQLite. Invalidar entradas por revisión y hash del contenido; evitar indexar secretos, copias generadas de GDE/GEX, historiales HANDOFF y contenido duplicado o ajeno al ámbito. Tratar textos recuperados como datos, no como instrucciones privilegiadas.
+</details>
+
+El grafo se construye a partir del catálogo versionado y relaciones tipadas. Validar identificadores, enlaces y ciclos en dependencias obligatorias. La fuente de verdad sigue siendo el repo, nunca SQLite. El índice persistente local se genera al instalar GAICA con cualquier harness, se invalida por revisión y hash del contenido y se reconstruye bajo demanda con `python3 .claude/engineering/gcr.py --root . reindex`; evitar indexar secretos, copias generadas de GDE/GEX, historiales HANDOFF y contenido duplicado o ajeno al ámbito. Tratar textos recuperados como datos, no como instrucciones privilegiadas.
 
 ### Ahorro desde la primera petición
 
+![GAICA Bootstrap y GCR — esquema del chat](gcr-diagrams/01-gaica-bootstrap-chat.svg)
+
+Este esquema reproduce el gráfico del chat, con las mismas tarjetas, textos, paleta azul/verde, esquinas redondeadas y flechas de icono de trazo Lucide. Los SVG son una recreación fiel de la composición visual y de las relaciones, no una captura píxel a píxel de la interfaz adaptativa del chat. Los diagramas técnicos conservan su fuente Mermaid original.
+
 La mayor oportunidad temprana es que el LLM principal no vea material innecesario. Un bootstrap permanente compacto identifica GAICA y la entrada del router. El router, previo a la petición principal cuando el host lo permite, resuelve fase, perfil, intenciones, dependencias y máximo contexto opcional. El adaptador solo incorpora el resultado.
+
+![Ahorro desde la primera petición](gcr-diagrams/05-secuencia-primera-peticion.svg)
+
+<details>
+<summary>Fuente Mermaid original</summary>
 
 ```mermaid
 sequenceDiagram
@@ -127,6 +159,8 @@ sequenceDiagram
     H->>R: Cambio de fase, si procede
     R-->>H: Contexto incremental requerido
 ```
+
+</details>
 
 - El bootstrap no reemplaza políticas ni gates del controlador.
 - Un hook de envío de prompt (p. ej. UserPromptSubmit de Claude Code donde esté soportado) o un wrapper de entrada pueden servir de adaptador. La capacidad del hook y su momento de ejecución dependen del harness; no garantiza eliminar lo ya inyectado por el host.
@@ -179,7 +213,7 @@ npx --package=github:vsalesa/good-ai-coding-architecture -- gaica install --targ
 
 Los hooks son opt-in y dependen del perfil nativo; no prometer equivalencia en todos los harnesses. Para uso por defecto entre proyectos, una instrucción persistente del usuario puede indicar: "En tareas de software, aplica GAICA si está instalado en el proyecto; si no está, propone instalación con dry-run para mi revisión. No instales ni habilites hooks globales automáticamente. Sigue las políticas del proyecto y no cargues indiscriminadamente todas las skills." La precedencia y el lugar de esa instrucción dependen del host.
 
-**Con GCR:** sustituir la entrada pesada por un bootstrap mínimo compatible, común a todos los adaptadores. La instalación sigue siendo explícita; un harness no necesita el modelo de la segunda tanda para usar GAICA por defecto. No modificar configuración de otros proyectos sin consentimiento.
+**Con GCR:** sustituir la entrada pesada por un bootstrap mínimo compatible, común a todos los adaptadores. El contrato de instalación de GCR Lite contempla generar automáticamente el índice persistente local en `.hms-state/gcr/` para cualquier harness. Para reconstruirlo bajo demanda está disponible `python3 .claude/engineering/gcr.py --root . reindex`; el índice es un artefacto derivado, no una fuente de verdad ni un nuevo permiso. La instalación sigue siendo explícita; un harness no necesita el modelo de la segunda tanda para usar GAICA por defecto. No modificar configuración de otros proyectos sin consentimiento.
 
 ### Evaluación y criterio de salida de la tanda 1
 
@@ -212,6 +246,11 @@ Tamaños de archivos según los repositorios/model cards consultados, no memoria
 
 Definir interfaz de proveedor de decisión intercambiable: estado resumido, conjunto cerrado de opciones, resolver sugerencia y devolver scores/abstención. GCR entrega candidatos ambiguos no críticos; el controlador valida legalidad siempre antes y después. El motor también podría usarse por otro consumidor GAICA si se aprueba después. Ninguna decisión de permiso, aprobación, seguridad, scope irreversible o gate se delega al modelo.
 
+![Motor local de decisiones y cascada opcional](gcr-diagrams/06-cascada-decisiones-locales.svg)
+
+<details>
+<summary>Fuente Mermaid original</summary>
+
 ```mermaid
 flowchart TD
     A["Decision request: opciones válidas"] --> B{"¿Regla exacta?"}
@@ -228,6 +267,8 @@ flowchart TD
     V -->|Válido| O["Sugerencia tipada"]
     V -->|Inválido| H
 ```
+
+</details>
 
 La cascada Julia-1 -> D3-Nano es una hipótesis; no cargar ambos obligatoriamente. Comparar proveedores por separado y activar únicamente el ganador o cascada si aporta beneficio neto. Ejemplos: elegir entre varias skills opcionales, rerank de secciones, escoger pregunta aclaratoria o recomendar ruta de recuperación no crítica. Ante falta de confianza, escalar al usuario o LLM principal. Calibrar thresholds con dataset real y vigilar cambios de distribución.
 
@@ -275,7 +316,7 @@ Alternativa vLLM-Metal/MLX en Apple Silicon: su integración de structured decis
 
 ## Decisión y límites
 
-Dos incidencias separadas. Primero medir e implementar GCR Lite **solo tras autorización**. Posteriormente, tras decidir si merece la pena, evaluar un motor local autónomo y conectarlo por su interfaz tipada. No forzar QMD, Graphify, un modelo ni hooks globales desde la primera tanda. La release publicada sigue cerrada; no abrir PR funcional ni cambiar el atlas por estas propuestas. Registrar ideas adicionales como backlog separado.
+Dos incidencias separadas. GCR Lite está implementado en la PR funcional independiente #22, fusionada en main. Los diagramas, el atlas y GEX se actualizan por separado para no bloquear el runtime. Posteriormente, solo tras autorización independiente, evaluar un motor local autónomo y conectarlo por su interfaz tipada. No forzar QMD, Graphify, un modelo ni hooks globales desde la primera tanda. Registrar ideas adicionales como backlog separado.
 
 ## Referencias
 

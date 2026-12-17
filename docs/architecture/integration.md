@@ -23,6 +23,8 @@ Connect lifecycle events to the same project-local validator, while distinguishi
 
 hooks.py handles session start, prompt submit, pre-tool, post-tool, compaction, stop and task completion events as supported by each host. Prompt routing provides skill context; start/resume restores unresolved governance state. Direct recognized write operations can be denied before mutation when approval/scope is missing or prospective content violates the rules. Post-tool and stop checks detect violations and require rework.
 
+Installed harness instructions require GCR context before optional reference reads. Native hooks remind the agent after classification; they do not call a model or confer approval. An unavailable index must not remove mandatory skill requirements.
+
 
 <a id="bridge"></a>
 ## Generic integration
@@ -48,3 +50,4 @@ The session state preserves unresolved violations across prompts and compaction;
 - [.claude/engineering/routes.json](../../.claude/engineering/routes.json)
 - [docs/harnesses.md](../../docs/harnesses.md)
 - [.claude/skills/persistent-enforcement/SKILL.md](../../.claude/skills/persistent-enforcement/SKILL.md)
+- [proposals/GCR-QUICKSTART.md](../../proposals/GCR-QUICKSTART.md)

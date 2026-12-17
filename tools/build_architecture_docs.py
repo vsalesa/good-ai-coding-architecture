@@ -207,7 +207,7 @@ def html_page(page, data, svg):
         if not target:
             return f'<span class="icon-action disabled" aria-hidden="true">{app_icon(icon)}</span>'
         return f'<a class="icon-action chapter-arrow" href="{target}" aria-label="{label}">{app_icon(icon)}</a>'
-    explorer_link = '<p><a href="gex/index.html">Guided Explorer — beginner guide (ES)</a></p>' if pid == "index" else ""
+    explorer_link = '<p><a href="gex/index.html">Guided Explorer — beginner guide (ES)</a> · <a href="gcr/index.html">GCR Lite — context retrieval (ES)</a></p>' if pid == "index" else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -286,7 +286,7 @@ def markdown_page(page, data):
     lines += ["## Implementation and further reading", ""]
     lines += [f"- [{ref}](../../{ref})" for ref in page["references"]]
     if pid == "index":
-        lines += ["", "## Getting started", "", "[Guided Explorer — beginner guide (ES)](gex/index.html)", "", "## All component guides", ""]
+        lines += ["", "## Getting started", "", "[Guided Explorer — beginner guide (ES)](gex/index.html) · [GCR Lite — context retrieval (ES)](gcr/index.html)", "", "## All component guides", ""]
         lines += [f'- [{p["title"]}]({page_link(p["id"], "md")})' for p in data["pages"] if p["id"] != "index"]
         lines += ["", "## Open the interactive portal", "",
                   "Download or clone the repository, then open `docs/architecture/index.html` in a browser. "

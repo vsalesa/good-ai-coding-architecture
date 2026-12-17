@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="470" viewBox="0 0 620 470" role="img" aria-labelledby="title description">
+<title id="title">GAICA Bootstrap y GCR — esquema del chat</title><desc id="description">Flujo vertical: harness, bootstrap, GCR, tres categorías de contexto y LLM principal.</desc>
+<defs>
+<marker id="arrow" markerWidth="10" markerHeight="12" refX="8" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M2 1 L8 6 L2 11" fill="none" stroke="#8B9098" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect width="620" height="470" rx="16" fill="#FFFFFF"/>
+<rect x="1" y="1" width="618" height="468" rx="16" fill="#FFFFFF" stroke="#D8DBE0" stroke-width="1.3"/>
+<rect x="20" y="18" width="580" height="46" rx="12" fill="#F6F7F9" stroke="#D8DBE0" stroke-width="1.3"/>
+<text x="310.0" y="47.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="550" fill="#242629"><tspan x="310.0" dy="0">Claude Code / Codex / otro harness</tspan></text>
+<g transform="translate(298 68)" fill="none" stroke="#62666C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></g>
+<rect x="20" y="98" width="580" height="62" rx="12" fill="#DCEBFA" stroke="#B7D3F0" stroke-width="1.3"/>
+<text x="310.0" y="124.0" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="600" fill="#242629"><tspan x="310.0" dy="0">GAICA Bootstrap</tspan></text>
+<text x="310.0" y="146.0" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="400" fill="#62666C"><tspan x="310.0" dy="0">Instrucciones mínimas permanentes</tspan></text>
+<g transform="translate(298 164)" fill="none" stroke="#62666C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></g>
+<rect x="20" y="194" width="580" height="62" rx="12" fill="#FFFFFF" stroke="#269367" stroke-width="1.7"/>
+<text x="310.0" y="220.0" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="600" fill="#242629"><tspan x="310.0" dy="0">GCR</tspan></text>
+<text x="310.0" y="242.0" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="400" fill="#62666C"><tspan x="310.0" dy="0">Identifica intención, fase y contexto necesario</tspan></text>
+<g transform="translate(298 260)" fill="none" stroke="#62666C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></g>
+<rect x="20" y="290" width="188" height="51" rx="12" fill="#FFFFFF" stroke="#D8DBE0" stroke-width="1.3"/>
+<text x="114.0" y="310.25" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="15" font-weight="550" fill="#242629"><tspan x="114.0" dy="0">Skills</tspan><tspan x="114.0" dy="21">necesarias</tspan></text>
+<rect x="216" y="290" width="188" height="51" rx="12" fill="#FFFFFF" stroke="#D8DBE0" stroke-width="1.3"/>
+<text x="310.0" y="310.25" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="15" font-weight="550" fill="#242629"><tspan x="310.0" dy="0">Reglas</tspan><tspan x="310.0" dy="21">obligatorias</tspan></text>
+<rect x="412" y="290" width="188" height="51" rx="12" fill="#FFFFFF" stroke="#D8DBE0" stroke-width="1.3"/>
+<text x="506.0" y="310.25" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="15" font-weight="550" fill="#242629"><tspan x="506.0" dy="0">Referencias</tspan><tspan x="506.0" dy="21">relevantes</tspan></text>
+<g transform="translate(298 345)" fill="none" stroke="#62666C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></g>
+<rect x="20" y="375" width="580" height="70" rx="12" fill="#F6F7F9" stroke="#D8DBE0" stroke-width="1.3"/>
+<text x="310.0" y="405.0" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="600" fill="#242629"><tspan x="310.0" dy="0">LLM principal</tspan></text>
+<text x="310.0" y="427.0" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="400" fill="#62666C"><tspan x="310.0" dy="0">Recibe únicamente el contexto necesario</tspan></text>
+</svg>

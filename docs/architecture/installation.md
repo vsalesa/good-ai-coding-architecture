@@ -32,6 +32,8 @@ The installer projects canonical skills, shared engineering files, harness instr
 
 Native hook installation is opt-in for supported Claude and Codex profiles. Other profiles receive guidance or a generic JSON event bridge; the host must map and enforce its events. Optional GitHub CI is independent of the model.
 
+The installer automatically builds the project-local GCR SQLite FTS5 index in .hms-state/gcr/index.sqlite. Reindex with python3 .claude/engineering/gcr.py --root . reindex; opt in to a managed QMD index with --enable-qmd. Review conflicting files on upgrades.
+
 
 <a id="limits"></a>
 ## Deployment boundary
@@ -45,3 +47,4 @@ Installing a plugin is not equivalent to turning on project enforcement. Verify 
 - [cli/gaica.cjs](../../cli/gaica.cjs)
 - [docs/distribution.md](../../docs/distribution.md)
 - [docs/harnesses.md](../../docs/harnesses.md)
+- [proposals/GCR-QUICKSTART.md](../../proposals/GCR-QUICKSTART.md)
