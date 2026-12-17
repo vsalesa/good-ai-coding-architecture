@@ -307,5 +307,24 @@ class CapabilityTests(unittest.TestCase):
                     self.assertEqual(result["status"], "BLOCKED")
                     normalize.assert_not_called()
 
+    def test_graph_condition_and_skipped_dependency_propagation(self):
+        graph = (("normalize", "json.normalize", None),
+                 ("changed", "json.validate", "normalize", (), ("normalize", True)),
+                 ("unchanged", "json.validate", "normalize", (), ("normalize", False)),
+                 ("follow", "json.validate", "normalize", ("changed",)))
+        with patch.dict(gdc.SEQUENCES, {"json.normalize_validate": graph}):
+            for document, skipped in (("[1,]", {"unchanged"}), ("[1]", {"changed", "follow"})):
+                result = gdc.invoke(self.root, request("json.normalize_validate", document=document))
+                self.assertEqual(result["status"], "DETERMINISTIC")
+                self.assertEqual({s["node_id"] for s in result["result"]["steps"] if s.get("status") == "SKIPPED"}, skipped)
+                self.assertTrue(gdc.verify_receipt(request("json.normalize_validate", document=document), result))
+
+    def test_graph_condition_rejects_invalid_source_or_type(self):
+        for condition in (("missing", True), ("check", True), ("normalize", 1)):
+            graph = (("normalize", "json.normalize", None), ("check", "json.validate", "normalize"),
+                     ("branch", "json.validate", "normalize", (), condition))
+            with patch.dict(gdc.SEQUENCES, {"json.normalize_validate": graph}):
+                self.assertEqual(gdc.invoke(self.root, request("json.normalize_validate", document="1"))["status"], "BLOCKED")
+
 if __name__ == "__main__":
     unittest.main()
