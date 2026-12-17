@@ -198,6 +198,43 @@ def validate(queue, evaluations, *, mode, initial, root=None, evidence_cache=Non
                 text(row.get(key), key)
             except ValueError as exc:
                 report(path + "/" + key, "invalid_text", exc)
+        arg = row.get("argument")
+        if isinstance(arg, dict):
+            basis = arg.get("basis")
+            if not isinstance(basis, str) or basis not in BASIS or (mode == "greenfield" and basis == "OBSERVED_PROJECT"):
+                report(path + "/argument/basis", "invalid_enum", "Invalid argument basis for project mode")
+            for key in ARGUMENT_FIELDS:
+                try:
+                    text(arg.get(key), "argument." + key)
+                except ValueError as exc:
+                    report(path + "/argument/" + key, "invalid_text", exc)
+        auto = row.get("automation")
+        if isinstance(auto, dict):
+            for key, allowed in (("status", STATUSES), ("decision", DECISIONS)):
+                value = auto.get(key)
+                if not isinstance(value, str) or value not in allowed:
+                    report(path + "/automation/" + key, "invalid_enum", "Invalid automation " + key)
+            fields = ["reason"]
+            if auto.get("status") in ("EXISTING", "PARTIAL"):
+                fields.append("existing_tool")
+            for key in fields:
+                try:
+                    text(auto.get(key), "automation." + key)
+                except ValueError as exc:
+                    report(path + "/automation/" + key, "invalid_text", exc)
+            if auto.get("decision") == "PERSIST":
+                proposal = auto.get("proposal")
+                if isinstance(proposal, dict):
+                    kind = proposal.get("artifact_type")
+                    if not isinstance(kind, str) or kind not in ARTIFACTS:
+                        report(path + "/automation/proposal/artifact_type", "invalid_enum", "Invalid artifact type")
+                    for key in FIELDS:
+                        try:
+                            text(proposal.get(key), "automation.proposal." + key)
+                        except ValueError as exc:
+                            report(path + "/automation/proposal/" + key, "invalid_text", exc)
+                else:
+                    report(path + "/automation/proposal", "invalid_type", "Proposal must be an object")
         try:
             argument, evidence = evaluate(row, mode, initial, root, cache)
         except (ValueError, KeyError, TypeError, OSError) as exc:
