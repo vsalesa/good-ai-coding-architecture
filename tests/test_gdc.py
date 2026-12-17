@@ -40,6 +40,16 @@ class GDCTests(unittest.TestCase):
         self.assertEqual(self.resolve("ruff format .", workdir="/")["classification"], "UNCLASSIFIED")
         self.assertEqual(self.resolve("ruff format .", env={"PATH":"/tmp"})["classification"], "UNCLASSIFIED")
 
+    def test_direct_gcr_observation_preserves_registered_operation_precedence(self):
+        command = "python .claude/engineering/gcr.py context --flow=audit"
+        result = self.resolve(command)
+        self.assertEqual(result["classification"], "DIRECT_GCR_CONTEXT")
+        self.assertEqual(result["action"], "CONTINUE")
+        self.assertFalse(result["authorization"])
+        self.policy["operations"].append({"id": "gcr", "argv": command.split()})
+        self.assertEqual(self.resolve(command)["action"], "REDIRECT")
+        self.assertEqual(self.resolve(command + " && echo done")["classification"], "UNCLASSIFIED")
+
     def test_observe_off_and_ambiguous_intent(self):
         self.policy["deterministic_dispatch"] = "observe"
         self.assertEqual(self.resolve("ruff format .")["action"], "CONTINUE")
