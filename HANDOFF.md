@@ -329,3 +329,5 @@ Sequence: baseline CI checkpoint; mandatory routing and native dispatch; orchest
 - 2026-12-17: A: deadline checked at future.result boundary with remaining monotonic budget and cancellation of queued pure siblings; tests before dispatch and during wave. Running threads still join on executor shutdown, so this is cooperative, not hard wall-clock termination. CI pending. Next stale lock reconciliation.
 
 - 2026-12-17: A only. Lock owner now records PID and host; conservative inspect_checkpoint_lock identifies local POSIX stale candidates, never deletes or probes Windows/foreign hosts. Tests added. Explicit safe recovery still pending; CI pending. No claim A closed.
+
+- 2026-12-17T23:57+01:00: A: installed CLI --inspect-lock accepts graph request JSON stdin, reports lock diagnosis without authorization or deletion; installed integration test added. Recovery remains manual pending race-safe design. CI pending.
