@@ -1,0 +1,58 @@
+name: GCR live QMD compatibility
+on:
+  pull_request:
+    paths:
+      - '.claude/engineering/gcr*.py'
+      - '.claude/engineering/references/**'
+      - 'install.py'
+      - 'tools/test_gcr_live_qmd.py'
+      - 'tools/benchmark_gcr.py'
+      - 'tools/gcr-benchmark-cases.json'
+      - '.github/workflows/gcr-live-qmd.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gcr-live-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned QMD CLI
+        run: |
+          npm install --global @tobilu/qmd@2.9.0
+          qmd --version
+      - name: Exercise actual installed index, embeddings and hybrid retrieval
+        run: python tools/test_gcr_live_qmd.py --target "$RUNNER_TEMP/gaica-qmd"
+      - name: Compare live QMD cascade with FTS5 baseline
+        run: |
+          python tools/benchmark_gcr.py --root "$RUNNER_TEMP/gaica-qmd" --qmd > gcr-live-benchmark.json
+          python - <<'PY'
+          import json
+          with open("gcr-live-benchmark.json", encoding="utf-8") as file:
+              report = json.load(file)
+          print(json.dumps(report["summary"], indent=2))
+          assert report["summary"]["cascade"]["semantic_calls_completed"] > 0
+          assert report["summary"]["cascade"]["semantic_unavailable"] == 0
+          PY
+      - name: Preserve benchmark evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gcr-live-qmd-benchmark
+          path: gcr-live-benchmark.json
+          if-no-files-found: ignore
