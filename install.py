@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import sys
+import subprocess
 
 HERE = Path(__file__).resolve().parent
 MARKER = "<!-- good-ai-coding-architecture -->"
@@ -102,7 +103,7 @@ def plan(target, profiles, enable_hooks, github_ci=False):
         writes[path] = append_instructions(path, skill_path).encode("utf-8")
     ignore = target / ".gitignore"
     old = ignore.read_text(encoding="utf-8") if ignore.exists() else ""
-    entries = [".hms-state/", ".claude/engineering/__pycache__/"]
+    entries = [".hms-state/", ".claude/engineering/__pycache__/", ".gaica/gcr.sqlite*"]
     missing = [line for line in entries if line not in old.splitlines()]
     writes[ignore] = (old.rstrip() + "\n" + "\n".join(missing) + "\n" if missing else old).encode("utf-8")
     for path in writes:
@@ -121,6 +122,15 @@ def install(target, enable_hooks, profiles=("claude",), dry_run=False, github_ci
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
+    database = target / ".gaica/gcr.sqlite"
+    if dry_run:
+        print("Would rebuild GCR index", database.relative_to(target))
+    else:
+        if any(p.is_symlink() for p in (database, database.parent)):
+            raise ValueError("Refusing symlinked GCR database path")
+        subprocess.run([sys.executable, str(target / CORE / "gcr.py"),
+                        "--root", str(target), "--database", str(database), "reindex"],
+                       check=True)
     native = [p for p in profiles if enable_hooks and "hooks" in PROFILES[p]]
     manual = [p for p in profiles if p not in native]
     print(("Plan: " if dry_run else "Installed: ") + ", ".join(profiles))
@@ -157,7 +167,7 @@ def main():
             PROFILES["generic"]["instructions"] = args.instructions_path
     try:
         install(args.target, args.enable_hooks, profiles, args.dry_run, args.github_ci)
-    except (OSError, ValueError, TypeError) as exc:
+    except (OSError, ValueError, TypeError, subprocess.CalledProcessError) as exc:
         sys.exit(str(exc))
 
 if __name__ == "__main__":
