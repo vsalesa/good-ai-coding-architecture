@@ -152,50 +152,71 @@ def effective_catalogue(catalogue, extensions):
     return {**catalogue, "queue": queue}
 
 
+class EvaluationValidationError(ValueError):
+    """Machine-readable diagnostics with backward-compatible human messages."""
+
+    def __init__(self, diagnostics):
+        self.diagnostics = diagnostics
+        super().__init__("Evaluation validation failed:\n" + "\n".join(
+            f"{item['path']}: {item['message']}" if item["path"] else item["message"]
+            for item in diagnostics))
+
+
 def validate(queue, evaluations, *, mode, initial, root=None, evidence_cache=None):
     if not isinstance(evaluations, list):
-        raise ValueError("Evaluation must be an array")
+        raise EvaluationValidationError([{"path": "", "code": "invalid_type",
+                                          "message": "Evaluation must be an array"}])
     expected = {row["id"]: row for row in queue}
     actual = {}
     arguments = set()
     cache = {} if evidence_cache is None else evidence_cache
     errors = []
     seen = set()
+
+    def report(path, code, message):
+        errors.append({"path": path, "code": code, "message": str(message)})
+
     for index, row in enumerate(evaluations):
-        try:
-            if not isinstance(row, dict):
-                raise ValueError("Candidate must be an object")
-            identity = row.get("id")
-            if not isinstance(identity, str) or identity in seen:
-                raise ValueError(f"Unknown or duplicate candidate: {identity}")
-            seen.add(identity)
-            identity = row["id"]
-            if identity not in expected or identity in actual:
-                raise ValueError(f"Unknown or duplicate candidate: {identity}")
-            for key in ("group", "candidate", "reference"):
-                if row.get(key) != expected[identity][key]:
-                    raise ValueError(f"Candidate identity changed: {identity}")
-            if row.get("decision") not in OUTCOMES:
-                raise ValueError(f"Missing/invalid decision: {identity} {row['candidate']}")
-            for key in ("source", "reason"):
-                text(row.get(key), f"{key}: {identity} {row['candidate']}")
-            if row["decision"] in {"APPLY", "EVALUATE"}:
-                text(row.get("next_action"), f"selected candidate action: {identity}")
+        path = f"/{index}"
+        if not isinstance(row, dict):
+            report(path, "invalid_type", "Candidate must be an object")
+            continue
+        identity = row.get("id")
+        if not isinstance(identity, str) or identity in seen or identity not in expected:
+            report(path + "/id", "invalid_identity", f"Unknown or duplicate candidate: {identity}")
+            continue
+        seen.add(identity)
+        before = len(errors)
+        for key in ("group", "candidate", "reference"):
+            if row.get(key) != expected[identity][key]:
+                report(path + "/" + key, "immutable_field", f"Candidate identity changed: {identity}")
+        decision = row.get("decision")
+        if not isinstance(decision, str) or decision not in OUTCOMES:
+            report(path + "/decision", "invalid_enum", f"Missing/invalid decision: {identity}")
+        for key in ("source", "reason", * (("next_action",) if decision in ("APPLY", "EVALUATE") else ())):
             try:
-                argument, evidence = evaluate(row, mode, initial, root, cache)
-                automation = assess(row)
-            except (ValueError, KeyError, TypeError, OSError) as exc:
-                raise ValueError(f"{identity} {row['candidate']}: {exc}") from exc
-            signature = tuple(" ".join(argument[k].casefold().split()) for k in ARGUMENT_FIELDS)
-            if signature in arguments:
-                raise ValueError(f"Copied argument; give a candidate-specific argument: {identity} {row['candidate']}")
-            arguments.add(signature)
-            actual[identity] = {**row, "argument": argument, "evidence": evidence, "automation": automation,
-                                "next_action": row.get("next_action", "")}
+                text(row.get(key), key)
+            except ValueError as exc:
+                report(path + "/" + key, "invalid_text", exc)
+        try:
+            argument, evidence = evaluate(row, mode, initial, root, cache)
         except (ValueError, KeyError, TypeError, OSError) as exc:
-            errors.append(f"/{index}: {exc}")
+            report(path, "invalid_evidence_or_argument", exc)
+        try:
+            automation = assess(row)
+        except (ValueError, KeyError, TypeError, OSError) as exc:
+            report(path + "/automation", "invalid_automation", exc)
+        if len(errors) != before:
+            continue
+        signature = tuple(" ".join(argument[k].casefold().split()) for k in ARGUMENT_FIELDS)
+        if signature in arguments:
+            report(path + "/argument", "duplicate_argument", f"Copied argument; give a candidate-specific argument: {identity}")
+            continue
+        arguments.add(signature)
+        actual[identity] = {**row, "argument": argument, "evidence": evidence, "automation": automation,
+                            "next_action": row.get("next_action", "")}
     if missing := expected.keys() - seen:
-        errors.append(f"Missing {len(missing)} candidates; e.g. {sorted(missing)[:5]}")
+        report("", "missing_candidates", f"Missing {len(missing)} candidates; e.g. {sorted(missing)[:5]}")
     if errors:
-        raise ValueError("Evaluation validation failed:\n" + "\n".join(errors))
+        raise EvaluationValidationError(errors)
     return [actual[row["id"]] for row in queue]
