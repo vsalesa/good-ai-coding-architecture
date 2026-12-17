@@ -46,6 +46,21 @@ The repository's package has one executable, `gaica`, using Node only to select 
 
 See [npm exec documentation](https://docs.npmjs.com/cli/v11/commands/npm-exec/) and [Git package specifications](https://docs.npmjs.com/cli/v10/using-npm/package-spec/).
 
+### Launch Claude Code with the installed GAICA profile
+
+Install the existing executable from a reviewed GitHub revision (replace `COMMIT_SHA`), then prepare each repository once:
+
+```bash
+npm install -g github:vsalesa/good-ai-coding-architecture#COMMIT_SHA
+cd /path/to/your/project
+gaica install --target . --harness claude --enable-hooks --dry-run
+gaica install --target . --harness claude --enable-hooks
+gaica claude --check
+gaica claude
+```
+
+The launcher requires an existing Claude Code installation and Python 3 on PATH for the installed hooks. Run it from the project root. It checks files, the installation marker and GAICA's native hook configuration, then starts the regular interactive CLI in the same directory. It does not reinstall/update GAICA, rebuild an index on every launch, change authentication, enable blanket permissions, or bypass approvals. GCR uses its existing freshness mechanism. The normal Claude trust prompts and effective policy still apply; a successful check is not proof of actual hook execution. User and managed configuration remains intact (this is not an isolated Claude profile). Do not use bare/safe mode, which can suppress GAICA customizations. For project changes or upgrades, continue to use the reviewable installer.
+
 ## 3. Agent Skills installers
 
 Install the single self-contained setup skill with the [open skills CLI](https://github.com/vercel-labs/skills):
@@ -63,3 +78,4 @@ Do not use a copy-only skills manager as if it were the full governance installe
 Use the Python or npx installer with `--harness generic`, `--skills-path` and `--instructions-path` customized to your host. For agents without native skill discovery, explicitly load the router and instruction file. For custom lifecycle integration, map its actual tool events to the portable JSON bridge as described in [harnesses.md](harnesses.md). No assertion is made that every harness has a native plugin store or hook format.
 
 The independent quality gate can run locally or in the CI system of your choice. Native hooks are currently generated only for Claude and Codex, with the qualifications described in [evaluation.md](evaluation.md).
+
