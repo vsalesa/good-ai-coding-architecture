@@ -27,12 +27,13 @@ function main(argv) {
   const action = argv[0];
   const demo = action === 'demo';
   const configure = action === 'configure';
-  const args = action === 'install' || demo || configure ? argv.slice(1) : argv;
+  const claude = action === 'claude';
+  const args = action === 'install' || demo || configure || claude ? argv.slice(1) : argv;
   if (demo && args.length) {
     console.error('Usage: gaica demo');
     return 2;
   }
-  const script = path.join(root, demo ? 'tools/demo_quality_gate.py' : configure ? '.claude/engineering/configure.py' : 'install.py');
+  const script = path.join(root, claude ? 'cli/launch_claude.py' : demo ? 'tools/demo_quality_gate.py' : configure ? '.claude/engineering/configure.py' : 'install.py');
   const result = spawnSync(interpreter.command, [...interpreter.prefix, script, ...args],
     { stdio: 'inherit' });
   if (result.error) {
@@ -43,3 +44,4 @@ function main(argv) {
 }
 
 process.exitCode = main(process.argv.slice(2));
+
