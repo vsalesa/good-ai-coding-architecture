@@ -228,5 +228,17 @@ class CapabilityTests(unittest.TestCase):
             self.assertEqual(result["status"], "BLOCKED")
             self.assertEqual(result["failed_step"], "json.validate")
 
+    def test_registered_sequence_cannot_dispatch_mutating_or_recursive_steps(self):
+        item = request("json.normalize_validate", document="1")
+        for forbidden in ("workflow.repair", "gcr.context", "json.normalize_validate", "unknown"):
+            with self.subTest(step=forbidden):
+                with patch.dict(gdc.SEQUENCES, {"json.normalize_validate": ((forbidden, None),)}):
+                    with patch.object(gdc, "workflow_repair_call") as repair, patch.object(gdc, "gcr_context") as context:
+                        result = gdc.invoke(self.root, item)
+                        self.assertEqual(result["status"], "BLOCKED")
+                        self.assertEqual(result["failed_step"], forbidden)
+                        repair.assert_not_called()
+                        context.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()
