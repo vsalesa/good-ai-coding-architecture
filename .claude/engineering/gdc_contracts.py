@@ -9,11 +9,20 @@ import sys
 
 from gcr_routes import load_registry, read_required, resolve
 from gcr_index import sections
+from workflow_repair import normalize_syntax
 
 VERSION = 1
 MAX_REQUEST = 1_000_000
 SKILLS = (".claude/skills", ".agents/skills", ".opencode/skills")
 CAPABILITIES = {
+    "json.normalize": {
+        "parameters": {"document": "JSON text (max 500000 characters)"},
+        "input_schema": {"type": "object", "additionalProperties": False, "required": ["document"],
+                         "properties": {"document": {"type": "string", "maxLength": 500000}}},
+        "output": "Strictly parsed normalized JSON text; syntax only, not workflow acceptance",
+        "scope": "in-memory",
+        "fallback": "Return to agent for semantic correction; never invent missing values",
+    },
     "json.validate": {
         "parameters": {"document": "JSON text (max 500000 characters)"},
         "input_schema": {"type": "object", "additionalProperties": False, "required": ["document"],
@@ -197,6 +206,17 @@ def invoke(root, request):
             except (ValueError, RecursionError):
                 return outcome(capability, "BLOCKED", "Invalid JSON syntax, duplicate key or nonfinite number.", result={"valid": False})
             result = {"valid": True}
+        elif capability == "json.normalize":
+            if set(params) != {"document"} or not isinstance(params["document"], str) or len(params["document"]) > 500000:
+                raise ValueError("Expected bounded JSON document text")
+            original = params["document"]
+            try:
+                strict_json(original)
+                normalized = original
+            except (ValueError, RecursionError):
+                normalized = normalize_syntax(original)
+                strict_json(normalized)
+            result = {"document": normalized, "changed": normalized != original, "valid": True}
         else:
             result = gcr_context(root.resolve(), params)
         receipt = {"result_sha256": hashlib.sha256(json.dumps(result, sort_keys=True, ensure_ascii=True).encode()).hexdigest(),
