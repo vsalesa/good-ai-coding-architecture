@@ -626,12 +626,18 @@ def status(root, state, policy, decision):
               "completed": [r["id"] for r in state["completed"]], "active": state["active"],
               "mode": state.get("mode")}
     if state["phase"] == "DISCOVERY":
-        rows = read_evaluation(root / DRAFT)
+        result["draft_sha256"] = sha(root / DRAFT)
+        try:
+            rows = read_evaluation(root / DRAFT)
+        except EvaluationValidationError as exc:
+            result.update(diagnostics=exc.diagnostics, validation_error=str(exc),
+                          next="Correct JSON syntax without inventing evidence; then run status.")
+            return result
         # Check each row's full evidence, not merely whether a decision was entered.
         by_id = {}
-        for row in rows:
-            if isinstance(row, dict):
-                by_id.setdefault(row.get("id"), []).append(row)
+        for row in rows if isinstance(rows, list) else []:
+            if isinstance(row, dict) and isinstance(row.get("id"), str):
+                by_id.setdefault(row["id"], []).append(row)
         decided = set()
         errors = {}
         cache = {}
