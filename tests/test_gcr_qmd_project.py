@@ -68,5 +68,19 @@ class ManagedQMDTests(unittest.TestCase):
                 self.assertEqual(run.call_count, 2)
 
 
+    def test_failed_embed_exposes_bounded_diagnostic(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = QMDProject(directory)
+            project.references.mkdir(parents=True)
+            with patch("gcr_qmd_project.subprocess.run") as run:
+                run.return_value.stdout = "[]"
+                run.side_effect = [run.return_value, subprocess.CalledProcessError(
+                    1, ["qmd"], stderr="x" * 2048 + " embedding failure")]
+                self.assertEqual(project.reindex(), "unavailable")
+                self.assertIn("embed", project.last_error)
+                self.assertIn("embedding failure", project.last_error)
+                self.assertLess(len(project.last_error), 1200)
+
+
 if __name__ == "__main__":
     unittest.main()

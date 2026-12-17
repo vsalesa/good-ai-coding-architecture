@@ -19,6 +19,7 @@ class QMDProject:
         self.cache = self.state / "cache"
         self.references = self.root / PREFIX
         self.executable = executable
+        self.last_error = None
 
     def _checked(self, path):
         if not path.resolve().is_relative_to(self.root) or any(
@@ -61,11 +62,13 @@ class QMDProject:
                                       capture_output=True, text=True, encoding="utf-8",
                                       timeout=timeout, check=True).stdout
         except subprocess.TimeoutExpired as exc:
-            raise TimeoutError("Managed QMD timed out") from exc
+            raise TimeoutError(f"Managed QMD {args[0]} timed out") from exc
         except subprocess.CalledProcessError as exc:
-            raise ValueError("Managed QMD command failed") from exc
+            detail = (exc.stderr or exc.stdout or "").strip()[-1000:]
+            raise ValueError(f"Managed QMD {args[0]} exited {exc.returncode}: {detail}") from exc
 
     def reindex(self):
+        self.last_error = None
         for path in (self.config, self.cache):
             self._checked(path).mkdir(parents=True, exist_ok=True)
         self._checked(self.state / "enabled").touch()
@@ -78,8 +81,10 @@ class QMDProject:
             self._run("update", timeout=300)
             self._run("embed", timeout=1800)
             if corpus_fingerprint(self.root) != fingerprint:
+                self.last_error = "Canonical references changed during QMD indexing"
                 return "unavailable"
-        except (OSError, TimeoutError, ValueError):
+        except (OSError, TimeoutError, ValueError) as exc:
+            self.last_error = str(exc)[:1100]
             return "unavailable"
         ready.write_text(fingerprint, encoding="utf-8")
         return "indexed"

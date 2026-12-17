@@ -48,6 +48,8 @@ def main():
         try:
             if args.enable_qmd or project_qmd.enabled:
                 result["qmd_status"] = project_qmd.reindex()
+                if project_qmd.last_error:
+                    result["qmd_error"] = project_qmd.last_error
         except (OSError, ValueError, TimeoutError):
             result["qmd_status"] = "unavailable"
         print(json.dumps(result))
