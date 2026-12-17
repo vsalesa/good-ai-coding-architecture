@@ -266,6 +266,36 @@ def verify_receipt(request, response):
         return False
 
 
+# Only trusted, registered, read-only steps; callers cannot supply a program.
+SEQUENCES = {
+    "json.normalize_validate": (
+        ("json.normalize", None),
+        ("json.validate", {"document": "document"}),
+    ),
+}
+
+
+def execute_sequence(root, capability, params):
+    previous = None
+    steps = []
+    first_result = None
+    for step, bindings in SEQUENCES[capability]:
+        if step not in ("json.normalize", "json.validate"):
+            return outcome(capability, "BLOCKED", "Unapproved sequence step.", failed_step=step)
+        arguments = params if bindings is None else {key: previous[value] for key, value in bindings.items()}
+        request = {"schema_version": VERSION, "capability_id": step, "parameters": arguments}
+        response = invoke(root, request)
+        if response["status"] != "DETERMINISTIC":
+            return outcome(capability, response["status"], "Sequence step failed; sequence stopped.", failed_step=step)
+        if not verify_receipt(request, response):
+            return outcome(capability, "BLOCKED", "Sequence receipt failed verification.", failed_step=step)
+        previous = response["result"]
+        if first_result is None:
+            first_result = previous
+        steps.append({"capability_id": step, "receipt": response["receipt"]})
+    return {**first_result, "steps": steps}
+
+
 def invoke(root, request):
     capability = None
     try:
@@ -274,21 +304,10 @@ def invoke(root, request):
         request_digest = canonical_digest(request)
         if capability not in CAPABILITIES:
             return outcome(capability, "NOT_SUPPORTED", "No registered adapter; existing gates still apply.")
-        if capability == "json.normalize_validate":
-            first_request = {"schema_version": VERSION, "capability_id": "json.normalize", "parameters": params}
-            first = invoke(root, first_request)
-            if first["status"] != "DETERMINISTIC":
-                return outcome(capability, first["status"], "Normalization step failed; sequence stopped.", failed_step="json.normalize")
-            if not verify_receipt(first_request, first):
-                return outcome(capability, "BLOCKED", "Normalization receipt failed verification.", failed_step="json.normalize")
-            second_request = {"schema_version": VERSION, "capability_id": "json.validate",
-                              "parameters": {"document": first["result"]["document"]}}
-            second = invoke(root, second_request)
-            if second["status"] != "DETERMINISTIC":
-                return outcome(capability, second["status"], "Validation step failed; sequence stopped.", failed_step="json.validate")
-            if not verify_receipt(second_request, second):
-                return outcome(capability, "BLOCKED", "Validation receipt failed verification.", failed_step="json.validate")
-            result = {**first["result"], "steps": [{"capability_id": step["capability_id"], "receipt": step["receipt"]} for step in (first, second)]}
+        if capability in SEQUENCES:
+            result = execute_sequence(root, capability, params)
+            if "status" in result:
+                return result
         elif capability == "json.validate":
             if set(params) != {"document"} or not isinstance(params["document"], str) or len(params["document"]) > 500000:
                 raise ValueError("Expected bounded JSON document text")
