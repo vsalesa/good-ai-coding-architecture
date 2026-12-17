@@ -1,5 +1,6 @@
 """Contract boundaries, real installed adapters, and negative paths."""
 import json
+import hashlib
 from pathlib import Path
 import subprocess
 import sys
@@ -73,13 +74,19 @@ class CapabilityTests(unittest.TestCase):
             with patch.object(gdc.subprocess, "run") as run:
                 self.assertEqual(gdc.invoke(self.root, request("workflow.repair", **params))["status"], "BLOCKED")
                 run.assert_not_called()
-        receipt = {"phase": "DISCOVERY", "status": "REPAIRED_SYNTAX", "draft_sha256": "b" * 64}
+        draft = self.root / ".hms-state/workflow/evaluation.json"
+        draft.parent.mkdir(parents=True)
+        draft.write_bytes(b"[]")
+        receipt = {"phase": "DISCOVERY", "status": "REPAIRED_SYNTAX", "draft_sha256": hashlib.sha256(b"[]").hexdigest()}
         with patch.object(gdc.subprocess, "run", return_value=subprocess.CompletedProcess(
                 [], 0, stdout=json.dumps(receipt).encode())) as run:
             result = gdc.invoke(self.root, request("workflow.repair", syntax_sha="a" * 64))
             self.assertEqual(result["status"], "DETERMINISTIC")
             self.assertFalse(result["authorization"])
             self.assertEqual(run.call_args.args[0][-3:], ["repair", "--syntax", "a" * 64])
+        draft.write_bytes(b"[1]")
+        with patch.object(gdc.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, stdout=json.dumps(receipt).encode())):
+            self.assertEqual(gdc.invoke(self.root, request("workflow.repair", syntax_sha="a" * 64))["status"], "BLOCKED")
         with patch.object(gdc.subprocess, "run", return_value=subprocess.CompletedProcess([], 2, stdout=b"")):
             self.assertEqual(gdc.invoke(self.root, request("workflow.repair", syntax_sha="a" * 64))["status"], "BLOCKED")
 
