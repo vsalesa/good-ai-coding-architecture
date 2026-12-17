@@ -1,0 +1,785 @@
+{
+  "title": "Email Extraction Agent — M365 Outlook to SQLite",
+  "mode": "greenfield",
+  "goal": "Autonomous Python agent that reads unread emails from a Microsoft 365 Outlook mailbox via MS Graph API, extracts structured fields (sender, date, subject, body summary, amounts, references) using Claude tool_use, validates the extraction with Pydantic, persists results to a local SQLite database, and marks emails as processed. Runs on a configurable batch schedule (APScheduler). No human review step.",
+  "architecture": "Layered / N-Tier modular monolith: scheduler layer (APScheduler) → email_source layer (GraphEmailFacade + MSAL auth) → extraction layer (ExtractionStrategy + Claude tool_use) → validation layer (Pydantic ExtractedEmail DTO) → storage layer (EmailRepository + SQLiteEmailRepository). All external dependencies isolated behind typed Protocol adapters for testability.",
+  "scaffold": "uv init email-extraction-agent --lib; creates pyproject.toml, src/email_extraction_agent/, tests/",
+  "constraints": [
+    "Email source: Microsoft 365 (MS Graph API) — no Gmail or IMAP support required",
+    "Database: SQLite — no network database required at current volume (decenas/día)",
+    "Authentication: service principal (client_credentials) for unattended autonomous operation",
+    "Volume: decenas/día — batch scheduling sufficient; no streaming or event broker required",
+    "Operation mode: fully autonomous — no human review step before persisting extracted data",
+    "Runtime: Python 3.11+ with uv package manager",
+    "No UI: headless batch agent; no web or CLI interaction required beyond manual trigger"
+  ],
+  "unknowns": [
+    "Exact schema of target emails (field names and types) — requires sample emails from user before finalizing ExtractedEmail DTO",
+    "Azure App Registration exists and has Mail.Read permission — requires confirmation from user",
+    "Acceptable extraction accuracy threshold — requires user definition for promotion gate",
+    "Whether extracted emails need deduplication across runs — watermark assumed via email ID cursor"
+  ],
+  "skill_discovery": {
+    "status": "SEARCHED",
+    "queries": [
+      "AI agent M365 Outlook email extraction Python structured output",
+      "msgraph-sdk-python mail reading autonomous agent authentication",
+      "MSAL Python client_credentials M365 service principal autonomous",
+      "APScheduler Python batch scheduling cron",
+      "Pydantic structured output validation Claude tool_use extraction"
+    ],
+    "candidates": [
+      {
+        "name": "ai-agent-architecture",
+        "source": "GAICA local skill registry",
+        "revision": "installed at .claude/skills/ai-agent-architecture/SKILL.md",
+        "decision": "use installed",
+        "reason": "Project implements autonomous AI agent; skill loaded and consulted for all 16 research tracks",
+        "evidence": "Skill loaded in this session; 16 agent research tracks classified",
+        "installation": "already installed in project .claude/skills/"
+      },
+      {
+        "name": "architecture-discovery",
+        "source": "GAICA local skill registry",
+        "revision": "installed at .claude/skills/architecture-discovery/SKILL.md",
+        "decision": "use installed",
+        "reason": "Required for new project architecture discovery flow",
+        "evidence": "Skill loaded; configure.py inventory run; scaffolding catalogue consulted",
+        "installation": "already installed in project .claude/skills/"
+      },
+      {
+        "name": "agent-runtime-patterns",
+        "source": "GAICA local skill registry",
+        "revision": "installed at .claude/skills/agent-runtime-patterns/SKILL.md",
+        "decision": "use installed",
+        "reason": "Runtime patterns track in agent research; deterministic DAG vs ReAct evaluated",
+        "evidence": "Orchestration track classified APPLY deterministic-dag, REJECT react-loop",
+        "installation": "already installed in project .claude/skills/"
+      },
+      {
+        "name": "agent-tool-protocols",
+        "source": "GAICA local skill registry",
+        "revision": "installed at .claude/skills/agent-tool-protocols/SKILL.md",
+        "decision": "use installed",
+        "reason": "Tools/protocols track evaluated; native tool_call selected over MCP/UTCP",
+        "evidence": "tools_protocols track classified APPLY native tool_call; peer_protocols NOT_APPLICABLE",
+        "installation": "already installed in project .claude/skills/"
+      },
+      {
+        "name": "agent-evaluation-safety",
+        "source": "GAICA local skill registry",
+        "revision": "installed at .claude/skills/agent-evaluation-safety/SKILL.md",
+        "decision": "use installed",
+        "reason": "Security and evaluation tracks required for autonomous agent with M365 access",
+        "evidence": "security track APPLY MSAL service principal + least privilege; evaluation track APPLY pytest fixtures",
+        "installation": "already installed in project .claude/skills/"
+      },
+      {
+        "name": "langchain-python-quickstart",
+        "source": "GAICA local skill registry",
+        "revision": "available at host skill registry",
+        "decision": "defer",
+        "reason": "LangChain not selected; native anthropic SDK preferred per KISS principle",
+        "evidence": "Runtime track REJECT LangGraph; native SDK sufficient for linear DAG",
+        "installation": "not required; defer unless LangGraph adopted"
+      }
+    ],
+    "summary": "SEARCHED: ai-agent-architecture and architecture-discovery skills loaded and fully consulted. All 16 agent research tracks classified. Native anthropic SDK + APScheduler selected over LangGraph per KISS. MSAL service principal selected for autonomous M365 auth. No additional skill installation required for initial implementation."
+  },
+  "superpowers": [
+    {
+      "skill": "brainstorming",
+      "status": "not_required",
+      "evidence": "Architecture is well-defined from requirements; no open-ended design space requiring brainstorming. Single-domain extraction pipeline with clear tech choices."
+    }
+  ],
+  "options": [
+    {
+      "name": "MVC",
+      "evidence": "greenfield design",
+      "tradeoff": "Adopting MVC would force adding a presentation layer where none is needed, increasing complexity",
+      "decision": "REJECT"
+    },
+    {
+      "name": "MVVM",
+      "evidence": "greenfield design",
+      "tradeoff": "MVVM requires a reactive binding layer; no such layer exists in a batch Python pipeline",
+      "decision": "REJECT"
+    },
+    {
+      "name": "Layered / N-Tier",
+      "evidence": "greenfield design",
+      "tradeoff": "Slight rigidity between layers; acceptable for small project",
+      "decision": "APPLY"
+    },
+    {
+      "name": "Hexagonal / Clean Architecture",
+      "evidence": "greenfield design",
+      "tradeoff": "Adds interface overhead for a small codebase",
+      "decision": "EVALUATE"
+    },
+    {
+      "name": "Vertical Slice Architecture",
+      "evidence": "greenfield design",
+      "tradeoff": "Vertical slice benefits arise with multiple distinct features; single-domain agent has only one slice",
+      "decision": "DEFER"
+    },
+    {
+      "name": "Event-driven architecture",
+      "evidence": "greenfield design",
+      "tradeoff": "Event-driven adds broker (Kafka/RabbitMQ) infrastructure with no throughput benefit at decenas/día",
+      "decision": "REJECT"
+    },
+    {
+      "name": "Modular monolith",
+      "evidence": "greenfield design",
+      "tradeoff": "Harder to scale independently (not needed at this volume)",
+      "decision": "APPLY"
+    },
+    {
+      "name": "Microservices",
+      "evidence": "greenfield design",
+      "tradeoff": "Microservices require service mesh, distributed tracing, inter-service auth; unjustified for single-domain agent",
+      "decision": "REJECT"
+    },
+    {
+      "name": "Minimal native scaffold",
+      "evidence": "greenfield design",
+      "tradeoff": "Minimal dependency footprint; aligns with Python 2024 standards",
+      "decision": "APPLY"
+    },
+    {
+      "name": "Reviewed reference template",
+      "evidence": "greenfield design",
+      "tradeoff": "Only use if template matches project shape",
+      "decision": "EVALUATE"
+    },
+    {
+      "name": "Cookiecutter",
+      "evidence": "greenfield design",
+      "tradeoff": "Only if template closely matches needs",
+      "decision": "EVALUATE"
+    },
+    {
+      "name": "Copier",
+      "evidence": "greenfield design",
+      "tradeoff": "Prefer uv native if no org template exists",
+      "decision": "EVALUATE"
+    },
+    {
+      "name": "GitHub template repositories",
+      "evidence": "greenfield design",
+      "tradeoff": "Only adopt if template matches shape closely",
+      "decision": "EVALUATE"
+    }
+  ],
+  "current": {
+    "nodes": [
+      {
+        "id": "app",
+        "label": "No inventoried implementation",
+        "evidence": "Greenfield evidence mode; initial inventory contained no implementation artifacts."
+      }
+    ],
+    "edges": []
+  },
+  "target": {
+    "nodes": [
+      {
+        "id": "scheduler",
+        "label": "APScheduler — batch trigger",
+        "evidence": "decenas/día volume; cron-based batch sufficient"
+      },
+      {
+        "id": "graph_facade",
+        "label": "GraphEmailFacade — MS Graph API wrapper",
+        "evidence": "msgraph-sdk-python + MSAL service principal"
+      },
+      {
+        "id": "extractor",
+        "label": "ExtractionStrategy — Claude tool_use",
+        "evidence": "anthropic>=0.40 structured output with Pydantic schema"
+      },
+      {
+        "id": "validator",
+        "label": "Pydantic DTO — ExtractedEmail",
+        "evidence": "type-safe contract between extraction and storage"
+      },
+      {
+        "id": "repository",
+        "label": "SQLiteEmailRepository — persistence",
+        "evidence": "SQLite sufficient at decenas/día; Repository pattern for testability"
+      },
+      {
+        "id": "watermark",
+        "label": "ProcessedEmailCursor — deduplication",
+        "evidence": "SQLite cursor table tracks processed email IDs"
+      }
+    ],
+    "edges": [
+      {
+        "from": "scheduler",
+        "to": "graph_facade",
+        "label": "triggers batch"
+      },
+      {
+        "from": "graph_facade",
+        "to": "extractor",
+        "label": "EmailMessage[]"
+      },
+      {
+        "from": "extractor",
+        "to": "validator",
+        "label": "raw extraction dict"
+      },
+      {
+        "from": "validator",
+        "to": "repository",
+        "label": "ExtractedEmail"
+      },
+      {
+        "from": "repository",
+        "to": "watermark",
+        "label": "marks processed"
+      }
+    ]
+  },
+  "tools": [
+    {
+      "id": "T1",
+      "name": "git",
+      "version": "2.x",
+      "source": "greenfield design",
+      "operation": "version control for all source files",
+      "decision": "APPLY",
+      "reason": "APPLY"
+    },
+    {
+      "id": "T2",
+      "name": "native-anthropic-sdk",
+      "version": ">=0.40.0",
+      "source": "GREENFIELD_DESIGN",
+      "operation": "Claude tool_use API for structured email field extraction",
+      "decision": "APPLY",
+      "reason": "APPLY: primary LLM client for extraction"
+    },
+    {
+      "id": "T3",
+      "name": "langgraph",
+      "version": "deferred",
+      "source": "GREENFIELD_DESIGN",
+      "operation": "not selected; deterministic DAG preferred; revisit if pipeline grows",
+      "decision": "EVALUATE",
+      "reason": "EVALUATE: reject unless pipeline grows to need branching/cycles"
+    },
+    {
+      "id": "T4",
+      "name": "msgraph-sdk-python",
+      "version": ">=1.0.0",
+      "source": "GREENFIELD_DESIGN",
+      "operation": "Microsoft Graph API client for reading M365 Outlook emails",
+      "decision": "APPLY",
+      "reason": "APPLY: official SDK for M365 Graph API"
+    },
+    {
+      "id": "T5",
+      "name": "apscheduler",
+      "version": ">=3.10.0",
+      "source": "GREENFIELD_DESIGN",
+      "operation": "batch scheduler running extraction pipeline on configurable cron interval",
+      "decision": "APPLY",
+      "reason": "APPLY: simplest scheduler for decenas/día batch agent"
+    },
+    {
+      "id": "T6",
+      "name": "msal-python",
+      "version": ">=1.28.0",
+      "source": "GREENFIELD_DESIGN",
+      "operation": "OAuth2 client_credentials flow for unattended M365 service principal auth",
+      "decision": "APPLY",
+      "reason": "APPLY: mandatory for autonomous M365 access"
+    },
+    {
+      "id": "T7",
+      "name": "uv",
+      "version": ">=0.4.0",
+      "source": "astral.sh/uv",
+      "operation": "package manager and project scaffold (uv init --lib)",
+      "decision": "APPLY",
+      "reason": "APPLY: canonical Python 2024 package manager; faster than pip; uv init generates pyproject.toml + src layout"
+    },
+    {
+      "id": "T8",
+      "name": "ruff",
+      "version": ">=0.6.0",
+      "source": "docs.astral.sh/ruff",
+      "operation": "linter + formatter enforcing SOLID, DRY, KISS, complexity limits",
+      "decision": "APPLY",
+      "reason": "APPLY: replaces flake8+isort+black in one tool; ruff check + ruff format in CI"
+    },
+    {
+      "id": "T9",
+      "name": "pytest",
+      "version": ">=8.0",
+      "source": "docs.pytest.org",
+      "operation": "test runner for unit, integration and accuracy fixture tests",
+      "decision": "APPLY",
+      "reason": "APPLY: standard Python test runner; pytest fixtures enable DI mock injection"
+    },
+    {
+      "id": "T10",
+      "name": "pydantic",
+      "version": ">=2.0",
+      "source": "docs.pydantic.dev",
+      "operation": "ExtractedEmail DTO schema validation and type coercion",
+      "decision": "APPLY",
+      "reason": "APPLY: validates Claude tool_use extraction output before DB write; mypy integration"
+    },
+    {
+      "id": "T11",
+      "name": "sqlalchemy",
+      "version": ">=2.0",
+      "source": "docs.sqlalchemy.org",
+      "operation": "SQLite schema definition and SQLiteEmailRepository ORM",
+      "decision": "APPLY",
+      "reason": "APPLY: Core API for schema; Repository pattern implementation; in-memory SQLite in tests"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "B0",
+      "expected": "uv build produces wheel; uv run pytest tests/ discovers and passes on empty scaffold; mypy --strict src/ passes",
+      "baseline": "No baseline (greenfield); scaffold is accepted when build and test discovery succeed",
+      "test": "uv build && uv run pytest tests/ --collect-only && uv run mypy --strict src/"
+    },
+    {
+      "id": "B1",
+      "expected": "ExtractedEmail Pydantic model: sender_email, sender_name, received_at, subject, body_summary, amounts[], references[], raw_email_id, extraction_confidence",
+      "baseline": "No baseline (greenfield); fixture set of 10 sample emails defines acceptance",
+      "test": "pytest tests/test_extraction.py::test_extracts_all_fields_from_fixture — validates all required fields populated and typed correctly"
+    },
+    {
+      "id": "B2",
+      "expected": "SQLite schema: table emails_extracted with columns matching ExtractedEmail fields; unique constraint on raw_email_id",
+      "baseline": "No baseline (greenfield); schema created via SQLAlchemy migration on first run",
+      "test": "pytest tests/test_repository.py::test_duplicate_email_id_raises — validates deduplication constraint"
+    },
+    {
+      "id": "B3",
+      "expected": "Full pipeline processes 10 fixture emails and persists all to SQLite without real API calls",
+      "baseline": "No baseline (greenfield); fixture-based integration test",
+      "test": "pytest tests/test_pipeline_integration.py::test_full_pipeline_with_mocks — mock GraphFacade and real in-memory SQLite"
+    }
+  ],
+  "changes": [
+    {
+      "id": "C1",
+      "title": "Scaffold project with uv init and pyproject.toml dependencies",
+      "paths": [
+        "pyproject.toml",
+        "src/email_extraction_agent/__init__.py",
+        "tests/conftest.py"
+      ],
+      "risk": "low",
+      "depends_on": [],
+      "method": "generator",
+      "tools": [
+        "T7"
+      ],
+      "reason": "Establish project structure and dependency manifest; uv init --lib creates src layout",
+      "contracts": [
+        "B0"
+      ],
+      "impacts": [],
+      "verification": "uv build succeeds; uv run pytest tests/ --collect-only passes",
+      "rollback": "delete directory and re-run uv init",
+      "check_ids": [
+        "chk_uv_tree"
+      ],
+      "operation_ids": [
+        "op_uv_init",
+        "op_uv_add_runtime",
+        "op_uv_add_dev"
+      ]
+    },
+    {
+      "id": "C2",
+      "title": "ExtractedEmail Pydantic DTO and type contract",
+      "paths": [
+        "src/email_extraction_agent/models.py",
+        "tests/test_models.py"
+      ],
+      "risk": "low",
+      "depends_on": [
+        "C1"
+      ],
+      "method": "manual",
+      "tools": [
+        "T10",
+        "T8",
+        "T9"
+      ],
+      "reason": "Define typed data contract before building extraction or storage; Pydantic validates extraction output",
+      "contracts": [
+        "B1"
+      ],
+      "impacts": [],
+      "verification": "uv run pytest tests/test_models.py; uv run mypy --strict src/",
+      "rollback": "revert models.py and test_models.py",
+      "check_ids": [
+        "chk_ruff",
+        "chk_pytest"
+      ],
+      "operation_ids": []
+    },
+    {
+      "id": "C3",
+      "title": "GraphEmailFacade and MSAL service principal auth adapter",
+      "paths": [
+        "src/email_extraction_agent/graph_client.py",
+        "src/email_extraction_agent/auth.py",
+        "tests/test_graph_client.py"
+      ],
+      "risk": "medium",
+      "depends_on": [
+        "C1"
+      ],
+      "method": "manual",
+      "tools": [
+        "T4",
+        "T6",
+        "T9"
+      ],
+      "reason": "Email source adapter isolated behind Protocol; MSAL client_credentials for autonomous M365 access",
+      "contracts": [
+        "B3"
+      ],
+      "impacts": [
+        "credentials"
+      ],
+      "verification": "uv run pytest tests/test_graph_client.py with MockGraphAdapter; manual smoke test with real M365 creds",
+      "rollback": "revert graph_client.py and auth.py",
+      "check_ids": [
+        "chk_ruff",
+        "chk_pytest"
+      ],
+      "operation_ids": []
+    },
+    {
+      "id": "C4",
+      "title": "ExtractionStrategy with Claude tool_use structured output",
+      "paths": [
+        "src/email_extraction_agent/extraction.py",
+        "tests/test_extraction.py"
+      ],
+      "risk": "medium",
+      "depends_on": [
+        "C2"
+      ],
+      "method": "manual",
+      "tools": [
+        "T2",
+        "T10",
+        "T9"
+      ],
+      "reason": "Core LLM extraction logic; tool_use structured output validated by Pydantic before returning ExtractedEmail",
+      "contracts": [
+        "B1"
+      ],
+      "impacts": [
+        "privacy"
+      ],
+      "verification": "uv run pytest tests/test_extraction.py; extraction accuracy >95% on 10-email fixture set",
+      "rollback": "revert extraction.py",
+      "check_ids": [
+        "chk_ruff",
+        "chk_pytest"
+      ],
+      "operation_ids": []
+    },
+    {
+      "id": "C5",
+      "title": "SQLiteEmailRepository and watermark cursor",
+      "paths": [
+        "src/email_extraction_agent/repository.py",
+        "src/email_extraction_agent/db.py",
+        "tests/test_repository.py"
+      ],
+      "risk": "low",
+      "depends_on": [
+        "C2"
+      ],
+      "method": "manual",
+      "tools": [
+        "T11",
+        "T9"
+      ],
+      "reason": "Persistence layer behind Repository Protocol; unique constraint on email ID prevents duplicates",
+      "contracts": [
+        "B2"
+      ],
+      "impacts": [],
+      "verification": "uv run pytest tests/test_repository.py; schema created correctly on first run with real file",
+      "rollback": "revert repository.py and db.py; delete SQLite file",
+      "check_ids": [
+        "chk_ruff",
+        "chk_pytest"
+      ],
+      "operation_ids": []
+    },
+    {
+      "id": "C6",
+      "title": "Pipeline orchestration and APScheduler batch trigger",
+      "paths": [
+        "src/email_extraction_agent/pipeline.py",
+        "src/email_extraction_agent/scheduler.py",
+        "src/email_extraction_agent/__main__.py",
+        "tests/test_pipeline_integration.py"
+      ],
+      "risk": "low",
+      "depends_on": [
+        "C3",
+        "C4",
+        "C5"
+      ],
+      "method": "manual",
+      "tools": [
+        "T5",
+        "T9"
+      ],
+      "reason": "Assembles all layers into runnable deterministic DAG; APScheduler batch trigger on configurable interval",
+      "contracts": [
+        "B3"
+      ],
+      "impacts": [],
+      "verification": "uv run pytest tests/test_pipeline_integration.py; python -m email_extraction_agent runs one batch cycle",
+      "rollback": "revert pipeline.py and scheduler.py",
+      "check_ids": [
+        "chk_ruff",
+        "chk_pytest"
+      ],
+      "operation_ids": []
+    }
+  ],
+  "targets": [
+    {
+      "metric": "Extraction accuracy",
+      "target": ">95% of fields correctly extracted on 10-email fixture set",
+      "verification": "pytest tests/test_extraction.py with accuracy assertion"
+    },
+    {
+      "metric": "Zero duplicates",
+      "target": "Re-running pipeline on same emails does not create duplicate DB rows",
+      "verification": "pytest tests/test_repository.py::test_duplicate_email_id_raises"
+    },
+    {
+      "metric": "Full pipeline test",
+      "target": "10-fixture integration test passes without real API calls",
+      "verification": "pytest tests/test_pipeline_integration.py with mocked Graph and real SQLite"
+    },
+    {
+      "metric": "Type safety",
+      "target": "mypy --strict passes on entire src/ directory",
+      "verification": "mypy --strict src/ in CI"
+    },
+    {
+      "metric": "Lint",
+      "target": "ruff check passes with zero violations",
+      "verification": "ruff check src/ tests/ in CI"
+    }
+  ],
+  "patterns": [
+    {
+      "name": "Factory Method",
+      "source": "greenfield design",
+      "reason": "EVALUATE: add if extraction schema varies by email type",
+      "decision": "EVALUATE"
+    },
+    {
+      "name": "Adapter",
+      "source": "greenfield design",
+      "reason": "APPLY: isolates M365 and DB as swappable adapters",
+      "decision": "APPLY"
+    },
+    {
+      "name": "Decorator",
+      "source": "greenfield design",
+      "reason": "EVALUATE: use tenacity library instead if retry is needed",
+      "decision": "EVALUATE"
+    },
+    {
+      "name": "Facade",
+      "source": "greenfield design",
+      "reason": "APPLY: Graph API is complex; facade reduces coupling",
+      "decision": "APPLY"
+    },
+    {
+      "name": "Strategy",
+      "source": "greenfield design",
+      "reason": "APPLY: enables extraction strategy evolution without rewrite",
+      "decision": "APPLY"
+    },
+    {
+      "name": "Repository",
+      "source": "greenfield design",
+      "reason": "APPLY: standard pattern for data access; enables mocking",
+      "decision": "APPLY"
+    },
+    {
+      "name": "DTO",
+      "source": "greenfield design",
+      "reason": "APPLY: typed contract prevents bad data reaching DB",
+      "decision": "APPLY"
+    },
+    {
+      "name": "SOLID",
+      "source": "greenfield design",
+      "reason": "APPLY: mandatory quality baseline",
+      "decision": "APPLY"
+    },
+    {
+      "name": "DRY",
+      "source": "greenfield design",
+      "reason": "APPLY: mandatory quality baseline",
+      "decision": "APPLY"
+    },
+    {
+      "name": "KISS",
+      "source": "greenfield design",
+      "reason": "APPLY: guard against over-engineering",
+      "decision": "APPLY"
+    },
+    {
+      "name": "Dependency injection",
+      "source": "greenfield design",
+      "reason": "APPLY: testability requirement",
+      "decision": "APPLY"
+    },
+    {
+      "name": "deterministic-dag",
+      "source": "GREENFIELD_DESIGN",
+      "reason": "APPLY: start with deterministic DAG; avoids LLM overhead on control flow",
+      "decision": "APPLY"
+    },
+    {
+      "name": "claude-structured-output",
+      "source": "GREENFIELD_DESIGN",
+      "reason": "APPLY: structured output reduces extraction errors vs free-form prompt",
+      "decision": "APPLY"
+    }
+  ],
+  "agent_research": [
+    {
+      "id": "orchestration",
+      "candidates": "deterministic-dag (SELECTED), ReAct loop (REJECTED), plan-execute (REJECTED)",
+      "source": "ai-agent-architecture skill track evaluation",
+      "decision": "APPLY",
+      "reason": "Sequential extraction pipeline is deterministic; deterministic-dag selected; ReAct adds LLM overhead on control flow with no benefit for structured extraction"
+    },
+    {
+      "id": "multi_agent",
+      "candidates": "single-agent baseline (SELECTED), agent-as-tool (NOT_APPLICABLE), supervisor (NOT_APPLICABLE)",
+      "source": "ai-agent-architecture skill track evaluation",
+      "decision": "NOT_APPLICABLE",
+      "reason": "Single-domain extraction pipeline; no coordination or multiple agents required; single-agent sufficient"
+    },
+    {
+      "id": "tools_protocols",
+      "candidates": "native tool_call (SELECTED), MCP (REJECTED), UTCP (REJECTED), REST/OpenAPI (NOT_APPLICABLE)",
+      "source": "ai-agent-architecture skill + agent-tool-protocols skill",
+      "decision": "APPLY",
+      "reason": "Direct anthropic tool_use API sufficient; MCP adds broker complexity without benefit for internal single-agent"
+    },
+    {
+      "id": "cli_code",
+      "candidates": "__main__.py entry point (SELECTED), CLI-Anything (DEFERRED), mcp2cli (NOT_APPLICABLE)",
+      "source": "ai-agent-architecture skill track evaluation",
+      "decision": "EVALUATE",
+      "reason": "Simple __main__.py for manual trigger; full CLI-Anything framework deferred unless needed for integration"
+    },
+    {
+      "id": "peer_protocols",
+      "candidates": "none (all patterns NOT_APPLICABLE)",
+      "source": "ai-agent-architecture skill track evaluation",
+      "decision": "NOT_APPLICABLE",
+      "reason": "No agent-to-agent communication required; standalone autonomous batch agent"
+    },
+    {
+      "id": "agentic_ui",
+      "candidates": "none (all patterns NOT_APPLICABLE)",
+      "source": "ai-agent-architecture skill track evaluation",
+      "decision": "NOT_APPLICABLE",
+      "reason": "Headless autonomous agent; no user interface required; batch extraction produces structured data only"
+    },
+    {
+      "id": "visualization",
+      "candidates": "none (all patterns NOT_APPLICABLE)",
+      "source": "ai-agent-architecture skill track evaluation",
+      "decision": "NOT_APPLICABLE",
+      "reason": "Batch extraction pipeline produces structured data to SQLite DB; no charts or diagrams required"
+    },
+    {
+      "id": "retrieval",
+      "candidates": "direct Graph API read (SELECTED), vector search (NOT_APPLICABLE), GraphRAG (NOT_APPLICABLE)",
+      "source": "ai-agent-architecture skill track evaluation",
+      "decision": "NOT_APPLICABLE",
+      "reason": "Email reading is direct API access via MS Graph; no semantic retrieval required for structured field extraction"
+    },
+    {
+      "id": "memory",
+      "candidates": "ProcessedEmailCursor SQLite watermark (SELECTED), MemGPT (REJECTED), mem0 (REJECTED)",
+      "source": "ai-agent-architecture skill track evaluation",
+      "decision": "APPLY",
+      "reason": "Simple ID-based cursor prevents email reprocessing; SQLite cursor table reuses existing DB; no semantic memory required"
+    },
+    {
+      "id": "efficiency",
+      "candidates": "structured output + deterministic tools first (SELECTED), LLMLingua (DEFERRED), FrugalGPT (DEFERRED)",
+      "source": "ai-agent-architecture skill track evaluation",
+      "decision": "APPLY",
+      "reason": "tool_use structured output minimizes token usage; deterministic DAG avoids unnecessary LLM calls on control flow; overkill optimizations deferred"
+    },
+    {
+      "id": "grounding",
+      "candidates": "Pydantic schema validation + tool_use (SELECTED), Chain-of-Verification (REJECTED), PAL (NOT_APPLICABLE)",
+      "source": "ai-agent-architecture skill + agent-evaluation-safety skill",
+      "decision": "APPLY",
+      "reason": "tool_use + Pydantic catches extraction schema errors; abstention on validation failure prevents bad data reaching DB; sufficient for field extraction use case"
+    },
+    {
+      "id": "security",
+      "candidates": "MSAL service principal + least privilege Mail.Read (SELECTED), NeMo Guardrails (DEFERRED), sandbox/VM (NOT_APPLICABLE)",
+      "source": "ai-agent-architecture skill + agent-evaluation-safety skill",
+      "decision": "APPLY",
+      "reason": "Service principal with minimal M365 scope; credentials via environment variables or Azure Key Vault; no hardcoded secrets"
+    },
+    {
+      "id": "evaluation",
+      "candidates": "pytest fixtures + accuracy threshold (SELECTED), RAGAS (DEFERRED), MAST labeling (DEFERRED), Langfuse (DEFERRED)",
+      "source": "ai-agent-architecture skill + agent-evaluation-safety skill",
+      "decision": "APPLY",
+      "reason": "10-email fixture set with field accuracy assertion is sufficient quality gate for MVP; MAST/RAGAS deferred unless complexity grows"
+    },
+    {
+      "id": "runtime",
+      "candidates": "native anthropic SDK + APScheduler (SELECTED), LangGraph (REJECTED), Google ADK (REJECTED), OpenAI Agents SDK (NOT_APPLICABLE)",
+      "source": "ai-agent-architecture skill track evaluation",
+      "decision": "APPLY",
+      "reason": "KISS: native SDK + APScheduler handles all requirements without framework overhead; LangGraph overkill for linear 4-step DAG"
+    },
+    {
+      "id": "optimization",
+      "candidates": "test-driven improvement (DEFERRED), DSPy (DEFERRED), GEPA (DEFERRED), Reflexion (DEFERRED)",
+      "source": "ai-agent-architecture skill track evaluation",
+      "decision": "DEFER",
+      "reason": "Optimize extraction prompts based on observed errors after initial deployment; DSPy/Reflexion deferred as premature for MVP"
+    },
+    {
+      "id": "references",
+      "candidates": "msgraph-sdk-python official samples (EVALUATE), anthropic-quickstarts Python examples (EVALUATE), OpenHands (NOT_APPLICABLE)",
+      "source": "ai-agent-architecture skill track evaluation",
+      "decision": "EVALUATE",
+      "reason": "Check official MS Graph mail reading examples before implementing GraphEmailFacade; anthropic tool_use quickstarts for extraction pattern"
+    }
+  ]
+}
