@@ -476,5 +476,15 @@ class CapabilityTests(unittest.TestCase):
         self.assertEqual(result["status"], "BLOCKED")
         self.assertIn("budget", result["reason"])
 
+    def test_checkpoint_lock_diagnosis_is_conservative(self):
+        item = request("json.normalize_validate", document="1")
+        self.assertEqual(gdc.inspect_checkpoint_lock(self.root, item)["status"], "UNLOCKED")
+        with gdc.checkpoint_lock(self.root, item):
+            with patch.object(gdc.os, "kill", side_effect=ProcessLookupError):
+                if gdc.os.name == "posix":
+                    self.assertEqual(gdc.inspect_checkpoint_lock(self.root, item)["status"], "STALE_CANDIDATE")
+            self.assertTrue(gdc.journal_path(self.root, item).with_suffix(".lock").exists())
+        self.assertEqual(gdc.inspect_checkpoint_lock(self.root, item)["status"], "UNLOCKED")
+
 if __name__ == "__main__":
     unittest.main()
