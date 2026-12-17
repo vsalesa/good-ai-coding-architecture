@@ -48,6 +48,24 @@ class CapabilityTests(unittest.TestCase):
         self.assertTrue(result["result"]["valid"])
         self.assertFalse(result["authorization"])
 
+    def test_json_normalization_preserves_valid_input_and_rejects_unsafe_repair(self):
+        for original, expected in (
+                (' {"x": 1} ', ' {"x": 1} '),
+                ('{"x":[1,]}', '{"x":[1]}'),
+                ('```json\n{"x":1,}\n```', '{"x":1}'),
+                ('{"x":"a,]"}', '{"x":"a,]"}')):
+            with self.subTest(original=original):
+                item = request("json.normalize", document=original)
+                result = gdc.invoke(self.root, item)
+                self.assertEqual(result["status"], "DETERMINISTIC")
+                self.assertEqual(result["result"]["document"], expected)
+                self.assertEqual(result["result"]["changed"], original != expected)
+                self.assertEqual(result, gdc.invoke(self.root, item))
+                self.assertFalse(result["authorization"])
+        for original in ('{"x":', '{"x":1,"x":2}', '[,]', '[1,,]', '{"x":NaN}', '{"x":1e999}'):
+            with self.subTest(original=original):
+                self.assertEqual(gdc.invoke(self.root, request("json.normalize", document=original))["status"], "BLOCKED")
+
     def test_unknown_and_malformed_requests_do_not_execute(self):
         with patch.object(gdc.subprocess, "run") as run:
             self.assertEqual(gdc.invoke(self.root, request("shell", command="echo no"))["status"], "NOT_SUPPORTED")
