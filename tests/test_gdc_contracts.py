@@ -411,7 +411,7 @@ class CapabilityTests(unittest.TestCase):
         policy.parent.mkdir(parents=True)
         policy.write_text("{}", encoding="utf-8")
         original = gdc.invoke(self.root, item)
-        def changed(root, request):
+        def changed(root, request, **kwargs):
             policy.write_text('{"changed":true}', encoding="utf-8")
             return original
         with patch.object(gdc, "invoke", side_effect=changed):
@@ -435,6 +435,32 @@ class CapabilityTests(unittest.TestCase):
             with gdc.checkpoint_lock(self.root, item):
                 raise RuntimeError("interrupted")
         self.assertFalse(gdc.journal_path(self.root, item).with_suffix(".lock").exists())
+
+    def test_partial_node_journal_reconciles_on_rerun(self):
+        item = request("json.normalize_validate", document="[1,]")
+        identity = gdc.journal_path(self.root, item)
+        directory = identity.with_suffix(".nodes")
+        original = gdc.invoke
+        def fail_validation(root, item, **kwargs):
+            if item["capability_id"] == "json.validate":
+                return gdc.outcome("json.validate", "BLOCKED", "simulated failure")
+            return original(root, item, **kwargs)
+        with patch.object(gdc, "invoke", side_effect=fail_validation):
+            self.assertEqual(gdc.invoke_checkpointed(self.root, item)["status"], "BLOCKED")
+        self.assertTrue((directory / "normalize.json").is_file())
+        self.assertFalse(identity.exists())
+        self.assertEqual(gdc.invoke_checkpointed(self.root, item)["status"], "DETERMINISTIC")
+        self.assertTrue((directory / "validate.json").is_file())
+        self.assertTrue(identity.exists())
+
+    def test_corrupt_node_journal_blocks_completion(self):
+        item = request("json.normalize_validate", document="1")
+        self.assertEqual(gdc.invoke_checkpointed(self.root, item)["status"], "DETERMINISTIC")
+        identity = gdc.journal_path(self.root, item)
+        identity.unlink()
+        (identity.with_suffix(".nodes") / "normalize.json").write_text("{}", encoding="utf-8")
+        self.assertEqual(gdc.invoke_checkpointed(self.root, item)["status"], "BLOCKED")
+        self.assertFalse(identity.exists())
 
 if __name__ == "__main__":
     unittest.main()
