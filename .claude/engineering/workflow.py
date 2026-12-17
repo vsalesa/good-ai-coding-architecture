@@ -192,7 +192,7 @@ def discovery_catalogue(root, state, policy):
 
 def checked_discovery(root, state, policy):
     catalogue = discovery_catalogue(root, state, policy)
-    return catalogue, validate(catalogue["queue"], read_json(root / DRAFT),
+    return catalogue, validate(catalogue["queue"], read_evaluation(root / DRAFT),
                                mode=state["mode"], initial=state["initial"], root=root)
 
 
@@ -234,6 +234,29 @@ def add_option(root, state, group, name, reference):
     return {"phase": "DISCOVERY", "registered": candidate, "evaluation": DRAFT.as_posix()}
 
 
+def read_evaluation(path):
+    """Report syntax failures without guessing missing semantic content."""
+    def unique_pairs(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise EvaluationValidationError([{"path": "", "code": "duplicate_key",
+                                                  "message": "Duplicate JSON key: " + key}])
+            result[key] = value
+        return result
+
+    def reject_constant(value):
+        raise EvaluationValidationError([{"path": "", "code": "invalid_constant",
+                                          "message": "Nonstandard JSON constant: " + value}])
+    try:
+        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_pairs,
+                          parse_constant=reject_constant)
+    except json.JSONDecodeError as exc:
+        raise EvaluationValidationError([{"path": "", "code": "invalid_json",
+                                          "message": exc.msg, "line": exc.lineno,
+                                          "column": exc.colno, "offset": exc.pos}]) from exc
+
+
 def repair_evaluation(root, state, policy, patch_file):
     if state["phase"] != "DISCOVERY":
         raise ValueError("Repair is only available during DISCOVERY")
@@ -243,7 +266,7 @@ def repair_evaluation(root, state, policy, patch_file):
     if draft.is_symlink() or any(p.is_symlink() for p in draft.parents if p != root and p.is_relative_to(root)):
         raise ValueError("Symlinked evaluation draft")
     original_sha = sha(draft)
-    rows = read_json(draft)
+    rows = read_evaluation(draft)
     queue = discovery_catalogue(root, state, policy)["queue"]
     def check(value):
         return validate(queue, value, mode=state["mode"], initial=state["initial"], root=root)
@@ -603,7 +626,7 @@ def status(root, state, policy, decision):
               "completed": [r["id"] for r in state["completed"]], "active": state["active"],
               "mode": state.get("mode")}
     if state["phase"] == "DISCOVERY":
-        rows = read_json(root / DRAFT, [])
+        rows = read_evaluation(root / DRAFT)
         # Check each row's full evidence, not merely whether a decision was entered.
         by_id = {}
         for row in rows:
