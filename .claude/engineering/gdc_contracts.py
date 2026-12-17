@@ -247,12 +247,31 @@ def workflow_repair_call(root, params):
     return result
 
 
+def canonical_digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=True, allow_nan=False).encode()).hexdigest()
+
+
+def verify_receipt(request, response):
+    """Check receipt integrity against the current registered contract; not authorization."""
+    try:
+        capability, _ = validate_request(request)
+        if (response["status"] != "DETERMINISTIC" or response["capability_id"] != capability
+                or response["schema_version"] != VERSION or response["authorization"] is not False):
+            return False
+        receipt = response["receipt"]
+        return (receipt["request_sha256"] == canonical_digest(request)
+                and receipt["contract_sha256"] == canonical_digest(CAPABILITIES[capability])
+                and receipt["result_sha256"] == canonical_digest(response["result"]))
+    except (ValueError, TypeError, KeyError, RecursionError):
+        return False
+
+
 def invoke(root, request):
     capability = None
     try:
         capability, params = validate_request(request)
         # Reject non-JSON values before any adapter can produce side effects.
-        request_digest = hashlib.sha256(json.dumps(request, sort_keys=True, ensure_ascii=True, allow_nan=False).encode()).hexdigest()
+        request_digest = canonical_digest(request)
         if capability not in CAPABILITIES:
             return outcome(capability, "NOT_SUPPORTED", "No registered adapter; existing gates still apply.")
         if capability == "json.normalize_validate":
@@ -288,8 +307,8 @@ def invoke(root, request):
         else:
             result = gcr_context(root.resolve(), params)
         receipt = {"request_sha256": request_digest,
-                   "contract_sha256": hashlib.sha256(json.dumps(CAPABILITIES[capability], sort_keys=True, ensure_ascii=True).encode()).hexdigest(),
-                   "result_sha256": hashlib.sha256(json.dumps(result, sort_keys=True, ensure_ascii=True).encode()).hexdigest(),
+                   "contract_sha256": canonical_digest(CAPABILITIES[capability]),
+                   "result_sha256": canonical_digest(result),
                    "evidence": "Adapter output validation only; not source-write or acceptance approval."}
         return outcome(capability, "DETERMINISTIC", "Deterministic adapter selection and validated output; retrieval content may vary.", result=result, receipt=receipt)
     except (OSError, subprocess.TimeoutExpired):
