@@ -90,6 +90,19 @@ class CapabilityTests(unittest.TestCase):
         with patch.object(gdc.subprocess, "run", return_value=subprocess.CompletedProcess([], 2, stdout=b"")):
             self.assertEqual(gdc.invoke(self.root, request("workflow.repair", syntax_sha="a" * 64))["status"], "BLOCKED")
 
+    def test_installed_normalization_and_uninitialized_repair(self):
+        self.install()
+        catalog = json.loads(self.cli("--describe").stdout)["capabilities"]
+        self.assertIn("json.normalize", catalog)
+        self.assertIn("workflow.repair", catalog)
+        normalized = self.cli("--invoke", data=json.dumps(request("json.normalize", document="[1,]")))
+        self.assertEqual(normalized.returncode, 0, normalized.stdout + normalized.stderr)
+        self.assertEqual(json.loads(normalized.stdout)["result"]["document"], "[1]")
+        rejected = self.cli("--invoke", data=json.dumps(request("workflow.repair", syntax_sha="a" * 64)))
+        self.assertEqual(rejected.returncode, 2, rejected.stdout + rejected.stderr)
+        self.assertEqual(json.loads(rejected.stdout)["status"], "BLOCKED")
+        self.assertFalse((self.root / ".hms-state/workflow/evaluation.json").exists())
+
     def test_unknown_and_malformed_requests_do_not_execute(self):
         with patch.object(gdc.subprocess, "run") as run:
             self.assertEqual(gdc.invoke(self.root, request("shell", command="echo no"))["status"], "NOT_SUPPORTED")
