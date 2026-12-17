@@ -486,5 +486,16 @@ class CapabilityTests(unittest.TestCase):
             self.assertTrue(gdc.journal_path(self.root, item).with_suffix(".lock").exists())
         self.assertEqual(gdc.inspect_checkpoint_lock(self.root, item)["status"], "UNLOCKED")
 
+    def test_installed_lock_diagnosis_cli(self):
+        self.install()
+        item = request("json.normalize_validate", document="1")
+        result = self.cli("--inspect-lock", data=json.dumps(item))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["status"], "UNLOCKED")
+        with gdc.checkpoint_lock(self.root, item):
+            result = self.cli("--inspect-lock", data=json.dumps(item))
+            self.assertEqual(result.returncode, 2)
+            self.assertFalse(json.loads(result.stdout)["authorization"])
+
 if __name__ == "__main__":
     unittest.main()
