@@ -19,6 +19,7 @@ import autonomy
 import dossier_report
 import workflow_draft
 import native_planning
+from harness_capabilities import preference, reminder
 import workflow_repair
 import tool_operations
 import quality
@@ -385,7 +386,7 @@ def planning_inputs(root, state, policy, source):
     return catalogue, evaluations, plan
 
 
-def review_preview(root, state, policy, source):
+def review_preview(root, state, policy, source, harness="generic"):
     _, evaluations, plan = planning_inputs(root, state, policy, source)
     review = autonomy.build(plan, evaluations, policy)
     if review is None:
@@ -393,7 +394,10 @@ def review_preview(root, state, policy, source):
     write(root / REVIEW, review)
     return {"mode": review["config"]["mode"], "counts": review["counts"],
             "review_path": REVIEW.as_posix(), "review_sha256": autonomy.fingerprint(review),
-            "required_ids": review["required_ids"], "notice": "Present required choices to the human; no approval or execution occurs."}
+            "required_ids": review["required_ids"],
+            "native_selection": {"required_choice_count": len(review["required_ids"]),
+                                 "tools": preference(harness)["selection"], "guidance": reminder(harness)},
+            "notice": "Present required choices to the human; no approval or execution occurs."}
 
 
 def seal(root, state, policy, source):
@@ -786,7 +790,7 @@ def main():
                 elif args.action == "repair":
                     result = repair_evaluation(root, load(root), policy, args.patch, args.syntax)
                 elif args.action == "review":
-                    result = review_preview(root, load(root), policy, args.plan or root / PLAN)
+                    result = review_preview(root, load(root), policy, args.plan or root / PLAN, args.harness)
                 elif args.action == "configure-tools":
                     result = configure_tools(root, load(root), policy)
                 elif args.action == "add-option":

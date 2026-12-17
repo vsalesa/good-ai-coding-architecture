@@ -8,7 +8,7 @@
       "skills": ["Skill"],
       "code_navigation": ["LSP"],
       "other": ["EnterPlanMode", "ExitPlanMode", "EnterWorktree", "ExitWorktree", "ToolSearch", "ReportFindings", "Monitor"],
-      "constraint": "Respect the current mode, tool availability and permissions. Do not auto-continue a required human decision.",
+      "constraint": "Respect the current mode, tool availability and permissions. Ask from the main interactive session. For AskUserQuestion use the advertised schema, simple options and descriptions, avoiding optional previews. If schema validation fails, retry once with a basic question; never treat an empty, timed-out, interrupted or failed result as a selection. Do not auto-continue a required human decision.",
       "planning": {"mechanism": "tool", "enter": "EnterPlanMode", "exit": "ExitPlanMode"},
       "sources": ["https://code.claude.com/docs/en/tools-reference"]
     },

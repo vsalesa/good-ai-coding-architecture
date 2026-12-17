@@ -89,6 +89,28 @@ class HarnessTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIsInstance(json.loads(result.stdout), dict)
 
+    def test_claude_selection_probe_is_content_free_and_idempotent(self):
+        self.install("--harness", "all", "--enable-hooks")
+        self.install("--harness", "claude", "--enable-hooks")
+        hooks = json.loads((self.root / ".claude/settings.json").read_text())["hooks"]
+        for event in ("PreToolUse", "PostToolUse", "PostToolUseFailure"):
+            probe = [g for g in hooks[event] if g.get("matcher") == "AskUserQuestion"]
+            self.assertEqual(len(probe), 1)
+        codex = json.loads((self.root / ".codex/hooks.json").read_text())["hooks"]
+        self.assertNotIn("AskUserQuestion", json.dumps(codex))
+        cmd = [sys.executable, str(self.core / "selection_probe.py")]
+        for event, call in (("PreToolUse","a"), ("PreToolUse","a"), ("PostToolUse","a"),
+                            ("PreToolUse","b"), ("PostToolUseFailure","b"), ("PreToolUse","c")):
+            subprocess.run(cmd, input=json.dumps({"hook_event_name":event,"session_id":"private",
+                "tool_name":"AskUserQuestion","tool_use_id":call,"tool_input":{"question":"secret"},
+                "tool_response":"private answer","error":"private error"}), text=True, check=True)
+        result = json.loads(subprocess.check_output(cmd + ["--report"], text=True))
+        self.assertEqual((result["calls_observed"],result["attempts"],result["returns"],
+                          result["failures"],result["without_terminal_event"]), (3,3,1,1,1))
+        markers = list((self.root / ".hms-state/native-selection").glob("*"))
+        self.assertEqual(len(markers),5)
+        self.assertTrue(all(not p.read_bytes() and "private" not in p.name for p in markers))
+
     def test_native_selection_reminder_by_surface(self):
         self.install("--harness", "all", "--enable-hooks")
         expected = {"claude": "AskUserQuestion", "codex": "request_user_input",

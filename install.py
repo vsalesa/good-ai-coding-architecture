@@ -50,6 +50,14 @@ def settings_with_hooks(target, profile="claude"):
         groups = hooks.setdefault(event, [])
         if entry not in groups:
             groups.append(entry)
+    if profile == "claude":
+        # Separate informational hooks; do not alter existing permission or write gates.
+        probe = {"matcher": "AskUserQuestion", "hooks": [{"type": "command",
+                 "command": 'python3 "$CLAUDE_PROJECT_DIR/.claude/engineering/selection_probe.py"', "timeout": 10}]}
+        for event in ("PreToolUse", "PostToolUse", "PostToolUseFailure"):
+            groups = hooks.setdefault(event, [])
+            if probe not in groups:
+                groups.append(probe)
     return path, json.dumps(settings, indent=2) + "\n"
 
 def skill_files(target, source_dir, destination):

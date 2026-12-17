@@ -148,7 +148,9 @@ class WorkflowTests(unittest.TestCase):
         self.cli("plan")
         self.plan["changes"][0]["impacts"] = ["privacy"]
         workflow.write(self.root / workflow.PLAN, self.plan)
-        preview = self.cli("review")
+        preview = self.cli("review", "--harness", "claude")
+        self.assertEqual(preview["native_selection"]["tools"], ["AskUserQuestion"])
+        self.assertEqual(preview["native_selection"]["required_choice_count"], len(preview["required_ids"]))
         self.assertIn("slice:C1", preview["required_ids"])
         self.assertIn("plan:architecture", preview["required_ids"])
         self.assertIn("operations:generate", preview["required_ids"])
