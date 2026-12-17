@@ -1,5 +1,10 @@
 # GAICA — Development handoff
 
+### CLI and nested diagnostics checkpoint — 2026-12-17
+- 83374264785d9c808a388d77a404a59a7abfe7d4 exposes diagnostics in CLI BLOCKED stderr and status validation output; exit code remains 2 for failures.
+- 3358c0fee8cf9aa0bdae211e5d71ca0bc6476be0 adds independent argument, automation and PERSIST proposal field diagnostics; existing semantic validators still execute. Evidence anchors and cross-field constraints still need granular diagnostics; some aggregate errors overlap field errors.
+- 1659c39bde955ca1c067faf74da5df3bcba6eb54 adds two nested diagnostic tests (eight focused tests total). Tests and CI not executed. Next verify actual suite discovery, run tests, deduplicate diagnostics, schema parity and safe patching; no release or gate changes.
+
 ### Structured diagnostics checkpoint — 2026-12-17
 - b14f0cd676153cc61d636db2ae67930db0ceef5f introduces EvaluationValidationError(ValueError) with path/code/message diagnostics, independent identity/decision/text checks, and existing evidence and automation validators. Nested evidence/argument and automation checks still aggregate at object level. CLI serialization and repair are not implemented. Existing human error prefix retained, exact field paths changed.
 - 1fbe9fb74cd3259ac77e2ec9cc5e021626563007 updates regression assertions and adds sixth focused test. No tests executed; verify compatibility with existing suite and exact-head CI before merge.
