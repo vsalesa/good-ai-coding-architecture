@@ -1,5 +1,6 @@
 """Versioned opt-in capability invocation. No arbitrary commands or source changes."""
 import copy
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import math
@@ -334,35 +335,60 @@ def plan_sequence(program):
     return [(node, *nodes[node]) for node in ordered], None
 
 
+def graph_dependencies(source, dependencies, condition):
+    return list(dict.fromkeys(([source] if source is not None else []) + list(dependencies)
+                              + ([condition[0]] if condition is not None else [])))
+
+
 def execute_sequence(root, capability, params):
     program, failed = plan_sequence(SEQUENCES[capability])
     if program is None:
         return outcome(capability, "BLOCKED", "Unapproved step or invalid dependency.", failed_step=failed)
-    outputs = {}
-    steps = []
+    outputs, completed, steps = {}, set(), []
     first_result = None
-    for node, step, source, dependencies, condition in program:
-        if any(dep not in outputs for dep in dependencies) or (source is not None and source not in outputs) or (condition is not None and condition[0] not in outputs):
-            steps.append({"node_id": node, "capability_id": step, "status": "SKIPPED", "reason": "Predecessor skipped"})
-            continue
-        if condition is not None:
-            changed = outputs[condition[0]].get("changed")
-            if type(changed) is not bool:
-                return outcome(capability, "BLOCKED", "Invalid condition output.", failed_step=step)
-            if changed is not condition[1]:
-                steps.append({"node_id": node, "capability_id": step, "status": "SKIPPED", "reason": "Condition false"})
-                continue
-        arguments = params if source is None else {"document": outputs[source]["document"]}
-        request = {"schema_version": VERSION, "capability_id": step, "parameters": arguments}
-        response = invoke(root, request)
-        if response["status"] != "DETERMINISTIC":
-            return outcome(capability, response["status"], "Sequence step failed; sequence stopped.", failed_step=step)
-        if not verify_receipt(request, response):
-            return outcome(capability, "BLOCKED", "Sequence receipt failed verification.", failed_step=step)
-        outputs[node] = response["result"]
-        if first_result is None:
-            first_result = outputs[node]
-        steps.append({"node_id": node, "capability_id": step, "dependencies": list(dict.fromkeys(([source] if source is not None else []) + list(dependencies) + ([condition[0]] if condition is not None else []))), "receipt": response["receipt"]})
+    remaining = list(program)
+    # Only the preflight allowlisted in-memory adapters can enter this pool.
+    # A failed wave never starts a subsequent wave. Already running pure siblings may finish.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        while remaining:
+            wave = [entry for entry in remaining if set(graph_dependencies(*entry[2:])).issubset(completed)]
+            if not wave:
+                return outcome(capability, "BLOCKED", "Graph scheduler made no progress.")
+            pending = []
+            for node, step, source, dependencies, condition in wave:
+                deps = graph_dependencies(source, dependencies, condition)
+                evidence = {"node_id": node, "capability_id": step, "dependencies": deps}
+                if any(dep not in outputs for dep in deps):
+                    pending.append((node, step, evidence, None, None, "Predecessor skipped"))
+                    continue
+                if condition is not None:
+                    changed = outputs[condition[0]].get("changed")
+                    if type(changed) is not bool:
+                        return outcome(capability, "BLOCKED", "Invalid condition output.", failed_step=step)
+                    if changed is not condition[1]:
+                        pending.append((node, step, evidence, None, None, "Condition false"))
+                        continue
+                arguments = params if source is None else {"document": outputs[source]["document"]}
+                request = {"schema_version": VERSION, "capability_id": step, "parameters": arguments}
+                pending.append((node, step, evidence, request, pool.submit(invoke, root, request), None))
+            # Consume in declared order, never in completion order.
+            for node, step, evidence, request, future, skipped in pending:
+                if skipped is not None:
+                    steps.append({**evidence, "status": "SKIPPED", "reason": skipped})
+                else:
+                    response = future.result()
+                    if response["status"] != "DETERMINISTIC" or not verify_receipt(request, response):
+                        for _, _, _, _, other, _ in pending:
+                            if other is not None:
+                                other.cancel()
+                        status = response["status"] if response["status"] != "DETERMINISTIC" else "BLOCKED"
+                        return outcome(capability, status, "Sequence step or receipt failed; sequence stopped.", failed_step=step)
+                    outputs[node] = response["result"]
+                    if first_result is None:
+                        first_result = outputs[node]
+                    steps.append({**evidence, "receipt": response["receipt"]})
+                completed.add(node)
+            remaining = [entry for entry in remaining if entry[0] not in completed]
     return {**first_result, "steps": steps}
 
 
