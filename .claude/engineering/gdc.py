@@ -76,6 +76,17 @@ def resolve(root, policy, event):
             and argv[2] in ("--describe", "--report")):
         return {**result, "classification": "GDC_INTROSPECTION",
                 "reason": "Registered gateway introspection; existing gates still apply."}
+    # Exact workflow repair calls must use the independently verified adapter.
+    if (len(argv) == 5 and argv[0] in ("python", "python3")
+            and argv[1] in (".claude/engineering/workflow.py", "./.claude/engineering/workflow.py")
+            and argv[2] == "repair"
+            and ((argv[3] == "--syntax" and re.fullmatch(r"[0-9a-f]{64}", argv[4]))
+                 or (argv[3] == "--patch" and not Path(argv[4]).is_absolute()
+                     and ".." not in Path(argv[4]).parts and Path(argv[4]).suffix == ".json"
+                     and not argv[4].startswith("-") and ":" not in argv[4]))):
+        return {**result, "classification": "DIRECT_WORKFLOW_REPAIR",
+                "action": "REDIRECT" if mode == "enforce" else "CONTINUE",
+                "reason": "Use GDC workflow.repair with syntax_sha or project-relative patch_file; existing workflow approval and repair limits still apply."}
     # Exact canonical GCR context invocations are recognized separately.
     # Do not redirect arbitrary GCR flags, alternative roots or shell syntax.
     if (len(argv) >= 3 and argv[0] in ("python", "python3")
