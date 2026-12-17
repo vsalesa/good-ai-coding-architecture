@@ -303,3 +303,5 @@ Sequence: baseline CI checkpoint; mandatory routing and native dispatch; orchest
 - 2026-12-17: sequence transitions now verify each step receipt before consuming output or returning success; negative tests cover both steps. CI pending. Next extract reusable registered sequence executor.
 
 - 2026-12-17: bd1f83f extracts a registered read-only sequence executor with explicit field bindings, receipt verification and fail-stop semantics. Added tests rejecting recursive, unknown and mutating steps. Not yet a DAG executor; CI pending.
+
+- 2026-12-17: sequence preflight now checks all registered steps and supported bindings before dispatch, with a 16-step ceiling and regression tests for invalid later steps. CI pending. Current bindings deliberately support only the JSON document pipeline; general typed DAG remains pending.
