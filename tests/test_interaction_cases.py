@@ -14,6 +14,12 @@ class InteractionCasesTests(unittest.TestCase):
         validate(self.model, self.ids)
         self.assertGreaterEqual(len(self.model["cases"]), 20)
 
+    def test_every_example_has_its_own_linked_technical_scenario(self):
+        refs = [case["simulation"]["scenario_ref"] for case in self.model["cases"]]
+        self.assertNotIn(None, refs)
+        self.assertEqual(len(refs), len(set(refs)))
+        self.assertEqual(set(refs), self.ids)
+
     def test_duplicate_case(self):
         self.model["cases"].append(copy.deepcopy(self.model["cases"][0]))
         with self.assertRaises(ValueError):

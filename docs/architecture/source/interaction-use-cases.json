@@ -101,7 +101,7 @@
       },
       "simulation": {
         "status": "illustrative",
-        "scenario_ref": null
+        "scenario_ref": "idea"
       },
       "runtime": {
         "status": "not-bound",
@@ -158,7 +158,7 @@
       },
       "simulation": {
         "status": "illustrative",
-        "scenario_ref": null
+        "scenario_ref": "todo"
       },
       "runtime": {
         "status": "not-bound",
@@ -215,7 +215,7 @@
       },
       "simulation": {
         "status": "illustrative",
-        "scenario_ref": null
+        "scenario_ref": "button"
       },
       "runtime": {
         "status": "not-bound",
@@ -272,7 +272,7 @@
       },
       "simulation": {
         "status": "illustrative",
-        "scenario_ref": null
+        "scenario_ref": "colors"
       },
       "runtime": {
         "status": "not-bound",
@@ -443,7 +443,7 @@
       },
       "simulation": {
         "status": "illustrative",
-        "scenario_ref": null
+        "scenario_ref": "search"
       },
       "runtime": {
         "status": "not-bound",
@@ -500,7 +500,7 @@
       },
       "simulation": {
         "status": "illustrative",
-        "scenario_ref": null
+        "scenario_ref": "storage"
       },
       "runtime": {
         "status": "not-bound",
@@ -614,7 +614,7 @@
       },
       "simulation": {
         "status": "illustrative",
-        "scenario_ref": null
+        "scenario_ref": "design"
       },
       "runtime": {
         "status": "not-bound",
@@ -671,7 +671,7 @@
       },
       "simulation": {
         "status": "illustrative",
-        "scenario_ref": null
+        "scenario_ref": "verify"
       },
       "runtime": {
         "status": "not-bound",
@@ -728,7 +728,7 @@
       },
       "simulation": {
         "status": "illustrative",
-        "scenario_ref": null
+        "scenario_ref": "scope"
       },
       "runtime": {
         "status": "not-bound",
@@ -785,7 +785,7 @@
       },
       "simulation": {
         "status": "illustrative",
-        "scenario_ref": null
+        "scenario_ref": "autonomy"
       },
       "runtime": {
         "status": "not-bound",
@@ -842,7 +842,7 @@
       },
       "simulation": {
         "status": "illustrative",
-        "scenario_ref": null
+        "scenario_ref": "approval"
       },
       "runtime": {
         "status": "not-bound",
@@ -899,7 +899,7 @@
       },
       "simulation": {
         "status": "illustrative",
-        "scenario_ref": null
+        "scenario_ref": "recover-error"
       },
       "runtime": {
         "status": "not-bound",
@@ -1013,7 +1013,7 @@
       },
       "simulation": {
         "status": "illustrative",
-        "scenario_ref": null
+        "scenario_ref": "portability"
       },
       "runtime": {
         "status": "not-bound",
@@ -1070,7 +1070,7 @@
       },
       "simulation": {
         "status": "illustrative",
-        "scenario_ref": null
+        "scenario_ref": "publish"
       },
       "runtime": {
         "status": "not-bound",
@@ -1127,7 +1127,7 @@
       },
       "simulation": {
         "status": "illustrative",
-        "scenario_ref": null
+        "scenario_ref": "document"
       },
       "runtime": {
         "status": "not-bound",

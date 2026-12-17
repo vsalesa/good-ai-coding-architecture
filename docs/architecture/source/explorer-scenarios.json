@@ -1163,6 +1163,2925 @@
         "invocation": "Pide al asistente instalado que utilice el router de GAICA; consulta routes.json para identificar las skills. La sintaxis depende del harness.",
         "expected": "Plan, artefactos sellados, decisión humana, implementación acotada y recibos de verificación."
       }
+    },
+    {
+      "id": "todo",
+      "title": "Ejemplo técnico: crear una lista de tareas",
+      "description": "Simulación educativa: Añadir tareas, marcarlas como hechas y eliminarlas. Cada comprobación y acción depende del proyecto real y del plan aprobado; no es una ejecución.",
+      "entry": "route",
+      "steps": [
+        {
+          "id": "route",
+          "component": "routing-router",
+          "kind": "non-deterministic",
+          "title": "Identificar las skills aplicables",
+          "files": [
+            ".claude/engineering/routes.json"
+          ],
+          "action": "Interpretar la petición: Añadir tareas, marcarlas como hechas y eliminarlas. Consultar las rutas de skills y confirmar el objetivo.",
+          "expected": "Objetivo acotado y skills candidatas: Añadir tareas, marcarlas como hechas y eliminarlas.",
+          "failure": "Sin contexto suficiente, pedir aclaraciones.",
+          "next": "init",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "route",
+            "condition": "Sin contexto suficiente, pedir aclaraciones."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Objetivo acotado y skills candidatas: Añadir tareas, marcarlas como hechas y eliminarlas."
+          }
+        },
+        {
+          "id": "init",
+          "component": "discovery-collect",
+          "kind": "deterministic",
+          "title": "Inicializar el flujo y el inventario",
+          "files": [
+            ".hms-state/workflow/evaluation.json"
+          ],
+          "action": "workflow.py init --profile <perfil revisado>; workflow.py status",
+          "expected": "Inventario del proyecto y obligaciones de evaluación antes de modificarlo.",
+          "failure": "Si la inicialización falla, detenerse y revisar el diagnóstico.",
+          "next": "research",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "init",
+            "condition": "Si la inicialización falla, detenerse y revisar el diagnóstico."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Inventario del proyecto y obligaciones de evaluación antes de modificarlo."
+          }
+        },
+        {
+          "id": "research",
+          "component": "catalogue-matrix",
+          "kind": "non-deterministic",
+          "title": "Investigar el proyecto y las alternativas",
+          "files": [
+            ".hms-state/workflow/evaluation.json"
+          ],
+          "action": "Inspeccionar la estructura de la app y comparar estado local frente a persistencia. Acordar si las tareas sobreviven al cierre.",
+          "expected": "Alternativas documentadas y modelo mínimo de tarea: identidad, texto y estado.",
+          "failure": "Si se desconoce dónde vive el estado, no elegir almacenamiento por intuición.",
+          "next": "draft",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "research",
+            "condition": "Si se desconoce dónde vive el estado, no elegir almacenamiento por intuición."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Alternativas documentadas y modelo mínimo de tarea: identidad, texto y estado."
+          }
+        },
+        {
+          "id": "draft",
+          "component": "planning-draft",
+          "kind": "deterministic",
+          "title": "Generar el borrador del plan",
+          "files": [
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "workflow.py plan",
+          "expected": "Borrador con campos pendientes explícitos.",
+          "failure": "Si no se cumplen los requisitos previos, detenerse.",
+          "next": "design",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "draft",
+            "condition": "Si no se cumplen los requisitos previos, detenerse."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Borrador con campos pendientes explícitos."
+          }
+        },
+        {
+          "id": "design",
+          "component": "planning-draft",
+          "kind": "non-deterministic",
+          "title": "Elegir diseño y completar el borrador",
+          "files": [
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "Proponer la interfaz y el contrato de datos; incluir altas, finalización, borrado y pruebas de lista vacía.",
+          "expected": "Plan con responsabilidades de estado y vista, y casos de prueba.",
+          "failure": "Si existe otra lista o API, revisar compatibilidad antes del sello.",
+          "next": "seal",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "design",
+            "condition": "Si existe otra lista o API, revisar compatibilidad antes del sello."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Plan con responsabilidades de estado y vista, y casos de prueba."
+          }
+        },
+        {
+          "id": "seal",
+          "component": "approval-seal",
+          "kind": "deterministic",
+          "title": "Validar y sellar el plan",
+          "files": [
+            ".claude/engineering/workflow/tasks/<task-id>/bundle.json",
+            ".claude/engineering/workflow/tasks/<task-id>/report.md"
+          ],
+          "action": "workflow.py seal",
+          "expected": "Paquete y documentación sellados para revisión.",
+          "failure": "Un plan inválido se rechaza.",
+          "next": "approve",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "seal",
+            "condition": "Un plan inválido se rechaza."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Paquete y documentación sellados para revisión."
+          }
+        },
+        {
+          "id": "approve",
+          "component": "human-reviewer",
+          "kind": "human",
+          "title": "Revisar y aprobar el paquete exacto",
+          "files": [
+            ".claude/engineering/policy.json",
+            ".claude/engineering/workflow/tasks/<task-id>/"
+          ],
+          "action": "Revisión humana; actualizar la decisión exacta según las instrucciones del controlador.",
+          "expected": "Coincidencia de tarea, identidad del revisor y huellas de los artefactos.",
+          "failure": "Sin aprobación válida y vigente, bloqueo.",
+          "next": "implement",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "approve",
+            "condition": "Sin aprobación válida y vigente, bloqueo."
+          },
+          "contract": {
+            "type": "human-decision",
+            "required_result": "Coincidencia de tarea, identidad del revisor y huellas de los artefactos."
+          }
+        },
+        {
+          "id": "implement",
+          "component": "execution-manual",
+          "kind": "non-deterministic",
+          "title": "Implementar el cambio aprobado",
+          "files": [
+            "Componentes de lista, estado y pruebas aprobados"
+          ],
+          "action": "Crear los componentes y el manejo de estado aprobados, sin añadir servidor ni cuentas sin autorización.",
+          "expected": "Lista candidata con las tres acciones acordadas.",
+          "failure": "Si se necesita persistencia no incluida, detener y revisar.",
+          "next": "verify",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "implement",
+            "condition": "Si se necesita persistencia no incluida, detener y revisar."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Lista candidata con las tres acciones acordadas."
+          }
+        },
+        {
+          "id": "verify",
+          "component": "execution-verify",
+          "kind": "deterministic",
+          "title": "Verificar el cambio C1",
+          "files": [
+            ".claude/engineering/policy.json",
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "workflow.py verify C1; ejecutar comprobaciones de altas, finalización, borrado y conservación de estado según el contrato.",
+          "expected": "Recibos de las acciones y estado esperados.",
+          "failure": "Si se pierde o duplica una tarea, corregir dentro del alcance y volver a verificar.",
+          "next": "gate",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "verify",
+            "condition": "Si se pierde o duplica una tarea, corregir dentro del alcance y volver a verificar."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Recibos de las acciones y estado esperados."
+          }
+        },
+        {
+          "id": "gate",
+          "component": "quality-gate",
+          "kind": "deterministic",
+          "title": "Evaluar la puerta de calidad final",
+          "files": [
+            "Informe sellado",
+            "Recibos de verificación"
+          ],
+          "action": "quality.py check",
+          "expected": "Resultado de la puerta de calidad.",
+          "failure": "Aprobación o recibos inválidos: BLOCKED.",
+          "next": null,
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "gate",
+            "condition": "Aprobación o recibos inválidos: BLOCKED."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Resultado de la puerta de calidad."
+          }
+        }
+      ],
+      "usage": {
+        "prompt": "Quiero una aplicación de tareas.",
+        "prerequisites": [
+          "GAICA instalado en el proyecto objetivo",
+          "Instrucciones del proyecto cargadas y perfil revisado"
+        ],
+        "setup": {
+          "claude": "/good-ai-coding-architecture:gaica-setup",
+          "codex": "npx --package=github:vsalesa/good-ai-coding-architecture -- gaica install --target . --harness codex --dry-run",
+          "note": "Review the dry run and repeat without --dry-run to install. Setup is not task approval."
+        },
+        "skills": [
+          "architecture-selection",
+          "frontend-design",
+          "data-contracts",
+          "verification"
+        ],
+        "invocation": "Pide al asistente instalado que utilice el router de GAICA; consulta routes.json para identificar las skills. La sintaxis depende del harness.",
+        "expected": "Resultado de la puerta de calidad."
+      }
+    },
+    {
+      "id": "button",
+      "title": "Ejemplo técnico: añadir un botón de acción",
+      "description": "Simulación educativa: Incorporar un botón a una pantalla existente. Cada comprobación y acción depende del proyecto real y del plan aprobado; no es una ejecución.",
+      "entry": "route",
+      "steps": [
+        {
+          "id": "route",
+          "component": "routing-router",
+          "kind": "non-deterministic",
+          "title": "Identificar las skills aplicables",
+          "files": [
+            ".claude/engineering/routes.json"
+          ],
+          "action": "Interpretar la petición: Incorporar un botón a una pantalla existente. Consultar las rutas de skills y confirmar el objetivo.",
+          "expected": "Objetivo acotado y skills candidatas: Incorporar un botón a una pantalla existente.",
+          "failure": "Sin contexto suficiente, pedir aclaraciones.",
+          "next": "init",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "route",
+            "condition": "Sin contexto suficiente, pedir aclaraciones."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Objetivo acotado y skills candidatas: Incorporar un botón a una pantalla existente."
+          }
+        },
+        {
+          "id": "init",
+          "component": "discovery-collect",
+          "kind": "deterministic",
+          "title": "Inicializar el flujo y el inventario",
+          "files": [
+            ".hms-state/workflow/evaluation.json"
+          ],
+          "action": "workflow.py init --profile <perfil revisado>; workflow.py status",
+          "expected": "Inventario del proyecto y obligaciones de evaluación antes de modificarlo.",
+          "failure": "Si la inicialización falla, detenerse y revisar el diagnóstico.",
+          "next": "research",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "init",
+            "condition": "Si la inicialización falla, detenerse y revisar el diagnóstico."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Inventario del proyecto y obligaciones de evaluación antes de modificarlo."
+          }
+        },
+        {
+          "id": "research",
+          "component": "catalogue-matrix",
+          "kind": "non-deterministic",
+          "title": "Investigar el proyecto y las alternativas",
+          "files": [
+            ".hms-state/workflow/evaluation.json"
+          ],
+          "action": "Identificar qué debe ocurrir al pulsar y qué componentes o acciones existen; revisar estados de carga y error.",
+          "expected": "Función y destino del botón, con referencia a patrones existentes.",
+          "failure": "Si no está claro el efecto del botón, preguntar antes de diseñar.",
+          "next": "draft",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "research",
+            "condition": "Si no está claro el efecto del botón, preguntar antes de diseñar."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Función y destino del botón, con referencia a patrones existentes."
+          }
+        },
+        {
+          "id": "draft",
+          "component": "planning-draft",
+          "kind": "deterministic",
+          "title": "Generar el borrador del plan",
+          "files": [
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "workflow.py plan",
+          "expected": "Borrador con campos pendientes explícitos.",
+          "failure": "Si no se cumplen los requisitos previos, detenerse.",
+          "next": "design",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "draft",
+            "condition": "Si no se cumplen los requisitos previos, detenerse."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Borrador con campos pendientes explícitos."
+          }
+        },
+        {
+          "id": "design",
+          "component": "planning-draft",
+          "kind": "non-deterministic",
+          "title": "Elegir diseño y completar el borrador",
+          "files": [
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "Especificar texto accesible, estado deshabilitado y manejo del resultado; evitar duplicar estilos o lógica existente.",
+          "expected": "Plan de un botón con acción y pruebas delimitadas.",
+          "failure": "Si la acción implica modificar datos o enviar información, revisar permisos y alcance.",
+          "next": "seal",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "design",
+            "condition": "Si la acción implica modificar datos o enviar información, revisar permisos y alcance."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Plan de un botón con acción y pruebas delimitadas."
+          }
+        },
+        {
+          "id": "seal",
+          "component": "approval-seal",
+          "kind": "deterministic",
+          "title": "Validar y sellar el plan",
+          "files": [
+            ".claude/engineering/workflow/tasks/<task-id>/bundle.json",
+            ".claude/engineering/workflow/tasks/<task-id>/report.md"
+          ],
+          "action": "workflow.py seal",
+          "expected": "Paquete y documentación sellados para revisión.",
+          "failure": "Un plan inválido se rechaza.",
+          "next": "approve",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "seal",
+            "condition": "Un plan inválido se rechaza."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Paquete y documentación sellados para revisión."
+          }
+        },
+        {
+          "id": "approve",
+          "component": "human-reviewer",
+          "kind": "human",
+          "title": "Revisar y aprobar el paquete exacto",
+          "files": [
+            ".claude/engineering/policy.json",
+            ".claude/engineering/workflow/tasks/<task-id>/"
+          ],
+          "action": "Revisión humana; actualizar la decisión exacta según las instrucciones del controlador.",
+          "expected": "Coincidencia de tarea, identidad del revisor y huellas de los artefactos.",
+          "failure": "Sin aprobación válida y vigente, bloqueo.",
+          "next": "implement",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "approve",
+            "condition": "Sin aprobación válida y vigente, bloqueo."
+          },
+          "contract": {
+            "type": "human-decision",
+            "required_result": "Coincidencia de tarea, identidad del revisor y huellas de los artefactos."
+          }
+        },
+        {
+          "id": "implement",
+          "component": "execution-manual",
+          "kind": "non-deterministic",
+          "title": "Implementar el cambio aprobado",
+          "files": [
+            "Componente de pantalla, acción y pruebas autorizados"
+          ],
+          "action": "Añadir el botón mediante el componente existente y enlazarlo únicamente a la acción acordada.",
+          "expected": "Botón candidato y manejo de estados.",
+          "failure": "Si la acción real requiere una API no aprobada, detener.",
+          "next": "verify",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "implement",
+            "condition": "Si la acción real requiere una API no aprobada, detener."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Botón candidato y manejo de estados."
+          }
+        },
+        {
+          "id": "verify",
+          "component": "execution-verify",
+          "kind": "deterministic",
+          "title": "Verificar el cambio C1",
+          "files": [
+            ".claude/engineering/policy.json",
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "workflow.py verify C1; comprobar teclado, activación y resultado de la acción, incluyendo estado de error.",
+          "expected": "Recibos de interacción y accesibilidad acordadas.",
+          "failure": "Si pulsar varias veces provoca efectos no previstos, revisar el contrato.",
+          "next": "gate",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "verify",
+            "condition": "Si pulsar varias veces provoca efectos no previstos, revisar el contrato."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Recibos de interacción y accesibilidad acordadas."
+          }
+        },
+        {
+          "id": "gate",
+          "component": "quality-gate",
+          "kind": "deterministic",
+          "title": "Evaluar la puerta de calidad final",
+          "files": [
+            "Informe sellado",
+            "Recibos de verificación"
+          ],
+          "action": "quality.py check",
+          "expected": "Resultado de la puerta de calidad.",
+          "failure": "Aprobación o recibos inválidos: BLOCKED.",
+          "next": null,
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "gate",
+            "condition": "Aprobación o recibos inválidos: BLOCKED."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Resultado de la puerta de calidad."
+          }
+        }
+      ],
+      "usage": {
+        "prompt": "Quiero añadir un botón a mi web.",
+        "prerequisites": [
+          "GAICA instalado en el proyecto objetivo",
+          "Instrucciones del proyecto cargadas y perfil revisado"
+        ],
+        "setup": {
+          "claude": "/good-ai-coding-architecture:gaica-setup",
+          "codex": "npx --package=github:vsalesa/good-ai-coding-architecture -- gaica install --target . --harness codex --dry-run",
+          "note": "Review the dry run and repeat without --dry-run to install. Setup is not task approval."
+        },
+        "skills": [
+          "frontend-design",
+          "design-system-selection",
+          "verification"
+        ],
+        "invocation": "Pide al asistente instalado que utilice el router de GAICA; consulta routes.json para identificar las skills. La sintaxis depende del harness.",
+        "expected": "Resultado de la puerta de calidad."
+      }
+    },
+    {
+      "id": "colors",
+      "title": "Ejemplo técnico: cambiar colores sin alterar el comportamiento",
+      "description": "Simulación educativa: Modificar una paleta o sección de una aplicación. Cada comprobación y acción depende del proyecto real y del plan aprobado; no es una ejecución.",
+      "entry": "route",
+      "steps": [
+        {
+          "id": "route",
+          "component": "routing-router",
+          "kind": "non-deterministic",
+          "title": "Identificar las skills aplicables",
+          "files": [
+            ".claude/engineering/routes.json"
+          ],
+          "action": "Interpretar la petición: Modificar una paleta o sección de una aplicación. Consultar las rutas de skills y confirmar el objetivo.",
+          "expected": "Objetivo acotado y skills candidatas: Modificar una paleta o sección de una aplicación.",
+          "failure": "Sin contexto suficiente, pedir aclaraciones.",
+          "next": "init",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "route",
+            "condition": "Sin contexto suficiente, pedir aclaraciones."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Objetivo acotado y skills candidatas: Modificar una paleta o sección de una aplicación."
+          }
+        },
+        {
+          "id": "init",
+          "component": "discovery-collect",
+          "kind": "deterministic",
+          "title": "Inicializar el flujo y el inventario",
+          "files": [
+            ".hms-state/workflow/evaluation.json"
+          ],
+          "action": "workflow.py init --profile <perfil revisado>; workflow.py status",
+          "expected": "Inventario del proyecto y obligaciones de evaluación antes de modificarlo.",
+          "failure": "Si la inicialización falla, detenerse y revisar el diagnóstico.",
+          "next": "research",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "init",
+            "condition": "Si la inicialización falla, detenerse y revisar el diagnóstico."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Inventario del proyecto y obligaciones de evaluación antes de modificarlo."
+          }
+        },
+        {
+          "id": "research",
+          "component": "catalogue-matrix",
+          "kind": "non-deterministic",
+          "title": "Investigar el proyecto y las alternativas",
+          "files": [
+            ".hms-state/workflow/evaluation.json"
+          ],
+          "action": "Revisar tokens, temas y usos actuales; comparar cambio local frente a cambio global. Identificar combinaciones de texto y fondo.",
+          "expected": "Inventario de tokens afectados y alternativas con impacto.",
+          "failure": "Si la aplicación no tiene tokens, no introducir un sistema nuevo sin revisión.",
+          "next": "draft",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "research",
+            "condition": "Si la aplicación no tiene tokens, no introducir un sistema nuevo sin revisión."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Inventario de tokens afectados y alternativas con impacto."
+          }
+        },
+        {
+          "id": "draft",
+          "component": "planning-draft",
+          "kind": "deterministic",
+          "title": "Generar el borrador del plan",
+          "files": [
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "workflow.py plan",
+          "expected": "Borrador con campos pendientes explícitos.",
+          "failure": "Si no se cumplen los requisitos previos, detenerse.",
+          "next": "design",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "draft",
+            "condition": "Si no se cumplen los requisitos previos, detenerse."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Borrador con campos pendientes explícitos."
+          }
+        },
+        {
+          "id": "design",
+          "component": "planning-draft",
+          "kind": "non-deterministic",
+          "title": "Elegir diseño y completar el borrador",
+          "files": [
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "Proponer los colores, estados activos y contraste según criterios acordados, limitando el cambio a los tokens autorizados.",
+          "expected": "Plan de paleta con criterios visuales y alcance.",
+          "failure": "Si la paleta afecta navegación o legibilidad, revisar propuesta.",
+          "next": "seal",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "design",
+            "condition": "Si la paleta afecta navegación o legibilidad, revisar propuesta."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Plan de paleta con criterios visuales y alcance."
+          }
+        },
+        {
+          "id": "seal",
+          "component": "approval-seal",
+          "kind": "deterministic",
+          "title": "Validar y sellar el plan",
+          "files": [
+            ".claude/engineering/workflow/tasks/<task-id>/bundle.json",
+            ".claude/engineering/workflow/tasks/<task-id>/report.md"
+          ],
+          "action": "workflow.py seal",
+          "expected": "Paquete y documentación sellados para revisión.",
+          "failure": "Un plan inválido se rechaza.",
+          "next": "approve",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "seal",
+            "condition": "Un plan inválido se rechaza."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Paquete y documentación sellados para revisión."
+          }
+        },
+        {
+          "id": "approve",
+          "component": "human-reviewer",
+          "kind": "human",
+          "title": "Revisar y aprobar el paquete exacto",
+          "files": [
+            ".claude/engineering/policy.json",
+            ".claude/engineering/workflow/tasks/<task-id>/"
+          ],
+          "action": "Revisión humana; actualizar la decisión exacta según las instrucciones del controlador.",
+          "expected": "Coincidencia de tarea, identidad del revisor y huellas de los artefactos.",
+          "failure": "Sin aprobación válida y vigente, bloqueo.",
+          "next": "implement",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "approve",
+            "condition": "Sin aprobación válida y vigente, bloqueo."
+          },
+          "contract": {
+            "type": "human-decision",
+            "required_result": "Coincidencia de tarea, identidad del revisor y huellas de los artefactos."
+          }
+        },
+        {
+          "id": "implement",
+          "component": "execution-manual",
+          "kind": "non-deterministic",
+          "title": "Implementar el cambio aprobado",
+          "files": [
+            "Tokens o estilos autorizados, capturas y pruebas visuales"
+          ],
+          "action": "Modificar estilos o tokens aprobados, sin alterar lógica ni navegación.",
+          "expected": "Paleta candidata aplicada a la sección acordada.",
+          "failure": "Si aparecen cambios globales no previstos, detener y revisar.",
+          "next": "verify",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "implement",
+            "condition": "Si aparecen cambios globales no previstos, detener y revisar."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Paleta candidata aplicada a la sección acordada."
+          }
+        },
+        {
+          "id": "verify",
+          "component": "execution-verify",
+          "kind": "deterministic",
+          "title": "Verificar el cambio C1",
+          "files": [
+            ".claude/engineering/policy.json",
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "workflow.py verify C1; ejecutar las comprobaciones visuales y de contraste pactadas, incluida vista móvil.",
+          "expected": "Recibos de contraste y presentación donde se acordó medir.",
+          "failure": "Si algún estado pierde contraste, ajustar el token y repetir.",
+          "next": "gate",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "verify",
+            "condition": "Si algún estado pierde contraste, ajustar el token y repetir."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Recibos de contraste y presentación donde se acordó medir."
+          }
+        },
+        {
+          "id": "gate",
+          "component": "quality-gate",
+          "kind": "deterministic",
+          "title": "Evaluar la puerta de calidad final",
+          "files": [
+            "Informe sellado",
+            "Recibos de verificación"
+          ],
+          "action": "quality.py check",
+          "expected": "Resultado de la puerta de calidad.",
+          "failure": "Aprobación o recibos inválidos: BLOCKED.",
+          "next": null,
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "gate",
+            "condition": "Aprobación o recibos inválidos: BLOCKED."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Resultado de la puerta de calidad."
+          }
+        }
+      ],
+      "usage": {
+        "prompt": "Quiero cambiar los colores de mi web.",
+        "prerequisites": [
+          "GAICA instalado en el proyecto objetivo",
+          "Instrucciones del proyecto cargadas y perfil revisado"
+        ],
+        "setup": {
+          "claude": "/good-ai-coding-architecture:gaica-setup",
+          "codex": "npx --package=github:vsalesa/good-ai-coding-architecture -- gaica install --target . --harness codex --dry-run",
+          "note": "Review the dry run and repeat without --dry-run to install. Setup is not task approval."
+        },
+        "skills": [
+          "design-system-selection",
+          "frontend-design",
+          "visual-quality-audit"
+        ],
+        "invocation": "Pide al asistente instalado que utilice el router de GAICA; consulta routes.json para identificar las skills. La sintaxis depende del harness.",
+        "expected": "Resultado de la puerta de calidad."
+      }
+    },
+    {
+      "id": "search",
+      "title": "Ejemplo técnico: añadir búsqueda a una colección",
+      "description": "Simulación educativa: Permitir filtrar una lista por texto. Cada comprobación y acción depende del proyecto real y del plan aprobado; no es una ejecución.",
+      "entry": "route",
+      "steps": [
+        {
+          "id": "route",
+          "component": "routing-router",
+          "kind": "non-deterministic",
+          "title": "Identificar las skills aplicables",
+          "files": [
+            ".claude/engineering/routes.json"
+          ],
+          "action": "Interpretar la petición: Permitir filtrar una lista por texto. Consultar las rutas de skills y confirmar el objetivo.",
+          "expected": "Objetivo acotado y skills candidatas: Permitir filtrar una lista por texto.",
+          "failure": "Sin contexto suficiente, pedir aclaraciones.",
+          "next": "init",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "route",
+            "condition": "Sin contexto suficiente, pedir aclaraciones."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Objetivo acotado y skills candidatas: Permitir filtrar una lista por texto."
+          }
+        },
+        {
+          "id": "init",
+          "component": "discovery-collect",
+          "kind": "deterministic",
+          "title": "Inicializar el flujo y el inventario",
+          "files": [
+            ".hms-state/workflow/evaluation.json"
+          ],
+          "action": "workflow.py init --profile <perfil revisado>; workflow.py status",
+          "expected": "Inventario del proyecto y obligaciones de evaluación antes de modificarlo.",
+          "failure": "Si la inicialización falla, detenerse y revisar el diagnóstico.",
+          "next": "research",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "init",
+            "condition": "Si la inicialización falla, detenerse y revisar el diagnóstico."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Inventario del proyecto y obligaciones de evaluación antes de modificarlo."
+          }
+        },
+        {
+          "id": "research",
+          "component": "catalogue-matrix",
+          "kind": "non-deterministic",
+          "title": "Investigar el proyecto y las alternativas",
+          "files": [
+            ".hms-state/workflow/evaluation.json"
+          ],
+          "action": "Inspeccionar origen y tamaño de los datos; comparar filtro local frente a consulta al servidor. Precisar campos y comportamiento sin resultados.",
+          "expected": "Alternativa de búsqueda justificada según datos y requisitos.",
+          "failure": "Si los datos son sensibles o remotos, revisar acceso y consulta antes de planificar.",
+          "next": "draft",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "research",
+            "condition": "Si los datos son sensibles o remotos, revisar acceso y consulta antes de planificar."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Alternativa de búsqueda justificada según datos y requisitos."
+          }
+        },
+        {
+          "id": "draft",
+          "component": "planning-draft",
+          "kind": "deterministic",
+          "title": "Generar el borrador del plan",
+          "files": [
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "workflow.py plan",
+          "expected": "Borrador con campos pendientes explícitos.",
+          "failure": "Si no se cumplen los requisitos previos, detenerse.",
+          "next": "design",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "draft",
+            "condition": "Si no se cumplen los requisitos previos, detenerse."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Borrador con campos pendientes explícitos."
+          }
+        },
+        {
+          "id": "design",
+          "component": "planning-draft",
+          "kind": "non-deterministic",
+          "title": "Elegir diseño y completar el borrador",
+          "files": [
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "Definir consulta, resultados, estado vacío y tratamiento de mayúsculas o acentos solo si se requiere.",
+          "expected": "Plan con contrato de búsqueda, volumen esperado y pruebas.",
+          "failure": "Si se exige índice o servicio nuevo, revisar las dependencias y aprobación.",
+          "next": "seal",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "design",
+            "condition": "Si se exige índice o servicio nuevo, revisar las dependencias y aprobación."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Plan con contrato de búsqueda, volumen esperado y pruebas."
+          }
+        },
+        {
+          "id": "seal",
+          "component": "approval-seal",
+          "kind": "deterministic",
+          "title": "Validar y sellar el plan",
+          "files": [
+            ".claude/engineering/workflow/tasks/<task-id>/bundle.json",
+            ".claude/engineering/workflow/tasks/<task-id>/report.md"
+          ],
+          "action": "workflow.py seal",
+          "expected": "Paquete y documentación sellados para revisión.",
+          "failure": "Un plan inválido se rechaza.",
+          "next": "approve",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "seal",
+            "condition": "Un plan inválido se rechaza."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Paquete y documentación sellados para revisión."
+          }
+        },
+        {
+          "id": "approve",
+          "component": "human-reviewer",
+          "kind": "human",
+          "title": "Revisar y aprobar el paquete exacto",
+          "files": [
+            ".claude/engineering/policy.json",
+            ".claude/engineering/workflow/tasks/<task-id>/"
+          ],
+          "action": "Revisión humana; actualizar la decisión exacta según las instrucciones del controlador.",
+          "expected": "Coincidencia de tarea, identidad del revisor y huellas de los artefactos.",
+          "failure": "Sin aprobación válida y vigente, bloqueo.",
+          "next": "implement",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "approve",
+            "condition": "Sin aprobación válida y vigente, bloqueo."
+          },
+          "contract": {
+            "type": "human-decision",
+            "required_result": "Coincidencia de tarea, identidad del revisor y huellas de los artefactos."
+          }
+        },
+        {
+          "id": "implement",
+          "component": "execution-manual",
+          "kind": "non-deterministic",
+          "title": "Implementar el cambio aprobado",
+          "files": [
+            "Componentes de búsqueda, consulta o filtro y pruebas aprobados"
+          ],
+          "action": "Añadir entrada de búsqueda, operación acordada y vista de resultados sin cambiar las rutas fuera de alcance.",
+          "expected": "Búsqueda candidata sobre la colección acordada.",
+          "failure": "Si la operación exige ampliar acceso a datos, detener.",
+          "next": "verify",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "implement",
+            "condition": "Si la operación exige ampliar acceso a datos, detener."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Búsqueda candidata sobre la colección acordada."
+          }
+        },
+        {
+          "id": "verify",
+          "component": "execution-verify",
+          "kind": "deterministic",
+          "title": "Verificar el cambio C1",
+          "files": [
+            ".claude/engineering/policy.json",
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "workflow.py verify C1; probar coincidencia, consulta vacía, sin resultados y casos límite acordados.",
+          "expected": "Recibos de búsqueda y ausencia de cambios fuera de alcance.",
+          "failure": "Si un resultado no respeta los filtros o permisos, bloquear.",
+          "next": "gate",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "verify",
+            "condition": "Si un resultado no respeta los filtros o permisos, bloquear."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Recibos de búsqueda y ausencia de cambios fuera de alcance."
+          }
+        },
+        {
+          "id": "gate",
+          "component": "quality-gate",
+          "kind": "deterministic",
+          "title": "Evaluar la puerta de calidad final",
+          "files": [
+            "Informe sellado",
+            "Recibos de verificación"
+          ],
+          "action": "quality.py check",
+          "expected": "Resultado de la puerta de calidad.",
+          "failure": "Aprobación o recibos inválidos: BLOCKED.",
+          "next": null,
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "gate",
+            "condition": "Aprobación o recibos inválidos: BLOCKED."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Resultado de la puerta de calidad."
+          }
+        }
+      ],
+      "usage": {
+        "prompt": "Quiero buscar contenido.",
+        "prerequisites": [
+          "GAICA instalado en el proyecto objetivo",
+          "Instrucciones del proyecto cargadas y perfil revisado"
+        ],
+        "setup": {
+          "claude": "/good-ai-coding-architecture:gaica-setup",
+          "codex": "npx --package=github:vsalesa/good-ai-coding-architecture -- gaica install --target . --harness codex --dry-run",
+          "note": "Review the dry run and repeat without --dry-run to install. Setup is not task approval."
+        },
+        "skills": [
+          "architecture-selection",
+          "frontend-design",
+          "data-contracts",
+          "verification"
+        ],
+        "invocation": "Pide al asistente instalado que utilice el router de GAICA; consulta routes.json para identificar las skills. La sintaxis depende del harness.",
+        "expected": "Resultado de la puerta de calidad."
+      }
+    },
+    {
+      "id": "storage",
+      "title": "Ejemplo técnico: guardar información entre sesiones",
+      "description": "Simulación educativa: Persistir los datos necesarios de una aplicación. Cada comprobación y acción depende del proyecto real y del plan aprobado; no es una ejecución.",
+      "entry": "route",
+      "steps": [
+        {
+          "id": "route",
+          "component": "routing-router",
+          "kind": "non-deterministic",
+          "title": "Identificar las skills aplicables",
+          "files": [
+            ".claude/engineering/routes.json"
+          ],
+          "action": "Interpretar la petición: Persistir los datos necesarios de una aplicación. Consultar las rutas de skills y confirmar el objetivo.",
+          "expected": "Objetivo acotado y skills candidatas: Persistir los datos necesarios de una aplicación.",
+          "failure": "Sin contexto suficiente, pedir aclaraciones.",
+          "next": "init",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "route",
+            "condition": "Sin contexto suficiente, pedir aclaraciones."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Objetivo acotado y skills candidatas: Persistir los datos necesarios de una aplicación."
+          }
+        },
+        {
+          "id": "init",
+          "component": "discovery-collect",
+          "kind": "deterministic",
+          "title": "Inicializar el flujo y el inventario",
+          "files": [
+            ".hms-state/workflow/evaluation.json"
+          ],
+          "action": "workflow.py init --profile <perfil revisado>; workflow.py status",
+          "expected": "Inventario del proyecto y obligaciones de evaluación antes de modificarlo.",
+          "failure": "Si la inicialización falla, detenerse y revisar el diagnóstico.",
+          "next": "research",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "init",
+            "condition": "Si la inicialización falla, detenerse y revisar el diagnóstico."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Inventario del proyecto y obligaciones de evaluación antes de modificarlo."
+          }
+        },
+        {
+          "id": "research",
+          "component": "catalogue-matrix",
+          "kind": "non-deterministic",
+          "title": "Investigar el proyecto y las alternativas",
+          "files": [
+            ".hms-state/workflow/evaluation.json"
+          ],
+          "action": "Identificar qué datos deben conservarse, su sensibilidad, dispositivos y duración; comparar almacenamiento local con backend.",
+          "expected": "Decisión propuesta con límites, datos y alternativas.",
+          "failure": "Si existen datos sensibles o cuentas, no asumir que el almacenamiento local es suficiente.",
+          "next": "draft",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "research",
+            "condition": "Si existen datos sensibles o cuentas, no asumir que el almacenamiento local es suficiente."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Decisión propuesta con límites, datos y alternativas."
+          }
+        },
+        {
+          "id": "draft",
+          "component": "planning-draft",
+          "kind": "deterministic",
+          "title": "Generar el borrador del plan",
+          "files": [
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "workflow.py plan",
+          "expected": "Borrador con campos pendientes explícitos.",
+          "failure": "Si no se cumplen los requisitos previos, detenerse.",
+          "next": "design",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "draft",
+            "condition": "Si no se cumplen los requisitos previos, detenerse."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Borrador con campos pendientes explícitos."
+          }
+        },
+        {
+          "id": "design",
+          "component": "planning-draft",
+          "kind": "non-deterministic",
+          "title": "Elegir diseño y completar el borrador",
+          "files": [
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "Definir esquema, validación, recuperación ante datos inválidos y migración si corresponde. Separar almacenamiento y vista.",
+          "expected": "Plan de persistencia con contrato y límites de datos.",
+          "failure": "Si se exige migración o un servicio nuevo, obtener aprobación explícita.",
+          "next": "seal",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "design",
+            "condition": "Si se exige migración o un servicio nuevo, obtener aprobación explícita."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Plan de persistencia con contrato y límites de datos."
+          }
+        },
+        {
+          "id": "seal",
+          "component": "approval-seal",
+          "kind": "deterministic",
+          "title": "Validar y sellar el plan",
+          "files": [
+            ".claude/engineering/workflow/tasks/<task-id>/bundle.json",
+            ".claude/engineering/workflow/tasks/<task-id>/report.md"
+          ],
+          "action": "workflow.py seal",
+          "expected": "Paquete y documentación sellados para revisión.",
+          "failure": "Un plan inválido se rechaza.",
+          "next": "approve",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "seal",
+            "condition": "Un plan inválido se rechaza."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Paquete y documentación sellados para revisión."
+          }
+        },
+        {
+          "id": "approve",
+          "component": "human-reviewer",
+          "kind": "human",
+          "title": "Revisar y aprobar el paquete exacto",
+          "files": [
+            ".claude/engineering/policy.json",
+            ".claude/engineering/workflow/tasks/<task-id>/"
+          ],
+          "action": "Revisión humana; actualizar la decisión exacta según las instrucciones del controlador.",
+          "expected": "Coincidencia de tarea, identidad del revisor y huellas de los artefactos.",
+          "failure": "Sin aprobación válida y vigente, bloqueo.",
+          "next": "implement",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "approve",
+            "condition": "Sin aprobación válida y vigente, bloqueo."
+          },
+          "contract": {
+            "type": "human-decision",
+            "required_result": "Coincidencia de tarea, identidad del revisor y huellas de los artefactos."
+          }
+        },
+        {
+          "id": "implement",
+          "component": "execution-manual",
+          "kind": "non-deterministic",
+          "title": "Implementar el cambio aprobado",
+          "files": [
+            "Adaptador de persistencia, modelo de datos y pruebas autorizados"
+          ],
+          "action": "Implementar únicamente el adaptador y formato aprobados; no introducir identificadores sensibles ni credenciales en el repositorio.",
+          "expected": "Persistencia candidata para el conjunto acordado.",
+          "failure": "Si cambia el formato existente fuera de alcance, detener.",
+          "next": "verify",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "implement",
+            "condition": "Si cambia el formato existente fuera de alcance, detener."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Persistencia candidata para el conjunto acordado."
+          }
+        },
+        {
+          "id": "verify",
+          "component": "execution-verify",
+          "kind": "deterministic",
+          "title": "Verificar el cambio C1",
+          "files": [
+            ".claude/engineering/policy.json",
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "workflow.py verify C1; probar guardar, recargar, recuperar y manejar datos inválidos, según lo autorizado.",
+          "expected": "Recibos de persistencia y recuperación esperada.",
+          "failure": "Si se pierde información o aparece incompatibilidad, bloquear la entrega.",
+          "next": "gate",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "verify",
+            "condition": "Si se pierde información o aparece incompatibilidad, bloquear la entrega."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Recibos de persistencia y recuperación esperada."
+          }
+        },
+        {
+          "id": "gate",
+          "component": "quality-gate",
+          "kind": "deterministic",
+          "title": "Evaluar la puerta de calidad final",
+          "files": [
+            "Informe sellado",
+            "Recibos de verificación"
+          ],
+          "action": "quality.py check",
+          "expected": "Resultado de la puerta de calidad.",
+          "failure": "Aprobación o recibos inválidos: BLOCKED.",
+          "next": null,
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "gate",
+            "condition": "Aprobación o recibos inválidos: BLOCKED."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Resultado de la puerta de calidad."
+          }
+        }
+      ],
+      "usage": {
+        "prompt": "Quiero que mi aplicación recuerde los datos.",
+        "prerequisites": [
+          "GAICA instalado en el proyecto objetivo",
+          "Instrucciones del proyecto cargadas y perfil revisado"
+        ],
+        "setup": {
+          "claude": "/good-ai-coding-architecture:gaica-setup",
+          "codex": "npx --package=github:vsalesa/good-ai-coding-architecture -- gaica install --target . --harness codex --dry-run",
+          "note": "Review the dry run and repeat without --dry-run to install. Setup is not task approval."
+        },
+        "skills": [
+          "architecture-selection",
+          "data-contracts",
+          "design-patterns",
+          "verification"
+        ],
+        "invocation": "Pide al asistente instalado que utilice el router de GAICA; consulta routes.json para identificar las skills. La sintaxis depende del harness.",
+        "expected": "Resultado de la puerta de calidad."
+      }
+    },
+    {
+      "id": "design",
+      "title": "Ejemplo técnico: mejorar una pantalla siguiendo un sistema de diseño",
+      "description": "Simulación educativa: Mejorar legibilidad, jerarquía y consistencia visual. Cada comprobación y acción depende del proyecto real y del plan aprobado; no es una ejecución.",
+      "entry": "route",
+      "steps": [
+        {
+          "id": "route",
+          "component": "routing-router",
+          "kind": "non-deterministic",
+          "title": "Identificar las skills aplicables",
+          "files": [
+            ".claude/engineering/routes.json"
+          ],
+          "action": "Interpretar la petición: Mejorar legibilidad, jerarquía y consistencia visual. Consultar las rutas de skills y confirmar el objetivo.",
+          "expected": "Objetivo acotado y skills candidatas: Mejorar legibilidad, jerarquía y consistencia visual.",
+          "failure": "Sin contexto suficiente, pedir aclaraciones.",
+          "next": "init",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "route",
+            "condition": "Sin contexto suficiente, pedir aclaraciones."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Objetivo acotado y skills candidatas: Mejorar legibilidad, jerarquía y consistencia visual."
+          }
+        },
+        {
+          "id": "init",
+          "component": "discovery-collect",
+          "kind": "deterministic",
+          "title": "Inicializar el flujo y el inventario",
+          "files": [
+            ".hms-state/workflow/evaluation.json"
+          ],
+          "action": "workflow.py init --profile <perfil revisado>; workflow.py status",
+          "expected": "Inventario del proyecto y obligaciones de evaluación antes de modificarlo.",
+          "failure": "Si la inicialización falla, detenerse y revisar el diagnóstico.",
+          "next": "research",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "init",
+            "condition": "Si la inicialización falla, detenerse y revisar el diagnóstico."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Inventario del proyecto y obligaciones de evaluación antes de modificarlo."
+          }
+        },
+        {
+          "id": "research",
+          "component": "catalogue-matrix",
+          "kind": "non-deterministic",
+          "title": "Investigar el proyecto y las alternativas",
+          "files": [
+            ".hms-state/workflow/evaluation.json"
+          ],
+          "action": "Inventariar diseño existente, componentes y referencia aportada; comparar alternativas de diseño compatibles.",
+          "expected": "Propuesta comparativa con restricciones y evidencia visual inicial.",
+          "failure": "Si no existe referencia, ofrecer opciones; no asumir preferencias estéticas.",
+          "next": "draft",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "research",
+            "condition": "Si no existe referencia, ofrecer opciones; no asumir preferencias estéticas."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Propuesta comparativa con restricciones y evidencia visual inicial."
+          }
+        },
+        {
+          "id": "draft",
+          "component": "planning-draft",
+          "kind": "deterministic",
+          "title": "Generar el borrador del plan",
+          "files": [
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "workflow.py plan",
+          "expected": "Borrador con campos pendientes explícitos.",
+          "failure": "Si no se cumplen los requisitos previos, detenerse.",
+          "next": "design",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "draft",
+            "condition": "Si no se cumplen los requisitos previos, detenerse."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Borrador con campos pendientes explícitos."
+          }
+        },
+        {
+          "id": "design",
+          "component": "planning-draft",
+          "kind": "non-deterministic",
+          "title": "Elegir diseño y completar el borrador",
+          "files": [
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "Elegir sistema o patrones, definir estados, jerarquía, comportamiento móvil y verificaciones visuales.",
+          "expected": "Plan de diseño y contrato visual acotado.",
+          "failure": "Si la propuesta requiere sustituir toda la interfaz, pedir decisión.",
+          "next": "seal",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "design",
+            "condition": "Si la propuesta requiere sustituir toda la interfaz, pedir decisión."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Plan de diseño y contrato visual acotado."
+          }
+        },
+        {
+          "id": "seal",
+          "component": "approval-seal",
+          "kind": "deterministic",
+          "title": "Validar y sellar el plan",
+          "files": [
+            ".claude/engineering/workflow/tasks/<task-id>/bundle.json",
+            ".claude/engineering/workflow/tasks/<task-id>/report.md"
+          ],
+          "action": "workflow.py seal",
+          "expected": "Paquete y documentación sellados para revisión.",
+          "failure": "Un plan inválido se rechaza.",
+          "next": "approve",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "seal",
+            "condition": "Un plan inválido se rechaza."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Paquete y documentación sellados para revisión."
+          }
+        },
+        {
+          "id": "approve",
+          "component": "human-reviewer",
+          "kind": "human",
+          "title": "Revisar y aprobar el paquete exacto",
+          "files": [
+            ".claude/engineering/policy.json",
+            ".claude/engineering/workflow/tasks/<task-id>/"
+          ],
+          "action": "Revisión humana; actualizar la decisión exacta según las instrucciones del controlador.",
+          "expected": "Coincidencia de tarea, identidad del revisor y huellas de los artefactos.",
+          "failure": "Sin aprobación válida y vigente, bloqueo.",
+          "next": "implement",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "approve",
+            "condition": "Sin aprobación válida y vigente, bloqueo."
+          },
+          "contract": {
+            "type": "human-decision",
+            "required_result": "Coincidencia de tarea, identidad del revisor y huellas de los artefactos."
+          }
+        },
+        {
+          "id": "implement",
+          "component": "execution-manual",
+          "kind": "non-deterministic",
+          "title": "Implementar el cambio aprobado",
+          "files": [
+            "Componentes y tokens aprobados, capturas y pruebas"
+          ],
+          "action": "Aplicar los componentes y estilos acordados en la pantalla, conservando funcionalidad y comportamiento.",
+          "expected": "Pantalla candidata coherente con la elección aprobada.",
+          "failure": "Si cambiar un componente compartido afecta otras pantallas, revisar alcance.",
+          "next": "verify",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "implement",
+            "condition": "Si cambiar un componente compartido afecta otras pantallas, revisar alcance."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Pantalla candidata coherente con la elección aprobada."
+          }
+        },
+        {
+          "id": "verify",
+          "component": "execution-verify",
+          "kind": "deterministic",
+          "title": "Verificar el cambio C1",
+          "files": [
+            ".claude/engineering/policy.json",
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "workflow.py verify C1; comprobar los estados, tamaños de viewport y métricas visuales acordados.",
+          "expected": "Recibos de comparación visual y funcional.",
+          "failure": "Si la comprobación visual no tiene criterio objetivo, acordarlo antes de entregar.",
+          "next": "gate",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "verify",
+            "condition": "Si la comprobación visual no tiene criterio objetivo, acordarlo antes de entregar."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Recibos de comparación visual y funcional."
+          }
+        },
+        {
+          "id": "gate",
+          "component": "quality-gate",
+          "kind": "deterministic",
+          "title": "Evaluar la puerta de calidad final",
+          "files": [
+            "Informe sellado",
+            "Recibos de verificación"
+          ],
+          "action": "quality.py check",
+          "expected": "Resultado de la puerta de calidad.",
+          "failure": "Aprobación o recibos inválidos: BLOCKED.",
+          "next": null,
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "gate",
+            "condition": "Aprobación o recibos inválidos: BLOCKED."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Resultado de la puerta de calidad."
+          }
+        }
+      ],
+      "usage": {
+        "prompt": "Quiero mejorar el aspecto de mi aplicación.",
+        "prerequisites": [
+          "GAICA instalado en el proyecto objetivo",
+          "Instrucciones del proyecto cargadas y perfil revisado"
+        ],
+        "setup": {
+          "claude": "/good-ai-coding-architecture:gaica-setup",
+          "codex": "npx --package=github:vsalesa/good-ai-coding-architecture -- gaica install --target . --harness codex --dry-run",
+          "note": "Review the dry run and repeat without --dry-run to install. Setup is not task approval."
+        },
+        "skills": [
+          "design-system-selection",
+          "frontend-design",
+          "visual-quality-audit"
+        ],
+        "invocation": "Pide al asistente instalado que utilice el router de GAICA; consulta routes.json para identificar las skills. La sintaxis depende del harness.",
+        "expected": "Resultado de la puerta de calidad."
+      }
+    },
+    {
+      "id": "document",
+      "title": "Ejemplo técnico: documentar el proyecto para su audiencia",
+      "description": "Simulación educativa: Crear documentación basada en el código existente. Cada comprobación y acción depende del proyecto real y del plan aprobado; no es una ejecución.",
+      "entry": "route",
+      "steps": [
+        {
+          "id": "route",
+          "component": "routing-router",
+          "kind": "non-deterministic",
+          "title": "Identificar las skills aplicables",
+          "files": [
+            ".claude/engineering/routes.json"
+          ],
+          "action": "Interpretar la petición: Crear documentación basada en el código existente. Consultar las rutas de skills y confirmar el objetivo.",
+          "expected": "Objetivo acotado y skills candidatas: Crear documentación basada en el código existente.",
+          "failure": "Sin contexto suficiente, pedir aclaraciones.",
+          "next": "init",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "route",
+            "condition": "Sin contexto suficiente, pedir aclaraciones."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Objetivo acotado y skills candidatas: Crear documentación basada en el código existente."
+          }
+        },
+        {
+          "id": "init",
+          "component": "discovery-collect",
+          "kind": "deterministic",
+          "title": "Inicializar el flujo y el inventario",
+          "files": [
+            ".hms-state/workflow/evaluation.json"
+          ],
+          "action": "workflow.py init --profile <perfil revisado>; workflow.py status",
+          "expected": "Inventario del proyecto y obligaciones de evaluación antes de modificarlo.",
+          "failure": "Si la inicialización falla, detenerse y revisar el diagnóstico.",
+          "next": "research",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "init",
+            "condition": "Si la inicialización falla, detenerse y revisar el diagnóstico."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Inventario del proyecto y obligaciones de evaluación antes de modificarlo."
+          }
+        },
+        {
+          "id": "research",
+          "component": "catalogue-matrix",
+          "kind": "non-deterministic",
+          "title": "Investigar el proyecto y las alternativas",
+          "files": [
+            ".hms-state/workflow/evaluation.json"
+          ],
+          "action": "Inspeccionar módulos y referencias reales; decidir si el documento explica uso, arquitectura o ambos según la audiencia.",
+          "expected": "Inventario de fuentes reales y formato de documentación adecuado.",
+          "failure": "Si la arquitectura no puede verificarse, marcar incertidumbre; no inventar nodos.",
+          "next": "draft",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "research",
+            "condition": "Si la arquitectura no puede verificarse, marcar incertidumbre; no inventar nodos."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Inventario de fuentes reales y formato de documentación adecuado."
+          }
+        },
+        {
+          "id": "draft",
+          "component": "planning-draft",
+          "kind": "deterministic",
+          "title": "Generar el borrador del plan",
+          "files": [
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "workflow.py plan",
+          "expected": "Borrador con campos pendientes explícitos.",
+          "failure": "Si no se cumplen los requisitos previos, detenerse.",
+          "next": "design",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "draft",
+            "condition": "Si no se cumplen los requisitos previos, detenerse."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Borrador con campos pendientes explícitos."
+          }
+        },
+        {
+          "id": "design",
+          "component": "planning-draft",
+          "kind": "non-deterministic",
+          "title": "Elegir diseño y completar el borrador",
+          "files": [
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "Planificar secciones, enlaces, ejemplos y generación reproducible si existe un generador aprobado.",
+          "expected": "Plan documental con referencias y comprobaciones.",
+          "failure": "Si se necesita un generador nuevo, revisar herramienta y alcance.",
+          "next": "seal",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "design",
+            "condition": "Si se necesita un generador nuevo, revisar herramienta y alcance."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Plan documental con referencias y comprobaciones."
+          }
+        },
+        {
+          "id": "seal",
+          "component": "approval-seal",
+          "kind": "deterministic",
+          "title": "Validar y sellar el plan",
+          "files": [
+            ".claude/engineering/workflow/tasks/<task-id>/bundle.json",
+            ".claude/engineering/workflow/tasks/<task-id>/report.md"
+          ],
+          "action": "workflow.py seal",
+          "expected": "Paquete y documentación sellados para revisión.",
+          "failure": "Un plan inválido se rechaza.",
+          "next": "approve",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "seal",
+            "condition": "Un plan inválido se rechaza."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Paquete y documentación sellados para revisión."
+          }
+        },
+        {
+          "id": "approve",
+          "component": "human-reviewer",
+          "kind": "human",
+          "title": "Revisar y aprobar el paquete exacto",
+          "files": [
+            ".claude/engineering/policy.json",
+            ".claude/engineering/workflow/tasks/<task-id>/"
+          ],
+          "action": "Revisión humana; actualizar la decisión exacta según las instrucciones del controlador.",
+          "expected": "Coincidencia de tarea, identidad del revisor y huellas de los artefactos.",
+          "failure": "Sin aprobación válida y vigente, bloqueo.",
+          "next": "implement",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "approve",
+            "condition": "Sin aprobación válida y vigente, bloqueo."
+          },
+          "contract": {
+            "type": "human-decision",
+            "required_result": "Coincidencia de tarea, identidad del revisor y huellas de los artefactos."
+          }
+        },
+        {
+          "id": "implement",
+          "component": "execution-manual",
+          "kind": "non-deterministic",
+          "title": "Implementar el cambio aprobado",
+          "files": [
+            "Fuentes documentales, Markdown, artefactos generados y pruebas aprobados"
+          ],
+          "action": "Escribir o regenerar solo los documentos autorizados a partir de las fuentes revisadas, sin duplicar implementación.",
+          "expected": "Documentación candidata enlazada al código real.",
+          "failure": "Si se detecta divergencia entre fuente y documentación, corregir la fuente autorizada o bloquear.",
+          "next": "verify",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "implement",
+            "condition": "Si se detecta divergencia entre fuente y documentación, corregir la fuente autorizada o bloquear."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Documentación candidata enlazada al código real."
+          }
+        },
+        {
+          "id": "verify",
+          "component": "execution-verify",
+          "kind": "deterministic",
+          "title": "Verificar el cambio C1",
+          "files": [
+            ".claude/engineering/policy.json",
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "workflow.py verify C1; ejecutar las comprobaciones aprobadas de enlaces, generación y coherencia documental.",
+          "expected": "Recibos de navegación y coherencia con código.",
+          "failure": "Si existen enlaces rotos o diagramas desactualizados, no publicar como completos.",
+          "next": "gate",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "verify",
+            "condition": "Si existen enlaces rotos o diagramas desactualizados, no publicar como completos."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Recibos de navegación y coherencia con código."
+          }
+        },
+        {
+          "id": "gate",
+          "component": "quality-gate",
+          "kind": "deterministic",
+          "title": "Evaluar la puerta de calidad final",
+          "files": [
+            "Informe sellado",
+            "Recibos de verificación"
+          ],
+          "action": "quality.py check",
+          "expected": "Resultado de la puerta de calidad.",
+          "failure": "Aprobación o recibos inválidos: BLOCKED.",
+          "next": null,
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "gate",
+            "condition": "Aprobación o recibos inválidos: BLOCKED."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Resultado de la puerta de calidad."
+          }
+        }
+      ],
+      "usage": {
+        "prompt": "Quiero que la IA documente mi proyecto.",
+        "prerequisites": [
+          "GAICA instalado en el proyecto objetivo",
+          "Instrucciones del proyecto cargadas y perfil revisado"
+        ],
+        "setup": {
+          "claude": "/good-ai-coding-architecture:gaica-setup",
+          "codex": "npx --package=github:vsalesa/good-ai-coding-architecture -- gaica install --target . --harness codex --dry-run",
+          "note": "Review the dry run and repeat without --dry-run to install. Setup is not task approval."
+        },
+        "skills": [
+          "architecture-documentation",
+          "architecture-audit",
+          "verification"
+        ],
+        "invocation": "Pide al asistente instalado que utilice el router de GAICA; consulta routes.json para identificar las skills. La sintaxis depende del harness.",
+        "expected": "Resultado de la puerta de calidad."
+      }
+    },
+    {
+      "id": "idea",
+      "title": "Ejemplo técnico: convertir una idea poco definida en un plan",
+      "description": "Simulación de planificación sin cambios en la aplicación. La tarea acaba al obtener un borrador revisable.",
+      "entry": "route",
+      "steps": [
+        {
+          "id": "route",
+          "component": "routing-intent",
+          "kind": "non-deterministic",
+          "title": "Entender la idea",
+          "files": [],
+          "action": "El agente pregunta qué problema, usuario y resultado se necesitan; ofrece alternativas si son inciertos.",
+          "expected": "Objetivo y restricciones, sin decidir todavía una tecnología.",
+          "failure": "Si la idea sigue siendo ambigua, solicitar aclaración.",
+          "next": "init",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "route",
+            "condition": "Si la idea sigue siendo ambigua, solicitar aclaración."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Objetivo y restricciones, sin decidir todavía una tecnología."
+          }
+        },
+        {
+          "id": "init",
+          "component": "discovery-collect",
+          "kind": "deterministic",
+          "title": "Inicializar el contexto del proyecto",
+          "files": [
+            ".hms-state/workflow/evaluation.json"
+          ],
+          "action": "workflow.py init --profile <perfil revisado>; workflow.py status",
+          "expected": "Inventario inicial y catálogo de candidatos.",
+          "failure": "Si el perfil o proyecto no es adecuado, detener.",
+          "next": "research",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "init",
+            "condition": "Si el perfil o proyecto no es adecuado, detener."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Inventario inicial y catálogo de candidatos."
+          }
+        },
+        {
+          "id": "research",
+          "component": "catalogue-matrix",
+          "kind": "non-deterministic",
+          "title": "Comparar soluciones con evidencia",
+          "files": [
+            ".hms-state/workflow/evaluation.json"
+          ],
+          "action": "Investigar alternativas y justificar candidatos aplicables o descartados.",
+          "expected": "Evaluación completa de alternativas para la idea.",
+          "failure": "Si falta evidencia, no pasar a plan.",
+          "next": "draft",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "research",
+            "condition": "Si falta evidencia, no pasar a plan."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Evaluación completa de alternativas para la idea."
+          }
+        },
+        {
+          "id": "draft",
+          "component": "planning-draft",
+          "kind": "deterministic",
+          "title": "Generar borrador",
+          "files": [
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "workflow.py plan",
+          "expected": "Borrador estructurado y campos pendientes.",
+          "failure": "Si no se cumple la evaluación requerida, bloquear.",
+          "next": "review",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "draft",
+            "condition": "Si no se cumple la evaluación requerida, bloquear."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Borrador estructurado y campos pendientes."
+          }
+        },
+        {
+          "id": "review",
+          "component": "planning-review",
+          "kind": "non-deterministic",
+          "title": "Explicar plan y alternativas",
+          "files": [
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "El agente completa la propuesta y explica hitos, riesgos y decisiones pendientes.",
+          "expected": "Borrador comprensible para revisión, sin autorización para implementar.",
+          "failure": "Si el usuario no sabe elegir, ofrecer alternativas razonadas.",
+          "next": null,
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "review",
+            "condition": "Si el usuario no sabe elegir, ofrecer alternativas razonadas."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Borrador comprensible para revisión, sin autorización para implementar."
+          }
+        }
+      ],
+      "usage": {
+        "prompt": "Tengo una idea y no sé cómo empezar.",
+        "prerequisites": [
+          "GAICA instalado en el proyecto objetivo",
+          "Instrucciones del proyecto cargadas y perfil revisado"
+        ],
+        "setup": {
+          "claude": "/good-ai-coding-architecture:gaica-setup",
+          "codex": "npx --package=github:vsalesa/good-ai-coding-architecture -- gaica install --target . --harness codex --dry-run",
+          "note": "Review the dry run and repeat without --dry-run to install. Setup is not task approval."
+        },
+        "skills": [
+          "architecture-discovery",
+          "architecture-selection",
+          "preimplementation-planning"
+        ],
+        "invocation": "Pide al asistente instalado que utilice el router de GAICA; consulta routes.json para identificar las skills. La sintaxis depende del harness.",
+        "expected": "Borrador de plan revisable; sin ejecución ni aprobación."
+      }
+    },
+    {
+      "id": "verify",
+      "title": "Ejemplo técnico: comprobar un cambio existente",
+      "description": "Simulación de verificación de una tarea con plan, comprobaciones y aprobación válidos; no atribuye éxito a un mensaje del agente.",
+      "entry": "route",
+      "steps": [
+        {
+          "id": "route",
+          "component": "routing-router",
+          "kind": "non-deterministic",
+          "title": "Definir qué se va a verificar",
+          "files": [
+            ".claude/engineering/routes.json"
+          ],
+          "action": "Identificar el cambio y su criterio de aceptación; distinguir pruebas ya revisadas de nuevas propuestas.",
+          "expected": "Alcance de la comprobación y criterio observable.",
+          "failure": "Si las pruebas no corresponden al cambio, revisar.",
+          "next": "status",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "route",
+            "condition": "Si las pruebas no corresponden al cambio, revisar."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Alcance de la comprobación y criterio observable."
+          }
+        },
+        {
+          "id": "status",
+          "component": "recovery-status",
+          "kind": "deterministic",
+          "title": "Consultar el estado",
+          "files": [
+            ".hms-state/audit/plan.json",
+            ".claude/engineering/policy.json"
+          ],
+          "action": "workflow.py status",
+          "expected": "Obligaciones pendientes y estado real de la tarea.",
+          "failure": "Si no existe una tarea válida, no inventar un recibo.",
+          "next": "review",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "status",
+            "condition": "Si no existe una tarea válida, no inventar un recibo."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Obligaciones pendientes y estado real de la tarea."
+          }
+        },
+        {
+          "id": "review",
+          "component": "execution-approval",
+          "kind": "non-deterministic",
+          "title": "Revisar las comprobaciones autorizadas",
+          "files": [
+            ".claude/engineering/workflow/tasks/<task-id>/bundle.json",
+            ".claude/engineering/policy.json"
+          ],
+          "action": "Contrastar C1 y sus check_ids con el plan, operaciones y política revisados.",
+          "expected": "Conjunto de pruebas aplicables y autorizadas.",
+          "failure": "Si falta una comprobación necesaria, revisar el plan y obtener aprobación.",
+          "next": "verify",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "review",
+            "condition": "Si falta una comprobación necesaria, revisar el plan y obtener aprobación."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Conjunto de pruebas aplicables y autorizadas."
+          }
+        },
+        {
+          "id": "verify",
+          "component": "execution-verify",
+          "kind": "deterministic",
+          "title": "Ejecutar comprobaciones revisadas",
+          "files": [
+            ".hms-state/audit/plan.json",
+            ".claude/engineering/policy.json"
+          ],
+          "action": "workflow.py verify C1 (si C1 es el cambio real incluido en el plan).",
+          "expected": "Recibos de éxito o fallo de los comandos aprobados.",
+          "failure": "Si falla una prueba, no declarar COMPLETE.",
+          "next": "gate",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "verify",
+            "condition": "Si falla una prueba, no declarar COMPLETE."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Recibos de éxito o fallo de los comandos aprobados."
+          }
+        },
+        {
+          "id": "gate",
+          "component": "quality-gate",
+          "kind": "deterministic",
+          "title": "Consultar la puerta de calidad",
+          "files": [
+            ".claude/engineering/workflow/tasks/<task-id>/report.md",
+            "Recibos de verificación"
+          ],
+          "action": "quality.py check",
+          "expected": "Resultado real y limitaciones de las comprobaciones.",
+          "failure": "Si quedan criterios sin evidencia o aprobaciones inválidas, bloquear.",
+          "next": null,
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "gate",
+            "condition": "Si quedan criterios sin evidencia o aprobaciones inválidas, bloquear."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Resultado real y limitaciones de las comprobaciones."
+          }
+        }
+      ],
+      "usage": {
+        "prompt": "Quiero comprobar mi aplicación.",
+        "prerequisites": [
+          "GAICA instalado en el proyecto objetivo",
+          "Instrucciones del proyecto cargadas y perfil revisado",
+          "Tarea iniciada con plan, cambio y comprobaciones válidos y autorizados."
+        ],
+        "setup": {
+          "claude": "/good-ai-coding-architecture:gaica-setup",
+          "codex": "npx --package=github:vsalesa/good-ai-coding-architecture -- gaica install --target . --harness codex --dry-run",
+          "note": "Review the dry run and repeat without --dry-run to install. Setup is not task approval."
+        },
+        "skills": [
+          "verification",
+          "quality-enforcement"
+        ],
+        "invocation": "Pide al asistente instalado que utilice el router de GAICA; consulta routes.json para identificar las skills. La sintaxis depende del harness.",
+        "expected": "Resultado real y limitaciones de las comprobaciones."
+      }
+    },
+    {
+      "id": "scope",
+      "title": "Ejemplo técnico: impedir que una tarea toque archivos ajenos",
+      "description": "Simulación de definición de alcance previa a la implementación. No presupone que una preferencia escrita en el chat baste como restricción de seguridad del sistema.",
+      "entry": "intent",
+      "steps": [
+        {
+          "id": "intent",
+          "component": "routing-intent",
+          "kind": "non-deterministic",
+          "title": "Identificar qué entra y qué queda fuera",
+          "files": [],
+          "action": "Preguntar objetivo, archivos o módulos permitidos y comportamiento que se debe preservar.",
+          "expected": "Límites propuestos y exclusiones explícitas.",
+          "failure": "Si hay rutas ambiguas, pedir aclaración.",
+          "next": "inspect",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "intent",
+            "condition": "Si hay rutas ambiguas, pedir aclaración."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Límites propuestos y exclusiones explícitas."
+          }
+        },
+        {
+          "id": "inspect",
+          "component": "discovery-repo",
+          "kind": "non-deterministic",
+          "title": "Contrastar límites con el repositorio",
+          "files": [
+            "Inventario del proyecto"
+          ],
+          "action": "Revisar dependencias y archivos reales sin modificarlos.",
+          "expected": "Rutas candidatas existentes y dependencias que requieren decisión.",
+          "failure": "Si el cambio exige una ruta excluida, informar antes de ampliar.",
+          "next": "plan",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "inspect",
+            "condition": "Si el cambio exige una ruta excluida, informar antes de ampliar."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Rutas candidatas existentes y dependencias que requieren decisión."
+          }
+        },
+        {
+          "id": "plan",
+          "component": "planning-draft",
+          "kind": "non-deterministic",
+          "title": "Completar el alcance del borrador",
+          "files": [
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "Concretar rutas permitidas en cada cambio, comprobaciones y exclusiones; usar los campos reales del esquema del plan.",
+          "expected": "Plan con alcance medible, pendiente de sello y aprobación.",
+          "failure": "Si el alcance no puede verificarse, no sellar.",
+          "next": "seal",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "plan",
+            "condition": "Si el alcance no puede verificarse, no sellar."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Plan con alcance medible, pendiente de sello y aprobación."
+          }
+        },
+        {
+          "id": "seal",
+          "component": "approval-seal",
+          "kind": "deterministic",
+          "title": "Sellar el plan si está completo",
+          "files": [
+            ".claude/engineering/workflow/tasks/<task-id>/bundle.json",
+            ".claude/engineering/workflow/tasks/<task-id>/report.md"
+          ],
+          "action": "workflow.py seal",
+          "expected": "Paquete exacto para revisión.",
+          "failure": "Si hay campos o evidencias inválidos, detener.",
+          "next": "review",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "seal",
+            "condition": "Si hay campos o evidencias inválidos, detener."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Paquete exacto para revisión."
+          }
+        },
+        {
+          "id": "review",
+          "component": "human-reviewer",
+          "kind": "human",
+          "title": "Revisar los límites, sin empezar a implementar",
+          "files": [
+            ".claude/engineering/workflow/tasks/<task-id>/bundle.json",
+            ".claude/engineering/workflow/tasks/<task-id>/report.md"
+          ],
+          "action": "El usuario comprueba las rutas y decide si requiere correcciones o autoriza el paquete según GAICA.",
+          "expected": "Decisión humana registrada o vuelta al plan; ninguna acción de implementación en este ejemplo.",
+          "failure": "Si los límites no son aceptables, no ejecutar.",
+          "next": null,
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "review",
+            "condition": "Si los límites no son aceptables, no ejecutar."
+          },
+          "contract": {
+            "type": "human-decision",
+            "required_result": "Decisión humana registrada o vuelta al plan; ninguna acción de implementación en este ejemplo."
+          }
+        }
+      ],
+      "usage": {
+        "prompt": "No quiero que cambies ciertos archivos.",
+        "prerequisites": [
+          "GAICA instalado en el proyecto objetivo",
+          "Instrucciones del proyecto cargadas y perfil revisado",
+          "Tarea inicializada; evaluación de candidatos validada y borrador generado."
+        ],
+        "setup": {
+          "claude": "/good-ai-coding-architecture:gaica-setup",
+          "codex": "npx --package=github:vsalesa/good-ai-coding-architecture -- gaica install --target . --harness codex --dry-run",
+          "note": "Review the dry run and repeat without --dry-run to install. Setup is not task approval."
+        },
+        "skills": [
+          "architecture-audit",
+          "preimplementation-planning",
+          "quality-enforcement"
+        ],
+        "invocation": "Pide al asistente instalado que utilice el router de GAICA; consulta routes.json para identificar las skills. La sintaxis depende del harness.",
+        "expected": "Decisión humana registrada o vuelta al plan; ninguna acción de implementación en este ejemplo."
+      }
+    },
+    {
+      "id": "autonomy",
+      "title": "Ejemplo técnico: revisar la autonomía del asistente",
+      "description": "Simulación de configuración del proyecto; delegar decisiones rutinarias no equivale a delegar la aprobación humana exacta.",
+      "entry": "intent",
+      "steps": [
+        {
+          "id": "intent",
+          "component": "routing-intent",
+          "kind": "non-deterministic",
+          "title": "Entender qué decisiones se quieren delegar",
+          "files": [],
+          "action": "Explicar automatic, critical y all como políticas de decisión; preguntar nivel de control deseado.",
+          "expected": "Preferencia explícita y límites no delegables.",
+          "failure": "Si el usuario no sabe qué elegir, explicar opciones sin modificar la política.",
+          "next": "current",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "intent",
+            "condition": "Si el usuario no sabe qué elegir, explicar opciones sin modificar la política."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Preferencia explícita y límites no delegables."
+          }
+        },
+        {
+          "id": "current",
+          "component": "planning-policy",
+          "kind": "deterministic",
+          "title": "Consultar autonomía actual",
+          "files": [
+            ".claude/engineering/policy.json"
+          ],
+          "action": "workflow.py autonomy",
+          "expected": "Configuración y decisiones delegadas según política real.",
+          "failure": "Si falta la política del proyecto, revisar instalación.",
+          "next": "proposal",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "current",
+            "condition": "Si falta la política del proyecto, revisar instalación."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Configuración y decisiones delegadas según política real."
+          }
+        },
+        {
+          "id": "proposal",
+          "component": "decision-ownership",
+          "kind": "non-deterministic",
+          "title": "Proponer una política acotada",
+          "files": [
+            ".claude/engineering/policy.json"
+          ],
+          "action": "Comparar autonomía actual con la deseada y explicar qué decisiones requieren aprobación humana.",
+          "expected": "Propuesta de configuración, sin escribirla todavía.",
+          "failure": "Si se pretende delegar una decisión no delegable, rechazar la propuesta.",
+          "next": "choose",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "proposal",
+            "condition": "Si se pretende delegar una decisión no delegable, rechazar la propuesta."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Propuesta de configuración, sin escribirla todavía."
+          }
+        },
+        {
+          "id": "choose",
+          "component": "human-reviewer",
+          "kind": "human",
+          "title": "Elegir o revisar la configuración",
+          "files": [
+            ".claude/engineering/policy.json"
+          ],
+          "action": "El responsable humano decide las categorías ask/delegate y revisa cómo aplicar la modificación documentada.",
+          "expected": "Decisión de configuración del usuario.",
+          "failure": "Sin decisión clara, mantener la política existente.",
+          "next": "confirm",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "choose",
+            "condition": "Sin decisión clara, mantener la política existente."
+          },
+          "contract": {
+            "type": "human-decision",
+            "required_result": "Decisión de configuración del usuario."
+          }
+        },
+        {
+          "id": "confirm",
+          "component": "planning-policy",
+          "kind": "deterministic",
+          "title": "Comprobar el resultado después de la modificación autorizada",
+          "files": [
+            ".claude/engineering/policy.json"
+          ],
+          "action": "workflow.py autonomy",
+          "expected": "Configuración consultada y contrastada con la elección. La aprobación exacta del trabajo permanece obligatoria.",
+          "failure": "Si no coincide con lo pedido, corregir mediante revisión.",
+          "next": null,
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "confirm",
+            "condition": "Si no coincide con lo pedido, corregir mediante revisión."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Configuración consultada y contrastada con la elección. La aprobación exacta del trabajo permanece obligatoria."
+          }
+        }
+      ],
+      "usage": {
+        "prompt": "No quiero responder preguntas constantemente.",
+        "prerequisites": [
+          "GAICA instalado en el proyecto objetivo",
+          "Instrucciones del proyecto cargadas y perfil revisado"
+        ],
+        "setup": {
+          "claude": "/good-ai-coding-architecture:gaica-setup",
+          "codex": "npx --package=github:vsalesa/good-ai-coding-architecture -- gaica install --target . --harness codex --dry-run",
+          "note": "Review the dry run and repeat without --dry-run to install. Setup is not task approval."
+        },
+        "skills": [
+          "good-ai-coding-architecture",
+          "preimplementation-planning",
+          "human-handover"
+        ],
+        "invocation": "Pide al asistente instalado que utilice el router de GAICA; consulta routes.json para identificar las skills. La sintaxis depende del harness.",
+        "expected": "Configuración consultada y contrastada con la elección. La aprobación exacta del trabajo permanece obligatoria."
+      }
+    },
+    {
+      "id": "approval",
+      "title": "Ejemplo técnico: comprender y revisar una aprobación",
+      "description": "Simulación del punto de control previo a implementar. No genera ni falsifica una aprobación humana; el paquete mostrado define qué puede autorizarse.",
+      "entry": "draft",
+      "steps": [
+        {
+          "id": "draft",
+          "component": "planning-review",
+          "kind": "non-deterministic",
+          "title": "Revisar el borrador y sus riesgos",
+          "files": [
+            ".hms-state/audit/plan.json"
+          ],
+          "action": "Explicar cambios, operaciones, pruebas, límites y rollback del plan.",
+          "expected": "Borrador comprendido y listo para validación.",
+          "failure": "Si el usuario no entiende una decisión, explicar consecuencias y alternativas.",
+          "next": "seal",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "draft",
+            "condition": "Si el usuario no entiende una decisión, explicar consecuencias y alternativas."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Borrador comprendido y listo para validación."
+          }
+        },
+        {
+          "id": "seal",
+          "component": "approval-seal",
+          "kind": "deterministic",
+          "title": "Generar paquete exacto",
+          "files": [
+            ".claude/engineering/workflow/tasks/<task-id>/bundle.json",
+            ".claude/engineering/workflow/tasks/<task-id>/report.md"
+          ],
+          "action": "workflow.py seal",
+          "expected": "Paquete y reporte sellados con huellas verificables.",
+          "failure": "Si hay datos incompletos o invalidación, corregir plan.",
+          "next": "details",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "seal",
+            "condition": "Si hay datos incompletos o invalidación, corregir plan."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Paquete y reporte sellados con huellas verificables."
+          }
+        },
+        {
+          "id": "details",
+          "component": "approval-decision",
+          "kind": "non-deterministic",
+          "title": "Explicar la decisión que se necesita",
+          "files": [
+            ".claude/engineering/workflow/tasks/<task-id>/bundle.json",
+            ".claude/engineering/workflow/tasks/<task-id>/report.md"
+          ],
+          "action": "Mostrar el paquete, los identificadores y la información requerida por el controlador.",
+          "expected": "Solicitud de aprobación exacta, no una aprobación emitida por el agente.",
+          "failure": "Si el plan ha cambiado desde el sello, volver a revisar.",
+          "next": "decision",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "details",
+            "condition": "Si el plan ha cambiado desde el sello, volver a revisar."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Solicitud de aprobación exacta, no una aprobación emitida por el agente."
+          }
+        },
+        {
+          "id": "decision",
+          "component": "human-reviewer",
+          "kind": "human",
+          "title": "El usuario aprueba o rechaza",
+          "files": [
+            ".claude/engineering/workflow/tasks/<task-id>/",
+            ".claude/engineering/policy.json"
+          ],
+          "action": "El humano revisa el artefacto exacto y registra su propia decisión conforme al controlador.",
+          "expected": "Aprobación válida o rechazo; no se ejecuta en este recorrido.",
+          "failure": "Si la aprobación falta, está incompleta o es distinta, bloquear.",
+          "next": "status",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "decision",
+            "condition": "Si la aprobación falta, está incompleta o es distinta, bloquear."
+          },
+          "contract": {
+            "type": "human-decision",
+            "required_result": "Aprobación válida o rechazo; no se ejecuta en este recorrido."
+          }
+        },
+        {
+          "id": "status",
+          "component": "approval-gate",
+          "kind": "deterministic",
+          "title": "Consultar el estado de autorización",
+          "files": [
+            ".claude/engineering/workflow/tasks/<task-id>/bundle.json",
+            ".claude/engineering/policy.json"
+          ],
+          "action": "workflow.py status; la validez exacta se vuelve a comprobar al intentar run.",
+          "expected": "Estado consultado y condiciones pendientes; no se presume autorización ejecutable.",
+          "failure": "Si las huellas no coinciden, volver a revisión.",
+          "next": null,
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "status",
+            "condition": "Si las huellas no coinciden, volver a revisión."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Estado consultado y condiciones pendientes; no se presume autorización ejecutable."
+          }
+        }
+      ],
+      "usage": {
+        "prompt": "No sé qué estoy aprobando.",
+        "prerequisites": [
+          "GAICA instalado en el proyecto objetivo",
+          "Instrucciones del proyecto cargadas y perfil revisado",
+          "Borrador del plan completo, previo al sello solicitado."
+        ],
+        "setup": {
+          "claude": "/good-ai-coding-architecture:gaica-setup",
+          "codex": "npx --package=github:vsalesa/good-ai-coding-architecture -- gaica install --target . --harness codex --dry-run",
+          "note": "Review the dry run and repeat without --dry-run to install. Setup is not task approval."
+        },
+        "skills": [
+          "preimplementation-planning",
+          "human-handover",
+          "quality-enforcement"
+        ],
+        "invocation": "Pide al asistente instalado que utilice el router de GAICA; consulta routes.json para identificar las skills. La sintaxis depende del harness.",
+        "expected": "Estado consultado y condiciones pendientes; no se presume autorización ejecutable."
+      }
+    },
+    {
+      "id": "recover-error",
+      "title": "Ejemplo técnico: recuperar una tarea bloqueada por una comprobación",
+      "description": "Simulación de recuperación ante fallo: preservar recibos, determinar causa y no sustituir una verificación real por una declaración del agente.",
+      "entry": "status",
+      "steps": [
+        {
+          "id": "status",
+          "component": "recovery-status",
+          "kind": "deterministic",
+          "title": "Consultar la tarea bloqueada",
+          "files": [
+            ".hms-state/audit/plan.json",
+            "Recibos de verificación"
+          ],
+          "action": "workflow.py status",
+          "expected": "Cambio y comprobación pendientes.",
+          "failure": "Si no se identifica la tarea, inspeccionar checkpoint sin aplicar.",
+          "next": "diagnose",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "status",
+            "condition": "Si no se identifica la tarea, inspeccionar checkpoint sin aplicar."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Cambio y comprobación pendientes."
+          }
+        },
+        {
+          "id": "diagnose",
+          "component": "recovery-discover",
+          "kind": "non-deterministic",
+          "title": "Investigar la causa",
+          "files": [
+            "Salida del comando fallido",
+            "Archivos afectados"
+          ],
+          "action": "Leer diagnóstico y reproducir dentro de las operaciones autorizadas; no ocultar ni deshabilitar la prueba.",
+          "expected": "Causa candidata y evidencia.",
+          "failure": "Si no se puede reproducir, documentar incertidumbre y detener cambios especulativos.",
+          "next": "boundary",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "diagnose",
+            "condition": "Si no se puede reproducir, documentar incertidumbre y detener cambios especulativos."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Causa candidata y evidencia."
+          }
+        },
+        {
+          "id": "boundary",
+          "component": "recovery-approval",
+          "kind": "non-deterministic",
+          "title": "Comprobar si la solución respeta el paquete",
+          "files": [
+            ".claude/engineering/workflow/tasks/<task-id>/bundle.json",
+            ".claude/engineering/policy.json"
+          ],
+          "action": "Contrastar propuesta con rutas, operaciones y aprobación vigente.",
+          "expected": "Corrección acotada o necesidad de nueva revisión.",
+          "failure": "Si se necesita modificar el plan sellado, volver a planificación y aprobación.",
+          "next": "apply",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "boundary",
+            "condition": "Si se necesita modificar el plan sellado, volver a planificación y aprobación."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Corrección acotada o necesidad de nueva revisión."
+          }
+        },
+        {
+          "id": "apply",
+          "component": "recovery-apply",
+          "kind": "non-deterministic",
+          "title": "Corregir solo dentro del alcance autorizado",
+          "files": [
+            "Archivos autorizados"
+          ],
+          "action": "Aplicar el cambio manual aprobado o detener para nueva autorización si corresponde.",
+          "expected": "Corrección candidata de la causa.",
+          "failure": "Si la aprobación ya no es válida, no aplicar.",
+          "next": "verify",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "apply",
+            "condition": "Si la aprobación ya no es válida, no aplicar."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Corrección candidata de la causa."
+          }
+        },
+        {
+          "id": "verify",
+          "component": "execution-verify",
+          "kind": "deterministic",
+          "title": "Repetir la verificación aplicable",
+          "files": [
+            ".hms-state/audit/plan.json",
+            ".claude/engineering/policy.json"
+          ],
+          "action": "workflow.py verify C1 si C1 es el cambio bloqueado real.",
+          "expected": "Nuevo recibo verificable, conservando el diagnóstico original.",
+          "failure": "Si sigue fallando, permanecer BLOCKED y respetar los límites de rework.",
+          "next": "gate",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "verify",
+            "condition": "Si sigue fallando, permanecer BLOCKED y respetar los límites de rework."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Nuevo recibo verificable, conservando el diagnóstico original."
+          }
+        },
+        {
+          "id": "gate",
+          "component": "quality-gate",
+          "kind": "deterministic",
+          "title": "Comprobar el resultado final",
+          "files": [
+            ".claude/engineering/workflow/tasks/<task-id>/report.md",
+            "Recibos"
+          ],
+          "action": "quality.py check",
+          "expected": "Resultado de calidad válido para la tarea, o bloqueo explícito.",
+          "failure": "Si persisten fallos o falta evidencia, no declarar finalización.",
+          "next": null,
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "gate",
+            "condition": "Si persisten fallos o falta evidencia, no declarar finalización."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Resultado de calidad válido para la tarea, o bloqueo explícito."
+          }
+        }
+      ],
+      "usage": {
+        "prompt": "La IA ha cometido un error.",
+        "prerequisites": [
+          "GAICA instalado en el proyecto objetivo",
+          "Instrucciones del proyecto cargadas y perfil revisado",
+          "Tarea existente con un fallo verificable y estado registrado."
+        ],
+        "setup": {
+          "claude": "/good-ai-coding-architecture:gaica-setup",
+          "codex": "npx --package=github:vsalesa/good-ai-coding-architecture -- gaica install --target . --harness codex --dry-run",
+          "note": "Review the dry run and repeat without --dry-run to install. Setup is not task approval."
+        },
+        "skills": [
+          "code-rework",
+          "verification",
+          "quality-enforcement"
+        ],
+        "invocation": "Pide al asistente instalado que utilice el router de GAICA; consulta routes.json para identificar las skills. La sintaxis depende del harness.",
+        "expected": "Resultado de calidad válido para la tarea, o bloqueo explícito."
+      }
+    },
+    {
+      "id": "portability",
+      "title": "Ejemplo técnico: cambiar de Claude Code a Codex",
+      "description": "Simulación de portabilidad entre harnesses; GAICA comparte el motor del proyecto, pero la instalación, hooks y sintaxis difieren.",
+      "entry": "context",
+      "steps": [
+        {
+          "id": "context",
+          "component": "integration-host",
+          "kind": "non-deterministic",
+          "title": "Identificar el asistente de origen y destino",
+          "files": [
+            "CLAUDE.md",
+            "AGENTS.md"
+          ],
+          "action": "Inspeccionar instrucciones, instalación y estado actual; comparar capacidades del harness de destino.",
+          "expected": "Requisitos de migración, sin asumir equivalencia de hooks.",
+          "failure": "Si existen diferencias no soportadas, documentarlas.",
+          "next": "preview",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "context",
+            "condition": "Si existen diferencias no soportadas, documentarlas."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Requisitos de migración, sin asumir equivalencia de hooks."
+          }
+        },
+        {
+          "id": "preview",
+          "component": "installation-npm",
+          "kind": "deterministic",
+          "title": "Previsualizar instalación para Codex",
+          "files": [
+            "Proyecto objetivo"
+          ],
+          "action": "npx --package=github:vsalesa/good-ai-coding-architecture -- gaica install --target . --harness codex --dry-run",
+          "expected": "Cambios de instalación propuestos sin aplicarlos.",
+          "failure": "Si faltan requisitos o aparecen cambios inesperados, detener.",
+          "next": "choose",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "preview",
+            "condition": "Si faltan requisitos o aparecen cambios inesperados, detener."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Cambios de instalación propuestos sin aplicarlos."
+          }
+        },
+        {
+          "id": "choose",
+          "component": "human-reviewer",
+          "kind": "human",
+          "title": "Revisar la instalación",
+          "files": [
+            "Resultado de dry-run"
+          ],
+          "action": "El humano comprueba rutas, instrucciones y opciones de hooks antes de instalar.",
+          "expected": "Autorización específica de instalación o rechazo.",
+          "failure": "Sin autorización, no ejecutar instalador.",
+          "next": "install",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "choose",
+            "condition": "Sin autorización, no ejecutar instalador."
+          },
+          "contract": {
+            "type": "human-decision",
+            "required_result": "Autorización específica de instalación o rechazo."
+          }
+        },
+        {
+          "id": "install",
+          "component": "installation-installer",
+          "kind": "deterministic",
+          "title": "Instalar solo si fue autorizado",
+          "files": [
+            "AGENTS.md",
+            ".claude/engineering/policy.json"
+          ],
+          "action": "Ejecutar el comando revisado sin --dry-run, con el perfil y opciones autorizados.",
+          "expected": "Instalación para el nuevo harness; no autorización de una tarea de código.",
+          "failure": "Si falla o modifica rutas no esperadas, revisar diagnóstico.",
+          "next": "resume",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "install",
+            "condition": "Si falla o modifica rutas no esperadas, revisar diagnóstico."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Instalación para el nuevo harness; no autorización de una tarea de código."
+          }
+        },
+        {
+          "id": "resume",
+          "component": "state-resume",
+          "kind": "non-deterministic",
+          "title": "Consultar si existe tarea que recuperar",
+          "files": [
+            ".claude/engineering/workflow/tasks/<task-id>/"
+          ],
+          "action": "Abrir el nuevo harness, cargar instrucciones y contrastar el estado de repositorio y controlador; no asumir que una sesión conversacional se transfiere.",
+          "expected": "Confirmación de qué estado persistente puede recuperarse y qué necesita revisión.",
+          "failure": "Si no existe estado válido o falta aprobación vigente, no continuar la tarea.",
+          "next": null,
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "resume",
+            "condition": "Si no existe estado válido o falta aprobación vigente, no continuar la tarea."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Confirmación de qué estado persistente puede recuperarse y qué necesita revisión."
+          }
+        }
+      ],
+      "usage": {
+        "prompt": "Quiero continuar con otro asistente.",
+        "prerequisites": [
+          "GAICA instalado en el proyecto objetivo",
+          "Instrucciones del proyecto cargadas y perfil revisado"
+        ],
+        "setup": {
+          "claude": "/good-ai-coding-architecture:gaica-setup",
+          "codex": "npx --package=github:vsalesa/good-ai-coding-architecture -- gaica install --target . --harness codex --dry-run",
+          "note": "Review the dry run and repeat without --dry-run to install. Setup is not task approval."
+        },
+        "skills": [
+          "good-ai-coding-architecture",
+          "skill-discovery",
+          "human-handover"
+        ],
+        "invocation": "Pide al asistente instalado que utilice el router de GAICA; consulta routes.json para identificar las skills. La sintaxis depende del harness.",
+        "expected": "Confirmación de qué estado persistente puede recuperarse y qué necesita revisión."
+      }
+    },
+    {
+      "id": "publish",
+      "title": "Ejemplo técnico: publicar una web estática con GitHub Pages",
+      "description": "Simulación de publicación de una web estática con workflow ya configurado y revisado. GAICA no publica por sí solo ni garantiza que el servicio externo esté configurado. Si se requiere adaptar código o CI, preparar una tarea GAICA separada.",
+      "entry": "intent",
+      "steps": [
+        {
+          "id": "intent",
+          "component": "routing-intent",
+          "kind": "non-deterministic",
+          "title": "Definir qué y dónde publicar",
+          "files": [],
+          "action": "Confirmar tipo de aplicación, rama, directorio público, permisos y si se debe evitar publicar contenido privado.",
+          "expected": "Destino y alcance de publicación propuestos.",
+          "failure": "Si requiere backend o no hay permisos, presentar alternativas.",
+          "next": "inspect",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "intent",
+            "condition": "Si requiere backend o no hay permisos, presentar alternativas."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Destino y alcance de publicación propuestos."
+          }
+        },
+        {
+          "id": "inspect",
+          "component": "ci-tests",
+          "kind": "non-deterministic",
+          "title": "Revisar el build y las comprobaciones reales",
+          "files": [
+            "Workflow de CI del proyecto",
+            "Archivos públicos autorizados"
+          ],
+          "action": "Inspeccionar configuración actual, dependencias, trabajo de build y enlaces. No asumir que Pages está activo.",
+          "expected": "Plan de publicación y comprobaciones requeridas.",
+          "failure": "Si se exponen secretos o contenido privado, bloquear publicación.",
+          "next": "approve",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "inspect",
+            "condition": "Si se exponen secretos o contenido privado, bloquear publicación."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Plan de publicación y comprobaciones requeridas."
+          }
+        },
+        {
+          "id": "approve",
+          "component": "human-reviewer",
+          "kind": "human",
+          "title": "Autorización de cambios y publicación",
+          "files": [
+            "Resultado de CI",
+            "Workflow existente",
+            "Destino de publicación"
+          ],
+          "action": "El usuario revisa el artefacto existente y decide si autoriza el despliegue y su destino.",
+          "expected": "Decisión explícita; una aprobación de código no presume permiso de publicación.",
+          "failure": "Sin permiso de publicación, no desplegar.",
+          "next": "build",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "approve",
+            "condition": "Sin permiso de publicación, no desplegar."
+          },
+          "contract": {
+            "type": "human-decision",
+            "required_result": "Decisión explícita; una aprobación de código no presume permiso de publicación."
+          }
+        },
+        {
+          "id": "build",
+          "component": "ci-tests",
+          "kind": "deterministic",
+          "title": "Ejecutar build y pruebas revisadas",
+          "files": [
+            "Artefactos del build",
+            "Recibos de CI"
+          ],
+          "action": "Ejecutar las comprobaciones acordadas mediante CI o comandos revisados, sin cambiar la configuración de publicación.",
+          "expected": "Artefacto comprobado y CI satisfactoria.",
+          "failure": "Si el build o las pruebas fallan, no publicar.",
+          "next": "deploy",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "build",
+            "condition": "Si el build o las pruebas fallan, no publicar."
+          },
+          "contract": {
+            "type": "reviewed-command",
+            "required_result": "Artefacto comprobado y CI satisfactoria."
+          }
+        },
+        {
+          "id": "deploy",
+          "component": "integration-ci",
+          "kind": "non-deterministic",
+          "title": "Publicar usando el mecanismo autorizado",
+          "files": [
+            "Workflow de publicación",
+            "Identificador del despliegue"
+          ],
+          "action": "Usar el workflow aprobado y observar el resultado del servicio externo; no inventar una URL ni declarar éxito por el mero disparo.",
+          "expected": "Resultado de despliegue y URL devueltos por el servicio, si están disponibles.",
+          "failure": "Si falla el servicio o faltan permisos, informar y bloquear.",
+          "next": "accept",
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "deploy",
+            "condition": "Si falla el servicio o faltan permisos, informar y bloquear."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Resultado de despliegue y URL devueltos por el servicio, si están disponibles."
+          }
+        },
+        {
+          "id": "accept",
+          "component": "ci-results",
+          "kind": "non-deterministic",
+          "title": "Verificar la web pública",
+          "files": [
+            "Resultado de despliegue",
+            "Pruebas públicas"
+          ],
+          "action": "Contrastar la revisión publicada, navegación, contenido y experiencia móvil con el artefacto esperado.",
+          "expected": "Evidencia de publicación verificable o estado pendiente.",
+          "failure": "Si no coincide la revisión o la web falla, no anunciar entrega.",
+          "next": null,
+          "on_failure": {
+            "outcome": "blocked",
+            "resume_at": "accept",
+            "condition": "Si no coincide la revisión o la web falla, no anunciar entrega."
+          },
+          "contract": {
+            "type": "agent-output",
+            "required_result": "Evidencia de publicación verificable o estado pendiente."
+          }
+        }
+      ],
+      "usage": {
+        "prompt": "Quiero publicar mi primera web.",
+        "prerequisites": [
+          "GAICA instalado en el proyecto objetivo",
+          "Instrucciones del proyecto cargadas y perfil revisado",
+          "Web estática construible y workflow de publicación existente y revisado. Si hacen falta cambios de código o CI, tratarlos mediante un plan GAICA separado antes de desplegar."
+        ],
+        "setup": {
+          "claude": "/good-ai-coding-architecture:gaica-setup",
+          "codex": "npx --package=github:vsalesa/good-ai-coding-architecture -- gaica install --target . --harness codex --dry-run",
+          "note": "Review the dry run and repeat without --dry-run to install. Setup is not task approval."
+        },
+        "skills": [
+          "architecture-selection",
+          "verification",
+          "human-handover"
+        ],
+        "invocation": "Pide al asistente instalado que utilice el router de GAICA; consulta routes.json para identificar las skills. La sintaxis depende del harness.",
+        "expected": "Evidencia de publicación verificable o estado pendiente."
+      }
     }
   ]
 }

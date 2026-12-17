@@ -59,6 +59,22 @@ class PortabilityScopeTests(unittest.TestCase):
             "tests/test_ci_portability_scope.py",
         ]))
 
+    def test_browser_test_relocation_is_web_only(self):
+        self.assertFalse(scope.requires_portability([
+            "tools/test_mobile_atlas.py",
+            "tools/test_gde_browser.py",
+            "tools/test_gex_browser.py",
+            "tools/run_browser_test.py",
+            "tests/test_browser_test_runner.py",
+            "tests/browser/README.md",
+            "tests/browser/test_mobile_atlas.py",
+            "tests/browser/test_gde_browser.py",
+            "tests/browser/test_gex_browser.py",
+        ]))
+        self.assertTrue(scope.requires_portability([
+            "tests/browser/unknown_native_probe.py",
+        ]))
+
     def test_gex_with_unknown_or_shared_code_requires_native_matrix(self):
         for path in [
             "docs/architecture/gex/unreviewed-runtime.py",
