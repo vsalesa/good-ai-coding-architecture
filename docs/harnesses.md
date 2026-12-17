@@ -126,3 +126,18 @@ Only the successful DISCOVERY → PLANNING transition emits `native_planning.tri
 ### Claude selection diagnostics
 
 For a real decision checkpoint, `workflow.py review --harness claude` returns the native selection reminder. Opt-in Claude hooks also capture content-free observations of AskUserQuestion attempts, returns and execution failures. Use `python3 .claude/engineering/selection_probe.py --report` to inspect counts. See [native smoke procedure](native-smoke-test.md#isolating-claude-askuserquestion). These observations are diagnostic only; not tool availability detection or human approval.
+
+## Balanced deterministic dispatch (GDC, first increment)
+
+GAICA preserves creative and exploratory work while requiring the existing deterministic controller for exact, unambiguous registered operations. In strict workflow mode, project policy `"deterministic_dispatch": "enforce"` (default when absent) redirects a recognized simple shell command that exactly matches a reviewed `operations[].argv` at the project root. `"observe"` reports matching routes without redirecting; `"off"` disables this routing. The policy does not grant tool permissions or modify the command. The controller's approved `workflow.py apply` path remains mandatory for deterministic operation receipts. Registered checks remain usable for debugging, but only controller verification creates acceptance evidence.
+
+Inspect a decision without executing anything:
+
+```bash
+printf '%s\n' '{"tool_name":"Bash","cwd":"/absolute/project/root","tool_input":{"command":"ruff format ."}}' \
+ | python3 .claude/engineering/gdc.py
+```
+
+The example requires a matching reviewed operation in policy and the actual absolute project root. Results distinguish exact registered operations/checks, ambiguous matches and unclassified calls. Unclassified does not mean safe, read-only or authorized. Complex shell strings, alternate working directories, environment/shell overrides, quotes, pipelines and expansion are intentionally not interpreted. Existing phase, path, approval and post-tool gates remain in force. No automatic command substitution or rerun is performed. Existing native Bash hooks and portable adapters can consume the decision; exact live host coverage is still to be tested. Session state stores only classification/action counts, not raw commands. Inspect them with `python3 .claude/engineering/gdc.py --report`, which reports observed attempts, not completed executions. A governance-only edit now invalidates the strict snapshot as well.
+
+This is not a sandbox, and does not guarantee interception for every invocation or host. Unknown creative/exploratory work stays possible under the approved scope, independent tests and final gate. Future capability adapters must prove semantic equivalence, validate outputs and preserve critical evidence before expanding hard redirects.

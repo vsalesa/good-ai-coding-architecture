@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 import tempfile
 from harness_capabilities import reminder
+import gdc
 from quality import CONFIG, SOURCE, approval_problem, assess, read_json, snapshot, scan_text
 
 HARNESS = os.environ.get("GAICA_HARNESS", "claude")
@@ -108,6 +109,15 @@ def handle(data):
     if event == "PreToolUse":
         tool = data.get("tool_name","")
         payload = data.get("tool_input",{})
+        if strict and tool in gdc.SHELL_TOOLS:
+            dispatch = gdc.resolve(ROOT, policy, data)
+            counters = state.setdefault("deterministic_dispatch", {})
+            key = dispatch["classification"] + ":" + dispatch["action"]
+            counters[key] = counters.get(key, 0) + 1
+            save(statefile, state)
+            if dispatch["action"] == "REDIRECT":
+                print(dispatch["reason"], file=sys.stderr)
+                return 2
         raw = payload.get("file_path")
         if strict and tool == "apply_patch":
             patch = payload.get("patch") or payload.get("input")

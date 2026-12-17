@@ -1,0 +1,108 @@
+"""Balanced deterministic dispatch for exact registered operations.
+
+No shell interpretation, subprocess invocation, permission grant or auto-execution.
+Unclassified calls continue under the existing path, phase and verification gates.
+"""
+import argparse
+import json
+from pathlib import Path
+import re
+import sys
+
+from quality import CONFIG, read_json
+
+SHELL_TOOLS = {"Bash", "exec_command", "shell_command"}
+# Deliberately narrow lexical grammar: no shell expansion, quoting, redirects,
+# pipelines, assignment, globbing, subshells or line continuation.
+LITERAL = re.compile(r"[A-Za-z0-9_./:+,@%=-]+\Z")
+
+
+def configuration(policy):
+    mode = policy.get("deterministic_dispatch", "enforce")
+    if mode not in ("observe", "enforce", "off"):
+        raise ValueError("deterministic_dispatch must be observe, enforce or off")
+    return mode
+
+
+def literal_argv(value):
+    if not isinstance(value, str) or not value.strip() or "\n" in value or "\r" in value:
+        return None
+    if any(ch.isspace() and ch not in " \t" for ch in value):
+        return None
+    parts = value.split()
+    if not all(LITERAL.fullmatch(part) for part in parts) or "=" in parts[0]:
+        return None
+    return parts
+
+
+def resolve(root, policy, event):
+    """Classify a recognized shell invocation without attempting execution."""
+    mode = configuration(policy)
+    tool = event.get("tool_name")
+    result = {"mode": mode, "classification": "UNCLASSIFIED", "action": "CONTINUE",
+              "reason": "Unknown or non-equivalent call; existing workflow gates still apply.",
+              "authorization": False, "registered_ids": []}
+    if not policy.get("require_workflow", False) or mode == "off":
+        return {**result, "classification": "DISABLED", "reason": "Strict dispatch is disabled."}
+    if tool not in SHELL_TOOLS:
+        return result
+    payload = event.get("tool_input")
+    if not isinstance(payload, dict):
+        return result
+    if payload.get("env") or payload.get("shell"):
+        return result  # host-specific execution overrides are not equivalent
+    argv = literal_argv(payload.get("command", payload.get("cmd")))
+    cwd = payload.get("workdir", event.get("cwd"))
+    if not argv or not isinstance(cwd, str) or not Path(cwd).is_absolute() or Path(cwd).resolve() != root.resolve():
+        return result
+    ops = [r["id"] for r in policy.get("operations", [])
+           if r.get("kind", "command") == "command" and r.get("argv") == argv]
+    checks = [r["id"] for r in policy.get("commands", [])
+              if r.get("kind", "command") == "command" and r.get("argv") == argv]
+    if ops and checks:
+        return {**result, "classification": "AMBIGUOUS", "registered_ids": sorted(set(ops + checks)),
+                "reason": "Registered as both check and operation; do not infer execution intent."}
+    if ops:
+        return {**result, "classification": "DETERMINISTIC_OPERATION", "registered_ids": sorted(set(ops)),
+                "action": "REDIRECT" if mode == "enforce" else "CONTINUE",
+                "reason": "Exact registered operation. Use workflow.py status and apply for the approved active slice; never execute directly."}
+    if checks:
+        return {**result, "classification": "DETERMINISTIC_CHECK", "registered_ids": sorted(set(checks)),
+                "reason": "Exact registered check. Exploratory execution is allowed, but only workflow verification creates acceptance evidence."}
+    return result
+
+
+def report(root):
+    counts = {}
+    for path in (root / ".hms-state").glob("*.json"):
+        try:
+            state = read_json(path, {})
+        except (OSError, ValueError):
+            continue
+        dispatch = state.get("deterministic_dispatch", {}) if isinstance(state, dict) else {}
+        if not isinstance(dispatch, dict):
+            continue
+        for key, count in dispatch.items():
+            if isinstance(key, str) and type(count) is int and count >= 0:
+                counts[key] = counts.get(key, 0) + count
+    return {"observed_attempts": sum(counts.values()), "counts": dict(sorted(counts.items())),
+            "notice": "Observed hook classifications only, not tool execution, complete coverage or authorization."}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path.cwd())
+    parser.add_argument("--report", action="store_true", help="Aggregate local dispatch observations")
+    args = parser.parse_args()
+    root = args.root.resolve()
+    try:
+        result = report(root) if args.report else resolve(root, read_json(root / CONFIG / "policy.json"), json.load(sys.stdin))
+        print(json.dumps(result, indent=2))
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        print(json.dumps({"action": "ERROR", "reason": str(exc), "authorization": False}))
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

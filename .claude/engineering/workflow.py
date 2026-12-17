@@ -540,6 +540,8 @@ def runtime_problem(root, policy, decision):
                 return "Files or governance changed during discovery; restore or restart before sealing."
             return None
         if state["phase"] == "APPROVAL" and inventory(root, policy) == state["initial"]:
+            if governance(root) != state["initial_governance"]:
+                raise ValueError("Governance changed while awaiting approval; restart before approval")
             bundle_file, report = paths(root, state)
             if sha(bundle_file) != state.get("bundle_sha256"):
                 raise ValueError("Sealed bundle changed before approval")
