@@ -251,5 +251,30 @@ class CapabilityTests(unittest.TestCase):
                     self.assertEqual(result["status"], "BLOCKED")
                     normalize.assert_not_called()
 
+    def test_graph_topological_order_and_shared_dependency(self):
+        graph = (("check_a", "json.validate", "normalize"),
+                 ("check_b", "json.validate", "normalize"),
+                 ("normalize", "json.normalize", None))
+        with patch.dict(gdc.SEQUENCES, {"json.normalize_validate": graph}):
+            item = request("json.normalize_validate", document="[1,]")
+            result = gdc.invoke(self.root, item)
+            self.assertEqual(result["status"], "DETERMINISTIC")
+            self.assertEqual([s["node_id"] for s in result["result"]["steps"]],
+                             ["normalize", "check_a", "check_b"])
+            self.assertEqual(result, gdc.invoke(self.root, item))
+
+    def test_graph_rejects_cycles_missing_dependencies_and_duplicate_ids(self):
+        for graph in (
+                (("a", "json.normalize", "b"), ("b", "json.normalize", "a")),
+                (("a", "json.validate", "missing"),),
+                (("a", "json.normalize", None), ("a", "json.validate", None)),
+                (("a", "json.normalize", "a"),),
+                (("a", "json.validate", None), ("b", "json.validate", "a"))):
+            with patch.dict(gdc.SEQUENCES, {"json.normalize_validate": graph}):
+                with patch.object(gdc, "normalize_syntax") as normalize:
+                    result = gdc.invoke(self.root, request("json.normalize_validate", document="[1,]"))
+                    self.assertEqual(result["status"], "BLOCKED")
+                    normalize.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()
