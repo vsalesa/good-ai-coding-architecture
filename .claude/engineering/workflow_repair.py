@@ -45,3 +45,38 @@ def repair(rows, diagnostics, patches, *, validate, max_patches=64):
         target[parts[-1]] = patch["value"]
     validate(result)
     return result
+
+
+def normalize_syntax(source):
+    """Only remove a single JSON fence or trailing commas outside strings.
+
+    Never fill a value, close a truncated object, or rewrite a string.
+    Caller must strictly parse and validate the entire result before saving.
+    """
+    fenced = re.fullmatch(r"\s*```(?:json)?[ \t]*\r?\n(.*?)\r?\n```\s*", source, re.DOTALL | re.IGNORECASE)
+    if fenced:
+        source = fenced.group(1)
+    out = []
+    previous = ""
+    in_string = escaped = False
+    for index, character in enumerate(source):
+        if in_string:
+            if escaped:
+                escaped = False
+            elif character == "\\":
+                escaped = True
+            elif character == '"':
+                in_string = False
+        elif character == '"':
+            in_string = True
+        elif character == ",":
+            following = index + 1
+            while following < len(source) and source[following] in " \t\r\n":
+                following += 1
+            # Do not accept empty array/object commas or repeated commas.
+            if following < len(source) and source[following] in "]}" and previous not in ("", "[", "{", ",", ":"):
+                continue
+        out.append(character)
+        if character not in " \t\r\n":
+            previous = character
+    return "".join(out)

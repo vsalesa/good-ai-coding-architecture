@@ -86,9 +86,9 @@ class WorkflowTests(unittest.TestCase):
         draft = self.root / workflow.DRAFT
         workflow.write(draft, broken)
         status = self.cli("status")
-        patch = self.core / "repair-request.json"
+        patch = self.root / ".hms-state/audit/repair-request.json"
         workflow.write(patch, {"draft_sha256": status["draft_sha256"],
-                               "patches": [{"path": "/0/reason", "value": original[0]["reason"]}]})
+                               "patches": [{"op": "replace", "path": "/0/reason", "value": original[0]["reason"]}]})
         result = self.cli("repair", "--patch", str(patch))
         self.assertEqual(result["phase"], "DISCOVERY")
         self.assertEqual(quality.read_json(draft), original)
@@ -436,6 +436,39 @@ class WorkflowTests(unittest.TestCase):
         self.cli("verify", "P1")
         self.assertEqual(self.cli("run")["status"], "MANUAL_REQUIRED")
 
+
+    def test_syntax_recovery_preserves_original_and_approval(self):
+        self.cli("init")
+        original = self.fill()
+        draft = self.root / workflow.DRAFT
+        malformed = ("```json\n" + json.dumps(original)[:-1] + ",]\n```\n").encode()
+        draft.write_bytes(malformed)
+        status = self.cli("status")
+        recovered = self.cli("repair", "--syntax", status["draft_sha256"])
+        self.assertEqual(recovered["status"], "REPAIRED_SYNTAX")
+        self.assertEqual((self.root / recovered["backup"]).read_bytes(), malformed)
+        self.assertEqual(quality.read_json(draft), original)
+        self.assertEqual(self.cli("status")["repair_attempts_remaining"], 2)
+        planned = self.cli("plan")
+        self.assertEqual(planned["phase"], "PLANNING")
+        self.assertEqual(planned["plan_contract"], self.cli("contract")["contract"])
+        self.assertEqual(planned["plan_contract"]["check_ids"], ["test"])
+        self.assertIn("privacy", planned["plan_contract"]["impacts"])
+        self.cli("start", "C1", ok=False)
+
+    def test_repair_budget_persists_and_rejects_stale_requests(self):
+        self.cli("init")
+        self.fill()
+        draft = self.root / workflow.DRAFT
+        draft.write_text("[{", encoding="utf-8")
+        status = self.cli("status")
+        self.cli("repair", "--syntax", "0" * 64, ok=False)
+        self.assertEqual(self.cli("status")["repair_attempts_remaining"], 3)
+        for remaining in (2, 1, 0):
+            self.cli("repair", "--syntax", status["draft_sha256"], ok=False)
+            self.assertEqual(self.cli("status")["repair_attempts_remaining"], remaining)
+        self.assertIn("budget exhausted", self.cli("repair", "--syntax", status["draft_sha256"], ok=False)["reason"])
+        self.assertEqual(draft.read_text(), "[{")
 
 if __name__ == "__main__":
     unittest.main()

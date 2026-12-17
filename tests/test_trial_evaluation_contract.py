@@ -96,6 +96,16 @@ class TrialEvaluationTests(unittest.TestCase):
         self.assertNotIn("OBSERVED_PROJECT",
                          green["properties"]["argument"]["properties"]["basis"]["enum"])
 
+    def test_schema_rejects_extra_and_wrong_typed_optional_fields(self):
+        row = valid_row("a")
+        row["extra"] = "unexpected"
+        row["next_action"] = False
+        row["automation"]["proposal"] = []
+        with self.assertRaises(EvaluationValidationError) as caught:
+            self.validate_rows([row, valid_row("b")])
+        paths = {d["path"] for d in caught.exception.diagnostics if d["code"] == "schema_violation"}
+        self.assertTrue({"/0/extra", "/0/next_action", "/0/automation/proposal"} <= paths)
+
     def test_contract_mode_and_vocabulary(self):
         green = evaluation_contract("greenfield")
         rework = evaluation_contract("rework")

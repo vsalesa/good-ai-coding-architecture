@@ -30,6 +30,10 @@ class HarnessTests(unittest.TestCase):
             self.assertEqual({p.parent.name for p in skills.glob("*/SKILL.md")},
                              {p.parent.name for p in (KIT / ".claude/skills").glob("*/SKILL.md")})
             self.assertIn("good-ai-coding-architecture", (self.root/spec["instructions"]).read_text())
+            router = (skills / "good-ai-coding-architecture/SKILL.md").read_text()
+            self.assertIn("workflow.py contract", router)
+            self.assertIn("repair --patch", router)
+            self.assertIn("plan_contract", router)
             for path in skills.glob("*/SKILL.md"):
                 for relative in re.findall(r"\]\((\.\./[^)]+)\)", path.read_text()):
                     self.assertTrue((path.parent / relative).resolve().is_file(), str(path) + ": " + relative)

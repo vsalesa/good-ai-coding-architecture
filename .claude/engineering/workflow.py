@@ -226,7 +226,7 @@ def add_option(root, state, group, name, reference):
     candidate = extension(group, name, reference)
     extras = state.setdefault("extensions", [])
     effective_catalogue(state["catalogue"], [*extras, candidate])
-    draft = read_json(root / DRAFT)
+    draft = read_evaluation(root / DRAFT)
     draft.append(draft_row(candidate))
     write(root / DRAFT, draft)
     extras.append(candidate)
@@ -235,6 +235,10 @@ def add_option(root, state, group, name, reference):
 
 
 def read_evaluation(path):
+    return parse_evaluation(path.read_bytes().decode("utf-8"))
+
+
+def parse_evaluation(source):
     """Report syntax failures without guessing missing semantic content."""
     def unique_pairs(pairs):
         result = {}
@@ -249,7 +253,7 @@ def read_evaluation(path):
         raise EvaluationValidationError([{"path": "", "code": "invalid_constant",
                                           "message": "Nonstandard JSON constant: " + value}])
     try:
-        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_pairs,
+        return json.loads(source, object_pairs_hook=unique_pairs,
                           parse_constant=reject_constant)
     except json.JSONDecodeError as exc:
         raise EvaluationValidationError([{"path": "", "code": "invalid_json",
@@ -257,35 +261,68 @@ def read_evaluation(path):
                                           "column": exc.colno, "offset": exc.pos}]) from exc
 
 
-def repair_evaluation(root, state, policy, patch_file):
+def consume_repair_attempt(root, state):
+    attempts = state.get("evaluation_repair_attempts", 0)
+    if type(attempts) is not int or not 0 <= attempts < 3:
+        raise ValueError("Evaluation repair budget exhausted; inspect diagnostics before restarting discovery")
+    state["evaluation_repair_attempts"] = attempts + 1
+    write(root / STATE, state)
+
+
+def repair_evaluation(root, state, policy, patch_file, syntax_sha=None):
     if state["phase"] != "DISCOVERY":
         raise ValueError("Repair is only available during DISCOVERY")
-    if patch_file is None:
-        raise ValueError("Repair requires --patch")
+    if (patch_file is None) == (syntax_sha is None):
+        raise ValueError("Repair requires exactly one of --patch or --syntax SHA256")
     draft = root / DRAFT
     if draft.is_symlink() or any(p.is_symlink() for p in draft.parents if p != root and p.is_relative_to(root)):
         raise ValueError("Symlinked evaluation draft")
-    original_sha = sha(draft)
-    rows = read_evaluation(draft)
+    original = draft.read_bytes()
+    original_sha = hashlib.sha256(original).hexdigest()
     queue = discovery_catalogue(root, state, policy)["queue"]
     def check(value):
         return validate(queue, value, mode=state["mode"], initial=state["initial"], root=root)
+    if syntax_sha is not None:
+        if syntax_sha != original_sha:
+            raise ValueError("Stale repair request; refresh diagnostics")
+        source = original.decode("utf-8")
+        try:
+            parse_evaluation(source)
+        except EvaluationValidationError as exc:
+            if exc.diagnostics[0]["code"] != "invalid_json":
+                raise
+        else:
+            raise ValueError("JSON syntax already valid")
+        consume_repair_attempt(root, state)
+        repaired = workflow_repair.normalize_syntax(source)
+        rows = parse_evaluation(repaired)
+        check(rows)
+        if sha(draft) != original_sha:
+            raise ValueError("Evaluation changed during repair")
+        discovery_catalogue(root, state, policy)
+        backup = root / DRAFT.parent / ("evaluation-original-" + original_sha + ".json")
+        # Preserve the exact malformed bytes; refuse preexisting paths rather than following them.
+        try:
+            with backup.open("xb") as handle:
+                handle.write(original)
+        except FileExistsError:
+            raise ValueError("Syntax recovery backup already exists; inspect before retrying")
+        write(draft, rows)
+        return {"phase": "DISCOVERY", "status": "REPAIRED_SYNTAX", "backup": str(backup.relative_to(root)),
+                "draft_sha256": sha(draft), "next": "Run plan to validate and advance."}
+    rows = parse_evaluation(original.decode("utf-8"))
     try:
         check(rows)
     except EvaluationValidationError as exc:
         diagnostics = exc.diagnostics
     else:
         raise ValueError("Evaluation already valid; no repair required")
-    request = read_json(patch_file)
+    request = read_evaluation(patch_file)
     if not isinstance(request, dict) or set(request) != {"draft_sha256", "patches"}:
         raise ValueError("Repair requires draft_sha256 and patches")
     if request["draft_sha256"] != original_sha:
         raise ValueError("Stale repair request; refresh diagnostics")
-    attempts = state.get("evaluation_repair_attempts", 0)
-    if type(attempts) is not int or not 0 <= attempts < 3:
-        raise ValueError("Evaluation repair budget exhausted; inspect diagnostics before restarting discovery")
-    state["evaluation_repair_attempts"] = attempts + 1
-    write(root / STATE, state)
+    consume_repair_attempt(root, state)
     result = workflow_repair.repair(rows, diagnostics, request["patches"], validate=check)
     if sha(draft) != original_sha:
         raise ValueError("Evaluation changed during repair")
@@ -306,9 +343,25 @@ def plan_phase(root, state, policy):
     state.update(phase="PLANNING", evaluation_sha256=digest(evaluations))
     write(root / STATE, state)
     return {"phase": "PLANNING", "evaluated": len(evaluations), "mode": state["mode"],
+            "plan_contract": planning_contract(state, policy),
             "evidence": EVIDENCE.as_posix(), "anchors": sum(len(r["evidence"]) for r in evaluations),
             "plan": PLAN.as_posix(), "automation_backlog": BACKLOG.as_posix(),
             "persistence_proposals": len(backlog(evaluations))}
+
+
+def planning_contract(state, policy):
+    return {"mode": state["mode"], "draft": PLAN.as_posix(),
+            "example": "Use the installed templates/preimplementation-plan.json for structure only.",
+            "skill_discovery_status": sorted(plan_report.DISCOVERY_STATUSES),
+            "skill_decision": sorted(plan_report.SKILL_DECISIONS),
+            "risk": sorted(plan_report.RISKS), "method": sorted(plan_report.METHODS),
+            "impacts": sorted(autonomy.IMPACTS),
+            "check_ids": sorted(commands(policy, "commands")),
+            "operation_ids": sorted(commands(policy, "operations")),
+            "instructions": ["Fill generated plan fields, including title, unique record IDs and actual evidence.",
+                             "Every change requires at least one approved check ID; nonmanual changes require approved operation IDs.",
+                             "Do not invent checks or impact tags; use unknown for uncertain impacts.",
+                             "Review before seal; independent human approval remains mandatory."]}
 
 
 def planning_inputs(root, state, policy, source):
@@ -317,7 +370,7 @@ def planning_inputs(root, state, policy, source):
     catalogue, evaluations = checked_discovery(root, state, policy)
     if state["evaluation_sha256"] != digest(evaluations):
         raise ValueError("Candidate decisions changed after discovery; restart for review")
-    plan = read_json(source)
+    plan = read_evaluation(source)
     validate_plan(plan, policy)
     design_contract.validate(plan, evaluations)
     design_contract.validate_checks(plan, policy)
@@ -632,12 +685,13 @@ def status(root, state, policy, decision):
               "mode": state.get("mode")}
     if state["phase"] == "DISCOVERY":
         result["repair_attempts_remaining"] = max(0, 3 - state.get("evaluation_repair_attempts", 0))
-        result["draft_sha256"] = sha(root / DRAFT)
+        snapshot = (root / DRAFT).read_bytes()
+        result["draft_sha256"] = hashlib.sha256(snapshot).hexdigest()
         try:
-            rows = read_evaluation(root / DRAFT)
+            rows = parse_evaluation(snapshot.decode("utf-8"))
         except EvaluationValidationError as exc:
             result.update(diagnostics=exc.diagnostics, validation_error=str(exc),
-                          next="Correct JSON syntax without inventing evidence; then run status.")
+                          next="For fenced JSON or a trailing comma, run repair --syntax with the draft SHA; otherwise correct only the reported syntax.")
             return result
         # Check each row's full evidence, not merely whether a decision was entered.
         by_id = {}
@@ -656,9 +710,9 @@ def status(root, state, policy, decision):
                 decided.add(identity)
             except (ValueError, KeyError, TypeError, OSError) as exc:
                 errors[identity] = str(exc)
-        result["draft_sha256"] = sha(root / DRAFT)
         result["evidence_errors"] = errors
         result["remaining"] = [r for r in queue if r["id"] not in decided]
+        result["progress"] = {"total": len(queue), "validated_individually": len(decided), "remaining": len(result["remaining"])}
         result["next"] = "Complete candidate decisions, then run plan to validate the matrix."
         try:
             validate(queue, rows, mode=state.get("mode"),
@@ -668,7 +722,7 @@ def status(root, state, policy, decision):
             if isinstance(exc, EvaluationValidationError):
                 result["diagnostics"] = exc.diagnostics
     elif state["phase"] == "PLANNING":
-        result["next"] = "Complete the structured plan; run review to preview questions, then seal for human approval."
+        result["next"] = "Read contract, then complete the structured plan; run review to preview questions, then seal for human approval."
     else:
         try:
             bundle = approved_bundle(root, state, decision)
@@ -693,6 +747,7 @@ def main():
                         help="Initial evidence mode; existing project artifacts cannot opt into greenfield")
     parser.add_argument("--plan", type=Path)
     parser.add_argument("--patch", type=Path)
+    parser.add_argument("--syntax", metavar="SHA256", help="Recover unambiguous JSON syntax against this draft hash")
     parser.add_argument("--group", default="tools")
     parser.add_argument("--name")
     parser.add_argument("--reference")
@@ -702,7 +757,8 @@ def main():
         policy = read_json(root / CONFIG / "policy.json")
         decision = read_json(root / CONFIG / "decision.json", {})
         if args.action == "contract":
-            contract = evaluation_contract(load(root)["mode"])
+            state = load(root)
+            contract = planning_contract(state, policy) if state["phase"] == "PLANNING" else evaluation_contract(state["mode"])
             result = {"contract": contract, "sha256": digest(contract)}
         elif args.action == "autonomy":
             result = autonomy.configuration(policy) or {"mode": "legacy", "final_sealed_approval_required": True}
@@ -718,7 +774,7 @@ def main():
                 elif args.action == "run":
                     result = run_approved(root, policy, decision)
                 elif args.action == "repair":
-                    result = repair_evaluation(root, load(root), policy, args.patch)
+                    result = repair_evaluation(root, load(root), policy, args.patch, args.syntax)
                 elif args.action == "review":
                     result = review_preview(root, load(root), policy, args.plan or root / PLAN)
                 elif args.action == "configure-tools":

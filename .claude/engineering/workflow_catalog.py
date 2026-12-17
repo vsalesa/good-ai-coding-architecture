@@ -46,6 +46,7 @@ FRONTEND = {
     "verification": ["WCAG 2.2", "axe-core", "Playwright"],
 }
 OUTCOMES = {"APPLY", "EVALUATE", "REJECT", "DEFER", "NOT_APPLICABLE"}
+EXTENSION_GROUPS = {"tools", "skills", "scaffolds", "patterns", "protocols", "design_systems"}
 
 
 def digest(value):
@@ -138,6 +139,8 @@ def evaluation_contract(mode):
         "mode": mode,
         "schema": evaluation_schema(mode),
         "immutable": ["id", "group", "candidate", "reference"],
+        "add_option_groups": sorted(EXTENSION_GROUPS),
+        "available_profiles": sorted(p["name"] for p in json.loads((CORE / "toolbox.json").read_text())["profiles"]),
         "decision": sorted(OUTCOMES),
         "argument": {
             "basis": sorted(BASIS - ({"OBSERVED_PROJECT"} if mode == "greenfield" else set())),
@@ -175,7 +178,7 @@ def draft_row(candidate):
 
 
 def extension(group, name, reference):
-    if group not in {"tools", "skills", "scaffolds", "patterns", "protocols", "design_systems"}:
+    if group not in EXTENSION_GROUPS:
         raise ValueError("Discovered option group must be tools, skills, scaffolds, patterns, protocols or design_systems")
     name = text(name, "discovered candidate name")
     reference = text(reference, "discovered candidate reference")
@@ -208,6 +211,8 @@ class EvaluationValidationError(ValueError):
 
 
 def validate(queue, evaluations, *, mode, initial, root=None, evidence_cache=None):
+    from workflow_schema import diagnostics as schema_diagnostics, draft_view
+    row_schema = evaluation_schema(mode)["items"]
     if not isinstance(evaluations, list):
         raise EvaluationValidationError([{"path": "", "code": "invalid_type",
                                           "message": "Evaluation must be an array"}])
@@ -232,6 +237,7 @@ def validate(queue, evaluations, *, mode, initial, root=None, evidence_cache=Non
             continue
         seen.add(identity)
         before = len(errors)
+        errors.extend(schema_diagnostics(row_schema, draft_view(row), path))
         for key in ("group", "candidate", "reference"):
             if row.get(key) != expected[identity][key]:
                 report(path + "/" + key, "immutable_field", f"Candidate identity changed: {identity}")
