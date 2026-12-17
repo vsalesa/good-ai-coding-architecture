@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+from harness_capabilities import reminder
 from quality import CONFIG, SOURCE, approval_problem, assess, read_json, snapshot, scan_text
 
 HARNESS = os.environ.get("GAICA_HARNESS", "claude")
@@ -89,12 +90,14 @@ def handle(data):
         unresolved = state.get("status","OPEN")
         other = [path.name for path, _ in unresolved_sessions(statefile)]
         summary = route(data.get("prompt","")) + " Approved decision: " + ("approved" if not problem else "pending/incomplete") + ". Session gate state: " + unresolved + ". Prior unresolved local sessions: " + ", ".join(other[:5]) + ". Inspect relevant evidence; do not assume completion."
+        summary += reminder(HARNESS)
         if state.get("report", {}).get("status") and unresolved in {"REWORK_REQUIRED", "BLOCKED"}:
             summary += "\n" + message(state["report"])
         if strict:
             try:
-                progress = workflow.status(ROOT, workflow.load(ROOT), policy, decision)
+                progress = workflow.status(ROOT, workflow.load(ROOT), policy, decision, HARNESS)
                 summary += f" Workflow phase: {progress['phase']}. Next: {progress.get('next', progress.get('blocked', 'inspect status'))}."
+                summary += " Native planning status: " + progress["native_planning"]["action"] + ". Do not re-trigger on status."
             except (OSError, ValueError, KeyError, TypeError):
                 summary += " Start with python3 .claude/engineering/workflow.py init (select intended profiles for greenfield)."
         emit(event,summary)

@@ -13,6 +13,10 @@ from scorecard import validate as validate_scorecard
 
 MARKER = "<!-- GAICA-PREIMPLEMENTATION-REPORT v1 -->"
 ID = re.compile(r"[A-Za-z][A-Za-z0-9_]*\Z")
+DISCOVERY_STATUSES = {"SEARCHED", "PARTIAL", "UNAVAILABLE"}
+SKILL_DECISIONS = {"use installed", "recommend install", "reject", "defer"}
+RISKS = {"low", "medium", "high"}
+METHODS = {"generator", "codemod", "migration", "formatter", "contract generation", "tool check", "manual", "provision"}
 
 
 def require_text(obj, fields):
@@ -60,14 +64,14 @@ def validate(plan):
         text_list(plan[key], key)
     discovery = plan["skill_discovery"]
     require_text(discovery, ["status", "summary"])
-    if discovery["status"] not in {"SEARCHED", "PARTIAL", "UNAVAILABLE"}:
+    if discovery["status"] not in DISCOVERY_STATUSES:
         raise ValueError("Record skill discovery outcome")
     text_list(discovery["queries"], "queries")
     if not discovery["queries"]:
         raise ValueError("Record attempted or proposed stack-specific queries")
     for candidate in discovery["candidates"]:
         require_text(candidate, ["name", "source", "revision", "decision", "reason", "evidence", "installation"])
-        if candidate["decision"] not in {"use installed", "recommend install", "reject", "defer"}:
+        if candidate["decision"] not in SKILL_DECISIONS:
             raise ValueError("Unknown skill selection outcome")
     if not plan["superpowers"]:
         raise ValueError("Record Superpowers availability/invocation")
@@ -108,7 +112,7 @@ def validate(plan):
         require_text(change, ["title", "risk", "method", "reason", "verification", "rollback"])
         for field in ("paths", "depends_on", "tools", "contracts"):
             text_list(change[field], field)
-        if change["risk"] not in {"low", "medium", "high"}:
+        if change["risk"] not in RISKS:
             raise ValueError("Invalid risk")
         if (not change["paths"] and change["method"] != "provision") or not change["contracts"]:
             raise ValueError("Each change needs affected paths and behavior contracts")
@@ -116,7 +120,7 @@ def validate(plan):
             raise ValueError("Unknown or forward dependency/contract")
         if not set(change["tools"]) <= tools.keys():
             raise ValueError("Unknown deterministic tool")
-        if change["method"] not in {"generator", "codemod", "migration", "formatter", "contract generation", "tool check", "manual", "provision"}:
+        if change["method"] not in METHODS:
             raise ValueError("Unknown change method")
         if change["method"] != "manual" and not change["tools"]:
             raise ValueError("Tool-driven change requires tool IDs")

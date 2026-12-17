@@ -1,7 +1,7 @@
 {
   "name": "good-ai-coding-architecture",
   "description": "Human-maintainable AI coding with routed architecture, scaffolding, quality gates and rework skills.",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "author": {"name": "vsalesa"},
   "homepage": "https://github.com/vsalesa/good-ai-coding-architecture",
   "repository": "https://github.com/vsalesa/good-ai-coding-architecture",

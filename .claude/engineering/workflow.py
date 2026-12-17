@@ -18,11 +18,14 @@ import visual_evidence
 import autonomy
 import dossier_report
 import workflow_draft
+import native_planning
+from harness_capabilities import preference, reminder
+import workflow_repair
 import tool_operations
 import quality
 import scorecard
 from quality import CONFIG, read_json
-from workflow_catalog import build, digest, validate, draft_row, extension, effective_catalogue
+from workflow_catalog import build, digest, validate, draft_row, extension, effective_catalogue, evaluation_contract, EvaluationValidationError
 from automation_assessment import backlog
 from workflow_evidence import project_mode
 from workflow_scope import DRAFTS, changes, covers, inventory, valid_scope
@@ -70,7 +73,7 @@ def sha(path):
 
 def governance(root):
     core = root / CONFIG
-    names = ("policy.json", "baseline.json", "routes.json", "toolbox.json", "agent-research-tracks.json")
+    names = ("policy.json", "baseline.json", "routes.json", "toolbox.json", "agent-research-tracks.json", "native_capabilities.json")
     paths = [core / name for name in names] + sorted(core.glob("*.py"))
     dirs = (core / "references", core / "templates", root / ".claude/skills",
             root / ".agents/skills", root / ".opencode/skills", root / ".gemini/skills",
@@ -117,14 +120,17 @@ def commands(policy, key):
     return result
 
 
-def init(root, policy, selected, restart, requested_mode="auto"):
+def init(root, policy, selected, restart, requested_mode="auto", intent="unspecified", harness="generic"):
     if (root / STATE).exists() and load(root)["phase"] != "COMPLETE" and not restart:
         raise ValueError("Active task exists. Resume it; --restart invalidates its approval.")
     config = autonomy.configuration(policy)
+    native_planning.configuration(policy)
+    if intent not in native_planning.INTENTS:
+        raise ValueError("Unknown native planning intent")
     catalogue = build(root, selected)
     initial = inventory(root, policy)
     mode = project_mode(initial, requested_mode)
-    state = {"task": uuid.uuid4().hex, "phase": "DISCOVERY", "catalogue": catalogue, "mode": mode,
+    state = {"task": uuid.uuid4().hex, "phase": "DISCOVERY", "catalogue": catalogue, "mode": mode, "intent": intent,
              "initial": initial, "before": scorecard.capture(root),
              "initial_governance": governance(root), "initial_policy": policy,
              "extensions": [], "completed": [], "active": None}
@@ -134,6 +140,8 @@ def init(root, policy, selected, restart, requested_mode="auto"):
     write(root / BACKLOG, {"task": state["task"], "status": "PENDING", "proposals": []})
     return {"task": state["task"], "phase": state["phase"], "candidates": len(catalogue["queue"]),
             "profiles": catalogue["profiles"], "mode": mode, "autonomy": config, "evaluation": DRAFT.as_posix(), "plan": PLAN.as_posix(),
+            "contract": evaluation_contract(mode),
+            "native_planning": native_planning.decision(state, policy, harness),
             "evidence_rule": "initial file anchors + argument" if mode == "rework" else "structured design argument"}
 
 
@@ -174,7 +182,7 @@ def validate_plan(plan, policy):
 
 
 
-def checked_discovery(root, state, policy):
+def discovery_catalogue(root, state, policy):
     if inventory(root, policy) != state["initial"]:
         raise ValueError("Files changed before approval; restore or restart discovery")
     if governance(root) != state["initial_governance"]:
@@ -185,9 +193,13 @@ def checked_discovery(root, state, policy):
     mode = state.get("mode")
     if project_mode(state["initial"], mode) != mode:
         raise ValueError("Evidence mode missing or changed; restart discovery")
-    catalogue = effective_catalogue(catalogue, state.get("extensions", []))
-    return catalogue, validate(catalogue["queue"], read_json(root / DRAFT),
-                               mode=mode, initial=state["initial"], root=root)
+    return effective_catalogue(catalogue, state.get("extensions", []))
+
+
+def checked_discovery(root, state, policy):
+    catalogue = discovery_catalogue(root, state, policy)
+    return catalogue, validate(catalogue["queue"], read_evaluation(root / DRAFT),
+                               mode=state["mode"], initial=state["initial"], root=root)
 
 
 def configure_tools(root, state, policy):
@@ -220,7 +232,7 @@ def add_option(root, state, group, name, reference):
     candidate = extension(group, name, reference)
     extras = state.setdefault("extensions", [])
     effective_catalogue(state["catalogue"], [*extras, candidate])
-    draft = read_json(root / DRAFT)
+    draft = read_evaluation(root / DRAFT)
     draft.append(draft_row(candidate))
     write(root / DRAFT, draft)
     extras.append(candidate)
@@ -228,10 +240,109 @@ def add_option(root, state, group, name, reference):
     return {"phase": "DISCOVERY", "registered": candidate, "evaluation": DRAFT.as_posix()}
 
 
-def plan_phase(root, state, policy):
+def read_evaluation(path):
+    return parse_evaluation(path.read_bytes().decode("utf-8"))
+
+
+def parse_evaluation(source):
+    """Report syntax failures without guessing missing semantic content."""
+    def unique_pairs(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise EvaluationValidationError([{"path": "", "code": "duplicate_key",
+                                                  "message": "Duplicate JSON key: " + key}])
+            result[key] = value
+        return result
+
+    def reject_constant(value):
+        raise EvaluationValidationError([{"path": "", "code": "invalid_constant",
+                                          "message": "Nonstandard JSON constant: " + value}])
+    try:
+        return json.loads(source, object_pairs_hook=unique_pairs,
+                          parse_constant=reject_constant)
+    except json.JSONDecodeError as exc:
+        raise EvaluationValidationError([{"path": "", "code": "invalid_json",
+                                          "message": exc.msg, "line": exc.lineno,
+                                          "column": exc.colno, "offset": exc.pos}]) from exc
+
+
+def consume_repair_attempt(root, state):
+    attempts = state.get("evaluation_repair_attempts", 0)
+    if type(attempts) is not int or not 0 <= attempts < 3:
+        raise ValueError("Evaluation repair budget exhausted; inspect diagnostics before restarting discovery")
+    state["evaluation_repair_attempts"] = attempts + 1
+    write(root / STATE, state)
+
+
+def repair_evaluation(root, state, policy, patch_file, syntax_sha=None):
+    if state["phase"] != "DISCOVERY":
+        raise ValueError("Repair is only available during DISCOVERY")
+    if (patch_file is None) == (syntax_sha is None):
+        raise ValueError("Repair requires exactly one of --patch or --syntax SHA256")
+    draft = root / DRAFT
+    if draft.is_symlink() or any(p.is_symlink() for p in draft.parents if p != root and p.is_relative_to(root)):
+        raise ValueError("Symlinked evaluation draft")
+    original = draft.read_bytes()
+    original_sha = hashlib.sha256(original).hexdigest()
+    queue = discovery_catalogue(root, state, policy)["queue"]
+    def check(value):
+        return validate(queue, value, mode=state["mode"], initial=state["initial"], root=root)
+    if syntax_sha is not None:
+        if syntax_sha != original_sha:
+            raise ValueError("Stale repair request; refresh diagnostics")
+        source = original.decode("utf-8")
+        try:
+            parse_evaluation(source)
+        except EvaluationValidationError as exc:
+            if exc.diagnostics[0]["code"] != "invalid_json":
+                raise
+        else:
+            raise ValueError("JSON syntax already valid")
+        consume_repair_attempt(root, state)
+        repaired = workflow_repair.normalize_syntax(source)
+        rows = parse_evaluation(repaired)
+        check(rows)
+        if sha(draft) != original_sha:
+            raise ValueError("Evaluation changed during repair")
+        discovery_catalogue(root, state, policy)
+        backup = root / DRAFT.parent / ("evaluation-original-" + original_sha + ".json")
+        # Preserve the exact malformed bytes; refuse preexisting paths rather than following them.
+        try:
+            with backup.open("xb") as handle:
+                handle.write(original)
+        except FileExistsError:
+            raise ValueError("Syntax recovery backup already exists; inspect before retrying")
+        write(draft, rows)
+        return {"phase": "DISCOVERY", "status": "REPAIRED_SYNTAX", "backup": str(backup.relative_to(root)),
+                "draft_sha256": sha(draft), "next": "Run plan to validate and advance."}
+    rows = parse_evaluation(original.decode("utf-8"))
+    try:
+        check(rows)
+    except EvaluationValidationError as exc:
+        diagnostics = exc.diagnostics
+    else:
+        raise ValueError("Evaluation already valid; no repair required")
+    request = read_evaluation(patch_file)
+    if not isinstance(request, dict) or set(request) != {"draft_sha256", "patches"}:
+        raise ValueError("Repair requires draft_sha256 and patches")
+    if request["draft_sha256"] != original_sha:
+        raise ValueError("Stale repair request; refresh diagnostics")
+    consume_repair_attempt(root, state)
+    result = workflow_repair.repair(rows, diagnostics, request["patches"], validate=check)
+    if sha(draft) != original_sha:
+        raise ValueError("Evaluation changed during repair")
+    discovery_catalogue(root, state, policy)
+    write(draft, result)
+    return {"phase": "DISCOVERY", "status": "REPAIRED", "patches": len(request["patches"]),
+            "draft_sha256": sha(draft), "next": "Run plan to validate and advance."}
+
+
+def plan_phase(root, state, policy, harness="generic"):
     if state["phase"] != "DISCOVERY":
         raise ValueError("Only DISCOVERY can enter PLANNING")
     catalogue, evaluations = checked_discovery(root, state, policy)
+    native = native_planning.decision({**state, "phase": "PLANNING"}, policy, harness, transition=True)
     write(root / EVIDENCE, {"task": state["task"], "mode": state["mode"], "status": "CAPTURED",
                             "evaluation_sha256": digest(evaluations), "evaluation": evaluations})
     write(root / PLAN, workflow_draft.generate(state["mode"], evaluations))
@@ -239,9 +350,25 @@ def plan_phase(root, state, policy):
     state.update(phase="PLANNING", evaluation_sha256=digest(evaluations))
     write(root / STATE, state)
     return {"phase": "PLANNING", "evaluated": len(evaluations), "mode": state["mode"],
+            "plan_contract": planning_contract(state, policy), "native_planning": native,
             "evidence": EVIDENCE.as_posix(), "anchors": sum(len(r["evidence"]) for r in evaluations),
             "plan": PLAN.as_posix(), "automation_backlog": BACKLOG.as_posix(),
             "persistence_proposals": len(backlog(evaluations))}
+
+
+def planning_contract(state, policy):
+    return {"mode": state["mode"], "draft": PLAN.as_posix(),
+            "example": "Use the installed templates/preimplementation-plan.json for structure only.",
+            "skill_discovery_status": sorted(plan_report.DISCOVERY_STATUSES),
+            "skill_decision": sorted(plan_report.SKILL_DECISIONS),
+            "risk": sorted(plan_report.RISKS), "method": sorted(plan_report.METHODS),
+            "impacts": sorted(autonomy.IMPACTS),
+            "check_ids": sorted(commands(policy, "commands")),
+            "operation_ids": sorted(commands(policy, "operations")),
+            "instructions": ["Fill generated plan fields, including title, unique record IDs and actual evidence.",
+                             "Every change requires at least one approved check ID; nonmanual changes require approved operation IDs.",
+                             "Do not invent checks or impact tags; use unknown for uncertain impacts.",
+                             "Review before seal; independent human approval remains mandatory."]}
 
 
 def planning_inputs(root, state, policy, source):
@@ -250,7 +377,7 @@ def planning_inputs(root, state, policy, source):
     catalogue, evaluations = checked_discovery(root, state, policy)
     if state["evaluation_sha256"] != digest(evaluations):
         raise ValueError("Candidate decisions changed after discovery; restart for review")
-    plan = read_json(source)
+    plan = read_evaluation(source)
     validate_plan(plan, policy)
     design_contract.validate(plan, evaluations)
     design_contract.validate_checks(plan, policy)
@@ -259,7 +386,7 @@ def planning_inputs(root, state, policy, source):
     return catalogue, evaluations, plan
 
 
-def review_preview(root, state, policy, source):
+def review_preview(root, state, policy, source, harness="generic"):
     _, evaluations, plan = planning_inputs(root, state, policy, source)
     review = autonomy.build(plan, evaluations, policy)
     if review is None:
@@ -267,7 +394,10 @@ def review_preview(root, state, policy, source):
     write(root / REVIEW, review)
     return {"mode": review["config"]["mode"], "counts": review["counts"],
             "review_path": REVIEW.as_posix(), "review_sha256": autonomy.fingerprint(review),
-            "required_ids": review["required_ids"], "notice": "Present required choices to the human; no approval or execution occurs."}
+            "required_ids": review["required_ids"],
+            "native_selection": {"required_choice_count": len(review["required_ids"]),
+                                 "tools": preference(harness)["selection"], "guidance": reminder(harness)},
+            "notice": "Present required choices to the human; no approval or execution occurs."}
 
 
 def seal(root, state, policy, source):
@@ -559,17 +689,25 @@ def run_approved(root, policy, decision):
         execute(root, state, policy, decision, "verify", step["id"])
 
 
-def status(root, state, policy, decision):
+def status(root, state, policy, decision, harness="generic"):
     result = {"task": state["task"], "phase": state["phase"], "profiles": state["catalogue"]["profiles"],
               "completed": [r["id"] for r in state["completed"]], "active": state["active"],
-              "mode": state.get("mode")}
+              "mode": state.get("mode"), "native_planning": native_planning.decision(state, policy, harness)}
     if state["phase"] == "DISCOVERY":
-        rows = read_json(root / DRAFT, [])
+        result["repair_attempts_remaining"] = max(0, 3 - state.get("evaluation_repair_attempts", 0))
+        snapshot = (root / DRAFT).read_bytes()
+        result["draft_sha256"] = hashlib.sha256(snapshot).hexdigest()
+        try:
+            rows = parse_evaluation(snapshot.decode("utf-8"))
+        except EvaluationValidationError as exc:
+            result.update(diagnostics=exc.diagnostics, validation_error=str(exc),
+                          next="For fenced JSON or a trailing comma, run repair --syntax with the draft SHA; otherwise correct only the reported syntax.")
+            return result
         # Check each row's full evidence, not merely whether a decision was entered.
         by_id = {}
-        for row in rows:
-            if isinstance(row, dict):
-                by_id.setdefault(row.get("id"), []).append(row)
+        for row in rows if isinstance(rows, list) else []:
+            if isinstance(row, dict) and isinstance(row.get("id"), str):
+                by_id.setdefault(row["id"], []).append(row)
         decided = set()
         errors = {}
         cache = {}
@@ -584,14 +722,17 @@ def status(root, state, policy, decision):
                 errors[identity] = str(exc)
         result["evidence_errors"] = errors
         result["remaining"] = [r for r in queue if r["id"] not in decided]
+        result["progress"] = {"total": len(queue), "validated_individually": len(decided), "remaining": len(result["remaining"])}
         result["next"] = "Complete candidate decisions, then run plan to validate the matrix."
         try:
             validate(queue, rows, mode=state.get("mode"),
                      initial=state["initial"], root=root)
         except (ValueError, KeyError, TypeError) as exc:
             result["validation_error"] = str(exc)
+            if isinstance(exc, EvaluationValidationError):
+                result["diagnostics"] = exc.diagnostics
     elif state["phase"] == "PLANNING":
-        result["next"] = "Complete the structured plan; run review to preview questions, then seal for human approval."
+        result["next"] = "Read contract, then complete the structured plan; run review to preview questions, then seal for human approval."
     else:
         try:
             bundle = approved_bundle(root, state, decision)
@@ -608,13 +749,19 @@ def status(root, state, policy, decision):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review"))
+    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract", "repair"))
     parser.add_argument("step", nargs="?")
     parser.add_argument("--profile", action="append", default=[])
     parser.add_argument("--restart", action="store_true")
     parser.add_argument("--mode", choices=("auto", "greenfield", "rework"), default="auto",
                         help="Initial evidence mode; existing project artifacts cannot opt into greenfield")
+    parser.add_argument("--intent", choices=native_planning.INTENTS, default="unspecified",
+                        help="Declared task scope at init, for optional host planning only")
+    parser.add_argument("--harness", default=os.environ.get("GAICA_HARNESS", "generic"),
+                        help="Actual host surface for native capability hints")
     parser.add_argument("--plan", type=Path)
+    parser.add_argument("--patch", type=Path)
+    parser.add_argument("--syntax", metavar="SHA256", help="Recover unambiguous JSON syntax against this draft hash")
     parser.add_argument("--group", default="tools")
     parser.add_argument("--name")
     parser.add_argument("--reference")
@@ -623,34 +770,43 @@ def main():
     try:
         policy = read_json(root / CONFIG / "policy.json")
         decision = read_json(root / CONFIG / "decision.json", {})
-        if args.action == "autonomy":
+        if args.action == "contract":
+            state = load(root)
+            contract = planning_contract(state, policy) if state["phase"] == "PLANNING" else evaluation_contract(state["mode"])
+            result = {"contract": contract, "sha256": digest(contract)}
+        elif args.action == "autonomy":
             result = autonomy.configuration(policy) or {"mode": "legacy", "final_sealed_approval_required": True}
         elif args.action == "tools":
             result = {"operations": {identity: tool_operations.preview(row)
                                      for identity, row in commands(policy, "operations").items()}}
         elif args.action == "status":
-            result = status(root, load(root), policy, decision)
+            result = status(root, load(root), policy, decision, args.harness)
         else:
             with locked(root):
                 if args.action == "init":
-                    result = init(root, policy, args.profile, args.restart, args.mode)
+                    result = init(root, policy, args.profile, args.restart, args.mode, args.intent, args.harness)
                 elif args.action == "run":
                     result = run_approved(root, policy, decision)
+                elif args.action == "repair":
+                    result = repair_evaluation(root, load(root), policy, args.patch, args.syntax)
                 elif args.action == "review":
-                    result = review_preview(root, load(root), policy, args.plan or root / PLAN)
+                    result = review_preview(root, load(root), policy, args.plan or root / PLAN, args.harness)
                 elif args.action == "configure-tools":
                     result = configure_tools(root, load(root), policy)
                 elif args.action == "add-option":
                     result = add_option(root, load(root), args.group, args.name, args.reference)
                 else:
                     state = load(root)
-                    result = (plan_phase(root, state, policy) if args.action == "plan"
+                    result = (plan_phase(root, state, policy, args.harness) if args.action == "plan"
                               else seal(root, state, policy, args.plan or root / PLAN) if args.action == "seal"
                               else execute(root, state, policy, decision, args.action, args.step))
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return 0
     except (OSError, ValueError, KeyError, TypeError) as exc:
-        print(json.dumps({"phase": "BLOCKED", "reason": str(exc)}), file=sys.stderr)
+        error = {"phase": "BLOCKED", "reason": str(exc)}
+        if isinstance(exc, EvaluationValidationError):
+            error["diagnostics"] = exc.diagnostics
+        print(json.dumps(error), file=sys.stderr)
         return 2
 
 
