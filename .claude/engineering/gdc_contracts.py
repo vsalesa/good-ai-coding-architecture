@@ -7,6 +7,7 @@ import math
 import os
 import tempfile
 import time
+import socket
 from contextlib import contextmanager
 import re
 from pathlib import Path
@@ -481,10 +482,37 @@ def checkpoint_lock(root, request):
     fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
     try:
         with os.fdopen(fd, "w") as stream:
-            stream.write(str(os.getpid()))
+            stream.write(json.dumps({"pid": os.getpid(), "host": socket.gethostname()}))
         yield path
     finally:
         lock.unlink()
+
+
+def inspect_checkpoint_lock(root, request):
+    """Report lock ownership without guessing whether a foreign host is alive."""
+    path = journal_path(root, request)
+    lock = local_path(root.resolve(), path.relative_to(root.resolve()).with_suffix(".lock"))
+    if not lock.exists():
+        return {"status": "UNLOCKED"}
+    if not lock.is_file() or lock.stat().st_size > 4096:
+        return {"status": "UNKNOWN"}
+    try:
+        owner = strict_json(lock.read_bytes())
+        pid = owner["pid"]
+        if owner["host"] != socket.gethostname() or type(pid) is not int or pid <= 0:
+            return {"status": "UNKNOWN"}
+        # Windows os.kill has different semantics; never probe there.
+        if os.name != "posix":
+            return {"status": "UNKNOWN", "pid": pid}
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return {"status": "STALE_CANDIDATE", "pid": pid}
+        except PermissionError:
+            return {"status": "ACTIVE_OR_UNKNOWN", "pid": pid}
+        return {"status": "ACTIVE_OR_UNKNOWN", "pid": pid}
+    except (OSError, ValueError, TypeError, KeyError):
+        return {"status": "UNKNOWN"}
 
 
 def node_journal(root, identity):
