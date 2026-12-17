@@ -251,6 +251,8 @@ def invoke(root, request):
     capability = None
     try:
         capability, params = validate_request(request)
+        # Reject non-JSON values before any adapter can produce side effects.
+        request_digest = hashlib.sha256(json.dumps(request, sort_keys=True, ensure_ascii=True, allow_nan=False).encode()).hexdigest()
         if capability not in CAPABILITIES:
             return outcome(capability, "NOT_SUPPORTED", "No registered adapter; existing gates still apply.")
         if capability == "json.normalize_validate":
@@ -285,7 +287,7 @@ def invoke(root, request):
             result = workflow_repair_call(root.resolve(), params)
         else:
             result = gcr_context(root.resolve(), params)
-        receipt = {"request_sha256": hashlib.sha256(json.dumps(request, sort_keys=True, ensure_ascii=True, allow_nan=False).encode()).hexdigest(),
+        receipt = {"request_sha256": request_digest,
                    "contract_sha256": hashlib.sha256(json.dumps(CAPABILITIES[capability], sort_keys=True, ensure_ascii=True).encode()).hexdigest(),
                    "result_sha256": hashlib.sha256(json.dumps(result, sort_keys=True, ensure_ascii=True).encode()).hexdigest(),
                    "evidence": "Adapter output validation only; not source-write or acceptance approval."}
