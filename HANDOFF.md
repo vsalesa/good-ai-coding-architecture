@@ -299,3 +299,5 @@ Sequence: baseline CI checkpoint; mandatory routing and native dispatch; orchest
 - 2026-12-17: CI GAICA tests and documentation green at 6cce47e; QMD and portability not yet confirmed. 2828b6b moves canonical request serialization before adapter dispatch; negative tests added for NaN, infinity and nonserializable objects, asserting adapter never runs. New CI pending.
 
 - 2026-12-17: 8cdb01e adds independent receipt integrity verification against request, current contract and result, with negative tests for stale and altered receipts. Hashes are not signatures or authorization. Next integrate verification into sequence transitions. CI pending.
+
+- 2026-12-17: sequence transitions now verify each step receipt before consuming output or returning success; negative tests cover both steps. CI pending. Next extract reusable registered sequence executor.
