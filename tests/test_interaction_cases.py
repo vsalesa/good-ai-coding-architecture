@@ -34,6 +34,19 @@ class InteractionCasesTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(self.model, self.ids)
 
+    def test_invalid_recommendation(self):
+        for option in ("recommend", "missing"):
+            with self.subTest(option=option):
+                model = copy.deepcopy(self.model)
+                model["cases"][0]["interaction"]["recommendation"]["option_id"] = option
+                with self.assertRaises(ValueError):
+                    validate(model, self.ids)
+
+    def test_blank_recommendation_reason(self):
+        self.model["cases"][0]["interaction"]["recommendation"]["reason"] = " "
+        with self.assertRaises(ValueError):
+            validate(self.model, self.ids)
+
     def test_runtime_binding_rejected(self):
         self.model["cases"][0]["runtime"]["status"] = "bound"
         with self.assertRaises(ValueError):

@@ -36,7 +36,11 @@
         },
         "on_selection": "refine-requirements",
         "on_recommendation": "explain trade-offs and propose an option for review",
-        "authorization": "none"
+        "authorization": "none",
+        "recommendation": {
+          "option_id": "option-1",
+          "reason": "Una página informativa es más sencilla de construir y comprobar; añade interacción solo cuando la necesites."
+        }
       },
       "simulation": {
         "status": "illustrative",
@@ -89,7 +93,11 @@
         },
         "on_selection": "refine-requirements",
         "on_recommendation": "explain trade-offs and propose an option for review",
-        "authorization": "none"
+        "authorization": "none",
+        "recommendation": {
+          "option_id": "option-1",
+          "reason": "Una versión mínima te permite probar la idea sin comprometerte con demasiadas decisiones."
+        }
       },
       "simulation": {
         "status": "illustrative",
@@ -142,7 +150,11 @@
         },
         "on_selection": "refine-requirements",
         "on_recommendation": "explain trade-offs and propose an option for review",
-        "authorization": "none"
+        "authorization": "none",
+        "recommendation": {
+          "option_id": "option-1",
+          "reason": "Guardar localmente evita cuentas y servidores; cambia a sincronización si necesitas compartir tareas."
+        }
       },
       "simulation": {
         "status": "illustrative",
@@ -195,7 +207,11 @@
         },
         "on_selection": "refine-requirements",
         "on_recommendation": "explain trade-offs and propose an option for review",
-        "authorization": "none"
+        "authorization": "none",
+        "recommendation": {
+          "option_id": "option-2",
+          "reason": "Si aún no hay un destino definido, concreta primero una acción sencilla y comprueba su resultado."
+        }
       },
       "simulation": {
         "status": "illustrative",
@@ -248,7 +264,11 @@
         },
         "on_selection": "refine-requirements",
         "on_recommendation": "explain trade-offs and propose an option for review",
-        "authorization": "none"
+        "authorization": "none",
+        "recommendation": {
+          "option_id": "option-1",
+          "reason": "Prueba los colores en una sección para revisar contraste y legibilidad antes de extenderlos."
+        }
       },
       "simulation": {
         "status": "illustrative",
@@ -301,7 +321,11 @@
         },
         "on_selection": "refine-requirements",
         "on_recommendation": "explain trade-offs and propose an option for review",
-        "authorization": "none"
+        "authorization": "none",
+        "recommendation": {
+          "option_id": "option-1",
+          "reason": "Corrige primero la pantalla que falla y verifica escritorio y móvil; luego reutiliza el patrón."
+        }
       },
       "simulation": {
         "status": "illustrative",
@@ -354,7 +378,11 @@
         },
         "on_selection": "refine-requirements",
         "on_recommendation": "explain trade-offs and propose an option for review",
-        "authorization": "none"
+        "authorization": "none",
+        "recommendation": {
+          "option_id": "option-1",
+          "reason": "Intenta encontrar una secuencia reproducible; si el fallo es intermitente, registra cuándo aparece."
+        }
       },
       "simulation": {
         "status": "illustrative",
@@ -407,7 +435,11 @@
         },
         "on_selection": "refine-requirements",
         "on_recommendation": "explain trade-offs and propose an option for review",
-        "authorization": "none"
+        "authorization": "none",
+        "recommendation": {
+          "option_id": "option-1",
+          "reason": "Una búsqueda sobre contenido local suele ser suficiente para pocos datos y evita infraestructura adicional."
+        }
       },
       "simulation": {
         "status": "illustrative",
@@ -460,7 +492,11 @@
         },
         "on_selection": "refine-requirements",
         "on_recommendation": "explain trade-offs and propose an option for review",
-        "authorization": "none"
+        "authorization": "none",
+        "recommendation": {
+          "option_id": "option-1",
+          "reason": "Empieza con almacenamiento local si no necesitas compartir información; revisa persistencia y sensibilidad de los datos."
+        }
       },
       "simulation": {
         "status": "illustrative",
@@ -513,7 +549,11 @@
         },
         "on_selection": "refine-requirements",
         "on_recommendation": "explain trade-offs and propose an option for review",
-        "authorization": "none"
+        "authorization": "none",
+        "recommendation": {
+          "option_id": "option-1",
+          "reason": "Empieza por un archivo problemático y extrae responsabilidades pequeñas con pruebas que preserven el comportamiento."
+        }
       },
       "simulation": {
         "status": "illustrative",
@@ -566,7 +606,11 @@
         },
         "on_selection": "refine-requirements",
         "on_recommendation": "explain trade-offs and propose an option for review",
-        "authorization": "none"
+        "authorization": "none",
+        "recommendation": {
+          "option_id": "option-2",
+          "reason": "Si todavía no tienes referencia, pide dos alternativas coherentes con tu aplicación antes de decidir."
+        }
       },
       "simulation": {
         "status": "illustrative",
@@ -619,7 +663,11 @@
         },
         "on_selection": "refine-requirements",
         "on_recommendation": "explain trade-offs and propose an option for review",
-        "authorization": "none"
+        "authorization": "none",
+        "recommendation": {
+          "option_id": "option-1",
+          "reason": "Comprueba primero el cambio específico con un criterio observable, sin omitir las verificaciones obligatorias."
+        }
       },
       "simulation": {
         "status": "illustrative",
@@ -672,7 +720,11 @@
         },
         "on_selection": "refine-requirements",
         "on_recommendation": "explain trade-offs and propose an option for review",
-        "authorization": "none"
+        "authorization": "none",
+        "recommendation": {
+          "option_id": "option-1",
+          "reason": "Una lista explícita de archivos permitidos facilita revisar que un cambio pequeño no alcance otras áreas."
+        }
       },
       "simulation": {
         "status": "illustrative",
@@ -725,7 +777,11 @@
         },
         "on_selection": "refine-requirements",
         "on_recommendation": "explain trade-offs and propose an option for review",
-        "authorization": "none"
+        "authorization": "none",
+        "recommendation": {
+          "option_id": "option-2",
+          "reason": "Si aún estás aprendiendo, revisa las decisiones registradas; puedes ajustar la delegación cuando conozcas el flujo. La aprobación final sigue siendo humana."
+        }
       },
       "simulation": {
         "status": "illustrative",
@@ -778,7 +834,11 @@
         },
         "on_selection": "refine-requirements",
         "on_recommendation": "explain trade-offs and propose an option for review",
-        "authorization": "none"
+        "authorization": "none",
+        "recommendation": {
+          "option_id": "option-1",
+          "reason": "Empieza por el resumen para orientarte y abre los detalles y riesgos antes de aprobar el paquete exacto."
+        }
       },
       "simulation": {
         "status": "illustrative",
@@ -831,7 +891,11 @@
         },
         "on_selection": "refine-requirements",
         "on_recommendation": "explain trade-offs and propose an option for review",
-        "authorization": "none"
+        "authorization": "none",
+        "recommendation": {
+          "option_id": "option-2",
+          "reason": "Las verificaciones fallidas suelen dar una pista concreta; identifica la causa antes de modificar o repetir el trabajo."
+        }
       },
       "simulation": {
         "status": "illustrative",
@@ -884,7 +948,11 @@
         },
         "on_selection": "refine-requirements",
         "on_recommendation": "explain trade-offs and propose an option for review",
-        "authorization": "none"
+        "authorization": "none",
+        "recommendation": {
+          "option_id": "option-1",
+          "reason": "Si existe un checkpoint, contrástalo con el estado real del repositorio; si no existe, inspecciona el código sin asumir avances."
+        }
       },
       "simulation": {
         "status": "illustrative",
@@ -937,7 +1005,11 @@
         },
         "on_selection": "refine-requirements",
         "on_recommendation": "explain trade-offs and propose an option for review",
-        "authorization": "none"
+        "authorization": "none",
+        "recommendation": {
+          "option_id": "option-1",
+          "reason": "Comprueba la instalación y las instrucciones del nuevo harness antes de intentar recuperar una tarea."
+        }
       },
       "simulation": {
         "status": "illustrative",
@@ -990,7 +1062,11 @@
         },
         "on_selection": "refine-requirements",
         "on_recommendation": "explain trade-offs and propose an option for review",
-        "authorization": "none"
+        "authorization": "none",
+        "recommendation": {
+          "option_id": "option-1",
+          "reason": "Si solo necesitas mostrar HTML, CSS y JavaScript sin backend, una web estática suele ser más simple; confirma primero las dependencias."
+        }
       },
       "simulation": {
         "status": "illustrative",
@@ -1043,7 +1119,11 @@
         },
         "on_selection": "refine-requirements",
         "on_recommendation": "explain trade-offs and propose an option for review",
-        "authorization": "none"
+        "authorization": "none",
+        "recommendation": {
+          "option_id": "option-1",
+          "reason": "Empieza por instrucciones de uso para el lector que necesita utilizar el proyecto; añade detalles técnicos según la audiencia."
+        }
       },
       "simulation": {
         "status": "illustrative",

@@ -207,6 +207,7 @@ def html_page(page, data, svg):
         if not target:
             return f'<span class="icon-action disabled" aria-hidden="true">{app_icon(icon)}</span>'
         return f'<a class="icon-action chapter-arrow" href="{target}" aria-label="{label}">{app_icon(icon)}</a>'
+    explorer_link = '<p><a href="gex/index.html">Guided Explorer — beginner guide (ES)</a></p>' if pid == "index" else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -241,7 +242,7 @@ def html_page(page, data, svg):
 </aside>
 <main id="main">
 <header data-screen="blocks"><p class="eyebrow"><a href="index.html">Architecture atlas</a> / {escape(pid.replace("-", " "))}</p>
-<h1>{escape(page["title"])}</h1><p class="lead">{escape(page["lead"])}</p></header>
+<h1>{escape(page["title"])}</h1><p class="lead">{escape(page["lead"])}</p>{explorer_link}</header>
 {mobile_map(page)}
 <figure class="{pid}" id="diagram-view" data-screen="diagram"><div class="mobile-only diagram-toolbar"><a class="icon-action" href="#mobile-flow" aria-label="Back to flow">{app_icon("back")}</a><h2>Architecture diagram</h2><a class="icon-action" href="diagrams/{pid}.svg" aria-label="Open standalone SVG">{app_icon("external")}</a></div>
 <div class="diagram" tabindex="0" aria-label="Scrollable interactive architecture diagram" data-no-swipe>{inline_svg(svg)}</div>
@@ -285,7 +286,7 @@ def markdown_page(page, data):
     lines += ["## Implementation and further reading", ""]
     lines += [f"- [{ref}](../../{ref})" for ref in page["references"]]
     if pid == "index":
-        lines += ["", "## All component guides", ""]
+        lines += ["", "## Getting started", "", "[Guided Explorer — beginner guide (ES)](gex/index.html)", "", "## All component guides", ""]
         lines += [f'- [{p["title"]}]({page_link(p["id"], "md")})' for p in data["pages"] if p["id"] != "index"]
         lines += ["", "## Open the interactive portal", "",
                   "Download or clone the repository, then open `docs/architecture/index.html` in a browser. "

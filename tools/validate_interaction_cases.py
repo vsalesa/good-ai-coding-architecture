@@ -33,6 +33,10 @@ def validate(model, scenario_ids):
         for option in options:
             for key in ("id", "label", "icon", "intent"):
                 require(isinstance(option[key], str) and bool(option[key].strip()), "Empty option field")
+        require(isinstance(interaction["question"], str) and bool(interaction["question"].strip()), "Empty question")
+        recommendation = interaction["recommendation"]
+        require(recommendation["option_id"] in set(option_ids) - {"recommend"}, "Invalid recommended option")
+        require(isinstance(recommendation["reason"], str) and bool(recommendation["reason"].strip()), "Missing recommendation reason")
         require(case["runtime"] == {"status": "not-bound", "requires_live_policy": True}, "Unexpected runtime binding")
         simulation = case["simulation"]
         require(simulation["status"] == "illustrative", "Simulation must be illustrative")
