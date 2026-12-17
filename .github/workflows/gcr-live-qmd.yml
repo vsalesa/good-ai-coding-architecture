@@ -37,10 +37,10 @@ jobs:
           npm install --global @tobilu/qmd@2.9.0
           qmd --version
       - name: Exercise actual installed index, embeddings and hybrid retrieval
-        run: python tools/test_gcr_live_qmd.py --target "$RUNNER_TEMP/gaica-qmd"
+        run: env -u CI python tools/test_gcr_live_qmd.py --target "$RUNNER_TEMP/gaica-qmd"
       - name: Compare live QMD cascade with FTS5 baseline
         run: |
-          python tools/benchmark_gcr.py --root "$RUNNER_TEMP/gaica-qmd" --qmd > gcr-live-benchmark.json
+          env -u CI python tools/benchmark_gcr.py --root "$RUNNER_TEMP/gaica-qmd" --qmd > gcr-live-benchmark.json
           python - <<'PY'
           import json
           with open("gcr-live-benchmark.json", encoding="utf-8") as file:
