@@ -1,6 +1,6 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-17T12:07:53.397Z. Repository: vsalesa/good-ai-coding-architecture.
+Updated (UTC, ISO 8601): 2026-12-17T12:10:16.686Z. Repository: vsalesa/good-ai-coding-architecture.
 Active development: GCR Lite hybrid increment on feature/gcr-lite, explicitly authorized by maintainer. Stable GAICA/GEX release remains closed; other features remain deferred.
 Last GCR implementation checkpoint: 2ab0cbf4fba2d7326775cece8f9ce5fd0973a8e4; quickstart 4c05ce517dca747787ce874f94af20387a7bce58.
 
@@ -9,6 +9,7 @@ Last GCR implementation checkpoint: 2ab0cbf4fba2d7326775cece8f9ce5fd0973a8e4; qu
 - Modules: gcr_routes, gcr_index (FTS5 BM25), gcr_retrieval, gcr_qmd, gcr_fusion (RRF), gcr_context, gcr CLI. Installed Claude/Codex/OpenCode regression tests cover dry-run, reindex and mandatory context.
 - CI at 29c9ecb4b0f291c81eefc6632af6d3c182ee357f: Python 3.10 and 3.12 passed (169 tests on 3.12); documentation build and portability passed; mobile-atlas failed on hardcoded GEX evidence revision, corrected at 744fcac4f4fa6557540d79767326bb351bc907be.
 - Implementation 2ab0cbf4fba2d7326775cece8f9ce5fd0973a8e4: exact unique verified file/heading routing before BM25; ambiguous/stale hits consult QMD when enabled. Opt-in --enable-qmd on installer and reindex; project-local named QMD index with independent config/cache, update/embed, fallback on errors, automatic refresh while enabled. No global collection mutation. Four focused local unit tests passed (context, exact routing, managed QMD mocked subprocess isolation and failure); new installed-profile fallback regression awaits CI. Actual QMD executable/models are unavailable in this environment; no claim of live semantic compatibility or measured savings.
+- Benchmark: tools/benchmark_gcr.py and gcr-benchmark-cases.json. Local connector-sourced corpus (19 Markdown documents, 75 sections, 13 curated cases); lexical and no-QMD cascade hit@5 13/13, document MRR 0.769; optional-context inclusion 6/13 at 2500 UTF-8 byte budget. Mean optional bytes 1790 lexical / 1583 cascade; not real LLM token measurements. This exposes budget-related omission of relevant sections; improve canonical paragraph/chunk handling and rerun. No live QMD cases executed.
 - Pending: exact-head CI, real QMD end-to-end execution with actual embeddings/retrieval, benchmark and calibrated BM25 sufficiency for non-exact cases, trusted workflow/harness activation, stale index recovery, then release. Keep required routes and approval gates. Documentation/atlas/GEX integration follows functional release separately.
 - INC #21 (cards), INC #23 (Gitflow) and JEV/DCR remain deferred; no scope expansion.
 
