@@ -205,5 +205,16 @@ class CapabilityTests(unittest.TestCase):
                 self.assertEqual(result["status"], "BLOCKED")
                 adapter.assert_not_called()
 
+    def test_receipt_verification_rejects_stale_and_modified_results(self):
+        item = request("json.validate", document="1")
+        result = gdc.invoke(self.root, item)
+        self.assertTrue(gdc.verify_receipt(item, result))
+        self.assertFalse(gdc.verify_receipt(request("json.validate", document="2"), result))
+        with patch.dict(gdc.CAPABILITIES["json.validate"], {"output": "changed"}):
+            self.assertFalse(gdc.verify_receipt(item, result))
+        for field, value in (("authorization", True), ("status", "BLOCKED"),
+                             ("result", {"valid": False}), ("receipt", {})):
+            self.assertFalse(gdc.verify_receipt(item, {**result, field: value}))
+
 if __name__ == "__main__":
     unittest.main()
