@@ -1,5 +1,8 @@
 # GAICA — Development handoff
 
+### Parser regression checkpoint — 2026-12-17
+- 653c8c5caf1190b7b7f132a2a4254236db772d4d adds four parser regression tests (valid Unicode, nested duplicate keys, nonstandard constants, syntax location). 20 focused tests authored overall, none executed. Prioritize actual CI and repair integration tests before further changes; syntax recovery and retry enforcement remain pending.
+
 ### Strict parsing and governance checkpoint — 2026-12-17
 - 339e81f640eb218d010be0d74ca273727eed26f2 extracts shared discovery catalogue/governance checks and invokes them before repair and before persistence.
 - 70937cba98d2956b040a7c3218f958d3ac04e7c4 introduces strict evaluation parsing, duplicate-key and nonstandard constant rejection, syntax diagnostics with line/column/offset. No automatic syntax repair yet; no tests executed. Next add parser/integration tests, bounded retries and verify exact-head CI. Preserve approval gates.
