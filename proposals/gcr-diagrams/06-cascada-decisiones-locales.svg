@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="900" viewBox="0 0 1100 900" role="img" aria-labelledby="title description">
+<title id="title">Motor local de decisiones y cascada opcional</title><desc id="description">Si existe regla exacta, resultado determinista. Las decisiones críticas y fallos de validación vuelven al controlador o usuario; otras pueden optar por Julia-1, D3-Nano y una sugerencia tipada.</desc>
+<defs>
+<marker id="arrow" markerWidth="10" markerHeight="12" refX="8" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M2 1 L8 6 L2 11" fill="none" stroke="#8B9098" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect width="1100" height="900" rx="16" fill="#FFFFFF"/>
+<path d="M 310 86 L 310 103" fill="none" stroke="#8B9098" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 440 144 L 780 144" fill="none" stroke="#8B9098" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="591.59" y="117" width="28.82" height="22" rx="5" fill="#FFFFFF" fill-opacity=".98"/>
+<text x="606" y="133" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="500" fill="#62666C"><tspan x="606" dy="0">Sí</tspan></text>
+<path d="M 310 185 L 310 208" fill="none" stroke="#8B9098" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="316.59" y="183" width="28.82" height="22" rx="5" fill="#FFFFFF" fill-opacity=".98"/>
+<text x="331" y="199" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="500" fill="#62666C"><tspan x="331" dy="0">No</tspan></text>
+<path d="M 440 249 L 810 249" fill="none" stroke="#8B9098" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="604.59" y="222" width="28.82" height="22" rx="5" fill="#FFFFFF" fill-opacity=".98"/>
+<text x="619" y="238" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="500" fill="#62666C"><tspan x="619" dy="0">Sí</tspan></text>
+<path d="M 310 290 L 310 326" fill="none" stroke="#8B9098" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="316.59" y="294" width="28.82" height="22" rx="5" fill="#FFFFFF" fill-opacity=".98"/>
+<text x="331" y="310" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="500" fill="#62666C"><tspan x="331" dy="0">No</tspan></text>
+<path d="M 310 382 L 310 410" fill="none" stroke="#8B9098" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 440 451 L 570 451" fill="none" stroke="#8B9098" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="487.59" y="424" width="28.82" height="22" rx="5" fill="#FFFFFF" fill-opacity=".98"/>
+<text x="502" y="440" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="500" fill="#62666C"><tspan x="502" dy="0">Sí</tspan></text>
+<path d="M 310 492 L 310 522" fill="none" stroke="#8B9098" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="316.59" y="494" width="28.82" height="22" rx="5" fill="#FFFFFF" fill-opacity=".98"/>
+<text x="331" y="510" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="500" fill="#62666C"><tspan x="331" dy="0">No</tspan></text>
+<path d="M 310 578 L 310 599" fill="none" stroke="#8B9098" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 440 640 L 620 640 L 620 493" fill="none" stroke="#8B9098" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="502.59" y="613" width="28.82" height="22" rx="5" fill="#FFFFFF" fill-opacity=".98"/>
+<text x="517" y="629" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="500" fill="#62666C"><tspan x="517" dy="0">Sí</tspan></text>
+<path d="M 310 681 L 310 850 L 1035 850 L 1035 277" fill="none" stroke="#8B9098" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="494.59" y="822" width="28.82" height="22" rx="5" fill="#FFFFFF" fill-opacity=".98"/>
+<text x="509" y="838" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="500" fill="#62666C"><tspan x="509" dy="0">No</tspan></text>
+<path d="M 830 452 L 906 452 L 906 277" fill="none" stroke="#8B9098" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="836.36" y="424" width="73.28" height="22" rx="5" fill="#FFFFFF" fill-opacity=".98"/>
+<text x="873" y="440" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="500" fill="#62666C"><tspan x="873" dy="0">Inválido</tspan></text>
+<path d="M 750 493 L 750 722" fill="none" stroke="#8B9098" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="747.77" y="585" width="58.46" height="22" rx="5" fill="#FFFFFF" fill-opacity=".98"/>
+<text x="777" y="601" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="500" fill="#62666C"><tspan x="777" dy="0">Válido</tspan></text>
+<rect x="100" y="30" width="420" height="56" rx="12" fill="#F6F7F9" stroke="#D8DBE0" stroke-width="1.3"/>
+<text x="310.0" y="63.95" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="17" font-weight="550" fill="#242629"><tspan x="310.0" dy="0">Decision request: opciones válidas</tspan></text>
+<path d="M 310 103.0 L 440.0 144 L 310 185.0 L 180.0 144 Z" fill="#FFFFFF" stroke="#D8DBE0" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="310" y="150" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="16" font-weight="550" fill="#242629"><tspan x="310" dy="0">¿Regla exacta?</tspan></text>
+<rect x="780" y="116" width="270" height="56" rx="12" fill="#FFFFFF" stroke="#269367" stroke-width="1.7"/>
+<text x="915.0" y="149.95" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="17" font-weight="550" fill="#242629"><tspan x="915.0" dy="0">Resultado determinista</tspan></text>
+<path d="M 310 208.0 L 440.0 249 L 310 290.0 L 180.0 249 Z" fill="#FFFFFF" stroke="#D8DBE0" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="310" y="255" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="16" font-weight="550" fill="#242629"><tspan x="310" dy="0">¿Decisión crítica?</tspan></text>
+<rect x="810" y="221" width="240" height="56" rx="12" fill="#DCEBFA" stroke="#B7D3F0" stroke-width="1.3"/>
+<text x="930.0" y="254.95" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="17" font-weight="550" fill="#242629"><tspan x="930.0" dy="0">Controlador / usuario</tspan></text>
+<rect x="170" y="326" width="280" height="56" rx="12" fill="#FFFFFF" stroke="#D8DBE0" stroke-width="1.3"/>
+<text x="310.0" y="359.95" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="17" font-weight="550" fill="#242629"><tspan x="310.0" dy="0">Julia-1 opcional</tspan></text>
+<path d="M 310 410.0 L 440.0 451 L 310 492.0 L 180.0 451 Z" fill="#FFFFFF" stroke="#D8DBE0" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="310" y="457" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="16" font-weight="550" fill="#242629"><tspan x="310" dy="0">¿Confianza calibrada?</tspan></text>
+<rect x="570" y="410" width="260" height="83" rx="12" fill="#FFFFFF" stroke="#269367" stroke-width="1.7"/>
+<text x="700.0" y="446.95" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="17" font-weight="550" fill="#242629"><tspan x="700.0" dy="0">Validar esquema,</tspan><tspan x="700.0" dy="21">opciones y políticas</tspan></text>
+<rect x="170" y="522" width="280" height="56" rx="12" fill="#FFFFFF" stroke="#D8DBE0" stroke-width="1.3"/>
+<text x="310.0" y="555.95" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="17" font-weight="550" fill="#242629"><tspan x="310.0" dy="0">D3-Nano opcional</tspan></text>
+<path d="M 310 599.0 L 440.0 640 L 310 681.0 L 180.0 640 Z" fill="#FFFFFF" stroke="#D8DBE0" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="310" y="646" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="16" font-weight="550" fill="#242629"><tspan x="310" dy="0">¿Caso resuelto?</tspan></text>
+<rect x="570" y="722" width="260" height="56" rx="12" fill="#FFFFFF" stroke="#269367" stroke-width="1.7"/>
+<text x="700.0" y="755.95" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="17" font-weight="550" fill="#242629"><tspan x="700.0" dy="0">Sugerencia tipada</tspan></text>
+</svg>
