@@ -343,7 +343,7 @@ def graph_dependencies(source, dependencies, condition):
                               + ([condition[0]] if condition is not None else [])))
 
 
-def execute_sequence(root, capability, params):
+def execute_sequence(root, capability, params, journal=None):
     program, failed = plan_sequence(SEQUENCES[capability])
     if program is None:
         return outcome(capability, "BLOCKED", "Unapproved step or invalid dependency.", failed_step=failed)
@@ -386,6 +386,8 @@ def execute_sequence(root, capability, params):
                                 other.cancel()
                         status = response["status"] if response["status"] != "DETERMINISTIC" else "BLOCKED"
                         return outcome(capability, status, "Sequence step or receipt failed; sequence stopped.", failed_step=step)
+                    if journal is not None:
+                        journal(node, request, response)
                     outputs[node] = response["result"]
                     if first_result is None:
                         first_result = outputs[node]
@@ -436,6 +438,10 @@ def write_checkpoint(root, request, response, expected_path=None):
     path = journal_path(root, request)
     if expected_path is not None and path != expected_path:
         raise ValueError("Checkpoint policy or contract changed")
+    atomic_checkpoint_write(path, response)
+
+
+def atomic_checkpoint_write(path, response):
     raw = json.dumps(response, sort_keys=True, ensure_ascii=True, allow_nan=False).encode()
     if len(raw) > 4 * MAX_REQUEST:
         raise ValueError("Checkpoint exceeds size limit")
@@ -467,13 +473,32 @@ def checkpoint_lock(root, request):
         lock.unlink()
 
 
+def node_journal(root, identity):
+    """Persist each verified node; existing records are reconciled by recomputation."""
+    directory = local_path(root.resolve(), identity.relative_to(root.resolve()).with_suffix(".nodes"))
+    directory.mkdir(parents=True, exist_ok=True)
+    def record(node, request, response):
+        if not verify_receipt(request, response):
+            raise ValueError("Unverified node receipt")
+        path = local_path(root.resolve(), directory.relative_to(root.resolve()) / (node + ".json"))
+        if path.exists():
+            if not path.is_file() or path.stat().st_size > 4 * MAX_REQUEST:
+                raise ValueError("Invalid node journal")
+            prior = strict_json(path.read_bytes())
+            if prior != response:
+                raise ValueError("Node journal differs from recomputed result")
+        else:
+            atomic_checkpoint_write(path, response)
+    return record
+
+
 def invoke_checkpointed(root, request):
     """Explicit pure-graph checkpoint API; no mutation replay or authorization."""
     try:
         # Cached bytes are not trusted evidence: recompute pure work and compare.
         with checkpoint_lock(root, request) as identity:
             prior = read_checkpoint(root, request)
-            response = invoke(root, request)
+            response = invoke(root, request, journal=node_journal(root, identity))
             if response["status"] != "DETERMINISTIC":
                 return response
             if journal_path(root, request) != identity:
@@ -487,7 +512,7 @@ def invoke_checkpointed(root, request):
         return outcome(None, "BLOCKED", "Checkpoint unavailable or invalid; inspect journal.")
 
 
-def invoke(root, request):
+def invoke(root, request, *, journal=None):
     capability = None
     try:
         capability, params = validate_request(request)
@@ -496,7 +521,7 @@ def invoke(root, request):
         if capability not in CAPABILITIES:
             return outcome(capability, "NOT_SUPPORTED", "No registered adapter; existing gates still apply.")
         if capability in SEQUENCES:
-            result = execute_sequence(root, capability, params)
+            result = execute_sequence(root, capability, params, journal=journal)
             if "status" in result:
                 return result
         elif capability == "json.validate":
