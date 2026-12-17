@@ -1,0 +1,554 @@
+{
+  "task": "449f8d34fb5e4abbb6a4d54991e1b4dd",
+  "phase": "APPROVAL",
+  "catalogue": {
+    "profiles": [],
+    "detected": [],
+    "queue": [
+      {
+        "id": "1ac347a7b2d5e3de",
+        "group": "architecture",
+        "candidate": "MVC",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "70281eaa18255fb5",
+        "group": "architecture",
+        "candidate": "MVVM",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "a87e50649db7e40d",
+        "group": "architecture",
+        "candidate": "Layered / N-Tier",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "860ec9deb36e3837",
+        "group": "architecture",
+        "candidate": "Hexagonal / Clean Architecture",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "fc4b67c68c6c4c3b",
+        "group": "architecture",
+        "candidate": "Vertical Slice Architecture",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "2d6adf5e33b69849",
+        "group": "architecture",
+        "candidate": "Event-driven architecture",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "143e923c77cfb1dd",
+        "group": "architecture",
+        "candidate": "Modular monolith",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "fde0023f2dd1e8aa",
+        "group": "architecture",
+        "candidate": "Microservices",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "f2dd96dda030065f",
+        "group": "design",
+        "candidate": "Factory Method",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "34ed4a0f9380e281",
+        "group": "design",
+        "candidate": "Builder",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "a1593297e0a056de",
+        "group": "design",
+        "candidate": "Singleton",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "cd3222f455ce56a0",
+        "group": "design",
+        "candidate": "Adapter",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "38cf83b31ba24d62",
+        "group": "design",
+        "candidate": "Decorator",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "c1ffa776d90fcc48",
+        "group": "design",
+        "candidate": "Facade",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "4d6aabfe12e37d4f",
+        "group": "design",
+        "candidate": "Strategy",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "d1dc99bd5e7018c0",
+        "group": "design",
+        "candidate": "Observer",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "ee0fe2619dc985fa",
+        "group": "design",
+        "candidate": "Command",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "4c66b72b26dbab07",
+        "group": "data_contracts",
+        "candidate": "Repository",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "ba19e5379a11fe58",
+        "group": "data_contracts",
+        "candidate": "DTO",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "5e9ec0b31eb5b023",
+        "group": "data_contracts",
+        "candidate": "CQRS",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "8299a2acb3663e30",
+        "group": "data_contracts",
+        "candidate": "REST",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "8816ecb1214eb6d6",
+        "group": "data_contracts",
+        "candidate": "GraphQL",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "e5dd8b3bb74814c5",
+        "group": "data_contracts",
+        "candidate": "gRPC",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "d413ba2fb0003a0d",
+        "group": "quality",
+        "candidate": "SOLID",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "a692a852926ac032",
+        "group": "quality",
+        "candidate": "DRY",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "5fe6c99a3f2ee1ba",
+        "group": "quality",
+        "candidate": "KISS",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "626059350bd63986",
+        "group": "quality",
+        "candidate": "Dependency injection",
+        "reference": "references/patterns.md"
+      },
+      {
+        "id": "c1421a8326787c7b",
+        "group": "discovery",
+        "candidate": "Specialist skill search",
+        "reference": "toolbox.json"
+      },
+      {
+        "id": "a2e7408a7326324d",
+        "group": "discovery",
+        "candidate": "Superpowers availability",
+        "reference": "toolbox.json"
+      },
+      {
+        "id": "07ab1ff1e81a0ad0",
+        "group": "discovery",
+        "candidate": "Stack-native scaffolds/templates",
+        "reference": "toolbox.json"
+      },
+      {
+        "id": "634b5d8a807a6180",
+        "group": "discovery",
+        "candidate": "AST codemods and migrations",
+        "reference": "toolbox.json"
+      },
+      {
+        "id": "8823f18b9363031e",
+        "group": "discovery",
+        "candidate": "Existing reference implementation",
+        "reference": "toolbox.json"
+      },
+      {
+        "id": "a1bdd1c5f20adab4",
+        "group": "discovery",
+        "candidate": "Testing and contract tools",
+        "reference": "toolbox.json"
+      },
+      {
+        "id": "88a67290387b5e5e",
+        "group": "cross_stack/tools",
+        "candidate": "git",
+        "reference": "toolbox.json"
+      },
+      {
+        "id": "471627a2f9be67b5",
+        "group": "cross_stack/tools",
+        "candidate": "ast-grep",
+        "reference": "toolbox.json"
+      },
+      {
+        "id": "39b054fe377e1b13",
+        "group": "cross_stack/tools",
+        "candidate": "semgrep",
+        "reference": "toolbox.json"
+      },
+      {
+        "id": "8ecabbcc401d2188",
+        "group": "cross_stack/scaffolds",
+        "candidate": "Retain existing layout",
+        "reference": "references/scaffolding.md"
+      },
+      {
+        "id": "1ddf8e9c9b8deef8",
+        "group": "cross_stack/scaffolds",
+        "candidate": "Minimal native scaffold",
+        "reference": "references/scaffolding.md"
+      },
+      {
+        "id": "7388b31807df5334",
+        "group": "cross_stack/scaffolds",
+        "candidate": "Reviewed reference template",
+        "reference": "references/scaffolding.md"
+      },
+      {
+        "id": "05d21abac6a05c0b",
+        "group": "cross_stack/scaffolds",
+        "candidate": "Cookiecutter",
+        "reference": "references/scaffolding.md"
+      },
+      {
+        "id": "1dfc15071d26cef3",
+        "group": "cross_stack/scaffolds",
+        "candidate": "Copier",
+        "reference": "references/scaffolding.md"
+      },
+      {
+        "id": "09eb9ccd2398ef42",
+        "group": "cross_stack/scaffolds",
+        "candidate": "GitHub template repositories",
+        "reference": "references/scaffolding.md"
+      }
+    ],
+    "catalog_sha256": "c7b6f9d6fa709ad7b65b87a884f306b1764506a4039237631beac79e3c416040"
+  },
+  "mode": "greenfield",
+  "initial": {},
+  "before": {
+    "format": 1,
+    "status": "CAPTURED",
+    "scope": "starter inventory; no lint/test/build or behavioural checks executed",
+    "snapshot": "7ee80247cb4d1c81ab87ab0599edc34cab7567f98506d96fe7f56fad7812d126",
+    "configuration": {
+      "policy": "67b5286931b3efef07adc91862765ba47b10bb494d89526f9166980e0cf5ecb7",
+      "validator": "620009ea3f0063b621487fe2f9b3a2f898b0cf5d352e45c2d3b75f175c4a552c",
+      "scorecard": "a367ed0273fbb2f345bea7c556f2632c037253095d5bc579b5e315cbe05c2213",
+      "baseline": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "decision": "ffb209ece3798fcf22e0d632e2f17b02ad1496595048d20c4a7908e122d78e73",
+      "root_gitignore": null
+    },
+    "inventory": {},
+    "metrics": {
+      "scanned_files": 0,
+      "scanned_text_lines": 0,
+      "files_by_extension": {},
+      "raw_blocking_findings": 0,
+      "raw_by_rule": {},
+      "effective_blocking_findings": 0,
+      "review_findings": {},
+      "largest_files": []
+    },
+    "findings": []
+  },
+  "initial_governance": {
+    ".claude/engineering/policy.json": "67b5286931b3efef07adc91862765ba47b10bb494d89526f9166980e0cf5ecb7",
+    ".claude/engineering/baseline.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    ".claude/engineering/routes.json": "b06264134116618679a8f45b5d91714165ca579d212d330945dc3fdc72d3475d",
+    ".claude/engineering/toolbox.json": "660b7b10911c4424cdcd43c5d0693baae180a7b9b257552a48b405186b1c8516",
+    ".claude/engineering/agent-research-tracks.json": "881f6645b0cfc75b5bfefda5142f77686e491700b17a6e45489556fe7c62deb4",
+    ".claude/engineering/acceptance_contract.py": "d17d42f6d56be928ba88ebd80f6fea82629d199306a6c26342694f62c32512a8",
+    ".claude/engineering/automation_assessment.py": "acb6a30ab605b228a2f25862dc90307d081e65f3ed622a5dfda2e3adcbb94ece",
+    ".claude/engineering/autonomy.py": "7ce8fca10652931eb374cc9c76083788270fc401862a143872e46e4a3e925e0c",
+    ".claude/engineering/challenge_ledger.py": "8403cc54c3f812b41d3c04bfb079036f24cd11eeb3ec1860d5c69d83f0958d0d",
+    ".claude/engineering/collector_profiles.py": "9b4ca8f99da9f1487889eae7a347c481d1fb2dfe15a85f9f3044eaceb25b003d",
+    ".claude/engineering/configure.py": "bcb86e47555732e758192d4875c04bc86dec04979660a5caa99446e034f82793",
+    ".claude/engineering/design_contract.py": "689ea4d614a2641b94984aac2a26a73011a284461a6ae97e41ecd1a44f076626",
+    ".claude/engineering/dossier_report.py": "77794f16ab4f81a46a4be31cc646033b45768c9593781a6e48dbd8ec1e6b5d99",
+    ".claude/engineering/evidence_attestation.py": "5550a5ad21eaf69d28a67abca7e9329f207359dc1335ba4aba7d733a40bdc423",
+    ".claude/engineering/gcr.py": "66ce081b93a420c87e23968b8f3dec5bcdebcdd7c8d449fb77d94cb441c62e16",
+    ".claude/engineering/gcr_context.py": "13c72a8839624f00ce9ec95b8b05884d2c243f73d82cb6125c437b56d27aed61",
+    ".claude/engineering/gcr_exact.py": "fecacd084d22d0923ec4d937c50b9b58cd0a89e745f941a25289766ef82948d0",
+    ".claude/engineering/gcr_fusion.py": "ba0e0624bdbb594eb2b481ce08c5b364e3808ce2300c956da46515051236d3b6",
+    ".claude/engineering/gcr_index.py": "c0ba2113a7d0226f2b5ad369a1aa6906f43487ec426e99676ffd39df5a53d1a5",
+    ".claude/engineering/gcr_passages.py": "6f9c0d9e1f3764eac6b22389a343e54021f38f6c1f4e8f75b82849d81f54a7d9",
+    ".claude/engineering/gcr_qmd.py": "4283d9a1163d6a20f1725f5a14af47b81d136543478e9812b3ad905db2538dfe",
+    ".claude/engineering/gcr_qmd_project.py": "6867d7a553a48ee67777c257e878133167ef6473efedd6c5c60e7e19073b4204",
+    ".claude/engineering/gcr_retrieval.py": "a614953ef87792aed2f3c6a3771a72a14193ad099339d9a18c5462d2b0fcae3f",
+    ".claude/engineering/gcr_routes.py": "94190a189863c669f82ed7ea948199637e0dd3465c9caed5ea8cbd09591fc3f9",
+    ".claude/engineering/harness_api.py": "9c7b54114456c5e974761c1b6aad59c2997ff769045cb665d289d6daf6160279",
+    ".claude/engineering/hooks.py": "7be6b510d276766d6959fab3064208c17b232520ec20aa959e8bf9d30d760e40",
+    ".claude/engineering/plan_report.py": "8cca204afeb84a3f1bcd30483f310b79dd8c51e80ae938c70779f3e36f1a1242",
+    ".claude/engineering/quality.py": "620009ea3f0063b621487fe2f9b3a2f898b0cf5d352e45c2d3b75f175c4a552c",
+    ".claude/engineering/scorecard.py": "a367ed0273fbb2f345bea7c556f2632c037253095d5bc579b5e315cbe05c2213",
+    ".claude/engineering/tool_operations.py": "3f68dd5fca2b718cd04d96be07154aa9967c39859a164581c6166f864f0b4180",
+    ".claude/engineering/verification_quality.py": "2c8430557c4e80fc8617f1828bbad3453606b570b8513e147912887e36b2aed9",
+    ".claude/engineering/visual_evidence.py": "9b643284ff94130ad05d5c798a2d4a430ef3012b86102b3c8ecbf2210c5fe0b4",
+    ".claude/engineering/workflow.py": "25bde6dc18a3ca9fdc58acb59f25b302bf521d709586cb3992f46f5b9c60250f",
+    ".claude/engineering/workflow_catalog.py": "cd23432fd34120abc426b4e83be746052534bff492bd4fb0dd32717a9b078eed",
+    ".claude/engineering/workflow_draft.py": "f60d15bad10a71d5ca324edeea7cf4920069ca8543569e231b76e6378521163f",
+    ".claude/engineering/workflow_evidence.py": "4f46a466ad74052059f55eb3b709ca6db608c203448577a6cc20136648964cd0",
+    ".claude/engineering/workflow_scope.py": "f7ae84b31e6e5b1b9344083d954a30957c0830f21c346ca4a7e8b267b96e8686",
+    ".claude/engineering/references/preimplementation-report.md": "69cecb2efb2ec4f60e6a327d11f8c0cb910f227fb3cdd5ff91f66f2d3b258e9b",
+    ".claude/engineering/references/superpowers.md": "ea9b8491f69bc403b2ab215ec9b89d4016995a7b3eaa2120495d2cc295318322",
+    ".claude/engineering/references/agent-open-source-landscape.md": "65c19a31c00144a379754174f6a3a7c7acdf4ffd4ae7329e8ef0ff5e84cd06d6",
+    ".claude/engineering/references/agent-tool-protocols.md": "ddd405c3e68c5cba0d81356dc9870a600fa0201d3a439ef7d1a6672316024371",
+    ".claude/engineering/references/deterministic-apply.md": "bb2fb88626594e8e9f0ac73cdf334ec96d34c4effc11d2553083e6d2eef873a6",
+    ".claude/engineering/references/skill-tool-catalogue.md": "59e0047c62838910cde0135fb2691627282d735fa3df4c9d372052e11f23800a",
+    ".claude/engineering/references/agent-evaluation-safety.md": "e4a89257e3e3b0a173cd2b48045462612073a481236c9936997b6528a762782b",
+    ".claude/engineering/references/patterns.md": "fcc67374119640c47eefa5de09762969ea08eb76b34c33fac3e5bbfbd0c02f89",
+    ".claude/engineering/references/agent-architecture.md": "5609f1e1a55349b0673983da2ccd0cf8f408105aa6c4a4afefa8c15eb668b0e1",
+    ".claude/engineering/references/agent-knowledge-context.md": "e9c660aa64049e1b59abbba3c078ee5c98fc644f14e46d5371bb61ed42e8ce20",
+    ".claude/engineering/references/candidate-evidence.md": "1d70482da9ea79925577f1e6d2a7c29acd054c77702f63dae30eecf4be706e6a",
+    ".claude/engineering/references/independent-evidence.md": "d88fdfb18fb02315f805e6bd6976777882699195170696c249590b7c807b2715",
+    ".claude/engineering/references/executable-workflow.md": "c4203118775aca69efb732c47224dbbb04bd753ca75b9d4525cc5c034027b3c2",
+    ".claude/engineering/references/frontend-design.md": "17eac02068b98a2e000d12a7dac51c6311bbe91e33e2e779bd1c272b15fa4d8d",
+    ".claude/engineering/references/agent-runtime-patterns.md": "4aa7b98b480f2d39af2c3ef225f9a3429519ece34c5952435c8d6eeab84118cf",
+    ".claude/engineering/references/agentic-ui.md": "3b7b81f57d2ad996afd606c63bd97ebb76e8961d69da444bd5f2979b3cecf833",
+    ".claude/engineering/references/scaffolding.md": "6973edb8d0460d4c0e09ddd50c5706837a1722025a13119c7a3f262eb19d3896",
+    ".claude/engineering/references/decision-autonomy.md": "7f0513224d5e46d428114564e23c33a80786774224b75ba3cacfe870209b4f3c",
+    ".claude/engineering/references/enforcement.md": "a812299f3417af6e4e962ca6abd6f6ed8a217fc658e6da92587e89f3a67eb350",
+    ".claude/engineering/templates/rework-evidence.md": "983a1cd4379941bc3767fdd9b03ce491debc992f8b1a9f29247ca8bba23d04fe",
+    ".claude/engineering/templates/architecture-decision.md": "e4b91b93bbffa581beb8e597af4c0625527c1ae03105eb81a7c43af0f03c2782",
+    ".claude/engineering/templates/preimplementation-plan.json": "f029a92cc9a54557e0e7a90363474769485373da18750ee1c48c665da46869e0",
+    ".claude/engineering/templates/agent-architecture-decision.md": "322c296ace4d1439c2e99806b8dc77211c91bf5ad6f31016ddcca248439d1da2",
+    ".claude/engineering/templates/handover.md": "76439f3d48d506d1de8c574aa412f39bb7eb7d2b42a914b4d75c3bcc5180bee5",
+    ".claude/engineering/templates/task-state.md": "1ee49fd67ce341837da26eb077257c72bd0687674165625e6641532687a788f1",
+    ".claude/skills/quality-enforcement/SKILL.md": "6f9738b79309498b6a14a7f00f1c843b9b90e574bbf62172113734e369b12486",
+    ".claude/skills/human-handover/SKILL.md": "632d73ec80c1b20b930b9be38a817445d296bb1204db5bf83bd8506d3db284ab",
+    ".claude/skills/ai-agent-architecture/SKILL.md": "3c83b60a33fb42d91ca1221958a4a7025783eccb9a7f0be88c85368932e32594",
+    ".claude/skills/agent-runtime-patterns/SKILL.md": "0419a61af4106146751906169b1eb654e9f10acfcff3e21616e751b36a39b184",
+    ".claude/skills/agentic-ui/SKILL.md": "a06dfe5375dffe38687d59d76b2700a36f18000e0bf045daead30aead60c1d2b",
+    ".claude/skills/agent-tool-protocols/SKILL.md": "44c9d3dac770daeaf207f90a35955e5c771febc1d69bb09d4a43fa55f43aec9d",
+    ".claude/skills/architecture-discovery/SKILL.md": "e5e418b53ceeb7f32de0b360a4786e0f07c0e4da594e22502626d3d798e5ac8b",
+    ".claude/skills/skill-discovery/SKILL.md": "f461af26e3695baa8d84ad05faf99348986749d9bc10ab24cbecdb53fbf8c517",
+    ".claude/skills/resource-externalization/SKILL.md": "ed47386710aa48443732aaf4caf1cbb2dd5149c2467d52ff20933c35ece3c336",
+    ".claude/skills/scaffolding/SKILL.md": "9d1314faebeca794e5c45a6e9270588ae5cea89dd944b7ecd9214e3ffdde6762",
+    ".claude/skills/preimplementation-planning/SKILL.md": "0a04152d6276ca01d3968d2e55d9db5adc022f1ed0a3ba59dd5f95b222f984a7",
+    ".claude/skills/design-system-selection/SKILL.md": "fa95fa22d137cab8edba11c4ec4d0f52e2b77d64bbfdc810e5bb35f9b63fd4e2",
+    ".claude/skills/code-rework/SKILL.md": "7e393ea151710f06b11d84d88c651f44b0a5a4cac28dfd0ad986c3da6c3f165f",
+    ".claude/skills/architecture-audit/SKILL.md": "dea821ceded85452d4ab380ea8b2c8c77f9d4748412c6fc1f624592c2f7252f7",
+    ".claude/skills/agent-knowledge-context/SKILL.md": "a127c9a3c4e0f8347e204f6a65ffe0fbe66d9c608fc405d856ad9c1fcc4c0ddc",
+    ".claude/skills/design-patterns/SKILL.md": "1b0b87d9483cc2d56a0892bbbff54f0ca18b5dbe52285d6bb52310d9239f76de",
+    ".claude/skills/agent-evaluation-safety/SKILL.md": "e5337956bc92be5993e881f8930310f781446d89d9d68827c5034637408180d8",
+    ".claude/skills/verification/SKILL.md": "2679472f485781ae3fa6667b2695ca8b09acd4de9941a5161189a71be11123e3",
+    ".claude/skills/modular-development/SKILL.md": "203fbb88fe306f76899f9e8ca1b7be2e37ac72cea5f81461cefb0b0a30274e72",
+    ".claude/skills/data-contracts/SKILL.md": "0b3185554e7ab17d4f6c32a44713e6a41b09b0589029da1ed51549879c1da131",
+    ".claude/skills/architecture-selection/SKILL.md": "16ef93e12fb16da30960838f3306cf14d41139bb6d84c8b25d84ec3335954855",
+    ".claude/skills/frontend-design/SKILL.md": "da0010067e7c1b5a4e24baea241a34fd9ea24a68b69f70e0840aa31f49c61eed",
+    ".claude/skills/persistent-enforcement/SKILL.md": "7ca89757d83f4f42165683c23eba56beae9f918743739bed1ab99ef26c688109",
+    ".claude/skills/architecture-documentation/SKILL.md": "91c4260b56e15781be3659344fd2f58507c569615c68d22e5581b90ec66ae797",
+    ".claude/skills/deterministic-tooling/SKILL.md": "36bce5270372b67a7086f9e9f1de79742af2ac563508412fa3e513618c8ae294",
+    ".claude/skills/visual-quality-audit/SKILL.md": "a7c677f2e9bead7a1ca4ffd56d7e0dc956ce3b53adc7be7a138aa03fb76b1f5f",
+    ".claude/skills/good-ai-coding-architecture/SKILL.md": "14a4abdf4051a4bc0a5d626dbe5da3e56eab2817fe95a74aa241235dc84e6b9b",
+    ".claude/skills/architecture-documentation/tools/render.py": "79fd1da6ecfbcea2edd2e1aae0f6f71d9244a7b23382981678f4e822ddc64b93",
+    ".claude/skills/architecture-documentation/tools/generate.py": "f99e9fab2af578ac3f7cd95350600b5e84e3193e1914df3ab28425e4ebb01bdf",
+    ".claude/skills/architecture-documentation/tools/model.py": "bb18b873f9fa645c84baeace3098aa3ee3f788589ca708c69abf77ada479722c",
+    ".claude/skills/architecture-documentation/tools/document.py": "931242d18deb443220ddd2ade251231b7c5012882559764f37ffbaaef824f6a8",
+    ".claude/skills/architecture-documentation/references/model-contract.md": "eb2dce9b136fce2e486b2e7b4328c6708bb158752b55c92d326e275193a2087e",
+    ".claude/skills/architecture-documentation/schema/architecture-v1.schema.json": "607a29383e84c0f8c79a840ef5ba4ee1971e90e95353b35a54598c493fac87ad",
+    ".claude/skills/architecture-documentation/examples/minimal.json": "2b1a82fc7b9cc4beb2f5a271cc7b9fb4a428a68a6e695afee7dca42f237bd7f1",
+    ".claude/skills/architecture-documentation/tools/assets/svg-export.js": "0cde72ff0a6b6c58f64a9035b270d188faa38dc04229960dae5239c2761bffa5",
+    ".claude/skills/architecture-documentation/tools/assets/flow-layout.js": "e03b3a84216c7118f950df6e5fc70aab4f17fbbe3469e59026b19deaa4b14099",
+    ".claude/skills/architecture-documentation/tools/assets/atlas.js": "a4d7844e71fbb7c88bbd66bef942dce5da71032c417569b9c85a9959a78ad313",
+    ".claude/skills/architecture-documentation/tools/assets/atlas.css": "34d679ee51ecb9e8c1d9b209ec85ed95110f92da077a85bacde9a700083f6dba",
+    ".claude/settings.json": "acd162827c1133243693b39870cb2dc044556d8b3368cfe9d5ba3a42b348bc15"
+  },
+  "initial_policy": {
+    "schema_version": 1,
+    "exclude": [
+      "node_modules/**",
+      "dist/**",
+      "build/**",
+      "coverage/**",
+      ".venv/**",
+      "vendor/**",
+      "target/**"
+    ],
+    "review": {
+      "file_lines": 300,
+      "function_lines": 40
+    },
+    "max_rework": 3,
+    "commands": [
+      {
+        "id": "chk_uv_tree",
+        "argv": [
+          "uv",
+          "tree"
+        ],
+        "timeout": 60
+      },
+      {
+        "id": "chk_ruff",
+        "argv": [
+          "uv",
+          "run",
+          "ruff",
+          "check",
+          "."
+        ],
+        "timeout": 60
+      },
+      {
+        "id": "chk_pytest",
+        "argv": [
+          "uv",
+          "run",
+          "pytest",
+          "tests/",
+          "-x",
+          "--tb=short"
+        ],
+        "timeout": 120
+      },
+      {
+        "id": "chk_mypy",
+        "argv": [
+          "uv",
+          "run",
+          "mypy",
+          "src/"
+        ],
+        "timeout": 90
+      }
+    ],
+    "python_forbidden_imports": [],
+    "required_commands_note": "Human-reviewed checks and deterministic operations are required for strict slices. Use argv arrays or managed pip-install/npm-install/https-download recipes; no shell interpolation.",
+    "html_ui_literals": true,
+    "require_preimplementation_report": true,
+    "require_workflow": true,
+    "operations": [
+      {
+        "id": "op_uv_init",
+        "argv": [
+          "uv",
+          "init",
+          "--lib"
+        ],
+        "timeout": 60
+      },
+      {
+        "id": "op_uv_add_runtime",
+        "argv": [
+          "uv",
+          "add",
+          "msgraph-sdk-python",
+          "msal",
+          "anthropic",
+          "apscheduler",
+          "sqlalchemy",
+          "pydantic"
+        ],
+        "timeout": 180
+      },
+      {
+        "id": "op_uv_add_dev",
+        "argv": [
+          "uv",
+          "add",
+          "--dev",
+          "pytest",
+          "mypy",
+          "ruff"
+        ],
+        "timeout": 120
+      }
+    ],
+    "autonomy": {
+      "mode": "critical",
+      "overrides": {}
+    }
+  },
+  "extensions": [
+    {
+      "id": "61d98c3054af7e09",
+      "group": "discovered/patterns",
+      "candidate": "deterministic-dag",
+      "reference": "https://docs.anthropic.com/en/docs/agents-and-tools/agents-overview"
+    },
+    {
+      "id": "1e2ac66b73fcf37a",
+      "group": "discovered/patterns",
+      "candidate": "react-loop",
+      "reference": "https://arxiv.org/abs/2210.03629"
+    },
+    {
+      "id": "a881126e295f3de4",
+      "group": "discovered/tools",
+      "candidate": "native-anthropic-sdk",
+      "reference": "https://docs.anthropic.com/en/api/getting-started"
+    },
+    {
+      "id": "e87737f67d20f45c",
+      "group": "discovered/tools",
+      "candidate": "langgraph",
+      "reference": "https://langchain-ai.github.io/langgraph/"
+    },
+    {
+      "id": "4e284869eb471b51",
+      "group": "discovered/tools",
+      "candidate": "msgraph-sdk-python",
+      "reference": "https://github.com/microsoftgraph/msgraph-sdk-python"
+    },
+    {
+      "id": "3a0da758a6f2a457",
+      "group": "discovered/tools",
+      "candidate": "apscheduler",
+      "reference": "https://apscheduler.readthedocs.io/en/stable/"
+    },
+    {
+      "id": "2a7bdb9e85bd494e",
+      "group": "discovered/tools",
+      "candidate": "msal-python",
+      "reference": "https://learn.microsoft.com/en-us/entra/msal/python/"
+    },
+    {
+      "id": "1484ccb3cbda4c1e",
+      "group": "discovered/patterns",
+      "candidate": "claude-structured-output",
+      "reference": "https://docs.anthropic.com/en/docs/build-with-claude/tool-use"
+    }
+  ],
+  "completed": [],
+  "active": null,
+  "evaluation_sha256": "76d61226d612df4181a6b2c7f3603ecbb39f02d3d4b799beed596b544f8d1fe6",
+  "bundle_sha256": "a86ead703eb70bd70ef1cbe4fe4d5c99180d5cef59b99d9d11626c2c946128af"
+}
