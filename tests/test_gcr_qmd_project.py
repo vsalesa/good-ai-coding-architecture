@@ -82,5 +82,21 @@ class ManagedQMDTests(unittest.TestCase):
                 self.assertLess(len(project.last_error), 1200)
 
 
+    def test_qmd_normalizes_config_between_commands(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = QMDProject(directory)
+            project.references.mkdir(parents=True)
+            with patch("gcr_qmd_project.subprocess.run") as run:
+                def normalize(*args, **kwargs):
+                    (project.config / "gaica.yml").write_text("collections:\n  gaica-references:\n    pattern: '**/*.md'\n")
+                    return subprocess.CompletedProcess(args[0], 0, stdout="[]", stderr="")
+                run.side_effect = normalize
+                self.assertEqual(project.reindex(), "indexed")
+                self.assertEqual(project("query", 3), [])
+                self.assertEqual(run.call_count, 3)
+                self.assertEqual(json.loads((project.config / "gaica.yml").read_text())["collections"][COLLECTION]["path"],
+                                 str(project.references))
+
+
 if __name__ == "__main__":
     unittest.main()

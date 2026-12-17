@@ -66,6 +66,12 @@ class QMDProject:
         except subprocess.CalledProcessError as exc:
             detail = (exc.stderr or exc.stdout or "").strip()[-1000:]
             raise ValueError(f"Managed QMD {args[0]} exited {exc.returncode}: {detail}") from exc
+        finally:
+            # QMD may serialize our JSON-as-YAML into its preferred YAML
+            # formatting. Restore only our controlled config before the next
+            # invocation; never allow new update hooks or model overrides.
+            self._checked(self.config / (INDEX + ".yml")).write_text(
+                self._configuration(), encoding="utf-8")
 
     def reindex(self):
         self.last_error = None
