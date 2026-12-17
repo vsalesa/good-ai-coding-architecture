@@ -1,6 +1,7 @@
 """Exercise the beginner guide locally and against the published Pages URL."""
 import json
 import os
+import re
 from functools import partial
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -56,10 +57,12 @@ def scenario(engine, options, base, label):
         if not ref:
             continue
         page.locator("#case").select_option(item["id"])
+        expect(page.locator("#example h3").first).to_have_text(item["title"])
         page.get_by_text("Ver el flujo técnico de este ejemplo", exact=True).click()
         steps = technical_cases[ref]["steps"]
         count = len(steps)
         detail = page.locator("#example > details")
+        expect(detail).to_have_attribute("open", "")
         expect(detail.locator("ol.technical-steps > li")).to_have_count(count)
         expect(detail.locator(".technical-step:visible")).to_have_count(1)
         expect(detail.locator(".technical-step:visible")).to_contain_text("Contrato ilustrativo")
@@ -93,6 +96,34 @@ def scenario(engine, options, base, label):
               .map(node => [node.tagName, node.textContent.slice(0, 100)])
         })""")
         assert overflow["actual"] <= overflow["viewport"], (ref, overflow)
+    page.locator("#case").select_option("first-web")
+    page.get_by_text("Ver el flujo técnico de este ejemplo", exact=True).click()
+    detail = page.locator("#example > details")
+    detail.get_by_role("button", name="Siguiente").click()
+    current = detail.locator(".technical-step:visible")
+    expect(current).to_contain_text("Ejecución: Determinista")
+    expect(current).to_contain_text("Selección del siguiente paso: Determinista")
+    current.get_by_text("Contratos y garantías verificables", exact=True).click()
+    expect(current.locator(".contract-definition").first).to_be_visible()
+    expect(current.locator(".contract-definition").first).to_contain_text("Implementado en GAICA")
+    evidence = current.locator(".contract-definition a").first
+    expect(evidence).to_have_attribute("href", "https://github.com/vsalesa/good-ai-coding-architecture/blob/525d5b1c24d255f2cfaa663c408ed312c86ea9ea/.claude/engineering/workflow.py#L120")
+    current.get_by_role("button", name="Explorar fallo (simulación)").click()
+    expect(current.locator(".failure-branch")).to_be_visible()
+    expect(current.locator(".failure-branch")).to_contain_text("Bloqueado (simulación)")
+    expect(detail.get_by_role("button", name="Siguiente")).to_be_disabled()
+    current.get_by_role("button", name="Volver al recorrido").click()
+    expect(current.locator(".failure-branch")).not_to_be_visible()
+    expect(detail.get_by_role("button", name="Siguiente")).to_be_enabled()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    expect(page).to_have_url(re.compile(r"[?&]case=first-web&step=init(?:&|$)"))
+    saved_url = page.url
+    page.reload()
+    expect(detail.locator(".step-progress")).to_contain_text("Paso 2 de")
+    current.get_by_role("link", name="Componente:", exact=False).click()
+    page.go_back()
+    expect(page).to_have_url(saved_url)
+    expect(detail.locator(".step-progress")).to_contain_text("Paso 2 de")
     page.locator("#case").select_option("first-web")
     page.get_by_role("radio", name="No lo sé. Recomiéndame una opción.").check()
     capture(page, label + "-gex-beginner")

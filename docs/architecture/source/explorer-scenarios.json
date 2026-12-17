@@ -171,7 +171,7 @@
           "files": [
             "Rutas del proyecto autorizadas en el plan"
           ],
-          "action": "workflow.py run ordena los pasos; el agente usa herramientas de edición para el trabajo manual autorizado.",
+          "action": "workflow.py start <id del cambio manual siguiente> tras aprobación válida. workflow.py run devuelve MANUAL_REQUIRED; el agente usa herramientas de edición dentro del paso iniciado y autorizado.",
           "expected": "Implementación candidata dentro de las rutas y operaciones aprobadas.",
           "failure": "Cambio fuera de alcance: detenerse y revisar.",
           "next": "verify",
@@ -217,8 +217,8 @@
             "Informe sellado",
             "Recibos de verificación"
           ],
-          "action": "quality.py check",
-          "expected": "Resultado de la puerta de calidad.",
+          "action": "Si todos los cambios fueron verificados y el estado es VALIDATION, ejecutar workflow.py finish; después, quality.py check. Si hay pasos pendientes, continuar solo el siguiente autorizado; no declarar COMPLETE.",
+          "expected": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo.",
           "failure": "Aprobación o recibos inválidos: BLOCKED.",
           "next": null,
           "on_failure": {
@@ -228,7 +228,7 @@
           },
           "contract": {
             "type": "reviewed-command",
-            "required_result": "Resultado de la puerta de calidad."
+            "required_result": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo."
           }
         }
       ],
@@ -422,7 +422,7 @@
           "files": [
             "Rutas HTML, CSS y recursos en el plan aprobado"
           ],
-          "action": "Crear solo los archivos de navegación y contenido del plan aprobado; no desplegar ni instalar dependencias no autorizadas.",
+          "action": "workflow.py start <id del cambio manual siguiente> tras aprobación válida. Crear solo los archivos de navegación y contenido del plan aprobado; no desplegar ni instalar dependencias no autorizadas.",
           "expected": "Web local con inicio y contacto.",
           "failure": "Cambio fuera de alcance: detenerse y revisar.",
           "next": "verify",
@@ -468,8 +468,8 @@
             "Informe sellado",
             "Recibos de verificación"
           ],
-          "action": "quality.py check",
-          "expected": "Resultado de la puerta de calidad.",
+          "action": "Si todos los cambios fueron verificados y el estado es VALIDATION, ejecutar workflow.py finish; después, quality.py check. Si hay pasos pendientes, continuar solo el siguiente autorizado; no declarar COMPLETE.",
+          "expected": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo.",
           "failure": "Aprobación o recibos inválidos: BLOCKED.",
           "next": null,
           "on_failure": {
@@ -479,7 +479,7 @@
           },
           "contract": {
             "type": "reviewed-command",
-            "required_result": "Resultado de la puerta de calidad."
+            "required_result": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo."
           }
         }
       ],
@@ -673,7 +673,7 @@
           "files": [
             "Manejador y prueba aprobados en el plan"
           ],
-          "action": "Aplicar la corrección aprobada en el manejador o dependencia responsable sin reescribir pantallas ajenas.",
+          "action": "workflow.py start <id del cambio manual siguiente> tras aprobación válida. Aplicar la corrección aprobada en el manejador o dependencia responsable sin reescribir pantallas ajenas.",
           "expected": "Cambio mínimo candidato.",
           "failure": "Cambio fuera de alcance: detenerse y revisar.",
           "next": "verify",
@@ -719,8 +719,8 @@
             "Informe sellado",
             "Recibos de verificación"
           ],
-          "action": "quality.py check",
-          "expected": "Resultado de la puerta de calidad.",
+          "action": "Si todos los cambios fueron verificados y el estado es VALIDATION, ejecutar workflow.py finish; después, quality.py check. Si hay pasos pendientes, continuar solo el siguiente autorizado; no declarar COMPLETE.",
+          "expected": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo.",
           "failure": "Aprobación o recibos inválidos: BLOCKED.",
           "next": null,
           "on_failure": {
@@ -730,7 +730,7 @@
           },
           "contract": {
             "type": "reviewed-command",
-            "required_result": "Resultado de la puerta de calidad."
+            "required_result": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo."
           }
         }
       ],
@@ -924,7 +924,7 @@
           "files": [
             "Archivo existente, nuevo módulo y pruebas aprobados"
           ],
-          "action": "Extraer el módulo aprobado y ajustar imports sin alterar las salidas existentes.",
+          "action": "workflow.py start <id del cambio manual siguiente> tras aprobación válida. Extraer el módulo aprobado y ajustar imports sin alterar las salidas existentes.",
           "expected": "Módulo separado con interfaz clara.",
           "failure": "Cambio fuera de alcance: detenerse y revisar.",
           "next": "verify",
@@ -970,8 +970,8 @@
             "Informe sellado",
             "Recibos de verificación"
           ],
-          "action": "quality.py check",
-          "expected": "Resultado de la puerta de calidad.",
+          "action": "Si todos los cambios fueron verificados y el estado es VALIDATION, ejecutar workflow.py finish; después, quality.py check. Si hay pasos pendientes, continuar solo el siguiente autorizado; no declarar COMPLETE.",
+          "expected": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo.",
           "failure": "Aprobación o recibos inválidos: BLOCKED.",
           "next": null,
           "on_failure": {
@@ -981,7 +981,7 @@
           },
           "contract": {
             "type": "reviewed-command",
-            "required_result": "Resultado de la puerta de calidad."
+            "required_result": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo."
           }
         }
       ],
@@ -1130,8 +1130,8 @@
           "files": [
             "Recibos reales y artefactos de la tarea"
           ],
-          "action": "quality.py check, después de las comprobaciones requeridas.",
-          "expected": "Estado final y evidencia, no una mera declaración del agente.",
+          "action": "Si todos los cambios fueron verificados y el estado es VALIDATION, ejecutar workflow.py finish; después, quality.py check. Si hay pasos pendientes, continuar solo el siguiente autorizado; no declarar COMPLETE.",
+          "expected": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo.",
           "failure": "Si queda una verificación o aprobación pendiente, BLOCKED.",
           "next": null,
           "on_failure": {
@@ -1141,7 +1141,7 @@
           },
           "contract": {
             "type": "reviewed-command",
-            "required_result": "Estado final y evidencia, no una mera declaración del agente."
+            "required_result": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo."
           }
         }
       ],
@@ -1334,7 +1334,7 @@
           "files": [
             "Componentes de lista, estado y pruebas aprobados"
           ],
-          "action": "Crear los componentes y el manejo de estado aprobados, sin añadir servidor ni cuentas sin autorización.",
+          "action": "workflow.py start <id del cambio manual siguiente> tras aprobación válida. Crear los componentes y el manejo de estado aprobados, sin añadir servidor ni cuentas sin autorización.",
           "expected": "Lista candidata con las tres acciones acordadas.",
           "failure": "Si se necesita persistencia no incluida, detener y revisar.",
           "next": "verify",
@@ -1380,8 +1380,8 @@
             "Informe sellado",
             "Recibos de verificación"
           ],
-          "action": "quality.py check",
-          "expected": "Resultado de la puerta de calidad.",
+          "action": "Si todos los cambios fueron verificados y el estado es VALIDATION, ejecutar workflow.py finish; después, quality.py check. Si hay pasos pendientes, continuar solo el siguiente autorizado; no declarar COMPLETE.",
+          "expected": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo.",
           "failure": "Aprobación o recibos inválidos: BLOCKED.",
           "next": null,
           "on_failure": {
@@ -1391,7 +1391,7 @@
           },
           "contract": {
             "type": "reviewed-command",
-            "required_result": "Resultado de la puerta de calidad."
+            "required_result": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo."
           }
         }
       ],
@@ -1586,7 +1586,7 @@
           "files": [
             "Componente de pantalla, acción y pruebas autorizados"
           ],
-          "action": "Añadir el botón mediante el componente existente y enlazarlo únicamente a la acción acordada.",
+          "action": "workflow.py start <id del cambio manual siguiente> tras aprobación válida. Añadir el botón mediante el componente existente y enlazarlo únicamente a la acción acordada.",
           "expected": "Botón candidato y manejo de estados.",
           "failure": "Si la acción real requiere una API no aprobada, detener.",
           "next": "verify",
@@ -1632,8 +1632,8 @@
             "Informe sellado",
             "Recibos de verificación"
           ],
-          "action": "quality.py check",
-          "expected": "Resultado de la puerta de calidad.",
+          "action": "Si todos los cambios fueron verificados y el estado es VALIDATION, ejecutar workflow.py finish; después, quality.py check. Si hay pasos pendientes, continuar solo el siguiente autorizado; no declarar COMPLETE.",
+          "expected": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo.",
           "failure": "Aprobación o recibos inválidos: BLOCKED.",
           "next": null,
           "on_failure": {
@@ -1643,7 +1643,7 @@
           },
           "contract": {
             "type": "reviewed-command",
-            "required_result": "Resultado de la puerta de calidad."
+            "required_result": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo."
           }
         }
       ],
@@ -1837,7 +1837,7 @@
           "files": [
             "Tokens o estilos autorizados, capturas y pruebas visuales"
           ],
-          "action": "Modificar estilos o tokens aprobados, sin alterar lógica ni navegación.",
+          "action": "workflow.py start <id del cambio manual siguiente> tras aprobación válida. Modificar estilos o tokens aprobados, sin alterar lógica ni navegación.",
           "expected": "Paleta candidata aplicada a la sección acordada.",
           "failure": "Si aparecen cambios globales no previstos, detener y revisar.",
           "next": "verify",
@@ -1883,8 +1883,8 @@
             "Informe sellado",
             "Recibos de verificación"
           ],
-          "action": "quality.py check",
-          "expected": "Resultado de la puerta de calidad.",
+          "action": "Si todos los cambios fueron verificados y el estado es VALIDATION, ejecutar workflow.py finish; después, quality.py check. Si hay pasos pendientes, continuar solo el siguiente autorizado; no declarar COMPLETE.",
+          "expected": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo.",
           "failure": "Aprobación o recibos inválidos: BLOCKED.",
           "next": null,
           "on_failure": {
@@ -1894,7 +1894,7 @@
           },
           "contract": {
             "type": "reviewed-command",
-            "required_result": "Resultado de la puerta de calidad."
+            "required_result": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo."
           }
         }
       ],
@@ -2088,7 +2088,7 @@
           "files": [
             "Componentes de búsqueda, consulta o filtro y pruebas aprobados"
           ],
-          "action": "Añadir entrada de búsqueda, operación acordada y vista de resultados sin cambiar las rutas fuera de alcance.",
+          "action": "workflow.py start <id del cambio manual siguiente> tras aprobación válida. Añadir entrada de búsqueda, operación acordada y vista de resultados sin cambiar las rutas fuera de alcance.",
           "expected": "Búsqueda candidata sobre la colección acordada.",
           "failure": "Si la operación exige ampliar acceso a datos, detener.",
           "next": "verify",
@@ -2134,8 +2134,8 @@
             "Informe sellado",
             "Recibos de verificación"
           ],
-          "action": "quality.py check",
-          "expected": "Resultado de la puerta de calidad.",
+          "action": "Si todos los cambios fueron verificados y el estado es VALIDATION, ejecutar workflow.py finish; después, quality.py check. Si hay pasos pendientes, continuar solo el siguiente autorizado; no declarar COMPLETE.",
+          "expected": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo.",
           "failure": "Aprobación o recibos inválidos: BLOCKED.",
           "next": null,
           "on_failure": {
@@ -2145,7 +2145,7 @@
           },
           "contract": {
             "type": "reviewed-command",
-            "required_result": "Resultado de la puerta de calidad."
+            "required_result": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo."
           }
         }
       ],
@@ -2340,7 +2340,7 @@
           "files": [
             "Adaptador de persistencia, modelo de datos y pruebas autorizados"
           ],
-          "action": "Implementar únicamente el adaptador y formato aprobados; no introducir identificadores sensibles ni credenciales en el repositorio.",
+          "action": "workflow.py start <id del cambio manual siguiente> tras aprobación válida. Implementar únicamente el adaptador y formato aprobados; no introducir identificadores sensibles ni credenciales en el repositorio.",
           "expected": "Persistencia candidata para el conjunto acordado.",
           "failure": "Si cambia el formato existente fuera de alcance, detener.",
           "next": "verify",
@@ -2386,8 +2386,8 @@
             "Informe sellado",
             "Recibos de verificación"
           ],
-          "action": "quality.py check",
-          "expected": "Resultado de la puerta de calidad.",
+          "action": "Si todos los cambios fueron verificados y el estado es VALIDATION, ejecutar workflow.py finish; después, quality.py check. Si hay pasos pendientes, continuar solo el siguiente autorizado; no declarar COMPLETE.",
+          "expected": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo.",
           "failure": "Aprobación o recibos inválidos: BLOCKED.",
           "next": null,
           "on_failure": {
@@ -2397,7 +2397,7 @@
           },
           "contract": {
             "type": "reviewed-command",
-            "required_result": "Resultado de la puerta de calidad."
+            "required_result": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo."
           }
         }
       ],
@@ -2592,7 +2592,7 @@
           "files": [
             "Componentes y tokens aprobados, capturas y pruebas"
           ],
-          "action": "Aplicar los componentes y estilos acordados en la pantalla, conservando funcionalidad y comportamiento.",
+          "action": "workflow.py start <id del cambio manual siguiente> tras aprobación válida. Aplicar los componentes y estilos acordados en la pantalla, conservando funcionalidad y comportamiento.",
           "expected": "Pantalla candidata coherente con la elección aprobada.",
           "failure": "Si cambiar un componente compartido afecta otras pantallas, revisar alcance.",
           "next": "verify",
@@ -2638,8 +2638,8 @@
             "Informe sellado",
             "Recibos de verificación"
           ],
-          "action": "quality.py check",
-          "expected": "Resultado de la puerta de calidad.",
+          "action": "Si todos los cambios fueron verificados y el estado es VALIDATION, ejecutar workflow.py finish; después, quality.py check. Si hay pasos pendientes, continuar solo el siguiente autorizado; no declarar COMPLETE.",
+          "expected": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo.",
           "failure": "Aprobación o recibos inválidos: BLOCKED.",
           "next": null,
           "on_failure": {
@@ -2649,7 +2649,7 @@
           },
           "contract": {
             "type": "reviewed-command",
-            "required_result": "Resultado de la puerta de calidad."
+            "required_result": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo."
           }
         }
       ],
@@ -2843,7 +2843,7 @@
           "files": [
             "Fuentes documentales, Markdown, artefactos generados y pruebas aprobados"
           ],
-          "action": "Escribir o regenerar solo los documentos autorizados a partir de las fuentes revisadas, sin duplicar implementación.",
+          "action": "workflow.py start <id del cambio manual siguiente> tras aprobación válida. Escribir o regenerar solo los documentos autorizados a partir de las fuentes revisadas, sin duplicar implementación.",
           "expected": "Documentación candidata enlazada al código real.",
           "failure": "Si se detecta divergencia entre fuente y documentación, corregir la fuente autorizada o bloquear.",
           "next": "verify",
@@ -2889,8 +2889,8 @@
             "Informe sellado",
             "Recibos de verificación"
           ],
-          "action": "quality.py check",
-          "expected": "Resultado de la puerta de calidad.",
+          "action": "Si todos los cambios fueron verificados y el estado es VALIDATION, ejecutar workflow.py finish; después, quality.py check. Si hay pasos pendientes, continuar solo el siguiente autorizado; no declarar COMPLETE.",
+          "expected": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo.",
           "failure": "Aprobación o recibos inválidos: BLOCKED.",
           "next": null,
           "on_failure": {
@@ -2900,7 +2900,7 @@
           },
           "contract": {
             "type": "reviewed-command",
-            "required_result": "Resultado de la puerta de calidad."
+            "required_result": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo."
           }
         }
       ],
@@ -3165,8 +3165,8 @@
             ".claude/engineering/workflow/tasks/<task-id>/report.md",
             "Recibos de verificación"
           ],
-          "action": "quality.py check",
-          "expected": "Resultado real y limitaciones de las comprobaciones.",
+          "action": "Si todos los cambios fueron verificados y el estado es VALIDATION, ejecutar workflow.py finish; después, quality.py check. Si hay pasos pendientes, continuar solo el siguiente autorizado; no declarar COMPLETE.",
+          "expected": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo.",
           "failure": "Si quedan criterios sin evidencia o aprobaciones inválidas, bloquear.",
           "next": null,
           "on_failure": {
@@ -3176,7 +3176,7 @@
           },
           "contract": {
             "type": "reviewed-command",
-            "required_result": "Resultado real y limitaciones de las comprobaciones."
+            "required_result": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo."
           }
         }
       ],
@@ -3744,8 +3744,8 @@
             ".claude/engineering/workflow/tasks/<task-id>/report.md",
             "Recibos"
           ],
-          "action": "quality.py check",
-          "expected": "Resultado de calidad válido para la tarea, o bloqueo explícito.",
+          "action": "Si todos los cambios fueron verificados y el estado es VALIDATION, ejecutar workflow.py finish; después, quality.py check. Si hay pasos pendientes, continuar solo el siguiente autorizado; no declarar COMPLETE.",
+          "expected": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo.",
           "failure": "Si persisten fallos o falta evidencia, no declarar finalización.",
           "next": null,
           "on_failure": {
@@ -3755,7 +3755,7 @@
           },
           "contract": {
             "type": "reviewed-command",
-            "required_result": "Resultado de calidad válido para la tarea, o bloqueo explícito."
+            "required_result": "COMPLETE y PASS únicamente si se completaron y validaron todos los pasos; de lo contrario, estado pendiente o bloqueo."
           }
         }
       ],
@@ -3995,7 +3995,7 @@
         {
           "id": "build",
           "component": "ci-tests",
-          "kind": "deterministic",
+          "kind": "non-deterministic",
           "title": "Ejecutar build y pruebas revisadas",
           "files": [
             "Artefactos del build",
@@ -4011,7 +4011,7 @@
             "condition": "Si el build o las pruebas fallan, no publicar."
           },
           "contract": {
-            "type": "reviewed-command",
+            "type": "agent-output",
             "required_result": "Artefacto comprobado y CI satisfactoria."
           }
         },

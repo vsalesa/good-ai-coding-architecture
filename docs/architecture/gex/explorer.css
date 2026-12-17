@@ -28,3 +28,8 @@ fieldset{min-width:0;margin:1rem 0;padding:1rem;border:1px solid #9caabd;border-
   .technical-steps button[aria-current="step"],.activation-tile[data-activation="current"]{background:#284765;color:#edf6ff}
   .activation-tile{background:#202b39;border-color:#485467;color:#e5eaf0}
 }
+
+.contract-definition{border-inline-start:2px solid #9caabd;padding-inline-start:.85rem;margin:.75rem 0}
+.contract-definition h5,.contract-definition h6{font-size:1rem;margin:.75rem 0 .4rem}
+.contract-definition pre{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+.failure-branch{border-inline-start:3px solid #b46c26;padding-inline-start:.85rem;margin:.75rem 0}
