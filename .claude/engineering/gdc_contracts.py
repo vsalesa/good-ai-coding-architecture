@@ -233,6 +233,9 @@ def workflow_repair_call(root, params):
             or not isinstance(result.get("draft_sha256"), str)
             or not re.fullmatch(r"[0-9a-f]{64}", result["draft_sha256"])):
         raise ValueError("Invalid workflow repair receipt; inspect state before retrying")
+    draft = local_path(root, ".hms-state/workflow/evaluation.json")
+    if hashlib.sha256(draft.read_bytes()).hexdigest() != result["draft_sha256"]:
+        raise ValueError("Repair receipt does not match persisted draft; inspect state before retrying")
     return result
 
 
