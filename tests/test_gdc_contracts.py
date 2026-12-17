@@ -356,5 +356,40 @@ class CapabilityTests(unittest.TestCase):
                 self.assertEqual(result["status"], "BLOCKED")
                 self.assertLessEqual(invoked.call_count, 4)
 
+    def test_checkpoint_roundtrip_and_corruption_fail_closed(self):
+        item = request("json.normalize_validate", document="[1,]")
+        result = gdc.invoke_checkpointed(self.root, item)
+        self.assertEqual(result["status"], "DETERMINISTIC")
+        path = gdc.journal_path(self.root, item)
+        self.assertTrue(path.is_file())
+        self.assertEqual(gdc.invoke_checkpointed(self.root, item), result)
+        self.assertEqual(len(list(path.parent.glob("*.json"))), 1)
+        path.write_text('{"invalid":true}', encoding="utf-8")
+        self.assertEqual(gdc.invoke_checkpointed(self.root, item)["status"], "BLOCKED")
+
+    def test_checkpoint_rejects_mutation_and_symlink(self):
+        with patch.object(gdc, "workflow_repair_call") as repair:
+            self.assertEqual(gdc.invoke_checkpointed(self.root, request("workflow.repair", syntax_sha="a"*64))["status"], "BLOCKED")
+            repair.assert_not_called()
+        item = request("json.normalize_validate", document="1")
+        path = gdc.journal_path(self.root, item)
+        path.parent.mkdir(parents=True)
+        target = self.root / "outside.json"
+        target.write_text("unchanged", encoding="utf-8")
+        try:
+            path.symlink_to(target)
+        except (OSError, NotImplementedError):
+            self.skipTest("Symlinks unavailable")
+        self.assertEqual(gdc.invoke_checkpointed(self.root, item)["status"], "BLOCKED")
+        self.assertEqual(target.read_text(encoding="utf-8"), "unchanged")
+
+    def test_installed_checkpoint_cli(self):
+        self.install()
+        item = request("json.normalize_validate", document="[1,]")
+        result = self.cli("--checkpoint", data=json.dumps(item))
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(json.loads(result.stdout)["status"], "DETERMINISTIC")
+        self.assertTrue(gdc.journal_path(self.root, item).is_file())
+
 if __name__ == "__main__":
     unittest.main()
