@@ -107,7 +107,9 @@ def scenario(engine, options, base, label):
     expect(current.locator(".contract-definition").first).to_be_visible()
     expect(current.locator(".contract-definition").first).to_contain_text("Implementado en GAICA")
     evidence = current.locator(".contract-definition a").first
-    expect(evidence).to_have_attribute("href", "https://github.com/vsalesa/good-ai-coding-architecture/blob/525d5b1c24d255f2cfaa663c408ed312c86ea9ea/.claude/engineering/workflow.py#L120")
+    contracts = json.loads((DOCS / "architecture/source/explorer-contracts.json").read_text(encoding="utf-8"))
+    revision = contracts["evidence_revision"]
+    expect(evidence).to_have_attribute("href", f"https://github.com/vsalesa/good-ai-coding-architecture/blob/{revision}/.claude/engineering/workflow.py#L120")
     current.get_by_role("button", name="Explorar fallo (simulación)").click()
     expect(current.locator(".failure-branch")).to_be_visible()
     expect(current.locator(".failure-branch")).to_contain_text("Bloqueado (simulación)")
