@@ -1,0 +1,336 @@
+{
+  "version": 1,
+  "source": "canonical GDE overview layers",
+  "groups": [
+    {
+      "id": "index-layer-1",
+      "name": "Human oversight and authorization",
+      "members": [
+        {
+          "id": "human-reviewer",
+          "name": "Human reviewer"
+        },
+        {
+          "id": "decision-ownership",
+          "name": "Decision ownership"
+        },
+        {
+          "id": "approval",
+          "name": "Sealing, manifest and human approval"
+        },
+        {
+          "id": "recovery",
+          "name": "Failure modes, rework and resumption"
+        }
+      ]
+    },
+    {
+      "id": "index-layer-2",
+      "name": "Harness and specialist capabilities",
+      "members": [
+        {
+          "id": "routing",
+          "name": "Skill routing and harness responsibilities"
+        },
+        {
+          "id": "agent-systems",
+          "name": "Designing AI agent systems"
+        },
+        {
+          "id": "ui-ux",
+          "name": "UI/UX and design systems"
+        }
+      ]
+    },
+    {
+      "id": "index-layer-3",
+      "name": "Research and planning responsibilities",
+      "members": [
+        {
+          "id": "discovery",
+          "name": "Discovery, audit and configuration"
+        },
+        {
+          "id": "catalogue",
+          "name": "Exhaustive candidate catalogue"
+        },
+        {
+          "id": "evidence",
+          "name": "Candidate evidence and provenance"
+        },
+        {
+          "id": "automation",
+          "name": "Deterministic-first and progressive persistence"
+        },
+        {
+          "id": "planning",
+          "name": "Structured plan and preimplementation dossier"
+        }
+      ]
+    },
+    {
+      "id": "index-layer-4",
+      "name": "Lifecycle control interfaces",
+      "members": [
+        {
+          "id": "lifecycle",
+          "name": "Executable lifecycle"
+        },
+        {
+          "id": "integration",
+          "name": "Hooks, portable bridge and enforcement"
+        }
+      ]
+    },
+    {
+      "id": "index-layer-5",
+      "name": "Implementation capabilities",
+      "members": [
+        {
+          "id": "execution",
+          "name": "Ordered apply and verification"
+        },
+        {
+          "id": "provisioning",
+          "name": "Tool provisioning and deterministic transformations"
+        }
+      ]
+    },
+    {
+      "id": "index-layer-6",
+      "name": "Assurance and documentation services",
+      "members": [
+        {
+          "id": "quality",
+          "name": "Quality gate, modularity and scorecards"
+        },
+        {
+          "id": "ci",
+          "name": "Continuous integration and acceptance"
+        },
+        {
+          "id": "gve",
+          "name": "Verification Engine"
+        },
+        {
+          "id": "gde",
+          "name": "Documentation Engine"
+        }
+      ]
+    },
+    {
+      "id": "index-layer-7",
+      "name": "Durability and distribution infrastructure",
+      "members": [
+        {
+          "id": "state",
+          "name": "State, persistence and data lineage"
+        },
+        {
+          "id": "installation",
+          "name": "Installation and deployment"
+        }
+      ]
+    }
+  ],
+  "scenarios": {
+    "responsive-settings": {
+      "route": "routing",
+      "init": "discovery",
+      "research": "catalogue",
+      "draft": "planning",
+      "design": "planning",
+      "seal": "approval",
+      "approve": "human-reviewer",
+      "implement": "execution",
+      "verify": "execution",
+      "gate": "quality"
+    },
+    "first-web": {
+      "route": "routing",
+      "init": "discovery",
+      "research": "catalogue",
+      "draft": "planning",
+      "design": "planning",
+      "seal": "approval",
+      "approve": "human-reviewer",
+      "implement": "execution",
+      "verify": "execution",
+      "gate": "quality"
+    },
+    "bug": {
+      "route": "routing",
+      "init": "discovery",
+      "research": "catalogue",
+      "draft": "planning",
+      "design": "planning",
+      "seal": "approval",
+      "approve": "human-reviewer",
+      "implement": "execution",
+      "verify": "execution",
+      "gate": "quality"
+    },
+    "modularize": {
+      "route": "routing",
+      "init": "discovery",
+      "research": "catalogue",
+      "draft": "planning",
+      "design": "planning",
+      "seal": "approval",
+      "approve": "human-reviewer",
+      "implement": "execution",
+      "verify": "execution",
+      "gate": "quality"
+    },
+    "resume": {
+      "inspect": "state",
+      "status": "recovery",
+      "review": "recovery",
+      "authority": "approval",
+      "continue": "execution",
+      "final": "quality"
+    },
+    "todo": {
+      "route": "routing",
+      "init": "discovery",
+      "research": "catalogue",
+      "draft": "planning",
+      "design": "planning",
+      "seal": "approval",
+      "approve": "human-reviewer",
+      "implement": "execution",
+      "verify": "execution",
+      "gate": "quality"
+    },
+    "button": {
+      "route": "routing",
+      "init": "discovery",
+      "research": "catalogue",
+      "draft": "planning",
+      "design": "planning",
+      "seal": "approval",
+      "approve": "human-reviewer",
+      "implement": "execution",
+      "verify": "execution",
+      "gate": "quality"
+    },
+    "colors": {
+      "route": "routing",
+      "init": "discovery",
+      "research": "catalogue",
+      "draft": "planning",
+      "design": "planning",
+      "seal": "approval",
+      "approve": "human-reviewer",
+      "implement": "execution",
+      "verify": "execution",
+      "gate": "quality"
+    },
+    "search": {
+      "route": "routing",
+      "init": "discovery",
+      "research": "catalogue",
+      "draft": "planning",
+      "design": "planning",
+      "seal": "approval",
+      "approve": "human-reviewer",
+      "implement": "execution",
+      "verify": "execution",
+      "gate": "quality"
+    },
+    "storage": {
+      "route": "routing",
+      "init": "discovery",
+      "research": "catalogue",
+      "draft": "planning",
+      "design": "planning",
+      "seal": "approval",
+      "approve": "human-reviewer",
+      "implement": "execution",
+      "verify": "execution",
+      "gate": "quality"
+    },
+    "design": {
+      "route": "routing",
+      "init": "discovery",
+      "research": "catalogue",
+      "draft": "planning",
+      "design": "planning",
+      "seal": "approval",
+      "approve": "human-reviewer",
+      "implement": "execution",
+      "verify": "execution",
+      "gate": "quality"
+    },
+    "document": {
+      "route": "routing",
+      "init": "discovery",
+      "research": "catalogue",
+      "draft": "planning",
+      "design": "planning",
+      "seal": "approval",
+      "approve": "human-reviewer",
+      "implement": "execution",
+      "verify": "execution",
+      "gate": "quality"
+    },
+    "idea": {
+      "route": "routing",
+      "init": "discovery",
+      "research": "catalogue",
+      "draft": "planning",
+      "review": "planning"
+    },
+    "verify": {
+      "route": "routing",
+      "status": "recovery",
+      "review": "execution",
+      "verify": "execution",
+      "gate": "quality"
+    },
+    "scope": {
+      "intent": "routing",
+      "inspect": "discovery",
+      "plan": "planning",
+      "seal": "approval",
+      "review": "human-reviewer"
+    },
+    "autonomy": {
+      "intent": "routing",
+      "current": "planning",
+      "proposal": "decision-ownership",
+      "choose": "human-reviewer",
+      "confirm": "planning"
+    },
+    "approval": {
+      "draft": "planning",
+      "seal": "approval",
+      "details": "approval",
+      "decision": "human-reviewer",
+      "status": "approval"
+    },
+    "recover-error": {
+      "status": "recovery",
+      "diagnose": "recovery",
+      "boundary": "recovery",
+      "apply": "recovery",
+      "verify": "execution",
+      "gate": "quality"
+    },
+    "portability": {
+      "context": "integration",
+      "preview": "installation",
+      "choose": "human-reviewer",
+      "install": "installation",
+      "resume": "state"
+    },
+    "publish": {
+      "intent": "routing",
+      "inspect": "ci",
+      "approve": "human-reviewer",
+      "build": "ci",
+      "deploy": "integration",
+      "accept": "ci"
+    }
+  }
+}
