@@ -1,5 +1,10 @@
 # GAICA — Development handoff
 
+## Corrective trial branch checkpoint — 2026-12-17
+- Branch `fix/gaica-reliability-usability` from main; INC #26, maintainer authorized sequential execution of agreed corrections without intermediate questions. Preserve trial branch and separate release/docs work.
+- Commits a627673 (batch candidate errors), d1dfed1 (controller vocabulary), e57488c (init/contract CLI), e5407f7 (router contract-first instructions and greenfield profiles). All untested; no merge or release. Batch errors currently per candidate, not all fields; contract rules are partially handwritten and no strict schema or enforced receipt yet.
+- Next: regression tests and CI, verify installed harness propagation, structured errors and safe patching, compressed trace baseline, discovery/persistence, autonomy, GCR observability, UX, matched trial. Preserve gates. Do not claim token savings.
+
 Updated (UTC, ISO 8601): 2026-12-17T16:10:03.987Z. Repository: vsalesa/good-ai-coding-architecture.
 Active development: documentation-only GCR increment on docs/gcr-proposal-svg (PR #20). GCR runtime release merged in PR #22; no further runtime features authorized.
 Last GCR implementation checkpoint: bd9dd0a8ee3ed32d3edd7ec69d60377d524ebc34, merged into main as 23c809f5de2c55dea7455f9587281c09f58ff4ef.
