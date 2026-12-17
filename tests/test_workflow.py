@@ -78,6 +78,35 @@ class WorkflowTests(unittest.TestCase):
     def approve(self, decision):
         workflow.write(self.core / "decision.json", decision)
 
+    def test_repair_cli_preserves_valid_fields_and_phase(self):
+        self.cli("init")
+        original = self.fill()
+        broken = copy.deepcopy(original)
+        broken[0]["reason"] = ""
+        draft = self.root / workflow.DRAFT
+        workflow.write(draft, broken)
+        status = self.cli("status")
+        patch = self.core / "repair-request.json"
+        workflow.write(patch, {"draft_sha256": status["draft_sha256"],
+                               "patches": [{"path": "/0/reason", "value": original[0]["reason"]}]})
+        result = self.cli("repair", "--patch", str(patch))
+        self.assertEqual(result["phase"], "DISCOVERY")
+        self.assertEqual(quality.read_json(draft), original)
+        self.cli("repair", "--patch", str(patch), ok=False)
+        self.assertEqual(self.cli("plan")["phase"], "PLANNING")
+
+    def test_status_reports_malformed_json_and_identity(self):
+        self.cli("init")
+        original = self.fill()
+        draft = self.root / workflow.DRAFT
+        draft.write_text("[{", encoding="utf-8")
+        status = self.cli("status")
+        self.assertEqual(status["diagnostics"][0]["code"], "invalid_json")
+        original[0]["id"] = []
+        workflow.write(draft, original)
+        status = self.cli("status")
+        self.assertTrue(any(d["code"] == "invalid_identity" for d in status["diagnostics"]))
+
     def test_autonomy_requires_exact_review_and_preserves_final_gate(self):
         self.policy["autonomy"] = {"mode": "automatic", "overrides": {"architecture": "ask"}}
         workflow.write(self.core / "policy.json", self.policy)
