@@ -42,6 +42,37 @@ class PortabilityScopeTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertTrue(scope.requires_portability(["HANDOFF.md", path]))
 
+    def test_gex_static_site_and_catalog_changes_skip_native_matrix(self):
+        self.assertFalse(scope.requires_portability([
+            "docs/architecture/gex/index.html",
+            "docs/architecture/gex/explorer.css",
+            "docs/architecture/gex/explorer.js",
+            "docs/architecture/source/explorer-scenarios.json",
+            "docs/architecture/source/interaction-use-cases.json",
+            "tools/validate_explorer.py",
+            "tools/validate_interaction_cases.py",
+            "tools/test_gex_browser.py",
+            "tests/test_guided_explorer.py",
+            "tests/test_interaction_cases.py",
+            "HANDOFF.md",
+            "tools/ci_portability_scope.py",
+            "tests/test_ci_portability_scope.py",
+        ]))
+
+    def test_gex_with_unknown_or_shared_code_requires_native_matrix(self):
+        for path in [
+            "docs/architecture/gex/unreviewed-runtime.py",
+            "tools/build_architecture_docs.py",
+            "tools/build_gde_atlas.py",
+            ".claude/engineering/workflow.py",
+            ".github/workflows/ci.yml",
+            ".github/workflows/pages.yml",
+        ]:
+            with self.subTest(path=path):
+                self.assertTrue(scope.requires_portability([
+                    "docs/architecture/source/explorer-scenarios.json", path
+                ]))
+
     def test_empty_diff_fails_closed(self):
         self.assertTrue(scope.requires_portability([]))
         with self.assertRaises(ValueError):
