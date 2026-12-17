@@ -289,3 +289,5 @@ Implement incrementally with independent acceptance gates; preserve the bounded 
 Sequence: baseline CI checkpoint; mandatory routing and native dispatch; orchestration; durable receipts/recovery; adapter coverage; evaluation; documentation. Each increment must be independently testable. No claim of universal determinism or universal interception.
 
 - 2026-12-17 checkpoint: 580870a mandatory GDC routing for exact canonical direct workflow repair calls in enforce mode; 31b5903 regression tests. Observe remains advisory; complex shell syntax and alternate roots remain subject to existing gates. CI pending. Next verify installed hook integration and native dispatch support. User requests concise updates and details in HANDOFF.
+
+- 2026-12-17: installed repair hook integration test a8fad03; ambiguous operation IDs sharing argv now require explicit workflow selection (b6d3aba), regression coverage added. CI pending. Group subsequent changes by functional block; user requests no intermediate reporting.
