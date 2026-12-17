@@ -4,6 +4,8 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import math
+import os
+import tempfile
 import re
 from pathlib import Path
 import subprocess
@@ -390,6 +392,65 @@ def execute_sequence(root, capability, params):
                 completed.add(node)
             remaining = [entry for entry in remaining if entry[0] not in completed]
     return {**first_result, "steps": steps}
+
+
+def journal_path(root, request):
+    """Content-addressed cache for pure graph executions only."""
+    capability, _ = validate_request(request)
+    if capability not in SEQUENCES:
+        raise ValueError("Only registered pure graphs support replay")
+    identity = canonical_digest({"request": request, "contract": contract_digest(capability)})
+    return local_path(root.resolve(), ".hms-state/gdc-journal/" + identity + ".json")
+
+
+def read_checkpoint(root, request):
+    path = journal_path(root, request)
+    if not path.exists():
+        return None
+    if not path.is_file() or path.stat().st_size > 4 * MAX_REQUEST:
+        raise ValueError("Invalid checkpoint file")
+    response = strict_json(path.read_bytes())
+    if not verify_receipt(request, response):
+        raise ValueError("Checkpoint receipt invalid")
+    return response
+
+
+def write_checkpoint(root, request, response):
+    if not verify_receipt(request, response):
+        raise ValueError("Cannot persist unverified response")
+    path = journal_path(root, request)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path = journal_path(root, request)
+    raw = json.dumps(response, sort_keys=True, ensure_ascii=True, allow_nan=False).encode()
+    if len(raw) > 4 * MAX_REQUEST:
+        raise ValueError("Checkpoint exceeds size limit")
+    fd, temporary = tempfile.mkstemp(prefix=".checkpoint-", dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def invoke_checkpointed(root, request):
+    """Explicit pure-graph checkpoint API; no mutation replay or authorization."""
+    try:
+        # Cached bytes are not trusted evidence: recompute pure work and compare.
+        prior = read_checkpoint(root, request)
+        response = invoke(root, request)
+        if response["status"] != "DETERMINISTIC":
+            return response
+        if prior is not None and prior != response:
+            return outcome(request["capability_id"], "BLOCKED", "Checkpoint differs from recomputed result.")
+        if prior is None:
+            write_checkpoint(root, request, response)
+        return response
+    except (OSError, ValueError, TypeError, KeyError, RecursionError):
+        return outcome(None, "BLOCKED", "Checkpoint unavailable or invalid; inspect journal.")
 
 
 def invoke(root, request):
