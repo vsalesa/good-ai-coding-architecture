@@ -1,5 +1,11 @@
 # GAICA — Development handoff
 
+
+### Corrective checkpoint — 2026-12-17T20:15:00Z
+- Remote corrective HEAD observed: a9257a9987cf5e98e87c25620029d27aa056efe2. No push workflow runs returned for that SHA; no corrective PR identified in open PR search. No tests claimed.
+- Static review of workflow_catalog.validate confirms aggregation is per row, not per field; errors are strings with array indexes, not structured field paths. Contract is advisory vocabulary, not a complete schema. Preserve current fail-closed behavior.
+- Next: add focused regression tests for multiple invalid rows, duplicate IDs, missing candidates, non-object rows and valid canonical order; then field-level structured diagnostics and contract parity. Open corrective PR and verify exact-head CI before release. Keep final approval gate unchanged.
+
 ## Corrective trial branch checkpoint — 2026-12-17
 - Branch `fix/gaica-reliability-usability` from main; INC #26, maintainer authorized sequential execution of agreed corrections without intermediate questions. Preserve trial branch and separate release/docs work.
 - Commits a627673 (batch candidate errors), d1dfed1 (controller vocabulary), e57488c (init/contract CLI), e5407f7 (router contract-first instructions and greenfield profiles). All untested; no merge or release. Batch errors currently per candidate, not all fields; contract rules are partially handwritten and no strict schema or enforced receipt yet.
