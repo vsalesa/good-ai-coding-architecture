@@ -1,6 +1,6 @@
 {
   "name": "good-ai-coding-architecture",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "description": "Install shared architecture skills and independent quality gates for multiple coding harnesses.",
   "repository": {
@@ -12,6 +12,9 @@
   "files": [
     "cli/",
     "install.py",
+    "installer_upgrade.py",
+    "installer-legacy.json",
+    "package.json",
     "harnesses.json",
     "CLAUDE.integration.md",
     ".claude/engineering/",

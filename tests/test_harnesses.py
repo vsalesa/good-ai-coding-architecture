@@ -89,6 +89,18 @@ class HarnessTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIsInstance(json.loads(result.stdout), dict)
 
+    def test_native_selection_reminder_is_claude_specific(self):
+        self.install("--harness", "all", "--enable-hooks")
+        self.assertIn("native `AskUserQuestion`", (self.root / "CLAUDE.md").read_text())
+        for host in ("claude", "codex"):
+            result = subprocess.run([sys.executable, str(self.core / "hooks.py")],
+                input=json.dumps({"hook_event_name": "UserPromptSubmit", "session_id": host, "prompt": "Choose architecture"}),
+                capture_output=True, text=True, check=True,
+                env={**os.environ, "GAICA_HARNESS": host, "GAICA_PROJECT_DIR": str(self.root)})
+            context = json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"]
+            self.assertEqual("AskUserQuestion" in context, host == "claude")
+            self.assertIn("native `AskUserQuestion`", (self.root / PROFILES[host]["skills"] / "good-ai-coding-architecture/SKILL.md").read_text())
+
     def bridge(self, event, **data):
         result = subprocess.run([sys.executable, str(self.core/"harness_api.py")],
             input=json.dumps({"event":event,"session_id":"portable-fixture", **data}),

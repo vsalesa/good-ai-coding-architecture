@@ -33,3 +33,7 @@ When entering PLANNING, consume `plan_contract` from plan (or `workflow.py contr
 ## Configurable decision autonomy
 
 Before init, inspect `workflow.py autonomy` and use the human-selected mode; do not modify the policy on the agent's behalf. In automatic/critical, make delegated design choices with evidence without asking unnecessary questions; in all mode, present every recorded choice in batches. After completing the draft, run `workflow.py review` and present HUMAN_REVIEW questions and alternatives, then seal. Human-only acknowledgement of exact required decision IDs and final sealed approval is mandatory in every mode. Show delegated decisions in the dossier for later review. Follow the [decision autonomy reference](../../engineering/references/decision-autonomy.md).
+
+### Native human selection
+
+When the active harness is Claude Code and a decision genuinely requires the user to select among alternatives, MUST use the native `AskUserQuestion` tool instead of a text-only numbered menu. Batch related choices within the tool limits, explain the recommendation and trade-offs, and wait for the user selection. Do not ask delegated decisions. If the tool is unavailable, state that explicitly and use a concise text fallback; do not pretend a selection was made. Native selections do not replace GAICA's final independent approval of the sealed report, exact hashes and required decision IDs.

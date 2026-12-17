@@ -5,11 +5,14 @@ import json
 import os
 import sys
 import subprocess
+import installer_upgrade as upgrades
 
 HERE = Path(__file__).resolve().parent
 MARKER = "<!-- good-ai-coding-architecture -->"
 PROFILES = json.loads((HERE / "harnesses.json").read_text(encoding="utf-8"))["profiles"]
 CORE = Path(".claude/engineering")
+VERSION = json.loads((HERE / "package.json").read_text(encoding="utf-8"))["version"]
+LEGACY = json.loads((HERE / "installer-legacy.json").read_text(encoding="utf-8"))
 MUTABLE = {"policy.json", "decision.json", "baseline.json"}
 CLAUDE_COMMAND = 'python3 "$CLAUDE_PROJECT_DIR/.claude/engineering/hooks.py"'
 CODEX_COMMAND = 'GAICA_HARNESS=codex python3 "$(git rev-parse --show-toplevel)/.claude/engineering/hooks.py"'
@@ -62,86 +65,134 @@ def skill_files(target, source_dir, destination):
             data = data.decode("utf-8").replace("../../engineering/", references + "/").encode("utf-8")
         yield dst, data
 
-def append_instructions(path, skill_path):
-    old = path.read_text(encoding="utf-8") if path.exists() else ""
-    if MARKER in old:
-        # Keep existing valid instructions when multiple profiles share AGENTS.md.
-        return old
-    template = (HERE / "CLAUDE.integration.md").read_text(encoding="utf-8")
-    template = template.replace(".claude/skills/", skill_path + "/")
-    return old.rstrip() + "\n\n" + MARKER + "\n" + template + "\n"
+def detected_profiles(target, manifest, requested):
+    selected = dict(manifest.get("profiles", {}))
+    for profile, spec in PROFILES.items():
+        if profile in selected or manifest:
+            continue
+        if any(s["skills"] == spec["skills"] and s["instructions"] == spec["instructions"] for s in selected.values()):
+            continue
+        # Legacy profiles can share a directory; detect by the instruction file
+        # plus router, not by an unrelated user's instructions alone.
+        guide = target / spec["instructions"]
+        router = target / spec["skills"] / "good-ai-coding-architecture/SKILL.md"
+        upgrades.safe(target, guide)
+        upgrades.safe(target, router)
+        if guide.is_file() and router.is_file() and MARKER in guide.read_text(encoding="utf-8"):
+            selected[profile] = {"skills": spec["skills"], "instructions": spec["instructions"]}
+    for profile in requested:
+        spec = PROFILES[profile]
+        if profile in selected and profile == "generic" and spec["skills"] == ".agents/skills" and spec["instructions"] == "AGENTS.md":
+            continue  # preserve existing custom generic paths on ordinary reinstall
+        selected[profile] = {"skills": spec["skills"], "instructions": spec["instructions"]}
+    for profile, spec in selected.items():
+        if profile not in PROFILES or set(spec) != {"skills", "instructions"}:
+            raise ValueError("Invalid installed profile manifest")
+        for value in spec.values():
+            project_path(value)
+            upgrades.safe(target, target / value)
+    return selected
 
-def plan(target, profiles, enable_hooks, github_ci=False):
-    writes = {}
+
+def plan(target, profiles, enable_hooks, github_ci=False, manifest=None):
+    manifest = manifest or {}
+    writes, sources, instructions = {}, {}, {}
+    selected = detected_profiles(target, manifest, profiles)
     for src in (HERE / CORE).rglob("*"):
         if not src.is_file() or "__pycache__" in src.parts:
             continue
         dst = target / src.relative_to(HERE)
+        upgrades.safe(target, dst)
         if dst.exists() and src.parent == HERE / CORE and src.name in MUTABLE:
-            continue  # preserve human approval, policy and baseline across installations
+            continue
         writes[dst] = src.read_bytes()
-    for profile in profiles:
-        spec = PROFILES[profile]
-        writes.update(skill_files(target, HERE / ".claude/skills", spec["skills"]))
-    if github_ci:
-        writes[target / ".github/workflows/architecture-gate.yml"] = (HERE / "examples/architecture-gate.yml").read_bytes()
-    conflicts = [str(path) for path, data in writes.items() if path.exists() and path.read_bytes() != data]
-    if conflicts:
-        raise ValueError("Conflicting files; review/merge manually before installing: " + ", ".join(conflicts))
-    # Refuse to write through symlinks, including symlinked parent directories.
-    instructions = {}
-    for profile in profiles:
-        spec = PROFILES[profile]
+        sources[dst] = src.relative_to(HERE).as_posix()
+    for profile, spec in selected.items():
+        for dst, data in skill_files(target, HERE / ".claude/skills", spec["skills"]):
+            upgrades.safe(target, dst)
+            writes[dst] = data
+            sources[dst] = ".claude/skills/" + dst.relative_to(target / spec["skills"]).as_posix()
         path = target / spec["instructions"]
-        # For shared instruction files, prefer the interoperable skills directory.
         if path not in instructions or spec["skills"] == ".agents/skills":
             instructions[path] = spec["skills"]
-        if enable_hooks and "hooks" in spec:
+    if github_ci or (target / ".github/workflows/architecture-gate.yml").exists() and ".github/workflows/architecture-gate.yml" in manifest.get("files", {}):
+        dst = target / ".github/workflows/architecture-gate.yml"
+        upgrades.safe(target, dst)
+        writes[dst] = (HERE / "examples/architecture-gate.yml").read_bytes()
+        sources[dst] = "examples/architecture-gate.yml"
+    conflicts = []
+    for path, source in sources.items():
+        if path.exists():
+            old = path.read_bytes()
+            if old != writes[path] and not upgrades.known_file(target, path, source, old, LEGACY, manifest, CORE):
+                conflicts.append(str(path.relative_to(target)))
+    if conflicts:
+        raise ValueError("Locally modified or unknown files; review/merge before updating: " + ", ".join(conflicts))
+    managed = {p.relative_to(target).as_posix(): upgrades.digest(writes[p]) for p in sources}
+    # Existing optional hook settings are not implicitly enabled or replaced.
+    for profile in profiles:
+        if enable_hooks and "hooks" in PROFILES[profile]:
+            path = target / PROFILES[profile]["hooks"]
+            upgrades.safe(target, path)
             path, data = settings_with_hooks(target, profile)
             writes[path] = data.encode("utf-8")
+    fingerprints = {}
+    template = (HERE / "CLAUDE.integration.md").read_text(encoding="utf-8")
+    paths = sorted({s["skills"] for s in selected.values()} | {s["skills"] for s in PROFILES.values()})
     for path, skill_path in instructions.items():
-        writes[path] = append_instructions(path, skill_path).encode("utf-8")
+        upgrades.safe(target, path)
+        rel = path.relative_to(target).as_posix()
+        old = path.read_text(encoding="utf-8") if path.exists() else ""
+        content, fingerprints[rel] = upgrades.instruction_update(old, MARKER, template, skill_path,
+            manifest.get("instructions", {}).get(rel), LEGACY["instruction_templates"], paths)
+        writes[path] = content.encode("utf-8")
     ignore = target / ".gitignore"
+    upgrades.safe(target, ignore)
     old = ignore.read_text(encoding="utf-8") if ignore.exists() else ""
     entries = [".hms-state/", ".claude/engineering/__pycache__/"]
     missing = [line for line in entries if line not in old.splitlines()]
     writes[ignore] = (old.rstrip() + "\n" + "\n".join(missing) + "\n" if missing else old).encode("utf-8")
+    metadata = {"schema": 1, "version": VERSION, "profiles": selected, "files": managed, "instructions": fingerprints}
+    writes[target / upgrades.MANIFEST] = (json.dumps(metadata, indent=2, sort_keys=True) + "\n").encode()
     for path in writes:
-        if not path.resolve().is_relative_to(target) or any(p.is_symlink() for p in (path, *path.parents) if p != target and p.is_relative_to(target)):
-            raise ValueError("Refusing symlinked installation path: " + str(path))
+        upgrades.safe(target, path)
     return writes
+
 
 def install(target, enable_hooks, profiles=("claude",), dry_run=False, github_ci=False, enable_qmd=False):
     target = target.resolve()
-    writes = plan(target, profiles, enable_hooks, github_ci)
+    manifest = upgrades.read_manifest(target, VERSION)
+    legacy = (target / CORE / "quality.py").is_file() and not manifest
+    print("GAICA:", manifest.get("version", "legacy (no version manifest)" if legacy else "not installed"), "->", VERSION)
+    writes = plan(target, profiles, enable_hooks, github_ci, manifest)
     database = target / ".hms-state/gcr/index.sqlite"
-    if any(p.is_symlink() for p in (database, database.parent, database.parent.parent)):
-        raise ValueError("Refusing symlinked GCR database path")
-    for path, data in sorted(writes.items()):
-        if path.exists() and path.read_bytes() == data:
-            continue
-        if dry_run:
-            print("Would write", path.relative_to(target))
-        else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(data)
-    if dry_run:
-        print("Would rebuild GCR index", database.relative_to(target))
-        if enable_qmd:
-            print("Would enable project-local QMD indexing")
-    else:
+    upgrades.safe(target, database)
+    changes = {p: d for p, d in writes.items() if not p.exists() or p.read_bytes() != d}
+    upgrades.check_active(target, set(changes) - {target / upgrades.MANIFEST})
+    def rebuild():
         command = [sys.executable, str(target / CORE / "gcr.py"),
                    "--root", str(target), "--database", str(database), "reindex"]
         if enable_qmd:
             command.append("--enable-qmd")
         subprocess.run(command, check=True)
+    if dry_run:
+        for path in sorted(changes):
+            print("Would write", path.relative_to(target))
+        print("Would rebuild GCR index", database.relative_to(target))
+        if enable_qmd:
+            print("Would enable project-local QMD indexing")
+    else:
+        upgrades.apply(target, changes, rebuild)
     native = [p for p in profiles if enable_hooks and "hooks" in PROFILES[p]]
     manual = [p for p in profiles if p not in native]
     print(("Plan: " if dry_run else "Installed: ") + ", ".join(profiles))
-    print("Native hook configuration: " + (", ".join(native) if native else "none") + ". Review/trust actual hooks before use.")
+    print("Native hook configuration: " + (", ".join(native) if native else "unchanged / none requested") + ". Review/trust actual hooks before use.")
     if github_ci:
         print("GitHub Actions starter workflow selected; configure dependencies and required checks separately.")
     print("Portable gate/CI and explicit agent validation: " + (", ".join(manual) if manual else "all profiles also require CI"))
+    if (manifest or legacy) and set(changes) - {target / upgrades.MANIFEST}:
+        print("Prior approval records preserved; changed governance requires fresh review for new execution.")
+
 
 def project_path(raw):
     path = Path(raw)
@@ -161,7 +212,13 @@ def main():
     parser.add_argument("--enable-qmd", action="store_true", help="Opt into project-local QMD indexing; requires QMD and may download models")
     parser.add_argument("--dry-run", action="store_true", help="Print changes without writing files")
     args = parser.parse_args()
-    selected = args.harness or ["claude"]
+    try:
+        target = args.target.resolve()
+        prior = upgrades.read_manifest(target, VERSION)
+        installed = detected_profiles(target, prior, []) if not args.harness else {}
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        parser.error(str(exc))
+    selected = args.harness or list(installed) or ["claude"]
     profiles = list(PROFILES) if "all" in selected else list(dict.fromkeys(selected))
     if args.skills_path or args.instructions_path:
         if profiles != ["generic"]:
@@ -172,7 +229,7 @@ def main():
             PROFILES["generic"]["instructions"] = args.instructions_path
     try:
         install(args.target, args.enable_hooks, profiles, args.dry_run, args.github_ci, args.enable_qmd)
-    except (OSError, ValueError, TypeError, subprocess.CalledProcessError) as exc:
+    except (OSError, ValueError, TypeError, KeyError, subprocess.CalledProcessError) as exc:
         sys.exit(str(exc))
 
 if __name__ == "__main__":

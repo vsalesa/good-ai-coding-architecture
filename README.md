@@ -128,6 +128,19 @@ This imports the setup guidance for existing skill managers. Ask your agent to r
 
 For multiple profiles, repeat `--harness` or use `--harness all`. Install only what you use to avoid duplicate skill discovery. See the [complete installation and compatibility guide](docs/harnesses.md), including custom paths and callbacks.
 
+### Updating an existing project installation (0.8.1+)
+
+Run the installer from the reviewed new version against the same project directory. It detects the installed manifest (or older marker-based installation), preserves existing profiles when no `--harness` is provided, and recognizes known historical GAICA file hashes. It prints the old and new version; for legacy installs without a manifest, the exact old version may be unknown.
+
+```bash
+python3 install.py --target /path/to/your/project --dry-run
+python3 install.py --target /path/to/your/project
+```
+
+Only known unmodified managed files are replaced automatically; unknown or locally edited files block the upgrade for manual review. Policy, decisions, baseline, application code, workflow evidence and user instructions outside the managed block are retained. The installer stores its manifest and backups under `.hms-state/installer/`, rolls back written configuration files on handled installation failures and rejects downgrades and active workflows. Close the agent and complete or deliberately archive an unfinished workflow before upgrading. Existing sealed approvals remain historical; changed governance requires fresh review. Reindexing refreshes GCR; optional QMD and hook permissions are not automatically expanded. Recovery is not a full database or crash-transaction guarantee.
+
+Claude Code: when the user actually needs to select alternatives, the installed router and native hook reminder require `AskUserQuestion`, with related choices grouped and delegated decisions omitted. Other hosts retain their native interaction mechanisms. If the tool is unavailable, the agent reports it and falls back to concise text; the final independent approval gate is unchanged. Prompt/hook guidance cannot prove that every natural-language selection used the tool.
+
 ## Enforced workflow (v0.8)
 
 New installations enable the strict workflow by default. The harness independently researches relevant options; the controller generates the required catalogue and refuses to progress if any individual candidate is missing or unjustified. It does **not** substitute a deterministic algorithm for technical judgement.

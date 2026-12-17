@@ -548,12 +548,12 @@
         {
           "path": "tests/test_harnesses.py",
           "symbol": "test_portable_bridge_denial_and_rework",
-          "line": 98
+          "line": 110
         },
         {
           "path": "tests/test_harnesses.py",
           "symbol": "bridge",
-          "line": 92
+          "line": 104
         }
       ],
       "examples": [
@@ -568,7 +568,7 @@
           "evidence": {
             "path": "tests/test_harnesses.py",
             "symbol": "test_portable_bridge_denial_and_rework",
-            "line": 98
+            "line": 110
           }
         },
         {
@@ -587,7 +587,7 @@
           "evidence": {
             "path": "tests/test_harnesses.py",
             "symbol": "test_portable_bridge_denial_and_rework",
-            "line": 98
+            "line": 110
           }
         }
       ]
@@ -903,28 +903,28 @@
         "install.py --target, --harness (perfil conocido), --dry-run, --enable-hooks/--github-ci opcionales; npm distribuye el instalador"
       ],
       "outputs": [
-        "Plan de escrituras o instalación; instrucciones, skills y motor; configuración de hooks optativa"
+        "Plan de escrituras o instalación; instrucciones, skills, motor, manifiesto de versión y copia de archivos sustituidos; hooks optativos"
       ],
       "validation_before": "Valida perfil y rutas de instalación, rechaza ruta symlink; dry-run solo informa.",
-      "validation_after": "Escribe archivos previstos si se autoriza; omite archivos idénticos y conserva configuración según el plan.",
-      "failure": "Ruta no válida, conflicto de CI, error de instalación: detener.",
-      "retry": "Revisar dry-run y diferencias antes de repetir; no afirmar rollback transaccional.",
+      "validation_after": "Actualiza solo archivos gestionados y reconocidos; conserva políticas y aprobaciones; comprueba el reindexado.",
+      "failure": "Ruta inválida, fichero modificado, downgrade o workflow activo: detener sin sustituir archivos.",
+      "retry": "Revisar dry-run y diferencias antes de repetir; rollback de archivos escritos ante errores controlados, no transacción completa del sistema.",
       "limitations": "Native hooks solo si perfil y host los soportan y están opt-in; no traslada conversaciones ni aprueba tareas.",
       "evidence": [
         {
           "path": "install.py",
           "symbol": "plan",
-          "line": 74
+          "line": 97
         },
         {
           "path": "install.py",
           "symbol": "install",
-          "line": 114
+          "line": 162
         },
         {
           "path": "install.py",
           "symbol": "main",
-          "line": 152
+          "line": 203
         },
         {
           "path": "tests/test_harnesses.py",
