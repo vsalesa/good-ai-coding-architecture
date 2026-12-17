@@ -57,6 +57,25 @@ class TrialEvaluationTests(unittest.TestCase):
         self.assertTrue({"/0/decision", "/0/source", "/0/reason", "/0/automation"} <= paths)
         self.assertTrue(all(item["code"] for item in caught.exception.diagnostics))
 
+    def test_nested_persistence_errors(self):
+        row = valid_row("a")
+        row["automation"].update(decision="PERSIST", proposal={})
+        with self.assertRaises(EvaluationValidationError) as caught:
+            self.validate_rows([row, valid_row("b")])
+        paths = {item["path"] for item in caught.exception.diagnostics}
+        for field in ("artifact_type", "bounded_task", "contract", "fixtures",
+                      "promotion_criteria", "human_oversight"):
+            self.assertIn("/0/automation/proposal/" + field, paths)
+
+    def test_nested_argument_errors(self):
+        row = valid_row("a")
+        row["argument"] = {}
+        with self.assertRaises(EvaluationValidationError) as caught:
+            self.validate_rows([row, valid_row("b")])
+        paths = {item["path"] for item in caught.exception.diagnostics}
+        for field in ("basis", "premise", "analysis", "tradeoff", "conclusion"):
+            self.assertIn("/0/argument/" + field, paths)
+
     def test_contract_mode_and_vocabulary(self):
         green = evaluation_contract("greenfield")
         rework = evaluation_contract("rework")
