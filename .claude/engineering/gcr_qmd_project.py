@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+from gcr_index import corpus_fingerprint
 
 COLLECTION = "gaica-references"
 INDEX = "gaica"
@@ -73,15 +74,19 @@ class QMDProject:
         self._check_tree(self.references)
         self._checked(self.config / (INDEX + ".yml")).write_text(self._configuration(), encoding="utf-8")
         try:
+            fingerprint = corpus_fingerprint(self.root)
             self._run("update", timeout=300)
             self._run("embed", timeout=1800)
+            if corpus_fingerprint(self.root) != fingerprint:
+                return "unavailable"
         except (OSError, TimeoutError, ValueError):
             return "unavailable"
-        ready.touch()
+        ready.write_text(fingerprint, encoding="utf-8")
         return "indexed"
 
     def __call__(self, query, limit):
-        if not self._checked(self.state / "ready").is_file():
+        ready = self._checked(self.state / "ready")
+        if not ready.is_file() or ready.read_text(encoding="utf-8") != corpus_fingerprint(self.root):
             raise ValueError("Managed QMD requires a successful reindex")
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError("Invalid limit")

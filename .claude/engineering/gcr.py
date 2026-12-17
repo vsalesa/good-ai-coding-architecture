@@ -5,7 +5,7 @@ import sqlite3
 from pathlib import Path
 
 from gcr_routes import load_registry, resolve, read_required
-from gcr_index import rebuild
+from gcr_index import ensure_index, rebuild, reference_paths
 from gcr_retrieval import retrieve
 from gcr_qmd import QMDAdapter
 from gcr_qmd_project import COLLECTION, QMDProject
@@ -43,8 +43,7 @@ def main():
     if args.command == "reindex":
         database.parent.mkdir(parents=True, exist_ok=True)
         with sqlite3.connect(database) as connection:
-            paths = [p.relative_to(root).as_posix() for p in
-                     (root / ".claude/engineering/references").rglob("*.md")]
+            paths = reference_paths(root)
             result = {"indexed_sections": rebuild(connection, root, paths)}
         try:
             if args.enable_qmd or project_qmd.enabled:
@@ -70,15 +69,27 @@ def main():
             # A damaged managed state must not prevent lexical retrieval.
             pass
     # Until benchmark calibration, only exact verified hits bypass semantic search.
-    with sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True) as connection:
-        retrieval = retrieve(connection, args.query, sufficient=lambda query, hits: False,
-                             semantic=adapter, exact=lambda query, limit: lookup(
-                                 connection, root, query, limit))
-        candidates = retrieval["results"]
-        if retrieval["source"] == "hybrid":
-            candidates = fuse(connection, candidates, retrieval["semantic_candidates"],
-                              collection=collection)
-        result = assemble(root, required, candidates, args.budget, query=args.query)
+    if args.budget < 0:
+        parser.error("Optional budget must be nonnegative")
+    try:
+        database.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(database) as connection:
+            index_status = ensure_index(connection, root)
+            retrieval = retrieve(connection, args.query, sufficient=lambda query, hits: False,
+                                 semantic=adapter, exact=lambda query, limit: lookup(
+                                     connection, root, query, limit))
+            candidates = retrieval["results"]
+            if retrieval["source"] == "hybrid":
+                candidates = fuse(connection, candidates, retrieval["semantic_candidates"],
+                                  collection=collection)
+            result = assemble(root, required, candidates, args.budget, query=args.query)
+    except (sqlite3.Error, OSError, ValueError):
+        # Optional retrieval failures never erase mandatory skill context.
+        # Do not replace potentially unrelated or corrupt files automatically.
+        index_status = "unavailable"
+        retrieval = {"source": "none", "status": "index_unavailable"}
+        result = assemble(root, required, [], args.budget)
+    result["index_status"] = index_status
     result["retrieval_source"] = retrieval["source"]
     result["retrieval_status"] = retrieval["status"]
     print(json.dumps(result, ensure_ascii=False))

@@ -53,5 +53,20 @@ class ManagedQMDTests(unittest.TestCase):
                     project("query", 3)
 
 
+    def test_changed_reference_blocks_stale_managed_qmd(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = QMDProject(directory)
+            project.references.mkdir(parents=True)
+            reference = project.references / "example.md"
+            reference.write_text("# Old content\n", encoding="utf-8")
+            with patch("gcr_qmd_project.subprocess.run") as run:
+                run.return_value.stdout = "[]"
+                self.assertEqual(project.reindex(), "indexed")
+                reference.write_text("# New content\n", encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    project("query", 3)
+                self.assertEqual(run.call_count, 2)
+
+
 if __name__ == "__main__":
     unittest.main()
