@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "profiles": {
+    "claude": {
+      "selection": ["AskUserQuestion"],
+      "progress": ["TaskCreate", "TaskUpdate", "TaskList", "TaskGet", "TodoWrite"],
+      "delegation": ["Agent"],
+      "skills": ["Skill"],
+      "code_navigation": ["LSP"],
+      "other": ["EnterPlanMode", "ExitPlanMode", "EnterWorktree", "ExitWorktree", "ToolSearch", "ReportFindings", "Monitor"],
+      "constraint": "Respect the current mode, tool availability and permissions. Do not auto-continue a required human decision.",
+      "sources": ["https://code.claude.com/docs/en/tools-reference"]
+    },
+    "codex": {
+      "selection": ["request_user_input"],
+      "progress": ["update_plan"],
+      "constraint": "Use request_user_input only when advertised and permitted by the active collaboration mode; in Default mode it is for optional material questions, not mandatory blockers or permission escalation. For a required blocker ask one concise direct question, and do not invent a text multiple-choice menu. Do not use update_plan in Plan mode.",
+      "sources": ["https://github.com/openai/codex/blob/main/codex-rs/collaboration-mode-templates/templates/default.md", "https://github.com/openai/codex/blob/main/codex-rs/collaboration-mode-templates/templates/plan.md"]
+    },
+    "copilot": {
+      "selection": ["ask_user", "vscode/askQuestions"],
+      "constraint": "Select by actual surface: Copilot CLI or SDK uses ask_user; VS Code uses vscode/askQuestions (its documented tool reference). Use the exact exposed invocation name. No interactive selection in headless/cloud runs without a human; stop on required input.",
+      "sources": ["https://docs.github.com/en/copilot/reference/hooks-reference", "https://code.visualstudio.com/docs/agents/reference/tools-reference", "https://docs.github.com/en/copilot/how-tos/copilot-sdk/troubleshooting/compatibility"]
+    },
+    "copilot-cli": {
+      "selection": ["ask_user"],
+      "delegation": ["task"],
+      "other": ["run_program", "bash", "powershell", "glob", "grep", "view", "create", "edit", "web_fetch"],
+      "constraint": "Only use ask_user when interactive and enabled; --no-ask-user disables it. run_program is optional programmatic tool calling, not a bypass for gates or permissions.",
+      "sources": ["https://docs.github.com/en/copilot/reference/hooks-reference", "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference"]
+    },
+    "copilot-vscode": {
+      "selection": ["vscode/askQuestions"],
+      "progress": ["todos"],
+      "delegation": ["agent/runSubagent"],
+      "constraint": "These are documented VS Code tool references; use the actual advertised invocation name, not a guessed internal name.",
+      "sources": ["https://code.visualstudio.com/docs/agents/reference/tools-reference"]
+    },
+    "copilot-sdk": {
+      "selection": ["ask_user"],
+      "constraint": "Requires a registered user-input handler in the host and a genuine interactive user.",
+      "sources": ["https://docs.github.com/en/copilot/how-tos/copilot-sdk/troubleshooting/compatibility"]
+    },
+    "gemini": {
+      "selection": ["ask_user"],
+      "progress": ["write_todos"],
+      "skills": ["activate_skill"],
+      "other": ["tracker_create_task", "tracker_update_task", "tracker_get_task", "tracker_list_tasks", "tracker_add_dependency", "tracker_visualize"],
+      "constraint": "Task tracker tools are experimental and only usable when enabled and advertised.",
+      "sources": ["https://geminicli.com/docs/reference/tools/"]
+    },
+    "opencode": {
+      "selection": ["question"],
+      "skills": ["skill"],
+      "delegation": ["subagent"],
+      "other": ["execute"],
+      "constraint": "Requires a client supporting interactive forms; use the actual advertised tools for the installed version. execute is not a gate bypass.",
+      "sources": ["https://opencode.ai/docs/tools/"]
+    },
+    "cursor": {
+      "selection": ["AskQuestion"],
+      "constraint": "The interactive ask-question tool is model/client dependent; use it only if advertised and wait before any dependent work.",
+      "sources": ["https://cursor.com/changelog/page/13", "https://forum.cursor.com/t/ask-tool-disapear/165742/6"]
+    },
+    "generic": {
+      "selection": [],
+      "constraint": "Use the host's advertised interactive question tool if available and allowed; never guess its name.",
+      "sources": []
+    }
+  }
+}

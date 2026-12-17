@@ -79,3 +79,32 @@ Native schemas: [Claude Code hooks](https://code.claude.com/docs/en/hooks), [Cod
 ## Native smoke test
 
 Use the disposable fixture described in [native-smoke-test.md](native-smoke-test.md); automated tests use real Python hook subprocesses with simulated host payloads, not an actual model session.
+
+## Native tool selection and progress
+
+The installation profile describes storage/discovery; the **active host surface** describes available tools. One `copilot` installation covers Copilot CLI, VS Code and SDK; select the appropriate tool at runtime instead of duplicating the project governance. See the installed `.claude/engineering/native_capabilities.json` for the curated inventory with documentation URLs.
+
+| Active surface | Human choice | Native progress | Additional capabilities |
+|---|---|---|---|
+| Claude Code | `AskUserQuestion` | `TaskCreate`, `TaskUpdate`, `TaskList`, `TaskGet` (legacy `TodoWrite` if enabled) | `Agent`, `Skill`, `LSP`, plan/worktree tools, `Monitor`, `ReportFindings`, `ToolSearch` |
+| Codex | `request_user_input` (mode-dependent) | `update_plan` (not in Plan mode) | Use actual advertised capabilities |
+| Copilot CLI | `ask_user` (unless disabled/headless) | Use actual advertised capabilities | `task`, optional `run_program`, file/search/shell tools |
+| Copilot VS Code | `vscode/askQuestions` | `todos` | `agent/runSubagent` (VS Code references, not presumed wire identifiers) |
+| Copilot SDK | `ask_user` with host user-input handler | Host-dependent | Host-dependent |
+| Gemini CLI | `ask_user` | `write_todos` | `activate_skill`, experimental task tracker |
+| OpenCode | `question` | Version-dependent | `skill`, `subagent`, `execute` (current documentation) |
+| Cursor | Ask-question tool (`AskQuestion`, model-dependent) | Native plans when offered | Use actual advertised capabilities |
+| Generic | Advertised host question tool | Host-dependent | Host-dependent |
+
+Inspect the mapping (no LLM/API calls):
+
+```bash
+python3 .claude/engineering/harness_capabilities.py
+python3 .claude/engineering/harness_capabilities.py --harness copilot-cli
+```
+
+Instructions and router require the advertised native selector for genuine human choices where permitted. Claude/Codex hooks repeat the current surface's preference at session/prompt/compaction events; portable clients can pass `harness: "copilot-cli"`, `"copilot-vscode"`, `"gemini"` or another registered surface to the callback bridge. Other host integrations use installed instructions, not automatically installed hooks. Native progress mirrors task progress in the UI when possible; the GAICA workflow ledger remains the source of truth.
+
+Example: if review identifies three related HUMAN_REVIEW decisions, present them together within the native selector's input limits, with a recommendation and consequences. Do not ask delegated choices. If the selection tool is unavailable, state that fact, ask directly in text and wait; a headless client must stop dependent work if a human choice is mandatory. Codex Default mode has separate restrictions: use its question tool only for permitted optional material questions, and ask required blockers directly. Never use a selection tool to escalate permissions. Do not change host settings or modes to force a tool. Regardless of UI, seal and exact human approval remain independent and mandatory.
+
+This is conditional tool preference and model guidance, not proof that a tool exists in every model or that a model called it. The registry does not grant permissions or invoke host tools; live interaction needs verification in each real client. Programmatic tool calling, subagents and native plan modes do not bypass the existing gate.

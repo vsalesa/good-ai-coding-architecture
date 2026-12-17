@@ -548,12 +548,12 @@
         {
           "path": "tests/test_harnesses.py",
           "symbol": "test_portable_bridge_denial_and_rework",
-          "line": 110
+          "line": 151
         },
         {
           "path": "tests/test_harnesses.py",
           "symbol": "bridge",
-          "line": 104
+          "line": 145
         }
       ],
       "examples": [
@@ -568,7 +568,7 @@
           "evidence": {
             "path": "tests/test_harnesses.py",
             "symbol": "test_portable_bridge_denial_and_rework",
-            "line": 110
+            "line": 151
           }
         },
         {
@@ -587,7 +587,7 @@
           "evidence": {
             "path": "tests/test_harnesses.py",
             "symbol": "test_portable_bridge_denial_and_rework",
-            "line": 110
+            "line": 151
           }
         }
       ]

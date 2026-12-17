@@ -71,7 +71,7 @@ def sha(path):
 
 def governance(root):
     core = root / CONFIG
-    names = ("policy.json", "baseline.json", "routes.json", "toolbox.json", "agent-research-tracks.json")
+    names = ("policy.json", "baseline.json", "routes.json", "toolbox.json", "agent-research-tracks.json", "native_capabilities.json")
     paths = [core / name for name in names] + sorted(core.glob("*.py"))
     dirs = (core / "references", core / "templates", root / ".claude/skills",
             root / ".agents/skills", root / ".opencode/skills", root / ".gemini/skills",

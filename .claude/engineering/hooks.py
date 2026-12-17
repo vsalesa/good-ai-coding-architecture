@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+from harness_capabilities import reminder
 from quality import CONFIG, SOURCE, approval_problem, assess, read_json, snapshot, scan_text
 
 HARNESS = os.environ.get("GAICA_HARNESS", "claude")
@@ -89,8 +90,7 @@ def handle(data):
         unresolved = state.get("status","OPEN")
         other = [path.name for path, _ in unresolved_sessions(statefile)]
         summary = route(data.get("prompt","")) + " Approved decision: " + ("approved" if not problem else "pending/incomplete") + ". Session gate state: " + unresolved + ". Prior unresolved local sessions: " + ", ".join(other[:5]) + ". Inspect relevant evidence; do not assume completion."
-        if HARNESS == "claude":
-            summary += " When a human must choose between alternatives, use native AskUserQuestion, batch related choices and wait for the response. Do not ask delegated decisions or replace final sealed approval. If the tool is unavailable, explicitly report that and use a text fallback."
+        summary += reminder(HARNESS)
         if state.get("report", {}).get("status") and unresolved in {"REWORK_REQUIRED", "BLOCKED"}:
             summary += "\n" + message(state["report"])
         if strict:

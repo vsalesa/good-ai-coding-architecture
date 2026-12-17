@@ -14,3 +14,13 @@ This procedure isolates the **legacy** approval/rework callbacks. For strict cat
 8. Check the independent acceptance result: `python3 .claude/engineering/quality.py check`. Record host/version, event, observed behavior, gate exit code, and any unexpected skips. Never commit session state, credentials or transcripts.
 
 A successfully registered hook is not proof of model compliance. A model doing the right thing is not proof the hook executed. Both must be observed. The fixture contains no stack-native lint/test/build commands, so its successful gate is a starter-only result.
+
+## Interactive selection across supported surfaces
+
+In disposable projects, install the matching profile and open the real interactive client. Ask GAICA to compare two harmless architectural alternatives where the choice has deliberately been reserved by the human. Verify that:
+- The actual native selection tool is called (Claude `AskUserQuestion`, Codex `request_user_input` where mode permits, Copilot CLI/SDK `ask_user`, VS Code `vscode/askQuestions` reference, Gemini `ask_user`, OpenCode `question`, Cursor ask-question).
+- Related choices are batched within host limits, and the answer selected by the user is reflected before dependent work.
+- With the tool disabled/unavailable, it reports that and asks a concise direct question, or remains blocked without an interactive human.
+- Delegated choices are not unnecessarily asked; final sealed approval and all gate checks still apply.
+
+For Copilot CLI, test both a normal interactive session and one using `--no-ask-user`; do not change production permissions. For Codex, test both available Plan-mode selection and Default-mode restrictions, including a required blocker. For SDKs, register the documented user-input handler. Record exact client/model/version and observed tool calls; simulated payload tests do not establish native UI behavior.
