@@ -90,3 +90,15 @@ class GDCTests(unittest.TestCase):
         with (self.root/".claude/engineering/native_capabilities.json").open("a") as f:
             f.write("\n")
         self.assertNotEqual(before, quality.snapshot(self.root, policy))
+
+    def test_gateway_introspection_is_observed_not_authorized(self):
+        for flag in ("--describe", "--report"):
+            command = "python .claude/engineering/gdc.py " + flag
+            out = self.resolve(command)
+            self.assertEqual(out["classification"], "GDC_INTROSPECTION")
+            self.assertEqual(out["action"], "CONTINUE")
+            self.assertFalse(out["authorization"])
+            self.assertEqual(self.resolve(command + " && echo done")["classification"], "UNCLASSIFIED")
+            self.assertEqual(self.resolve(command, workdir="/")["classification"], "UNCLASSIFIED")
+        self.policy["operations"].append({"id":"describe", "argv":["python",".claude/engineering/gdc.py","--describe"]})
+        self.assertEqual(self.resolve("python .claude/engineering/gdc.py --describe")["action"], "REDIRECT")
