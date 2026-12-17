@@ -1,5 +1,9 @@
 # GAICA — Development handoff
 
+### Corrective regression batch — 2026-12-17
+- Commit 8773a55130cfc4b6f4fe7dcaba4b4bf190d7cd8c adds tests/test_trial_evaluation_contract.py: five unittest cases covering multi-row errors, duplicate/missing IDs, malformed/unknown rows, canonical order and mode-specific vocabulary. Tests authored, not executed; no passing result claimed.
+- Next run focused tests and exact-head CI; implement structured field diagnostics without relaxing existing semantic validation. Keep release and approval gates unchanged.
+
 
 ### Corrective checkpoint — 2026-12-17T20:15:00Z
 - Remote corrective HEAD observed: a9257a9987cf5e98e87c25620029d27aa056efe2. No push workflow runs returned for that SHA; no corrective PR identified in open PR search. No tests claimed.
