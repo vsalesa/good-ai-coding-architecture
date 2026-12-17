@@ -382,7 +382,13 @@ def execute_sequence(root, capability, params, journal=None, deadline=None):
                 if skipped is not None:
                     steps.append({**evidence, "status": "SKIPPED", "reason": skipped})
                 else:
-                    response = future.result()
+                    try:
+                        response = future.result(timeout=None if deadline is None else max(0, deadline - time.monotonic()))
+                    except TimeoutError:
+                        for _, _, _, _, other, _ in pending:
+                            if other is not None:
+                                other.cancel()
+                        return outcome(capability, "BLOCKED", "Graph execution time budget exhausted.")
                     if deadline is not None and time.monotonic() >= deadline:
                         for _, _, _, _, other, _ in pending:
                             if other is not None:
