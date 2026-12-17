@@ -275,13 +275,19 @@ def invoke(root, request):
         if capability not in CAPABILITIES:
             return outcome(capability, "NOT_SUPPORTED", "No registered adapter; existing gates still apply.")
         if capability == "json.normalize_validate":
-            first = invoke(root, {"schema_version": VERSION, "capability_id": "json.normalize", "parameters": params})
+            first_request = {"schema_version": VERSION, "capability_id": "json.normalize", "parameters": params}
+            first = invoke(root, first_request)
             if first["status"] != "DETERMINISTIC":
                 return outcome(capability, first["status"], "Normalization step failed; sequence stopped.", failed_step="json.normalize")
-            second = invoke(root, {"schema_version": VERSION, "capability_id": "json.validate",
-                                   "parameters": {"document": first["result"]["document"]}})
+            if not verify_receipt(first_request, first):
+                return outcome(capability, "BLOCKED", "Normalization receipt failed verification.", failed_step="json.normalize")
+            second_request = {"schema_version": VERSION, "capability_id": "json.validate",
+                              "parameters": {"document": first["result"]["document"]}}
+            second = invoke(root, second_request)
             if second["status"] != "DETERMINISTIC":
                 return outcome(capability, second["status"], "Validation step failed; sequence stopped.", failed_step="json.validate")
+            if not verify_receipt(second_request, second):
+                return outcome(capability, "BLOCKED", "Validation receipt failed verification.", failed_step="json.validate")
             result = {**first["result"], "steps": [{"capability_id": step["capability_id"], "receipt": step["receipt"]} for step in (first, second)]}
         elif capability == "json.validate":
             if set(params) != {"document"} or not isinstance(params["document"], str) or len(params["document"]) > 500000:
