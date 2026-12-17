@@ -53,8 +53,14 @@ def scenario(engine, options, base, label):
     expect(page.locator("#example details")).to_contain_text("Contrato")
     for href in set(page.locator("#example details a").evaluate_all("links => links.map(a => a.href)")):
         assert page.request.get(href.split("#")[0]).ok, href
-    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     capture(page, label + "-gex-technical")
+    overflow = page.evaluate("""() => ({
+        viewport: innerWidth, actual: document.documentElement.scrollWidth,
+        offenders: Array.from(document.querySelectorAll('#example details *'))
+          .filter(node => node.getBoundingClientRect().right > innerWidth)
+          .map(node => [node.tagName, node.textContent.slice(0, 100)])
+    })""")
+    assert overflow["actual"] <= overflow["viewport"], overflow
     page.locator("#case").select_option("first-web")
     page.get_by_role("radio", name="No lo sé. Recomiéndame una opción.").check()
     capture(page, label + "-gex-beginner")
