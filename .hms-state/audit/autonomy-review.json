@@ -1,0 +1,2368 @@
+{
+  "config": {
+    "mode": "critical",
+    "overrides": {},
+    "effective": {
+      "architecture": "ask",
+      "candidate": "delegate",
+      "constraints": "ask",
+      "contract": "ask",
+      "critical_candidate": "ask",
+      "execution_definition": "ask",
+      "external_install": "ask",
+      "high_risk": "ask",
+      "low_risk": "delegate",
+      "medium_risk": "ask",
+      "migration": "ask",
+      "pattern": "delegate",
+      "persistence": "ask",
+      "research": "delegate",
+      "scaffold": "ask",
+      "scope": "ask",
+      "security_candidate": "ask",
+      "sensitive_impact": "ask",
+      "skill_choice": "delegate",
+      "target": "delegate",
+      "tool_selection": "ask",
+      "unknown_impact": "ask",
+      "unknowns": "ask"
+    },
+    "non_delegable": {
+      "execution_definition": "Exact executable commands/checks must be human-reviewed.",
+      "external_install": "New provisioning or external skill installation needs human review.",
+      "high_risk": "High-risk changes must be reviewed.",
+      "migration": "Migration changes require explicit review.",
+      "sensitive_impact": "Declared security, data, cost or other sensitive effects require review.",
+      "unknown_impact": "Missing or uncertain impact classification requires review.",
+      "security_candidate": "Selected security and oversight mechanisms must be reviewed."
+    },
+    "final_sealed_approval_required": true
+  },
+  "decisions": [
+    {
+      "id": "candidate:1ac347a7b2d5e3de",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "MVC",
+      "choice": "REJECT",
+      "evidence": {
+        "group": "architecture",
+        "source": "greenfield design",
+        "reason": "REJECT: wrong abstraction for headless automation",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "No UI or controller layer; headless batch agent",
+          "analysis": "MVC assumes view+controller; email extraction agent has no presentation layer",
+          "tradeoff": "Adopting MVC would force adding a presentation layer where none is needed, increasing complexity",
+          "conclusion": "REJECT: MVC assumes a user-facing view; headless batch agent has no presentation concern"
+        },
+        "automation": "NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "candidate:70281eaa18255fb5",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "MVVM",
+      "choice": "REJECT",
+      "evidence": {
+        "group": "architecture",
+        "source": "greenfield design",
+        "reason": "REJECT: not applicable without UI",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "No UI; MVVM is for data-binding UIs",
+          "analysis": "MVVM requires a view to bind; autonomous agent produces no UI output",
+          "tradeoff": "MVVM requires a reactive binding layer; no such layer exists in a batch Python pipeline",
+          "conclusion": "REJECT: MVVM is for data-binding UIs; autonomous batch agent produces no UI output"
+        },
+        "automation": "NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "candidate:a87e50649db7e40d",
+      "category": "critical_candidate",
+      "owner": "HUMAN_REVIEW",
+      "label": "Layered / N-Tier",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "architecture",
+        "source": "greenfield design",
+        "reason": "APPLY: clean separation, testable, right fit for pipeline",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "Clear layer separation fits pipeline: source → extract → validate → persist",
+          "analysis": "Layered/N-Tier maps naturally to email_source, extractor, validator, storage modules",
+          "tradeoff": "Slight rigidity between layers; acceptable for small project",
+          "conclusion": "APPLY: clean separation, testable, right fit for pipeline"
+        },
+        "automation": "PERSIST"
+      }
+    },
+    {
+      "id": "candidate:860ec9deb36e3837",
+      "category": "critical_candidate",
+      "owner": "HUMAN_REVIEW",
+      "label": "Hexagonal / Clean Architecture",
+      "choice": "EVALUATE",
+      "evidence": {
+        "group": "architecture",
+        "source": "greenfield design",
+        "reason": "EVALUATE: consider if testability is high priority",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "Ports/adapters would isolate email source and DB for testing",
+          "analysis": "Hexagonal lets us swap MS Graph mock easily; benefits outweigh complexity for testable extraction",
+          "tradeoff": "Adds interface overhead for a small codebase",
+          "conclusion": "EVALUATE: consider if testability is high priority"
+        },
+        "automation": "DEFER"
+      }
+    },
+    {
+      "id": "candidate:fc4b67c68c6c4c3b",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "Vertical Slice Architecture",
+      "choice": "DEFER",
+      "evidence": {
+        "group": "architecture",
+        "source": "greenfield design",
+        "reason": "DEFER: revisit if agent grows to multiple domains",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "Vertical slice groups by feature; single feature agent doesn't benefit",
+          "analysis": "Only one domain slice (email extraction); no cross-slice isolation benefit",
+          "tradeoff": "Vertical slice benefits arise with multiple distinct features; single-domain agent has only one slice",
+          "conclusion": "DEFER: revisit if agent grows to handle multiple email processing domains"
+        },
+        "automation": "DEFER"
+      }
+    },
+    {
+      "id": "candidate:2d6adf5e33b69849",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "Event-driven architecture",
+      "choice": "REJECT",
+      "evidence": {
+        "group": "architecture",
+        "source": "greenfield design",
+        "reason": "REJECT: batch cron sufficient for stated volume",
+        "argument": {
+          "basis": "CONSTRAINT",
+          "premise": "Event-driven adds broker overhead not justified at decenas/día batch",
+          "analysis": "Async event queue useful at high volume; batch cron is simpler and reliable at low volume",
+          "tradeoff": "Event-driven adds broker (Kafka/RabbitMQ) infrastructure with no throughput benefit at decenas/día",
+          "conclusion": "REJECT: batch cron sufficient; event broker adds ops overhead without measurable benefit at this volume"
+        },
+        "automation": "NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "candidate:143e923c77cfb1dd",
+      "category": "critical_candidate",
+      "owner": "HUMAN_REVIEW",
+      "label": "Modular monolith",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "architecture",
+        "source": "greenfield design",
+        "reason": "APPLY: right size for autonomous batch agent",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "Single deployable with clear modules: scheduler, graph_client, extractor, storage",
+          "analysis": "Modular monolith fits: easy to understand, deploy, and extend without microservice complexity",
+          "tradeoff": "Harder to scale independently (not needed at this volume)",
+          "conclusion": "APPLY: right size for autonomous batch agent"
+        },
+        "automation": "PERSIST"
+      }
+    },
+    {
+      "id": "candidate:fde0023f2dd1e8aa",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "Microservices",
+      "choice": "REJECT",
+      "evidence": {
+        "group": "architecture",
+        "source": "greenfield design",
+        "reason": "REJECT: overkill for this scale and team size",
+        "argument": {
+          "basis": "CONSTRAINT",
+          "premise": "Microservices require infrastructure overhead not justified at decenas/día",
+          "analysis": "Distributed deployment, service mesh, inter-service comms for a single-domain agent is excessive",
+          "tradeoff": "Microservices require service mesh, distributed tracing, inter-service auth; unjustified for single-domain agent",
+          "conclusion": "REJECT: ops complexity vastly exceeds benefit at decenas/día single-domain workload"
+        },
+        "automation": "NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "candidate:f2dd96dda030065f",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "Factory Method",
+      "choice": "EVALUATE",
+      "evidence": {
+        "group": "design",
+        "source": "greenfield design",
+        "reason": "EVALUATE: add if extraction schema varies by email type",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "Factory for extractor variants if schema differs by email type",
+          "analysis": "If emails have multiple schemas (invoice vs notification), factory creates right extractor",
+          "tradeoff": "Add only if 2+ extractor variants needed",
+          "conclusion": "EVALUATE: add if extraction schema varies by email type"
+        },
+        "automation": "DEFER"
+      }
+    },
+    {
+      "id": "candidate:34ed4a0f9380e281",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "Builder",
+      "choice": "REJECT",
+      "evidence": {
+        "group": "design",
+        "source": "greenfield design",
+        "reason": "REJECT: not applicable for flat extraction DTOs",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "Builder pattern not needed for simple data extraction pipeline",
+          "analysis": "No complex object construction required; DTOs are flat records",
+          "tradeoff": "Builder adds verbosity for constructing simple flat DTOs that Pydantic handles natively",
+          "conclusion": "REJECT: Pydantic BaseModel handles DTO construction; Builder adds boilerplate without benefit"
+        },
+        "automation": "NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "candidate:a1593297e0a056de",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "Singleton",
+      "choice": "REJECT",
+      "evidence": {
+        "group": "design",
+        "source": "greenfield design",
+        "reason": "REJECT: use dependency injection instead",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "Singleton is an anti-pattern; use DI for shared resources",
+          "analysis": "Database connection and Graph client should be injected, not global singletons",
+          "tradeoff": "Singleton creates global mutable state, breaking test isolation and preventing parallel execution",
+          "conclusion": "REJECT: use constructor injection instead; Singleton is an anti-pattern in testable code"
+        },
+        "automation": "NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "candidate:cd3222f455ce56a0",
+      "category": "persistence",
+      "owner": "HUMAN_REVIEW",
+      "label": "Adapter",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "design",
+        "source": "greenfield design",
+        "reason": "APPLY: isolates M365 and DB as swappable adapters",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "Adapter pattern for Graph API and SQLite isolates external dependencies",
+          "analysis": "GraphAdapter wraps msgraph-sdk; SQLiteAdapter wraps DB operations; both swappable in tests",
+          "tradeoff": "Slight indirection cost; justified by testability",
+          "conclusion": "APPLY: isolates M365 and DB as swappable adapters"
+        },
+        "automation": "PERSIST"
+      }
+    },
+    {
+      "id": "candidate:38cf83b31ba24d62",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "Decorator",
+      "choice": "EVALUATE",
+      "evidence": {
+        "group": "design",
+        "source": "greenfield design",
+        "reason": "EVALUATE: use tenacity library instead if retry is needed",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "Decorator for retry and logging wrapping of Graph API calls",
+          "analysis": "@retry and @log decorators on Graph calls add resilience without cluttering core logic",
+          "tradeoff": "Only needed if retry logic is reused across multiple tools",
+          "conclusion": "EVALUATE: use tenacity library instead if retry is needed"
+        },
+        "automation": "DEFER"
+      }
+    },
+    {
+      "id": "candidate:c1ffa776d90fcc48",
+      "category": "persistence",
+      "owner": "HUMAN_REVIEW",
+      "label": "Facade",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "design",
+        "source": "greenfield design",
+        "reason": "APPLY: Graph API is complex; facade reduces coupling",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "Facade simplifies MS Graph API surface to email extraction operations",
+          "analysis": "GraphEmailFacade exposes only get_unread_emails() and mark_processed(); hides Graph complexity",
+          "tradeoff": "Adds one layer; worth it for Graph API complexity",
+          "conclusion": "APPLY: Graph API is complex; facade reduces coupling"
+        },
+        "automation": "PERSIST"
+      }
+    },
+    {
+      "id": "candidate:4d6aabfe12e37d4f",
+      "category": "persistence",
+      "owner": "HUMAN_REVIEW",
+      "label": "Strategy",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "design",
+        "source": "greenfield design",
+        "reason": "APPLY: enables extraction strategy evolution without rewrite",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "Strategy for extraction: structured output vs few-shot prompt fallback",
+          "analysis": "ExtractionStrategy allows swapping between tool-use extraction and prompt-based extraction",
+          "tradeoff": "Small overhead; enables A/B testing extraction quality",
+          "conclusion": "APPLY: enables extraction strategy evolution without rewrite"
+        },
+        "automation": "PERSIST"
+      }
+    },
+    {
+      "id": "candidate:d1dc99bd5e7018c0",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "Observer",
+      "choice": "REJECT",
+      "evidence": {
+        "group": "design",
+        "source": "greenfield design",
+        "reason": "REJECT: synchronous pipeline has no use for observer",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "Observer not needed for synchronous batch pipeline",
+          "analysis": "No async event notification required; pipeline is sequential read→extract→save",
+          "tradeoff": "Observer pattern adds async notification overhead for a synchronous sequential pipeline",
+          "conclusion": "REJECT: synchronous pipeline has no use for observer; adds complexity without benefit"
+        },
+        "automation": "NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "candidate:ee0fe2619dc985fa",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "Command",
+      "choice": "REJECT",
+      "evidence": {
+        "group": "design",
+        "source": "greenfield design",
+        "reason": "REJECT: not applicable for append-only pipeline",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "Command pattern overkill for simple pipeline",
+          "analysis": "Undo/redo/queue semantics not needed for one-way extract-and-save pipeline",
+          "tradeoff": "Command pattern adds undo/redo/queue semantics for an append-only extract-and-save pipeline",
+          "conclusion": "REJECT: no undo requirement in autonomous extraction pipeline; unnecessary abstraction"
+        },
+        "automation": "NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "candidate:4c66b72b26dbab07",
+      "category": "critical_candidate",
+      "owner": "HUMAN_REVIEW",
+      "label": "Repository",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "data_contracts",
+        "source": "greenfield design",
+        "reason": "APPLY: standard pattern for data access; enables mocking",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "Repository pattern isolates SQLite persistence from extraction logic",
+          "analysis": "EmailRepository interface with SQLiteEmailRepository implementation; mockable in tests",
+          "tradeoff": "Thin layer of abstraction worth testability benefit",
+          "conclusion": "APPLY: standard pattern for data access; enables mocking"
+        },
+        "automation": "PERSIST"
+      }
+    },
+    {
+      "id": "candidate:ba19e5379a11fe58",
+      "category": "critical_candidate",
+      "owner": "HUMAN_REVIEW",
+      "label": "DTO",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "data_contracts",
+        "source": "greenfield design",
+        "reason": "APPLY: typed contract prevents bad data reaching DB",
+        "argument": {
+          "basis": "REQUIREMENT",
+          "premise": "DTOs define extracted fields contract between extractor and storage",
+          "analysis": "ExtractedEmail dataclass with typed fields; validates extraction output before DB write",
+          "tradeoff": "Minimal overhead; Pydantic BaseModel recommended",
+          "conclusion": "APPLY: typed contract prevents bad data reaching DB"
+        },
+        "automation": "PERSIST"
+      }
+    },
+    {
+      "id": "candidate:5e9ec0b31eb5b023",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "CQRS",
+      "choice": "REJECT",
+      "evidence": {
+        "group": "data_contracts",
+        "source": "greenfield design",
+        "reason": "REJECT: simple CRUD sufficient",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "CQRS overkill for simple append-only extraction pipeline",
+          "analysis": "Separating read/write models adds complexity; no complex query requirements",
+          "tradeoff": "CQRS separates read/write models adding dual-schema complexity without benefit for simple append pipeline",
+          "conclusion": "REJECT: simple append-only persistence; CQRS complexity unjustified at this scale"
+        },
+        "automation": "NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "candidate:8299a2acb3663e30",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "REST",
+      "choice": "NOT_APPLICABLE",
+      "evidence": {
+        "group": "data_contracts",
+        "source": "greenfield design",
+        "reason": "NOT_APPLICABLE: no service API needed",
+        "argument": {
+          "basis": "REQUIREMENT",
+          "premise": "No REST API exposed; internal autonomous agent",
+          "analysis": "Agent runs as batch job; no external HTTP interface required",
+          "tradeoff": "Adding a REST layer would expose extraction internals and require auth/versioning for no current consumer",
+          "conclusion": "REJECT: no external HTTP consumer exists; internal autonomous agent requires no REST interface"
+        },
+        "automation": "NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "candidate:8816ecb1214eb6d6",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "GraphQL",
+      "choice": "NOT_APPLICABLE",
+      "evidence": {
+        "group": "data_contracts",
+        "source": "greenfield design",
+        "reason": "NOT_APPLICABLE",
+        "argument": {
+          "basis": "REQUIREMENT",
+          "premise": "No query API needed",
+          "analysis": "GraphQL requires a schema and resolver layer; not applicable for batch agent",
+          "tradeoff": "GraphQL schema + resolver layer adds development overhead with no current query consumer",
+          "conclusion": "REJECT: no query API requirement; GraphQL overkill for internal batch agent"
+        },
+        "automation": "NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "candidate:e5dd8b3bb74814c5",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "gRPC",
+      "choice": "NOT_APPLICABLE",
+      "evidence": {
+        "group": "data_contracts",
+        "source": "greenfield design",
+        "reason": "NOT_APPLICABLE",
+        "argument": {
+          "basis": "REQUIREMENT",
+          "premise": "No inter-service communication",
+          "analysis": "gRPC requires service-to-service comms; this is a standalone agent",
+          "tradeoff": "gRPC requires protobuf definitions and service-to-service infrastructure for a standalone agent",
+          "conclusion": "REJECT: no inter-service communication required; standalone agent needs no RPC layer"
+        },
+        "automation": "NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "candidate:d413ba2fb0003a0d",
+      "category": "persistence",
+      "owner": "HUMAN_REVIEW",
+      "label": "SOLID",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "quality",
+        "source": "greenfield design",
+        "reason": "APPLY: mandatory quality baseline",
+        "argument": {
+          "basis": "REQUIREMENT",
+          "premise": "SOLID principles applied throughout",
+          "analysis": "Single responsibility per module; open/closed for extraction strategies; interface segregation for adapters",
+          "tradeoff": "Always applicable; enforced by quality gate",
+          "conclusion": "APPLY: mandatory quality baseline"
+        },
+        "automation": "PERSIST"
+      }
+    },
+    {
+      "id": "candidate:a692a852926ac032",
+      "category": "persistence",
+      "owner": "HUMAN_REVIEW",
+      "label": "DRY",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "quality",
+        "source": "greenfield design",
+        "reason": "APPLY: mandatory quality baseline",
+        "argument": {
+          "basis": "REQUIREMENT",
+          "premise": "DRY prevents duplicate extraction logic",
+          "analysis": "Shared prompt templates and schema validators; no copy-paste extraction code",
+          "tradeoff": "Always applicable",
+          "conclusion": "APPLY: mandatory quality baseline"
+        },
+        "automation": "PERSIST"
+      }
+    },
+    {
+      "id": "candidate:5fe6c99a3f2ee1ba",
+      "category": "persistence",
+      "owner": "HUMAN_REVIEW",
+      "label": "KISS",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "quality",
+        "source": "greenfield design",
+        "reason": "APPLY: guard against over-engineering",
+        "argument": {
+          "basis": "REQUIREMENT",
+          "premise": "KISS: start with simplest viable extraction",
+          "analysis": "Deterministic DAG before ReAct; structured output before chain-of-thought; SQLite before Postgres",
+          "tradeoff": "Critical for maintainability",
+          "conclusion": "APPLY: guard against over-engineering"
+        },
+        "automation": "PERSIST"
+      }
+    },
+    {
+      "id": "candidate:626059350bd63986",
+      "category": "persistence",
+      "owner": "HUMAN_REVIEW",
+      "label": "Dependency injection",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "quality",
+        "source": "greenfield design",
+        "reason": "APPLY: testability requirement",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "DI enables testing email source and DB without real credentials",
+          "analysis": "Constructor injection for GraphAdapter and EmailRepository; pytest fixtures mock both",
+          "tradeoff": "Essential for unit testing",
+          "conclusion": "APPLY: testability requirement"
+        },
+        "automation": "PERSIST"
+      }
+    },
+    {
+      "id": "candidate:c1421a8326787c7b",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "Specialist skill search",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "discovery",
+        "source": "greenfield design",
+        "reason": "APPLY: specialist skills consulted",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "ai-agent-architecture, agent-tool-protocols, langchain skills searched",
+          "analysis": "Skills loaded: ai-agent-architecture, architecture-discovery, agent-runtime-patterns",
+          "tradeoff": "Skills found and loaded",
+          "conclusion": "APPLY: specialist skills consulted"
+        },
+        "automation": "REUSE"
+      }
+    },
+    {
+      "id": "candidate:a2e7408a7326324d",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "Superpowers availability",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "discovery",
+        "source": "greenfield design",
+        "reason": "APPLY",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "Superpowers skills available: ai-agent-architecture loaded",
+          "analysis": "ai-agent-architecture skill active; langgraph, langchain skills available",
+          "tradeoff": "Skills consulted before architecture selection",
+          "conclusion": "APPLY"
+        },
+        "automation": "REUSE"
+      }
+    },
+    {
+      "id": "candidate:07ab1ff1e81a0ad0",
+      "category": "persistence",
+      "owner": "HUMAN_REVIEW",
+      "label": "Stack-native scaffolds/templates",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "discovery",
+        "source": "greenfield design",
+        "reason": "APPLY: use uv init as base scaffold",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "Python uv scaffold with src layout is the native scaffold",
+          "analysis": "uv init --lib creates pyproject.toml + src/ layout; standard Python 2024 practice",
+          "tradeoff": "Minimal native scaffold preferred for greenfield",
+          "conclusion": "APPLY: use uv init as base scaffold"
+        },
+        "automation": "PERSIST"
+      }
+    },
+    {
+      "id": "candidate:634b5d8a807a6180",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "AST codemods and migrations",
+      "choice": "NOT_APPLICABLE",
+      "evidence": {
+        "group": "discovery",
+        "source": "greenfield design",
+        "reason": "NOT_APPLICABLE",
+        "argument": {
+          "basis": "CONSTRAINT",
+          "premise": "No existing codebase to migrate",
+          "analysis": "Greenfield project; no AST codemods needed",
+          "tradeoff": "AST codemods require existing source code to transform; greenfield project has no code to migrate",
+          "conclusion": "REJECT for now: greenfield has no existing code; revisit if codebase grows and refactoring is needed"
+        },
+        "automation": "NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "candidate:8823f18b9363031e",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "Existing reference implementation",
+      "choice": "EVALUATE",
+      "evidence": {
+        "group": "discovery",
+        "source": "greenfield design",
+        "reason": "EVALUATE: check official examples for mail access patterns",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "msgraph-sdk-python has official email extraction examples",
+          "analysis": "Microsoft Graph Python SDK examples cover mail reading; check for extraction agent patterns",
+          "tradeoff": "Review before finalizing Graph client approach",
+          "conclusion": "EVALUATE: check official examples for mail access patterns"
+        },
+        "automation": "REUSE"
+      }
+    },
+    {
+      "id": "candidate:a1bdd1c5f20adab4",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "Testing and contract tools",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "discovery",
+        "source": "greenfield design",
+        "reason": "APPLY: pytest + pydantic validation mandatory",
+        "argument": {
+          "basis": "REQUIREMENT",
+          "premise": "pytest + pydantic schema validation as testing contract",
+          "analysis": "pytest for unit tests; Pydantic BaseModel validates extraction output schema; hypothesis for edge cases",
+          "tradeoff": "Standard Python testing stack",
+          "conclusion": "APPLY: pytest + pydantic validation mandatory"
+        },
+        "automation": "REUSE"
+      }
+    },
+    {
+      "id": "candidate:88a67290387b5e5e",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "git",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "cross_stack/tools",
+        "source": "greenfield design",
+        "reason": "APPLY",
+        "argument": {
+          "basis": "REQUIREMENT",
+          "premise": "git for version control",
+          "analysis": "Standard version control for all source files",
+          "tradeoff": "Mandatory",
+          "conclusion": "APPLY"
+        },
+        "automation": "REUSE"
+      }
+    },
+    {
+      "id": "candidate:471627a2f9be67b5",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "ast-grep",
+      "choice": "NOT_APPLICABLE",
+      "evidence": {
+        "group": "cross_stack/tools",
+        "source": "greenfield design",
+        "reason": "NOT_APPLICABLE",
+        "argument": {
+          "basis": "CONSTRAINT",
+          "premise": "No existing codebase for AST-grep analysis",
+          "analysis": "Greenfield; ast-grep not needed without existing code to analyze",
+          "tradeoff": "ast-grep requires existing codebase with established patterns to analyze; irrelevant for greenfield",
+          "conclusion": "REJECT for greenfield phase: add to CI pipeline after implementation completes"
+        },
+        "automation": "NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "candidate:39b054fe377e1b13",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "semgrep",
+      "choice": "NOT_APPLICABLE",
+      "evidence": {
+        "group": "cross_stack/tools",
+        "source": "greenfield design",
+        "reason": "NOT_APPLICABLE: add post-implementation",
+        "argument": {
+          "basis": "CONSTRAINT",
+          "premise": "semgrep not needed at greenfield stage",
+          "analysis": "No existing code to scan; add to CI pipeline at verification stage",
+          "tradeoff": "semgrep security scanning is valuable but requires code to scan; add to CI post-implementation",
+          "conclusion": "DEFER to CI setup: add semgrep after initial implementation is complete"
+        },
+        "automation": "NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "candidate:8ecabbcc401d2188",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "Retain existing layout",
+      "choice": "NOT_APPLICABLE",
+      "evidence": {
+        "group": "cross_stack/scaffolds",
+        "source": "greenfield design",
+        "reason": "NOT_APPLICABLE",
+        "argument": {
+          "basis": "CONSTRAINT",
+          "premise": "No existing layout to retain",
+          "analysis": "Greenfield project",
+          "tradeoff": "Retaining existing layout only applies to rework; there is no layout to retain in a greenfield project",
+          "conclusion": "REJECT: greenfield project; this scaffold option only applies to existing repositories"
+        },
+        "automation": "NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "candidate:1ddf8e9c9b8deef8",
+      "category": "critical_candidate",
+      "owner": "HUMAN_REVIEW",
+      "label": "Minimal native scaffold",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "cross_stack/scaffolds",
+        "source": "greenfield design",
+        "reason": "APPLY: preferred greenfield scaffold",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "uv init --lib minimal native scaffold is preferred",
+          "analysis": "uv creates pyproject.toml + src/email_extraction_agent/ + tests/; minimal and idiomatic",
+          "tradeoff": "Minimal dependency footprint; aligns with Python 2024 standards",
+          "conclusion": "APPLY: preferred greenfield scaffold"
+        },
+        "automation": "PERSIST"
+      }
+    },
+    {
+      "id": "candidate:7388b31807df5334",
+      "category": "critical_candidate",
+      "owner": "HUMAN_REVIEW",
+      "label": "Reviewed reference template",
+      "choice": "EVALUATE",
+      "evidence": {
+        "group": "cross_stack/scaffolds",
+        "source": "greenfield design",
+        "reason": "EVALUATE: check anthropic-quickstarts first",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "Check for reviewed Python agent reference templates",
+          "analysis": "Look for anthropic-quickstarts Python agent template before manual scaffold",
+          "tradeoff": "Only use if template matches project shape",
+          "conclusion": "EVALUATE: check anthropic-quickstarts first"
+        },
+        "automation": "DEFER"
+      }
+    },
+    {
+      "id": "candidate:05d21abac6a05c0b",
+      "category": "critical_candidate",
+      "owner": "HUMAN_REVIEW",
+      "label": "Cookiecutter",
+      "choice": "EVALUATE",
+      "evidence": {
+        "group": "cross_stack/scaffolds",
+        "source": "greenfield design",
+        "reason": "EVALUATE: lower priority than uv native scaffold",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "Cookiecutter python agent template if available",
+          "analysis": "cookiecutter gh:audreyfeldroy/cookiecutter-pypackage or agent-specific template",
+          "tradeoff": "Only if template closely matches needs",
+          "conclusion": "EVALUATE: lower priority than uv native scaffold"
+        },
+        "automation": "DEFER"
+      }
+    },
+    {
+      "id": "candidate:1dfc15071d26cef3",
+      "category": "critical_candidate",
+      "owner": "HUMAN_REVIEW",
+      "label": "Copier",
+      "choice": "EVALUATE",
+      "evidence": {
+        "group": "cross_stack/scaffolds",
+        "source": "greenfield design",
+        "reason": "EVALUATE: use if org template available",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "Copier as alternative scaffold tool",
+          "analysis": "Copier supports updatable templates; useful if organization has a standard Python template",
+          "tradeoff": "Prefer uv native if no org template exists",
+          "conclusion": "EVALUATE: use if org template available"
+        },
+        "automation": "DEFER"
+      }
+    },
+    {
+      "id": "candidate:09eb9ccd2398ef42",
+      "category": "critical_candidate",
+      "owner": "HUMAN_REVIEW",
+      "label": "GitHub template repositories",
+      "choice": "EVALUATE",
+      "evidence": {
+        "group": "cross_stack/scaffolds",
+        "source": "greenfield design",
+        "reason": "EVALUATE: check before manual scaffold",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "GitHub template repositories for Python agents",
+          "analysis": "Check anthropic-quickstarts and msgraph-sdk-python samples for agent starter templates",
+          "tradeoff": "Only adopt if template matches shape closely",
+          "conclusion": "EVALUATE: check before manual scaffold"
+        },
+        "automation": "DEFER"
+      }
+    },
+    {
+      "id": "candidate:61d98c3054af7e09",
+      "category": "persistence",
+      "owner": "HUMAN_REVIEW",
+      "label": "deterministic-dag",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "discovered/patterns",
+        "source": "GREENFIELD_DESIGN",
+        "reason": "APPLY: start with deterministic DAG; avoids LLM overhead on control flow",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "Deterministic DAG is the simplest viable orchestration for email extraction",
+          "analysis": "Sequential pipeline: fetch_emails → extract_fields → validate_schema → persist; no dynamic planning needed",
+          "tradeoff": "Cannot handle edge cases requiring multi-step reasoning; acceptable for structured extraction",
+          "conclusion": "APPLY: start with deterministic DAG; avoids LLM overhead on control flow"
+        },
+        "automation": "PERSIST"
+      }
+    },
+    {
+      "id": "candidate:1e2ac66b73fcf37a",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "react-loop",
+      "choice": "REJECT",
+      "evidence": {
+        "group": "discovered/patterns",
+        "source": "GREENFIELD_DESIGN",
+        "reason": "REJECT: KISS principle; deterministic DAG sufficient",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "ReAct loop adds LLM calls on control flow decisions not needed here",
+          "analysis": "Email extraction is a structured, predictable task; control flow is deterministic",
+          "tradeoff": "ReAct adds LLM calls on control flow decisions that are deterministic in email extraction, increasing cost and latency",
+          "conclusion": "REJECT: deterministic DAG handles extraction pipeline reliably; ReAct overhead not justified"
+        },
+        "automation": "NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "candidate:a881126e295f3de4",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "native-anthropic-sdk",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "discovered/tools",
+        "source": "GREENFIELD_DESIGN",
+        "reason": "APPLY: primary LLM client for extraction",
+        "argument": {
+          "basis": "REQUIREMENT",
+          "premise": "Official Anthropic Python SDK for Claude structured output",
+          "analysis": "anthropic>=0.40 supports tool_use and structured output; direct dependency without framework overhead",
+          "tradeoff": "Single vendor dependency; straightforward to use",
+          "conclusion": "APPLY: primary LLM client for extraction"
+        },
+        "automation": "REUSE"
+      }
+    },
+    {
+      "id": "candidate:e87737f67d20f45c",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "langgraph",
+      "choice": "EVALUATE",
+      "evidence": {
+        "group": "discovered/tools",
+        "source": "GREENFIELD_DESIGN",
+        "reason": "EVALUATE: reject unless pipeline grows to need branching/cycles",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "LangGraph adds state machine overhead not justified for linear pipeline",
+          "analysis": "LangGraph excels at complex multi-step agent graphs; this is a linear 4-step pipeline",
+          "tradeoff": "Adds langgraph+langchain dependency tree; overkill for deterministic DAG",
+          "conclusion": "EVALUATE: reject unless pipeline grows to need branching/cycles"
+        },
+        "automation": "DEFER"
+      }
+    },
+    {
+      "id": "candidate:4e284869eb471b51",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "msgraph-sdk-python",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "discovered/tools",
+        "source": "GREENFIELD_DESIGN",
+        "reason": "APPLY: official SDK for M365 Graph API",
+        "argument": {
+          "basis": "REQUIREMENT",
+          "premise": "Official Microsoft Graph Python SDK for M365 email access",
+          "analysis": "msgraph-sdk-python is the official supported SDK; covers mail reading, filtering, delta queries",
+          "tradeoff": "Heavier than raw requests; justified by OAuth2 handling and type safety",
+          "conclusion": "APPLY: official SDK for M365 Graph API"
+        },
+        "automation": "REUSE"
+      }
+    },
+    {
+      "id": "candidate:3a0da758a6f2a457",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "apscheduler",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "discovered/tools",
+        "source": "GREENFIELD_DESIGN",
+        "reason": "APPLY: simplest scheduler for decenas/día batch agent",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "APScheduler for cron-like batch scheduling within Python process",
+          "analysis": "APScheduler 3.x BlockingScheduler runs email extraction on configurable interval; no external scheduler needed",
+          "tradeoff": "Ties scheduler to process lifetime; acceptable for autonomous agent",
+          "conclusion": "APPLY: simplest scheduler for decenas/día batch agent"
+        },
+        "automation": "REUSE"
+      }
+    },
+    {
+      "id": "candidate:2a7bdb9e85bd494e",
+      "category": "candidate",
+      "owner": "AGENT_DELEGATED",
+      "label": "msal-python",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "discovered/tools",
+        "source": "GREENFIELD_DESIGN",
+        "reason": "APPLY: mandatory for autonomous M365 access",
+        "argument": {
+          "basis": "REQUIREMENT",
+          "premise": "MSAL Python for OAuth2 service principal authentication to M365",
+          "analysis": "msal-python handles client_credentials flow for unattended autonomous access; no user interaction needed",
+          "tradeoff": "Requires Azure App Registration with Mail.Read permission",
+          "conclusion": "APPLY: mandatory for autonomous M365 access"
+        },
+        "automation": "REUSE"
+      }
+    },
+    {
+      "id": "candidate:1484ccb3cbda4c1e",
+      "category": "persistence",
+      "owner": "HUMAN_REVIEW",
+      "label": "claude-structured-output",
+      "choice": "APPLY",
+      "evidence": {
+        "group": "discovered/patterns",
+        "source": "GREENFIELD_DESIGN",
+        "reason": "APPLY: structured output reduces extraction errors vs free-form prompt",
+        "argument": {
+          "basis": "DESIGN_ASSUMPTION",
+          "premise": "Claude tool_use / structured output for field extraction",
+          "analysis": "anthropic tool_use with Pydantic schema coerces LLM output to typed ExtractedEmail; reduces hallucination risk",
+          "tradeoff": "Requires well-designed schema; tool_use more reliable than raw JSON parsing",
+          "conclusion": "APPLY: structured output reduces extraction errors vs free-form prompt"
+        },
+        "automation": "PERSIST"
+      }
+    },
+    {
+      "id": "plan:architecture",
+      "category": "architecture",
+      "owner": "HUMAN_REVIEW",
+      "label": "Architecture",
+      "choice": "Layered / N-Tier modular monolith: scheduler layer (APScheduler) → email_source layer (GraphEmailFacade + MSAL auth) → extraction layer (ExtractionStrategy + Claude tool_use) → validation layer (Pydantic ExtractedEmail DTO) → storage layer (EmailRepository + SQLiteEmailRepository). All external dependencies isolated behind typed Protocol adapters for testability.",
+      "evidence": {
+        "source": "sealed structured plan"
+      }
+    },
+    {
+      "id": "plan:scaffold",
+      "category": "scaffold",
+      "owner": "HUMAN_REVIEW",
+      "label": "Scaffold",
+      "choice": "uv init email-extraction-agent --lib; creates pyproject.toml, src/email_extraction_agent/, tests/",
+      "evidence": {
+        "source": "sealed structured plan"
+      }
+    },
+    {
+      "id": "plan:goal",
+      "category": "scope",
+      "owner": "HUMAN_REVIEW",
+      "label": "Goal",
+      "choice": "Autonomous Python agent that reads unread emails from a Microsoft 365 Outlook mailbox via MS Graph API, extracts structured fields (sender, date, subject, body summary, amounts, references) using Claude tool_use, validates the extraction with Pydantic, persists results to a local SQLite database, and marks emails as processed. Runs on a configurable batch schedule (APScheduler). No human review step.",
+      "evidence": {
+        "source": "sealed structured plan"
+      }
+    },
+    {
+      "id": "plan:constraints",
+      "category": "constraints",
+      "owner": "HUMAN_REVIEW",
+      "label": "Constraints",
+      "choice": [
+        "Email source: Microsoft 365 (MS Graph API) — no Gmail or IMAP support required",
+        "Database: SQLite — no network database required at current volume (decenas/día)",
+        "Authentication: service principal (client_credentials) for unattended autonomous operation",
+        "Volume: decenas/día — batch scheduling sufficient; no streaming or event broker required",
+        "Operation mode: fully autonomous — no human review step before persisting extracted data",
+        "Runtime: Python 3.11+ with uv package manager",
+        "No UI: headless batch agent; no web or CLI interaction required beyond manual trigger"
+      ],
+      "evidence": {
+        "source": "sealed structured plan"
+      }
+    },
+    {
+      "id": "plan:unknowns",
+      "category": "unknowns",
+      "owner": "HUMAN_REVIEW",
+      "label": "Unknowns",
+      "choice": [
+        "Exact schema of target emails (field names and types) — requires sample emails from user before finalizing ExtractedEmail DTO",
+        "Azure App Registration exists and has Mail.Read permission — requires confirmation from user",
+        "Acceptable extraction accuracy threshold — requires user definition for promotion gate",
+        "Whether extracted emails need deduplication across runs — watermark assumed via email ID cursor"
+      ],
+      "evidence": {
+        "source": "sealed structured plan"
+      }
+    },
+    {
+      "id": "options:1",
+      "category": "architecture",
+      "owner": "HUMAN_REVIEW",
+      "label": "MVC",
+      "choice": "REJECT",
+      "evidence": {
+        "name": "MVC",
+        "evidence": "greenfield design",
+        "tradeoff": "Adopting MVC would force adding a presentation layer where none is needed, increasing complexity",
+        "decision": "REJECT"
+      }
+    },
+    {
+      "id": "options:2",
+      "category": "architecture",
+      "owner": "HUMAN_REVIEW",
+      "label": "MVVM",
+      "choice": "REJECT",
+      "evidence": {
+        "name": "MVVM",
+        "evidence": "greenfield design",
+        "tradeoff": "MVVM requires a reactive binding layer; no such layer exists in a batch Python pipeline",
+        "decision": "REJECT"
+      }
+    },
+    {
+      "id": "options:3",
+      "category": "architecture",
+      "owner": "HUMAN_REVIEW",
+      "label": "Layered / N-Tier",
+      "choice": "APPLY",
+      "evidence": {
+        "name": "Layered / N-Tier",
+        "evidence": "greenfield design",
+        "tradeoff": "Slight rigidity between layers; acceptable for small project",
+        "decision": "APPLY"
+      }
+    },
+    {
+      "id": "options:4",
+      "category": "architecture",
+      "owner": "HUMAN_REVIEW",
+      "label": "Hexagonal / Clean Architecture",
+      "choice": "EVALUATE",
+      "evidence": {
+        "name": "Hexagonal / Clean Architecture",
+        "evidence": "greenfield design",
+        "tradeoff": "Adds interface overhead for a small codebase",
+        "decision": "EVALUATE"
+      }
+    },
+    {
+      "id": "options:5",
+      "category": "architecture",
+      "owner": "HUMAN_REVIEW",
+      "label": "Vertical Slice Architecture",
+      "choice": "DEFER",
+      "evidence": {
+        "name": "Vertical Slice Architecture",
+        "evidence": "greenfield design",
+        "tradeoff": "Vertical slice benefits arise with multiple distinct features; single-domain agent has only one slice",
+        "decision": "DEFER"
+      }
+    },
+    {
+      "id": "options:6",
+      "category": "architecture",
+      "owner": "HUMAN_REVIEW",
+      "label": "Event-driven architecture",
+      "choice": "REJECT",
+      "evidence": {
+        "name": "Event-driven architecture",
+        "evidence": "greenfield design",
+        "tradeoff": "Event-driven adds broker (Kafka/RabbitMQ) infrastructure with no throughput benefit at decenas/día",
+        "decision": "REJECT"
+      }
+    },
+    {
+      "id": "options:7",
+      "category": "architecture",
+      "owner": "HUMAN_REVIEW",
+      "label": "Modular monolith",
+      "choice": "APPLY",
+      "evidence": {
+        "name": "Modular monolith",
+        "evidence": "greenfield design",
+        "tradeoff": "Harder to scale independently (not needed at this volume)",
+        "decision": "APPLY"
+      }
+    },
+    {
+      "id": "options:8",
+      "category": "architecture",
+      "owner": "HUMAN_REVIEW",
+      "label": "Microservices",
+      "choice": "REJECT",
+      "evidence": {
+        "name": "Microservices",
+        "evidence": "greenfield design",
+        "tradeoff": "Microservices require service mesh, distributed tracing, inter-service auth; unjustified for single-domain agent",
+        "decision": "REJECT"
+      }
+    },
+    {
+      "id": "options:9",
+      "category": "architecture",
+      "owner": "HUMAN_REVIEW",
+      "label": "Minimal native scaffold",
+      "choice": "APPLY",
+      "evidence": {
+        "name": "Minimal native scaffold",
+        "evidence": "greenfield design",
+        "tradeoff": "Minimal dependency footprint; aligns with Python 2024 standards",
+        "decision": "APPLY"
+      }
+    },
+    {
+      "id": "options:10",
+      "category": "architecture",
+      "owner": "HUMAN_REVIEW",
+      "label": "Reviewed reference template",
+      "choice": "EVALUATE",
+      "evidence": {
+        "name": "Reviewed reference template",
+        "evidence": "greenfield design",
+        "tradeoff": "Only use if template matches project shape",
+        "decision": "EVALUATE"
+      }
+    },
+    {
+      "id": "options:11",
+      "category": "architecture",
+      "owner": "HUMAN_REVIEW",
+      "label": "Cookiecutter",
+      "choice": "EVALUATE",
+      "evidence": {
+        "name": "Cookiecutter",
+        "evidence": "greenfield design",
+        "tradeoff": "Only if template closely matches needs",
+        "decision": "EVALUATE"
+      }
+    },
+    {
+      "id": "options:12",
+      "category": "architecture",
+      "owner": "HUMAN_REVIEW",
+      "label": "Copier",
+      "choice": "EVALUATE",
+      "evidence": {
+        "name": "Copier",
+        "evidence": "greenfield design",
+        "tradeoff": "Prefer uv native if no org template exists",
+        "decision": "EVALUATE"
+      }
+    },
+    {
+      "id": "options:13",
+      "category": "architecture",
+      "owner": "HUMAN_REVIEW",
+      "label": "GitHub template repositories",
+      "choice": "EVALUATE",
+      "evidence": {
+        "name": "GitHub template repositories",
+        "evidence": "greenfield design",
+        "tradeoff": "Only adopt if template matches shape closely",
+        "decision": "EVALUATE"
+      }
+    },
+    {
+      "id": "patterns:1",
+      "category": "pattern",
+      "owner": "AGENT_DELEGATED",
+      "label": "Factory Method",
+      "choice": "EVALUATE",
+      "evidence": {
+        "name": "Factory Method",
+        "source": "greenfield design",
+        "reason": "EVALUATE: add if extraction schema varies by email type",
+        "decision": "EVALUATE"
+      }
+    },
+    {
+      "id": "patterns:2",
+      "category": "pattern",
+      "owner": "AGENT_DELEGATED",
+      "label": "Adapter",
+      "choice": "APPLY",
+      "evidence": {
+        "name": "Adapter",
+        "source": "greenfield design",
+        "reason": "APPLY: isolates M365 and DB as swappable adapters",
+        "decision": "APPLY"
+      }
+    },
+    {
+      "id": "patterns:3",
+      "category": "pattern",
+      "owner": "AGENT_DELEGATED",
+      "label": "Decorator",
+      "choice": "EVALUATE",
+      "evidence": {
+        "name": "Decorator",
+        "source": "greenfield design",
+        "reason": "EVALUATE: use tenacity library instead if retry is needed",
+        "decision": "EVALUATE"
+      }
+    },
+    {
+      "id": "patterns:4",
+      "category": "pattern",
+      "owner": "AGENT_DELEGATED",
+      "label": "Facade",
+      "choice": "APPLY",
+      "evidence": {
+        "name": "Facade",
+        "source": "greenfield design",
+        "reason": "APPLY: Graph API is complex; facade reduces coupling",
+        "decision": "APPLY"
+      }
+    },
+    {
+      "id": "patterns:5",
+      "category": "pattern",
+      "owner": "AGENT_DELEGATED",
+      "label": "Strategy",
+      "choice": "APPLY",
+      "evidence": {
+        "name": "Strategy",
+        "source": "greenfield design",
+        "reason": "APPLY: enables extraction strategy evolution without rewrite",
+        "decision": "APPLY"
+      }
+    },
+    {
+      "id": "patterns:6",
+      "category": "pattern",
+      "owner": "AGENT_DELEGATED",
+      "label": "Repository",
+      "choice": "APPLY",
+      "evidence": {
+        "name": "Repository",
+        "source": "greenfield design",
+        "reason": "APPLY: standard pattern for data access; enables mocking",
+        "decision": "APPLY"
+      }
+    },
+    {
+      "id": "patterns:7",
+      "category": "pattern",
+      "owner": "AGENT_DELEGATED",
+      "label": "DTO",
+      "choice": "APPLY",
+      "evidence": {
+        "name": "DTO",
+        "source": "greenfield design",
+        "reason": "APPLY: typed contract prevents bad data reaching DB",
+        "decision": "APPLY"
+      }
+    },
+    {
+      "id": "patterns:8",
+      "category": "pattern",
+      "owner": "AGENT_DELEGATED",
+      "label": "SOLID",
+      "choice": "APPLY",
+      "evidence": {
+        "name": "SOLID",
+        "source": "greenfield design",
+        "reason": "APPLY: mandatory quality baseline",
+        "decision": "APPLY"
+      }
+    },
+    {
+      "id": "patterns:9",
+      "category": "pattern",
+      "owner": "AGENT_DELEGATED",
+      "label": "DRY",
+      "choice": "APPLY",
+      "evidence": {
+        "name": "DRY",
+        "source": "greenfield design",
+        "reason": "APPLY: mandatory quality baseline",
+        "decision": "APPLY"
+      }
+    },
+    {
+      "id": "patterns:10",
+      "category": "pattern",
+      "owner": "AGENT_DELEGATED",
+      "label": "KISS",
+      "choice": "APPLY",
+      "evidence": {
+        "name": "KISS",
+        "source": "greenfield design",
+        "reason": "APPLY: guard against over-engineering",
+        "decision": "APPLY"
+      }
+    },
+    {
+      "id": "patterns:11",
+      "category": "pattern",
+      "owner": "AGENT_DELEGATED",
+      "label": "Dependency injection",
+      "choice": "APPLY",
+      "evidence": {
+        "name": "Dependency injection",
+        "source": "greenfield design",
+        "reason": "APPLY: testability requirement",
+        "decision": "APPLY"
+      }
+    },
+    {
+      "id": "patterns:12",
+      "category": "pattern",
+      "owner": "AGENT_DELEGATED",
+      "label": "deterministic-dag",
+      "choice": "APPLY",
+      "evidence": {
+        "name": "deterministic-dag",
+        "source": "GREENFIELD_DESIGN",
+        "reason": "APPLY: start with deterministic DAG; avoids LLM overhead on control flow",
+        "decision": "APPLY"
+      }
+    },
+    {
+      "id": "patterns:13",
+      "category": "pattern",
+      "owner": "AGENT_DELEGATED",
+      "label": "claude-structured-output",
+      "choice": "APPLY",
+      "evidence": {
+        "name": "claude-structured-output",
+        "source": "GREENFIELD_DESIGN",
+        "reason": "APPLY: structured output reduces extraction errors vs free-form prompt",
+        "decision": "APPLY"
+      }
+    },
+    {
+      "id": "tools:1",
+      "category": "tool_selection",
+      "owner": "HUMAN_REVIEW",
+      "label": "git",
+      "choice": "APPLY",
+      "evidence": {
+        "id": "T1",
+        "name": "git",
+        "version": "2.x",
+        "source": "greenfield design",
+        "operation": "version control for all source files",
+        "decision": "APPLY",
+        "reason": "APPLY"
+      }
+    },
+    {
+      "id": "tools:2",
+      "category": "tool_selection",
+      "owner": "HUMAN_REVIEW",
+      "label": "native-anthropic-sdk",
+      "choice": "APPLY",
+      "evidence": {
+        "id": "T2",
+        "name": "native-anthropic-sdk",
+        "version": ">=0.40.0",
+        "source": "GREENFIELD_DESIGN",
+        "operation": "Claude tool_use API for structured email field extraction",
+        "decision": "APPLY",
+        "reason": "APPLY: primary LLM client for extraction"
+      }
+    },
+    {
+      "id": "tools:3",
+      "category": "tool_selection",
+      "owner": "HUMAN_REVIEW",
+      "label": "langgraph",
+      "choice": "EVALUATE",
+      "evidence": {
+        "id": "T3",
+        "name": "langgraph",
+        "version": "deferred",
+        "source": "GREENFIELD_DESIGN",
+        "operation": "not selected; deterministic DAG preferred; revisit if pipeline grows",
+        "decision": "EVALUATE",
+        "reason": "EVALUATE: reject unless pipeline grows to need branching/cycles"
+      }
+    },
+    {
+      "id": "tools:4",
+      "category": "tool_selection",
+      "owner": "HUMAN_REVIEW",
+      "label": "msgraph-sdk-python",
+      "choice": "APPLY",
+      "evidence": {
+        "id": "T4",
+        "name": "msgraph-sdk-python",
+        "version": ">=1.0.0",
+        "source": "GREENFIELD_DESIGN",
+        "operation": "Microsoft Graph API client for reading M365 Outlook emails",
+        "decision": "APPLY",
+        "reason": "APPLY: official SDK for M365 Graph API"
+      }
+    },
+    {
+      "id": "tools:5",
+      "category": "tool_selection",
+      "owner": "HUMAN_REVIEW",
+      "label": "apscheduler",
+      "choice": "APPLY",
+      "evidence": {
+        "id": "T5",
+        "name": "apscheduler",
+        "version": ">=3.10.0",
+        "source": "GREENFIELD_DESIGN",
+        "operation": "batch scheduler running extraction pipeline on configurable cron interval",
+        "decision": "APPLY",
+        "reason": "APPLY: simplest scheduler for decenas/día batch agent"
+      }
+    },
+    {
+      "id": "tools:6",
+      "category": "tool_selection",
+      "owner": "HUMAN_REVIEW",
+      "label": "msal-python",
+      "choice": "APPLY",
+      "evidence": {
+        "id": "T6",
+        "name": "msal-python",
+        "version": ">=1.28.0",
+        "source": "GREENFIELD_DESIGN",
+        "operation": "OAuth2 client_credentials flow for unattended M365 service principal auth",
+        "decision": "APPLY",
+        "reason": "APPLY: mandatory for autonomous M365 access"
+      }
+    },
+    {
+      "id": "tools:7",
+      "category": "tool_selection",
+      "owner": "HUMAN_REVIEW",
+      "label": "uv",
+      "choice": "APPLY",
+      "evidence": {
+        "id": "T7",
+        "name": "uv",
+        "version": ">=0.4.0",
+        "source": "astral.sh/uv",
+        "operation": "package manager and project scaffold (uv init --lib)",
+        "decision": "APPLY",
+        "reason": "APPLY: canonical Python 2024 package manager; faster than pip; uv init generates pyproject.toml + src layout"
+      }
+    },
+    {
+      "id": "tools:8",
+      "category": "tool_selection",
+      "owner": "HUMAN_REVIEW",
+      "label": "ruff",
+      "choice": "APPLY",
+      "evidence": {
+        "id": "T8",
+        "name": "ruff",
+        "version": ">=0.6.0",
+        "source": "docs.astral.sh/ruff",
+        "operation": "linter + formatter enforcing SOLID, DRY, KISS, complexity limits",
+        "decision": "APPLY",
+        "reason": "APPLY: replaces flake8+isort+black in one tool; ruff check + ruff format in CI"
+      }
+    },
+    {
+      "id": "tools:9",
+      "category": "tool_selection",
+      "owner": "HUMAN_REVIEW",
+      "label": "pytest",
+      "choice": "APPLY",
+      "evidence": {
+        "id": "T9",
+        "name": "pytest",
+        "version": ">=8.0",
+        "source": "docs.pytest.org",
+        "operation": "test runner for unit, integration and accuracy fixture tests",
+        "decision": "APPLY",
+        "reason": "APPLY: standard Python test runner; pytest fixtures enable DI mock injection"
+      }
+    },
+    {
+      "id": "tools:10",
+      "category": "tool_selection",
+      "owner": "HUMAN_REVIEW",
+      "label": "pydantic",
+      "choice": "APPLY",
+      "evidence": {
+        "id": "T10",
+        "name": "pydantic",
+        "version": ">=2.0",
+        "source": "docs.pydantic.dev",
+        "operation": "ExtractedEmail DTO schema validation and type coercion",
+        "decision": "APPLY",
+        "reason": "APPLY: validates Claude tool_use extraction output before DB write; mypy integration"
+      }
+    },
+    {
+      "id": "tools:11",
+      "category": "tool_selection",
+      "owner": "HUMAN_REVIEW",
+      "label": "sqlalchemy",
+      "choice": "APPLY",
+      "evidence": {
+        "id": "T11",
+        "name": "sqlalchemy",
+        "version": ">=2.0",
+        "source": "docs.sqlalchemy.org",
+        "operation": "SQLite schema definition and SQLiteEmailRepository ORM",
+        "decision": "APPLY",
+        "reason": "APPLY: Core API for schema; Repository pattern implementation; in-memory SQLite in tests"
+      }
+    },
+    {
+      "id": "contracts:1",
+      "category": "contract",
+      "owner": "HUMAN_REVIEW",
+      "label": "B0",
+      "choice": "uv build produces wheel; uv run pytest tests/ discovers and passes on empty scaffold; mypy --strict src/ passes",
+      "evidence": {
+        "id": "B0",
+        "expected": "uv build produces wheel; uv run pytest tests/ discovers and passes on empty scaffold; mypy --strict src/ passes",
+        "baseline": "No baseline (greenfield); scaffold is accepted when build and test discovery succeed",
+        "test": "uv build && uv run pytest tests/ --collect-only && uv run mypy --strict src/"
+      }
+    },
+    {
+      "id": "contracts:2",
+      "category": "contract",
+      "owner": "HUMAN_REVIEW",
+      "label": "B1",
+      "choice": "ExtractedEmail Pydantic model: sender_email, sender_name, received_at, subject, body_summary, amounts[], references[], raw_email_id, extraction_confidence",
+      "evidence": {
+        "id": "B1",
+        "expected": "ExtractedEmail Pydantic model: sender_email, sender_name, received_at, subject, body_summary, amounts[], references[], raw_email_id, extraction_confidence",
+        "baseline": "No baseline (greenfield); fixture set of 10 sample emails defines acceptance",
+        "test": "pytest tests/test_extraction.py::test_extracts_all_fields_from_fixture — validates all required fields populated and typed correctly"
+      }
+    },
+    {
+      "id": "contracts:3",
+      "category": "contract",
+      "owner": "HUMAN_REVIEW",
+      "label": "B2",
+      "choice": "SQLite schema: table emails_extracted with columns matching ExtractedEmail fields; unique constraint on raw_email_id",
+      "evidence": {
+        "id": "B2",
+        "expected": "SQLite schema: table emails_extracted with columns matching ExtractedEmail fields; unique constraint on raw_email_id",
+        "baseline": "No baseline (greenfield); schema created via SQLAlchemy migration on first run",
+        "test": "pytest tests/test_repository.py::test_duplicate_email_id_raises — validates deduplication constraint"
+      }
+    },
+    {
+      "id": "contracts:4",
+      "category": "contract",
+      "owner": "HUMAN_REVIEW",
+      "label": "B3",
+      "choice": "Full pipeline processes 10 fixture emails and persists all to SQLite without real API calls",
+      "evidence": {
+        "id": "B3",
+        "expected": "Full pipeline processes 10 fixture emails and persists all to SQLite without real API calls",
+        "baseline": "No baseline (greenfield); fixture-based integration test",
+        "test": "pytest tests/test_pipeline_integration.py::test_full_pipeline_with_mocks — mock GraphFacade and real in-memory SQLite"
+      }
+    },
+    {
+      "id": "targets:1",
+      "category": "target",
+      "owner": "AGENT_DELEGATED",
+      "label": "targets",
+      "choice": ">95% of fields correctly extracted on 10-email fixture set",
+      "evidence": {
+        "metric": "Extraction accuracy",
+        "target": ">95% of fields correctly extracted on 10-email fixture set",
+        "verification": "pytest tests/test_extraction.py with accuracy assertion"
+      }
+    },
+    {
+      "id": "targets:2",
+      "category": "target",
+      "owner": "AGENT_DELEGATED",
+      "label": "targets",
+      "choice": "Re-running pipeline on same emails does not create duplicate DB rows",
+      "evidence": {
+        "metric": "Zero duplicates",
+        "target": "Re-running pipeline on same emails does not create duplicate DB rows",
+        "verification": "pytest tests/test_repository.py::test_duplicate_email_id_raises"
+      }
+    },
+    {
+      "id": "targets:3",
+      "category": "target",
+      "owner": "AGENT_DELEGATED",
+      "label": "targets",
+      "choice": "10-fixture integration test passes without real API calls",
+      "evidence": {
+        "metric": "Full pipeline test",
+        "target": "10-fixture integration test passes without real API calls",
+        "verification": "pytest tests/test_pipeline_integration.py with mocked Graph and real SQLite"
+      }
+    },
+    {
+      "id": "targets:4",
+      "category": "target",
+      "owner": "AGENT_DELEGATED",
+      "label": "targets",
+      "choice": "mypy --strict passes on entire src/ directory",
+      "evidence": {
+        "metric": "Type safety",
+        "target": "mypy --strict passes on entire src/ directory",
+        "verification": "mypy --strict src/ in CI"
+      }
+    },
+    {
+      "id": "targets:5",
+      "category": "target",
+      "owner": "AGENT_DELEGATED",
+      "label": "targets",
+      "choice": "ruff check passes with zero violations",
+      "evidence": {
+        "metric": "Lint",
+        "target": "ruff check passes with zero violations",
+        "verification": "ruff check src/ tests/ in CI"
+      }
+    },
+    {
+      "id": "agent_research:1",
+      "category": "research",
+      "owner": "AGENT_DELEGATED",
+      "label": "orchestration",
+      "choice": "APPLY",
+      "evidence": {
+        "id": "orchestration",
+        "candidates": "deterministic-dag (SELECTED), ReAct loop (REJECTED), plan-execute (REJECTED)",
+        "source": "ai-agent-architecture skill track evaluation",
+        "decision": "APPLY",
+        "reason": "Sequential extraction pipeline is deterministic; deterministic-dag selected; ReAct adds LLM overhead on control flow with no benefit for structured extraction"
+      }
+    },
+    {
+      "id": "agent_research:2",
+      "category": "research",
+      "owner": "AGENT_DELEGATED",
+      "label": "multi_agent",
+      "choice": "NOT_APPLICABLE",
+      "evidence": {
+        "id": "multi_agent",
+        "candidates": "single-agent baseline (SELECTED), agent-as-tool (NOT_APPLICABLE), supervisor (NOT_APPLICABLE)",
+        "source": "ai-agent-architecture skill track evaluation",
+        "decision": "NOT_APPLICABLE",
+        "reason": "Single-domain extraction pipeline; no coordination or multiple agents required; single-agent sufficient"
+      }
+    },
+    {
+      "id": "agent_research:3",
+      "category": "research",
+      "owner": "AGENT_DELEGATED",
+      "label": "tools_protocols",
+      "choice": "APPLY",
+      "evidence": {
+        "id": "tools_protocols",
+        "candidates": "native tool_call (SELECTED), MCP (REJECTED), UTCP (REJECTED), REST/OpenAPI (NOT_APPLICABLE)",
+        "source": "ai-agent-architecture skill + agent-tool-protocols skill",
+        "decision": "APPLY",
+        "reason": "Direct anthropic tool_use API sufficient; MCP adds broker complexity without benefit for internal single-agent"
+      }
+    },
+    {
+      "id": "agent_research:4",
+      "category": "research",
+      "owner": "AGENT_DELEGATED",
+      "label": "cli_code",
+      "choice": "EVALUATE",
+      "evidence": {
+        "id": "cli_code",
+        "candidates": "__main__.py entry point (SELECTED), CLI-Anything (DEFERRED), mcp2cli (NOT_APPLICABLE)",
+        "source": "ai-agent-architecture skill track evaluation",
+        "decision": "EVALUATE",
+        "reason": "Simple __main__.py for manual trigger; full CLI-Anything framework deferred unless needed for integration"
+      }
+    },
+    {
+      "id": "agent_research:5",
+      "category": "research",
+      "owner": "AGENT_DELEGATED",
+      "label": "peer_protocols",
+      "choice": "NOT_APPLICABLE",
+      "evidence": {
+        "id": "peer_protocols",
+        "candidates": "none (all patterns NOT_APPLICABLE)",
+        "source": "ai-agent-architecture skill track evaluation",
+        "decision": "NOT_APPLICABLE",
+        "reason": "No agent-to-agent communication required; standalone autonomous batch agent"
+      }
+    },
+    {
+      "id": "agent_research:6",
+      "category": "research",
+      "owner": "AGENT_DELEGATED",
+      "label": "agentic_ui",
+      "choice": "NOT_APPLICABLE",
+      "evidence": {
+        "id": "agentic_ui",
+        "candidates": "none (all patterns NOT_APPLICABLE)",
+        "source": "ai-agent-architecture skill track evaluation",
+        "decision": "NOT_APPLICABLE",
+        "reason": "Headless autonomous agent; no user interface required; batch extraction produces structured data only"
+      }
+    },
+    {
+      "id": "agent_research:7",
+      "category": "research",
+      "owner": "AGENT_DELEGATED",
+      "label": "visualization",
+      "choice": "NOT_APPLICABLE",
+      "evidence": {
+        "id": "visualization",
+        "candidates": "none (all patterns NOT_APPLICABLE)",
+        "source": "ai-agent-architecture skill track evaluation",
+        "decision": "NOT_APPLICABLE",
+        "reason": "Batch extraction pipeline produces structured data to SQLite DB; no charts or diagrams required"
+      }
+    },
+    {
+      "id": "agent_research:8",
+      "category": "research",
+      "owner": "AGENT_DELEGATED",
+      "label": "retrieval",
+      "choice": "NOT_APPLICABLE",
+      "evidence": {
+        "id": "retrieval",
+        "candidates": "direct Graph API read (SELECTED), vector search (NOT_APPLICABLE), GraphRAG (NOT_APPLICABLE)",
+        "source": "ai-agent-architecture skill track evaluation",
+        "decision": "NOT_APPLICABLE",
+        "reason": "Email reading is direct API access via MS Graph; no semantic retrieval required for structured field extraction"
+      }
+    },
+    {
+      "id": "agent_research:9",
+      "category": "research",
+      "owner": "AGENT_DELEGATED",
+      "label": "memory",
+      "choice": "APPLY",
+      "evidence": {
+        "id": "memory",
+        "candidates": "ProcessedEmailCursor SQLite watermark (SELECTED), MemGPT (REJECTED), mem0 (REJECTED)",
+        "source": "ai-agent-architecture skill track evaluation",
+        "decision": "APPLY",
+        "reason": "Simple ID-based cursor prevents email reprocessing; SQLite cursor table reuses existing DB; no semantic memory required"
+      }
+    },
+    {
+      "id": "agent_research:10",
+      "category": "research",
+      "owner": "AGENT_DELEGATED",
+      "label": "efficiency",
+      "choice": "APPLY",
+      "evidence": {
+        "id": "efficiency",
+        "candidates": "structured output + deterministic tools first (SELECTED), LLMLingua (DEFERRED), FrugalGPT (DEFERRED)",
+        "source": "ai-agent-architecture skill track evaluation",
+        "decision": "APPLY",
+        "reason": "tool_use structured output minimizes token usage; deterministic DAG avoids unnecessary LLM calls on control flow; overkill optimizations deferred"
+      }
+    },
+    {
+      "id": "agent_research:11",
+      "category": "research",
+      "owner": "AGENT_DELEGATED",
+      "label": "grounding",
+      "choice": "APPLY",
+      "evidence": {
+        "id": "grounding",
+        "candidates": "Pydantic schema validation + tool_use (SELECTED), Chain-of-Verification (REJECTED), PAL (NOT_APPLICABLE)",
+        "source": "ai-agent-architecture skill + agent-evaluation-safety skill",
+        "decision": "APPLY",
+        "reason": "tool_use + Pydantic catches extraction schema errors; abstention on validation failure prevents bad data reaching DB; sufficient for field extraction use case"
+      }
+    },
+    {
+      "id": "agent_research:12",
+      "category": "research",
+      "owner": "AGENT_DELEGATED",
+      "label": "security",
+      "choice": "APPLY",
+      "evidence": {
+        "id": "security",
+        "candidates": "MSAL service principal + least privilege Mail.Read (SELECTED), NeMo Guardrails (DEFERRED), sandbox/VM (NOT_APPLICABLE)",
+        "source": "ai-agent-architecture skill + agent-evaluation-safety skill",
+        "decision": "APPLY",
+        "reason": "Service principal with minimal M365 scope; credentials via environment variables or Azure Key Vault; no hardcoded secrets"
+      }
+    },
+    {
+      "id": "agent_research:13",
+      "category": "research",
+      "owner": "AGENT_DELEGATED",
+      "label": "evaluation",
+      "choice": "APPLY",
+      "evidence": {
+        "id": "evaluation",
+        "candidates": "pytest fixtures + accuracy threshold (SELECTED), RAGAS (DEFERRED), MAST labeling (DEFERRED), Langfuse (DEFERRED)",
+        "source": "ai-agent-architecture skill + agent-evaluation-safety skill",
+        "decision": "APPLY",
+        "reason": "10-email fixture set with field accuracy assertion is sufficient quality gate for MVP; MAST/RAGAS deferred unless complexity grows"
+      }
+    },
+    {
+      "id": "agent_research:14",
+      "category": "research",
+      "owner": "AGENT_DELEGATED",
+      "label": "runtime",
+      "choice": "APPLY",
+      "evidence": {
+        "id": "runtime",
+        "candidates": "native anthropic SDK + APScheduler (SELECTED), LangGraph (REJECTED), Google ADK (REJECTED), OpenAI Agents SDK (NOT_APPLICABLE)",
+        "source": "ai-agent-architecture skill track evaluation",
+        "decision": "APPLY",
+        "reason": "KISS: native SDK + APScheduler handles all requirements without framework overhead; LangGraph overkill for linear 4-step DAG"
+      }
+    },
+    {
+      "id": "agent_research:15",
+      "category": "research",
+      "owner": "AGENT_DELEGATED",
+      "label": "optimization",
+      "choice": "DEFER",
+      "evidence": {
+        "id": "optimization",
+        "candidates": "test-driven improvement (DEFERRED), DSPy (DEFERRED), GEPA (DEFERRED), Reflexion (DEFERRED)",
+        "source": "ai-agent-architecture skill track evaluation",
+        "decision": "DEFER",
+        "reason": "Optimize extraction prompts based on observed errors after initial deployment; DSPy/Reflexion deferred as premature for MVP"
+      }
+    },
+    {
+      "id": "agent_research:16",
+      "category": "research",
+      "owner": "AGENT_DELEGATED",
+      "label": "references",
+      "choice": "EVALUATE",
+      "evidence": {
+        "id": "references",
+        "candidates": "msgraph-sdk-python official samples (EVALUATE), anthropic-quickstarts Python examples (EVALUATE), OpenHands (NOT_APPLICABLE)",
+        "source": "ai-agent-architecture skill track evaluation",
+        "decision": "EVALUATE",
+        "reason": "Check official MS Graph mail reading examples before implementing GraphEmailFacade; anthropic tool_use quickstarts for extraction pattern"
+      }
+    },
+    {
+      "id": "superpowers:1",
+      "category": "research",
+      "owner": "AGENT_DELEGATED",
+      "label": "brainstorming",
+      "choice": "not_required",
+      "evidence": {
+        "skill": "brainstorming",
+        "status": "not_required",
+        "evidence": "Architecture is well-defined from requirements; no open-ended design space requiring brainstorming. Single-domain extraction pipeline with clear tech choices."
+      }
+    },
+    {
+      "id": "skill:1",
+      "category": "skill_choice",
+      "owner": "AGENT_DELEGATED",
+      "label": "ai-agent-architecture",
+      "choice": "use installed",
+      "evidence": {
+        "name": "ai-agent-architecture",
+        "source": "GAICA local skill registry",
+        "revision": "installed at .claude/skills/ai-agent-architecture/SKILL.md",
+        "decision": "use installed",
+        "reason": "Project implements autonomous AI agent; skill loaded and consulted for all 16 research tracks",
+        "evidence": "Skill loaded in this session; 16 agent research tracks classified",
+        "installation": "already installed in project .claude/skills/"
+      }
+    },
+    {
+      "id": "skill:2",
+      "category": "skill_choice",
+      "owner": "AGENT_DELEGATED",
+      "label": "architecture-discovery",
+      "choice": "use installed",
+      "evidence": {
+        "name": "architecture-discovery",
+        "source": "GAICA local skill registry",
+        "revision": "installed at .claude/skills/architecture-discovery/SKILL.md",
+        "decision": "use installed",
+        "reason": "Required for new project architecture discovery flow",
+        "evidence": "Skill loaded; configure.py inventory run; scaffolding catalogue consulted",
+        "installation": "already installed in project .claude/skills/"
+      }
+    },
+    {
+      "id": "skill:3",
+      "category": "skill_choice",
+      "owner": "AGENT_DELEGATED",
+      "label": "agent-runtime-patterns",
+      "choice": "use installed",
+      "evidence": {
+        "name": "agent-runtime-patterns",
+        "source": "GAICA local skill registry",
+        "revision": "installed at .claude/skills/agent-runtime-patterns/SKILL.md",
+        "decision": "use installed",
+        "reason": "Runtime patterns track in agent research; deterministic DAG vs ReAct evaluated",
+        "evidence": "Orchestration track classified APPLY deterministic-dag, REJECT react-loop",
+        "installation": "already installed in project .claude/skills/"
+      }
+    },
+    {
+      "id": "skill:4",
+      "category": "skill_choice",
+      "owner": "AGENT_DELEGATED",
+      "label": "agent-tool-protocols",
+      "choice": "use installed",
+      "evidence": {
+        "name": "agent-tool-protocols",
+        "source": "GAICA local skill registry",
+        "revision": "installed at .claude/skills/agent-tool-protocols/SKILL.md",
+        "decision": "use installed",
+        "reason": "Tools/protocols track evaluated; native tool_call selected over MCP/UTCP",
+        "evidence": "tools_protocols track classified APPLY native tool_call; peer_protocols NOT_APPLICABLE",
+        "installation": "already installed in project .claude/skills/"
+      }
+    },
+    {
+      "id": "skill:5",
+      "category": "skill_choice",
+      "owner": "AGENT_DELEGATED",
+      "label": "agent-evaluation-safety",
+      "choice": "use installed",
+      "evidence": {
+        "name": "agent-evaluation-safety",
+        "source": "GAICA local skill registry",
+        "revision": "installed at .claude/skills/agent-evaluation-safety/SKILL.md",
+        "decision": "use installed",
+        "reason": "Security and evaluation tracks required for autonomous agent with M365 access",
+        "evidence": "security track APPLY MSAL service principal + least privilege; evaluation track APPLY pytest fixtures",
+        "installation": "already installed in project .claude/skills/"
+      }
+    },
+    {
+      "id": "skill:6",
+      "category": "skill_choice",
+      "owner": "AGENT_DELEGATED",
+      "label": "langchain-python-quickstart",
+      "choice": "defer",
+      "evidence": {
+        "name": "langchain-python-quickstart",
+        "source": "GAICA local skill registry",
+        "revision": "available at host skill registry",
+        "decision": "defer",
+        "reason": "LangChain not selected; native anthropic SDK preferred per KISS principle",
+        "evidence": "Runtime track REJECT LangGraph; native SDK sufficient for linear DAG",
+        "installation": "not required; defer unless LangGraph adopted"
+      }
+    },
+    {
+      "id": "slice:C1",
+      "category": "low_risk",
+      "owner": "AGENT_DELEGATED",
+      "label": "Scaffold project with uv init and pyproject.toml dependencies",
+      "choice": "generator",
+      "evidence": {
+        "risk": "low",
+        "impacts": [],
+        "paths": [
+          "pyproject.toml",
+          "src/email_extraction_agent/__init__.py",
+          "tests/conftest.py"
+        ],
+        "reason": "Establish project structure and dependency manifest; uv init --lib creates src layout",
+        "rollback": "delete directory and re-run uv init"
+      }
+    },
+    {
+      "id": "slice:C2",
+      "category": "low_risk",
+      "owner": "AGENT_DELEGATED",
+      "label": "ExtractedEmail Pydantic DTO and type contract",
+      "choice": "manual",
+      "evidence": {
+        "risk": "low",
+        "impacts": [],
+        "paths": [
+          "src/email_extraction_agent/models.py",
+          "tests/test_models.py"
+        ],
+        "reason": "Define typed data contract before building extraction or storage; Pydantic validates extraction output",
+        "rollback": "revert models.py and test_models.py"
+      }
+    },
+    {
+      "id": "slice:C3",
+      "category": "sensitive_impact",
+      "owner": "HUMAN_REVIEW",
+      "label": "GraphEmailFacade and MSAL service principal auth adapter",
+      "choice": "manual",
+      "evidence": {
+        "risk": "medium",
+        "impacts": [
+          "credentials"
+        ],
+        "paths": [
+          "src/email_extraction_agent/graph_client.py",
+          "src/email_extraction_agent/auth.py",
+          "tests/test_graph_client.py"
+        ],
+        "reason": "Email source adapter isolated behind Protocol; MSAL client_credentials for autonomous M365 access",
+        "rollback": "revert graph_client.py and auth.py"
+      }
+    },
+    {
+      "id": "slice:C4",
+      "category": "sensitive_impact",
+      "owner": "HUMAN_REVIEW",
+      "label": "ExtractionStrategy with Claude tool_use structured output",
+      "choice": "manual",
+      "evidence": {
+        "risk": "medium",
+        "impacts": [
+          "privacy"
+        ],
+        "paths": [
+          "src/email_extraction_agent/extraction.py",
+          "tests/test_extraction.py"
+        ],
+        "reason": "Core LLM extraction logic; tool_use structured output validated by Pydantic before returning ExtractedEmail",
+        "rollback": "revert extraction.py"
+      }
+    },
+    {
+      "id": "slice:C5",
+      "category": "low_risk",
+      "owner": "AGENT_DELEGATED",
+      "label": "SQLiteEmailRepository and watermark cursor",
+      "choice": "manual",
+      "evidence": {
+        "risk": "low",
+        "impacts": [],
+        "paths": [
+          "src/email_extraction_agent/repository.py",
+          "src/email_extraction_agent/db.py",
+          "tests/test_repository.py"
+        ],
+        "reason": "Persistence layer behind Repository Protocol; unique constraint on email ID prevents duplicates",
+        "rollback": "revert repository.py and db.py; delete SQLite file"
+      }
+    },
+    {
+      "id": "slice:C6",
+      "category": "low_risk",
+      "owner": "AGENT_DELEGATED",
+      "label": "Pipeline orchestration and APScheduler batch trigger",
+      "choice": "manual",
+      "evidence": {
+        "risk": "low",
+        "impacts": [],
+        "paths": [
+          "src/email_extraction_agent/pipeline.py",
+          "src/email_extraction_agent/scheduler.py",
+          "src/email_extraction_agent/__main__.py",
+          "tests/test_pipeline_integration.py"
+        ],
+        "reason": "Assembles all layers into runnable deterministic DAG; APScheduler batch trigger on configurable interval",
+        "rollback": "revert pipeline.py and scheduler.py"
+      }
+    },
+    {
+      "id": "operations:op_uv_init",
+      "category": "execution_definition",
+      "owner": "HUMAN_REVIEW",
+      "label": "op_uv_init",
+      "choice": "command",
+      "evidence": {
+        "id": "op_uv_init",
+        "argv": [
+          "uv",
+          "init",
+          "--lib"
+        ],
+        "timeout": 60
+      }
+    },
+    {
+      "id": "operations:op_uv_add_runtime",
+      "category": "execution_definition",
+      "owner": "HUMAN_REVIEW",
+      "label": "op_uv_add_runtime",
+      "choice": "command",
+      "evidence": {
+        "id": "op_uv_add_runtime",
+        "argv": [
+          "uv",
+          "add",
+          "msgraph-sdk-python",
+          "msal",
+          "anthropic",
+          "apscheduler",
+          "sqlalchemy",
+          "pydantic"
+        ],
+        "timeout": 180
+      }
+    },
+    {
+      "id": "operations:op_uv_add_dev",
+      "category": "execution_definition",
+      "owner": "HUMAN_REVIEW",
+      "label": "op_uv_add_dev",
+      "choice": "command",
+      "evidence": {
+        "id": "op_uv_add_dev",
+        "argv": [
+          "uv",
+          "add",
+          "--dev",
+          "pytest",
+          "mypy",
+          "ruff"
+        ],
+        "timeout": 120
+      }
+    },
+    {
+      "id": "commands:chk_uv_tree",
+      "category": "execution_definition",
+      "owner": "HUMAN_REVIEW",
+      "label": "chk_uv_tree",
+      "choice": "command",
+      "evidence": {
+        "id": "chk_uv_tree",
+        "argv": [
+          "uv",
+          "tree"
+        ],
+        "timeout": 60
+      }
+    },
+    {
+      "id": "commands:chk_ruff",
+      "category": "execution_definition",
+      "owner": "HUMAN_REVIEW",
+      "label": "chk_ruff",
+      "choice": "command",
+      "evidence": {
+        "id": "chk_ruff",
+        "argv": [
+          "uv",
+          "run",
+          "ruff",
+          "check",
+          "."
+        ],
+        "timeout": 60
+      }
+    },
+    {
+      "id": "commands:chk_pytest",
+      "category": "execution_definition",
+      "owner": "HUMAN_REVIEW",
+      "label": "chk_pytest",
+      "choice": "command",
+      "evidence": {
+        "id": "chk_pytest",
+        "argv": [
+          "uv",
+          "run",
+          "pytest",
+          "tests/",
+          "-x",
+          "--tb=short"
+        ],
+        "timeout": 120
+      }
+    },
+    {
+      "id": "commands:chk_mypy",
+      "category": "execution_definition",
+      "owner": "HUMAN_REVIEW",
+      "label": "chk_mypy",
+      "choice": "command",
+      "evidence": {
+        "id": "chk_mypy",
+        "argv": [
+          "uv",
+          "run",
+          "mypy",
+          "src/"
+        ],
+        "timeout": 90
+      }
+    }
+  ],
+  "required_ids": [
+    "candidate:a87e50649db7e40d",
+    "candidate:860ec9deb36e3837",
+    "candidate:143e923c77cfb1dd",
+    "candidate:cd3222f455ce56a0",
+    "candidate:c1ffa776d90fcc48",
+    "candidate:4d6aabfe12e37d4f",
+    "candidate:4c66b72b26dbab07",
+    "candidate:ba19e5379a11fe58",
+    "candidate:d413ba2fb0003a0d",
+    "candidate:a692a852926ac032",
+    "candidate:5fe6c99a3f2ee1ba",
+    "candidate:626059350bd63986",
+    "candidate:07ab1ff1e81a0ad0",
+    "candidate:1ddf8e9c9b8deef8",
+    "candidate:7388b31807df5334",
+    "candidate:05d21abac6a05c0b",
+    "candidate:1dfc15071d26cef3",
+    "candidate:09eb9ccd2398ef42",
+    "candidate:61d98c3054af7e09",
+    "candidate:1484ccb3cbda4c1e",
+    "plan:architecture",
+    "plan:scaffold",
+    "plan:goal",
+    "plan:constraints",
+    "plan:unknowns",
+    "options:1",
+    "options:2",
+    "options:3",
+    "options:4",
+    "options:5",
+    "options:6",
+    "options:7",
+    "options:8",
+    "options:9",
+    "options:10",
+    "options:11",
+    "options:12",
+    "options:13",
+    "tools:1",
+    "tools:2",
+    "tools:3",
+    "tools:4",
+    "tools:5",
+    "tools:6",
+    "tools:7",
+    "tools:8",
+    "tools:9",
+    "tools:10",
+    "tools:11",
+    "contracts:1",
+    "contracts:2",
+    "contracts:3",
+    "contracts:4",
+    "slice:C3",
+    "slice:C4",
+    "operations:op_uv_init",
+    "operations:op_uv_add_runtime",
+    "operations:op_uv_add_dev",
+    "commands:chk_uv_tree",
+    "commands:chk_ruff",
+    "commands:chk_pytest",
+    "commands:chk_mypy"
+  ],
+  "counts": {
+    "AGENT_DELEGATED": 75,
+    "HUMAN_REVIEW": 62
+  }
+}
