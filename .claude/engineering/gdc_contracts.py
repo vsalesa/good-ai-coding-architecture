@@ -6,6 +6,7 @@ import json
 import math
 import os
 import tempfile
+from contextlib import contextmanager
 import re
 from pathlib import Path
 import subprocess
@@ -450,22 +451,38 @@ def write_checkpoint(root, request, response, expected_path=None):
             os.unlink(temporary)
 
 
+@contextmanager
+def checkpoint_lock(root, request):
+    """Exclusive per-identity lock; stale locks require explicit reconciliation."""
+    path = journal_path(root, request)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path = journal_path(root, request)
+    lock = local_path(root.resolve(), path.relative_to(root.resolve()).with_suffix(".lock"))
+    fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    try:
+        with os.fdopen(fd, "w") as stream:
+            stream.write(str(os.getpid()))
+        yield path
+    finally:
+        lock.unlink()
+
+
 def invoke_checkpointed(root, request):
     """Explicit pure-graph checkpoint API; no mutation replay or authorization."""
     try:
         # Cached bytes are not trusted evidence: recompute pure work and compare.
-        identity = journal_path(root, request)
-        prior = read_checkpoint(root, request)
-        response = invoke(root, request)
-        if response["status"] != "DETERMINISTIC":
+        with checkpoint_lock(root, request) as identity:
+            prior = read_checkpoint(root, request)
+            response = invoke(root, request)
+            if response["status"] != "DETERMINISTIC":
+                return response
+            if journal_path(root, request) != identity:
+                return outcome(request["capability_id"], "BLOCKED", "Checkpoint policy or contract changed during execution.")
+            if prior is not None and prior != response:
+                return outcome(request["capability_id"], "BLOCKED", "Checkpoint differs from recomputed result.")
+            if prior is None:
+                write_checkpoint(root, request, response, expected_path=identity)
             return response
-        if journal_path(root, request) != identity:
-            return outcome(request["capability_id"], "BLOCKED", "Checkpoint policy or contract changed during execution.")
-        if prior is not None and prior != response:
-            return outcome(request["capability_id"], "BLOCKED", "Checkpoint differs from recomputed result.")
-        if prior is None:
-            write_checkpoint(root, request, response, expected_path=identity)
-        return response
     except (OSError, ValueError, TypeError, KeyError, RecursionError):
         return outcome(None, "BLOCKED", "Checkpoint unavailable or invalid; inspect journal.")
 
