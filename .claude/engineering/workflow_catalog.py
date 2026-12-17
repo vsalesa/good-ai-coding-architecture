@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 
 from configure import collect
-from workflow_evidence import evaluate, ARGUMENT_FIELDS, text
-from automation_assessment import assess, blank
+from workflow_evidence import evaluate, ARGUMENT_FIELDS, BASIS, PLACEHOLDERS, text
+from automation_assessment import assess, blank, STATUSES, DECISIONS, ARTIFACTS, FIELDS
 
 CORE = Path(__file__).parent
 AGENT = "AI agents / RAG"
@@ -85,6 +85,42 @@ def build(root, profiles=()):
             add("agent/" + track["id"], track["candidates"], track["reference"])
     return {"profiles": selected, "detected": sorted(detected), "queue": rows,
             "catalog_sha256": digest([GENERAL, SCAFFOLDS, toolbox, tracks, FRONTEND])}
+
+
+def evaluation_contract(mode):
+    """Expose controller-owned vocabulary before an agent fills a draft."""
+    return {
+        "version": 1,
+        "mode": mode,
+        "immutable": ["id", "group", "candidate", "reference"],
+        "decision": sorted(OUTCOMES),
+        "argument": {
+            "basis": sorted(BASIS - ({"OBSERVED_PROJECT"} if mode == "greenfield" else set())),
+            "required": list(ARGUMENT_FIELDS),
+        },
+        "forbidden_placeholders": sorted(PLACEHOLDERS),
+        "automation": {
+            "status": sorted(STATUSES),
+            "decision": sorted(DECISIONS),
+            "artifact_type": sorted(ARTIFACTS),
+            "persist_required": ["artifact_type", *FIELDS],
+            "rules": [
+                "EXISTING/PARTIAL require existing_tool; NONE/NOT_APPLICABLE forbid it",
+                "REUSE requires EXISTING or PARTIAL",
+                "NOT_APPLICABLE status and decision must agree",
+                "NONE requires PERSIST, HARNESS or DEFER",
+                "PERSIST requires proposal; other decisions forbid nonempty proposal",
+                "Selected tools/scaffolds cannot use NOT_APPLICABLE",
+            ],
+        },
+        "instructions": [
+            "Preserve candidate identity and provide distinct substantive argument sections.",
+            "APPLY/EVALUATE require next_action; all candidates require source and reason.",
+            "Do not invent evidence or tool availability.",
+            "Use initial file anchors for rework; greenfield uses structured design arguments.",
+            "Validate the draft before advancing; repair only reported invalid candidates.",
+        ],
+    }
 
 
 def draft_row(candidate):
