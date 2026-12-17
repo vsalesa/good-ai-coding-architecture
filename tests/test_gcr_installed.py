@@ -24,6 +24,10 @@ class GCRInstalledTests(unittest.TestCase):
                 self.run_cli(ROOT / "install.py", "--target", target, "--harness", profile, "--dry-run")
                 self.assertEqual(list(target.iterdir()), [])
                 self.run_cli(ROOT / "install.py", "--target", target, "--harness", profile)
+                instructions = target / ("CLAUDE.md" if profile == "claude" else "AGENTS.md")
+                body = instructions.read_text(encoding="utf-8")
+                self.assertIn(f'gcr.py --root . --skills-root "{skills}/" context', body)
+                self.assertIn("mandatory skills", body)
                 self.assertTrue((target / DB).is_file())
                 with sqlite3.connect(target / DB) as conn:
                     self.assertGreater(conn.execute("SELECT COUNT(*) FROM gcr_sections").fetchone()[0], 0)

@@ -10,6 +10,8 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from gcr_llm_contexts import build_inputs
 from benchmark_gcr_llm import generate, summarize
+from gcr_codex import generate_codex, parse_events
+from unittest.mock import patch
 
 
 class LLMContextTests(unittest.TestCase):
@@ -66,6 +68,33 @@ class LLMContextTests(unittest.TestCase):
             self.assertEqual(results["gcr-hybrid"]["status"], "unavailable")
             self.assertEqual(results["gcr-lexical"]["status"], "ready")
 
+
+    def test_codex_usage_and_no_tool_calls(self):
+        item = {"context": "Canonical evidence.", "question": "Approval?", "terms": ["approval"]}
+        events = [
+            {"type": "thread.started", "thread_id": "test"},
+            {"type": "turn.started"},
+            {"type": "item.completed", "item": {"type": "agent_message", "text": "Human approval."}},
+            {"type": "turn.completed", "usage": {"input_tokens": 19, "cached_input_tokens": 4,
+                                               "output_tokens": 3}},
+        ]
+        output = "\n".join(map(json.dumps, events))
+        with patch("gcr_codex.subprocess.run") as run:
+            run.return_value.stdout = output
+            result = generate_codex("same-model", item, system="Answer using evidence.")
+            args = run.call_args.args[0]
+            self.assertIn("same-model", args)
+            self.assertIn("read-only", args)
+            self.assertIn("--ephemeral", args)
+            self.assertIn("Canonical evidence.", run.call_args.kwargs["input"])
+            self.assertEqual(result["input_tokens"], 19)
+            self.assertEqual(result["provider_usage"]["cached_input_tokens"], 4)
+            self.assertEqual(result["rubric_terms_found"], ["approval"])
+        events.insert(2, {"type": "item.started", "item": {"type": "command_execution"}})
+        with self.assertRaises(ValueError):
+            parse_events("\n".join(map(json.dumps, events)))
+        with self.assertRaises(ValueError):
+            parse_events(json.dumps({"type": "turn.failed"}))
 
     def test_explicit_model_request_and_provider_reported_usage(self):
         requests = []

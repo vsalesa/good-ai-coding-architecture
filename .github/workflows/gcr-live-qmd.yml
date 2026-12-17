@@ -6,7 +6,13 @@ on:
       - '.claude/engineering/references/**'
       - 'install.py'
       - 'tools/test_gcr_live_qmd.py'
+      - 'CLAUDE.integration.md'
+      - '.claude/engineering/hooks.py'
       - 'tools/benchmark_gcr.py'
+      - 'tools/benchmark_gcr_llm.py'
+      - 'tools/gcr_llm_contexts.py'
+      - 'tools/gcr_codex.py'
+      - 'tools/gcr-llm-cases.json'
       - 'tools/gcr-benchmark-cases.json'
       - '.github/workflows/gcr-live-qmd.yml'
   workflow_dispatch:

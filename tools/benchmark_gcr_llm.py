@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 
 from gcr_llm_contexts import ROOT, VARIANTS, build_inputs
 from gcr_qmd_project import QMDProject
+from gcr_codex import generate_codex
 
 SYSTEM = ("Answer the question using the supplied GAICA Markdown evidence. "
           "Cite relevant source paths, distinguish claims from verification, "
@@ -81,7 +82,8 @@ def main():
     parser.add_argument("--cases", type=Path, default=Path(__file__).with_name("gcr-llm-cases.json"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--qmd", action="store_true", help="Use already-indexed managed QMD")
-    parser.add_argument("--execute", action="store_true", help="Send GAICA Markdown contexts to the explicitly selected model endpoint")
+    parser.add_argument("--execute", action="store_true", help="Send GAICA Markdown contexts to the explicitly selected model backend")
+    parser.add_argument("--backend", choices=("http", "codex"), default="http")
     parser.add_argument("--endpoint", help="Full OpenAI-compatible chat completions URL")
     parser.add_argument("--model")
     parser.add_argument("--api-key-env", default="GAICA_EVAL_API_KEY")
@@ -90,8 +92,10 @@ def main():
     parser.add_argument("--budget", type=int, default=2500)
     parser.add_argument("--export-contexts", action="store_true", help="Include full source contexts in local JSON output")
     args = parser.parse_args()
-    if args.execute and not (args.endpoint and args.model):
-        parser.error("--execute requires --endpoint and --model")
+    if args.execute and (not args.model or (args.backend == "http" and not args.endpoint)):
+        parser.error("--execute requires --model and, for HTTP, --endpoint")
+    if args.backend == "codex" and args.endpoint:
+        parser.error("Codex uses its CLI authentication, not an HTTP endpoint")
     if not 1 <= args.limit <= 100 or args.budget < 0 or args.max_output_tokens <= 0:
         parser.error("Invalid benchmark limits")
     if args.qmd and not QMDProject(args.root).enabled:
@@ -107,8 +111,11 @@ def main():
         row["generation_status"] = "not_requested"
         if args.execute and item["status"] == "ready":
             try:
-                row.update(generate(args.endpoint, args.model, item,
-                                    key=os.environ.get(args.api_key_env), max_tokens=args.max_output_tokens))
+                if args.backend == "codex":
+                    row.update(generate_codex(args.model, item, system=SYSTEM))
+                else:
+                    row.update(generate(args.endpoint, args.model, item,
+                                        key=os.environ.get(args.api_key_env), max_tokens=args.max_output_tokens))
                 row["generation_status"] = "success"
             except (OSError, ValueError, KeyError, IndexError, error.HTTPError) as exc:
                 row["generation_status"] = "failed"
@@ -116,8 +123,12 @@ def main():
                 if isinstance(exc, error.HTTPError):
                     row["http_status"] = exc.code
         records.append(row)
-    report = {"executed": args.execute, "requested_model": args.model, "system_prompt": SYSTEM,
-              "max_output_tokens": args.max_output_tokens, "temperature": 0,
+    report = {"executed": args.execute, "backend": args.backend,
+              "requested_model": args.model, "system_prompt": SYSTEM,
+              "max_output_tokens": args.max_output_tokens if args.backend == "http" else None,
+              "temperature": 0 if args.backend == "http" else None,
+              "backend_note": ("Codex CLI usage includes agent overhead; output token limit and temperature "
+                               "are not controlled by this CLI transport." if args.backend == "codex" else None),
               "optional_budget_bytes": args.budget, "sections_limit": args.limit,
               "quality_note": "Rubric term matches are a lexical proxy, not proof of factual correctness; review answers against evidence.",
               "summary": summarize(records), "records": records}
