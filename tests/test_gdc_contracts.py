@@ -276,5 +276,14 @@ class CapabilityTests(unittest.TestCase):
                     self.assertEqual(result["status"], "BLOCKED")
                     normalize.assert_not_called()
 
+    def test_graph_receipt_invalidated_by_program_or_step_contract_change(self):
+        item = request("json.normalize_validate", document="1")
+        result = gdc.invoke(self.root, item)
+        self.assertTrue(gdc.verify_receipt(item, result))
+        with patch.dict(gdc.SEQUENCES, {"json.normalize_validate": (("other", "json.normalize", None),)}):
+            self.assertFalse(gdc.verify_receipt(item, result))
+        with patch.dict(gdc.CAPABILITIES["json.validate"], {"output": "new contract"}):
+            self.assertFalse(gdc.verify_receipt(item, result))
+
 if __name__ == "__main__":
     unittest.main()
