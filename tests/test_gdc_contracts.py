@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -325,6 +326,35 @@ class CapabilityTests(unittest.TestCase):
                      ("branch", "json.validate", "normalize", (), condition))
             with patch.dict(gdc.SEQUENCES, {"json.normalize_validate": graph}):
                 self.assertEqual(gdc.invoke(self.root, request("json.normalize_validate", document="1"))["status"], "BLOCKED")
+
+    def test_graph_independent_nodes_run_concurrently_with_stable_receipts(self):
+        graph = (("normalize", "json.normalize", None),
+                 ("a", "json.validate", "normalize"),
+                 ("b", "json.validate", "normalize"))
+        barrier = threading.Barrier(2)
+        with patch.dict(gdc.SEQUENCES, {"json.normalize_validate": graph}):
+            original_invoke = gdc.invoke
+            def wrapped(root, item):
+                if item["capability_id"] == "json.validate":
+                    barrier.wait(timeout=5)
+                return original_invoke(root, item)
+            with patch.object(gdc, "invoke", side_effect=wrapped):
+                result = gdc.invoke(self.root, request("json.normalize_validate", document="[1,]"))
+            self.assertEqual(result["status"], "DETERMINISTIC")
+            self.assertEqual([s["node_id"] for s in result["result"]["steps"]], ["normalize", "a", "b"])
+
+    def test_graph_failure_prevents_later_wave(self):
+        graph = (("normalize", "json.normalize", None),
+                 ("a", "json.validate", "normalize"),
+                 ("b", "json.validate", "normalize"),
+                 ("join", "json.validate", "normalize", ("a", "b")))
+        original = gdc.invoke
+        with patch.dict(gdc.SEQUENCES, {"json.normalize_validate": graph}):
+            with patch.object(gdc, "invoke", wraps=original) as invoked:
+                with patch.object(gdc, "verify_receipt", side_effect=[True, False]):
+                    result = gdc.invoke(self.root, request("json.normalize_validate", document="1"))
+                self.assertEqual(result["status"], "BLOCKED")
+                self.assertLessEqual(invoked.call_count, 4)
 
 if __name__ == "__main__":
     unittest.main()
