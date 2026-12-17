@@ -1,8 +1,8 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-17T05:55:14+00:00. Repository: vsalesa/good-ai-coding-architecture.
-Active documentation branch: feature/gex-contract-evidence. Main 525d5b1c24d255f2cfaa663c408ed312c86ea9ea (PR #15 merged).
-Branch base at checkpoint: 525d5b1c24d255f2cfaa663c408ed312c86ea9ea.
+Updated (UTC, ISO 8601): 2026-12-17T06:05:57.469Z. Repository: vsalesa/good-ai-coding-architecture.
+Active development: RELEASE CLOSED / maintenance only. Last implementation 36af015a761c3268c34d8997b9991efb3176f2b7 (PR #16 merged; published and verified).
+No active feature branch. See deferred issue #17.
 
 ## Resume procedure
 Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.
@@ -17,20 +17,18 @@ Read this file, inspect current branch HEAD and compare with main. Inspect CI an
 - 79bbeb0: regression tests for default, explicit and invalid capture policy.
 - 0d3b5ba: reject duplicate mapped visual receipts even for non-quantitative checks.
 
-## Current pending work (authoritative; historical entries below are audit history)
-0. **Immediate priority: close GEX beginner guide.** PR #14 merged and public verified (GAICA 49984354002, portable 49984353886, Pages 49984353879). PR #15 merged 525d5b1; main GAICA 49985227583, portable 49985227531 and public Pages 49985227466 succeeded. All 20 examples, 158 steps, 17 skills, canonical activation projection, previous/next/index and browser tests in tests/browser/ are published. This final issue #11 increment adds a reusable catalogue of 17 evidence-linked contracts and separate execution/selection classifications across all 158 steps; optional evidence, inputs/outputs/limits and test payload excerpts; blocked-path educational simulation; URL restoration of exact case and step when returning from atlas. Corrected manual start/finish sequencing. 27 focused local unit tests, catalog/projection checks and JS/Python syntax passed. Browser executables unavailable locally; exact-head Chromium/WebKit, full CI and public deployment pending. No new runtime or GUI features. After deployment verify and stop feature development; maintainer beginner acceptance remains manual. GUI and Workflow Studio deferred.
-
-1. Portable collector profile validated on Linux, Windows and macOS, integrated in main.
-2. Functional PR #8 merged at a18971a; post-merge GAICA tests 49790167003, portable 49790166544 and public Pages build/deploy/verify 49790166518 all succeeded. Includes independent Ed25519 verification, SQLite single-use challenge ledger and reviewed acceptance contract derivation. Continue independently controlled measurement runner, isolation, signer/key custody, trusted inventory and external mandatory gate. Do not equate signed evidence with independent measurement or local COMPLETE with external acceptance.
-3. Complete planning integration, generalize verification across domains and implement progressive removal of human supervision.
-4. Update documentation and skills/routing as applicable, validate, integrate into main and verify live GitHub Pages for each stable increment.
-5. After functional roadmap, reconcile and resume refactor/repository-architecture (checkpoint c1e4fc9); reorganize Python, tests, configuration, tools, resources, docs, imports and governance checks. Workflow Studio is explicitly out of scope per user instruction (2026-12-16); do not implement it.
+## Current status (authoritative; historical entries below are audit history)
+**Stable release closed.** GEX issue #11 implementation completed in PRs #12–#16. Final implementation 36af015a761c3268c34d8997b9991efb3176f2b7; exact PR head 7c8d8c272f608adb6849c9c429a8dd5e6ad7a78f passed GAICA 49987607334, documentation 49987606608 and portability gate 49987606634. Main post-merge GAICA 49987969567, portability 49987969558 and live Pages build/deploy/verify 49987969578 all succeeded. Public GEX: https://vsalesa.github.io/good-ai-coding-architecture/architecture/gex/
+- 20 examples, 158 steps, 17 skills, 17 reusable contracts with real evidence, classifications, failure simulation, atlas navigation and return to exact case/step. Test implementations remain in tests/browser/. No runtime changes in this increment.
+- **No active implementation backlog.** Maintainer will try the stable release. Manual beginner usability acceptance/feedback remains with the maintainer, not a development blocker.
+- Only fix defects in the agreed stable release. New ideas and prior unfinished roadmap items are deferred and recorded in issue #17; create or update an issue without implementing them. Do not autonomously resume roadmap, GUI, Workflow Studio, refactor or other improvements. Explicit maintainer approval is required to start a new phase.
+- Automated follow-ups may check release health and existing bugs, but must not start new features or interpret deferred issues as active work. Historical next steps are audit history, not instructions to continue.
 
 ## Current limitations
-Main ea46fef PR #10 merged and post-merge CI/Pages succeeded; GEX remains on its feature branch until exact-head CI and deployment. Original route unchanged. All new section/component simulations remain hypothetical illustrative scenarios, not actual execution evidence. Card intrusion sampling passed in Chromium; path-path crossing and SVG visual review remain pending. SVG export is viewport/font dependent, no server-side SVG yet; links require hosted atlas access. Generic dense flow fallback remains permitted, canonical audit rejects it. Independent signatures require trusted keys, protected ledger storage and genuine independent measurements; rollback resistance, runner isolation and mandatory acceptance gate are absent. Python flags are not OS sandboxing or dependency attestation.
+GEX #16 merged and publicly verified; original atlas route unchanged. All new section/component simulations remain hypothetical illustrative scenarios, not actual execution evidence. Card intrusion sampling passed in Chromium; path-path crossing and SVG visual review remain pending. SVG export is viewport/font dependent, no server-side SVG yet; links require hosted atlas access. Generic dense flow fallback remains permitted, canonical audit rejects it. Independent signatures require trusted keys, protected ledger storage and genuine independent measurements; rollback resistance, runner isolation and mandatory acceptance gate are absent. Python flags are not OS sandboxing or dependency attestation.
 
 ## Scope freeze — maintainer instruction (2026-12-16)
-Finish only previously agreed requirements. Routine implementation, defect fixes, tests, documentation and publication may proceed autonomously. Any scope extension or new functionality requires explicit maintainer approval before implementation; report it separately, do not silently add it to acceptance criteria. Workflow Studio remains excluded. Do not implement a new scope-control subsystem without approval.
+Maintainer renewed scope freeze on 2026-12-17: close the stable release and stop open-ended development. Only routine defect fixes in agreed scope, tests, documentation and publication may proceed autonomously. Record new ideas in issue #17 or a dedicated backlog issue; no implementation, PR, new acceptance criterion or continuation of historical roadmap without explicit maintainer approval. Workflow Studio remains excluded.
 
 ## User preferences
 Continue without repeatedly asking permission for routine development. Modular code, no unnecessary inline/hardcoded logic. Maintain documentation and mobile UX (Android/iOS look and feel). Report completed/pending/next, actual evidence and blockers. 
@@ -146,3 +144,6 @@ Git is the source of truth. A new chat needs only the repository URL and instruc
 - Local tests: 7 explorer activation/contracts, 4 guided scenarios, 7 portability routing, 9 interaction catalog; JS and browser script compile. Browser CI and public Pages required before closure.
 
 - PR #16 head 4adef13: docs 49987047373 and portability gate 49987047364 passed (native matrix skipped), Python 3.10/3.12 and Chromium GEX passed in GAICA 49987047386; WebKit mobile visibility assertion failed. Follow-up coalesces History API URL updates and isolates history write errors from rendering, flushes before atlas navigation, and asserts selected case/disclosure plus eventual URL in browser regression. Suspected rapid History API write limit; exact WebKit fix still needs CI verification. No merge or deployment at this checkpoint.
+
+## Stable release closure — 2026-12-17
+- PR #16 merged 36af015a761c3268c34d8997b9991efb3176f2b7; local Chromium/WebKit and Python CI, public Pages verification, and portable gate all green. Closed implementation scope; future ideas tracked in #17. This documentation-only handoff checkpoint does not change published GEX behavior.
