@@ -10,3 +10,7 @@ The agent researches; the controller validates completeness and execution order.
 6. Resume with `workflow.py status`. A new task or human-reviewed `init --restart` requires fresh approval. Persist reviewed workflow state and sealed artifacts for CI. Do not record secrets in research or command output.
 
 Each command above runs as `python3 .claude/engineering/<command>`. For detailed examples and diagrams see the repository's `docs/guide/06-executable-workflow.md`. This is a structural completeness check, not a truth verifier. Local shell/API tools can bypass hooks; protect governance independently and use required CI. Existing installations must review/merge the upgrade; their policy is intentionally preserved.
+
+### Optional host plan mode
+
+Classify scope at init with `--intent` and actual `--harness`; pass the actual host on `plan`. Consume its `native_planning` response once. A selected transition prefers the native planner for read-only exploration only, using an advertised permitted entry tool or the existing client mode. Client-only switches are not automated. Never write GAICA drafts while prohibited by host mode; leave via host controls first, then validate the same structured plan. Status/resume do not trigger it. Unavailable native planning does not block the GAICA workflow. Policy `native_planning: "off"` disables the preference. Native exit approval never authorizes source writes or replaces seal approval.

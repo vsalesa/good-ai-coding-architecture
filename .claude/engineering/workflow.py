@@ -18,6 +18,7 @@ import visual_evidence
 import autonomy
 import dossier_report
 import workflow_draft
+import native_planning
 import workflow_repair
 import tool_operations
 import quality
@@ -118,14 +119,17 @@ def commands(policy, key):
     return result
 
 
-def init(root, policy, selected, restart, requested_mode="auto"):
+def init(root, policy, selected, restart, requested_mode="auto", intent="unspecified", harness="generic"):
     if (root / STATE).exists() and load(root)["phase"] != "COMPLETE" and not restart:
         raise ValueError("Active task exists. Resume it; --restart invalidates its approval.")
     config = autonomy.configuration(policy)
+    native_planning.configuration(policy)
+    if intent not in native_planning.INTENTS:
+        raise ValueError("Unknown native planning intent")
     catalogue = build(root, selected)
     initial = inventory(root, policy)
     mode = project_mode(initial, requested_mode)
-    state = {"task": uuid.uuid4().hex, "phase": "DISCOVERY", "catalogue": catalogue, "mode": mode,
+    state = {"task": uuid.uuid4().hex, "phase": "DISCOVERY", "catalogue": catalogue, "mode": mode, "intent": intent,
              "initial": initial, "before": scorecard.capture(root),
              "initial_governance": governance(root), "initial_policy": policy,
              "extensions": [], "completed": [], "active": None}
@@ -136,6 +140,7 @@ def init(root, policy, selected, restart, requested_mode="auto"):
     return {"task": state["task"], "phase": state["phase"], "candidates": len(catalogue["queue"]),
             "profiles": catalogue["profiles"], "mode": mode, "autonomy": config, "evaluation": DRAFT.as_posix(), "plan": PLAN.as_posix(),
             "contract": evaluation_contract(mode),
+            "native_planning": native_planning.decision(state, policy, harness),
             "evidence_rule": "initial file anchors + argument" if mode == "rework" else "structured design argument"}
 
 
@@ -332,10 +337,11 @@ def repair_evaluation(root, state, policy, patch_file, syntax_sha=None):
             "draft_sha256": sha(draft), "next": "Run plan to validate and advance."}
 
 
-def plan_phase(root, state, policy):
+def plan_phase(root, state, policy, harness="generic"):
     if state["phase"] != "DISCOVERY":
         raise ValueError("Only DISCOVERY can enter PLANNING")
     catalogue, evaluations = checked_discovery(root, state, policy)
+    native = native_planning.decision({**state, "phase": "PLANNING"}, policy, harness, transition=True)
     write(root / EVIDENCE, {"task": state["task"], "mode": state["mode"], "status": "CAPTURED",
                             "evaluation_sha256": digest(evaluations), "evaluation": evaluations})
     write(root / PLAN, workflow_draft.generate(state["mode"], evaluations))
@@ -343,7 +349,7 @@ def plan_phase(root, state, policy):
     state.update(phase="PLANNING", evaluation_sha256=digest(evaluations))
     write(root / STATE, state)
     return {"phase": "PLANNING", "evaluated": len(evaluations), "mode": state["mode"],
-            "plan_contract": planning_contract(state, policy),
+            "plan_contract": planning_contract(state, policy), "native_planning": native,
             "evidence": EVIDENCE.as_posix(), "anchors": sum(len(r["evidence"]) for r in evaluations),
             "plan": PLAN.as_posix(), "automation_backlog": BACKLOG.as_posix(),
             "persistence_proposals": len(backlog(evaluations))}
@@ -679,10 +685,10 @@ def run_approved(root, policy, decision):
         execute(root, state, policy, decision, "verify", step["id"])
 
 
-def status(root, state, policy, decision):
+def status(root, state, policy, decision, harness="generic"):
     result = {"task": state["task"], "phase": state["phase"], "profiles": state["catalogue"]["profiles"],
               "completed": [r["id"] for r in state["completed"]], "active": state["active"],
-              "mode": state.get("mode")}
+              "mode": state.get("mode"), "native_planning": native_planning.decision(state, policy, harness)}
     if state["phase"] == "DISCOVERY":
         result["repair_attempts_remaining"] = max(0, 3 - state.get("evaluation_repair_attempts", 0))
         snapshot = (root / DRAFT).read_bytes()
@@ -745,6 +751,10 @@ def main():
     parser.add_argument("--restart", action="store_true")
     parser.add_argument("--mode", choices=("auto", "greenfield", "rework"), default="auto",
                         help="Initial evidence mode; existing project artifacts cannot opt into greenfield")
+    parser.add_argument("--intent", choices=native_planning.INTENTS, default="unspecified",
+                        help="Declared task scope at init, for optional host planning only")
+    parser.add_argument("--harness", default=os.environ.get("GAICA_HARNESS", "generic"),
+                        help="Actual host surface for native capability hints")
     parser.add_argument("--plan", type=Path)
     parser.add_argument("--patch", type=Path)
     parser.add_argument("--syntax", metavar="SHA256", help="Recover unambiguous JSON syntax against this draft hash")
@@ -766,11 +776,11 @@ def main():
             result = {"operations": {identity: tool_operations.preview(row)
                                      for identity, row in commands(policy, "operations").items()}}
         elif args.action == "status":
-            result = status(root, load(root), policy, decision)
+            result = status(root, load(root), policy, decision, args.harness)
         else:
             with locked(root):
                 if args.action == "init":
-                    result = init(root, policy, args.profile, args.restart, args.mode)
+                    result = init(root, policy, args.profile, args.restart, args.mode, args.intent, args.harness)
                 elif args.action == "run":
                     result = run_approved(root, policy, decision)
                 elif args.action == "repair":
@@ -783,7 +793,7 @@ def main():
                     result = add_option(root, load(root), args.group, args.name, args.reference)
                 else:
                     state = load(root)
-                    result = (plan_phase(root, state, policy) if args.action == "plan"
+                    result = (plan_phase(root, state, policy, args.harness) if args.action == "plan"
                               else seal(root, state, policy, args.plan or root / PLAN) if args.action == "seal"
                               else execute(root, state, policy, decision, args.action, args.step))
         print(json.dumps(result, indent=2, ensure_ascii=False))

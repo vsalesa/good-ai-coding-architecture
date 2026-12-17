@@ -78,6 +78,36 @@ class WorkflowTests(unittest.TestCase):
     def approve(self, decision):
         workflow.write(self.core / "decision.json", decision)
 
+    def test_native_planning_transition_is_one_shot_and_not_approval(self):
+        started = self.cli("init", "--intent", "migration", "--harness", "claude")
+        self.assertEqual(started["native_planning"]["action"], "pending_planning_transition")
+        self.assertFalse(started["native_planning"]["trigger"])
+        self.assertFalse(self.cli("status", "--harness", "claude")["native_planning"]["trigger"])
+        self.fill()
+        planned = self.cli("plan", "--harness", "claude")
+        native = planned["native_planning"]
+        self.assertTrue(native["trigger"])
+        self.assertEqual(native["host"]["enter"], "EnterPlanMode")
+        self.assertFalse(native["changes_host_mode"])
+        self.assertTrue(native["final_sealed_approval_required"])
+        self.assertTrue((self.root / workflow.PLAN).exists())
+        resumed = self.cli("status", "--harness", "gemini")["native_planning"]
+        self.assertEqual(resumed["host"]["enter"], "enter_plan_mode")
+        self.assertFalse(resumed["trigger"])
+        self.assertEqual(resumed["action"], "resume_gaica_plan")
+        self.cli("plan", ok=False)
+        self.cli("start", "C1", ok=False)
+
+    def test_native_planning_small_task_and_policy_off(self):
+        self.cli("init", "--intent", "local_fix")
+        self.fill()
+        self.assertFalse(self.cli("plan")["native_planning"]["trigger"])
+        self.policy["native_planning"] = "off"
+        workflow.write(self.core / "policy.json", self.policy)
+        self.cli("init", "--restart", "--intent", "architecture")
+        self.fill()
+        self.assertFalse(self.cli("plan", "--harness", "claude")["native_planning"]["trigger"])
+
     def test_repair_cli_preserves_valid_fields_and_phase(self):
         self.cli("init")
         original = self.fill()

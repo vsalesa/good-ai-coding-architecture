@@ -108,3 +108,17 @@ Instructions and router require the advertised native selector for genuine human
 Example: if review identifies three related HUMAN_REVIEW decisions, present them together within the native selector's input limits, with a recommendation and consequences. Do not ask delegated choices. If the selection tool is unavailable, state that fact, ask directly in text and wait; a headless client must stop dependent work if a human choice is mandatory. Codex Default mode has separate restrictions: use its question tool only for permitted optional material questions, and ask required blockers directly. Never use a selection tool to escalate permissions. Do not change host settings or modes to force a tool. Regardless of UI, seal and exact human approval remain independent and mandatory.
 
 This is conditional tool preference and model guidance, not proof that a tool exists in every model or that a model called it. The registry does not grant permissions or invoke host tools; live interaction needs verification in each real client. Programmatic tool calling, subagents and native plan modes do not bypass the existing gate.
+
+## Optional native planning (selective)
+
+GAICA remains the authoritative persistent planner. On initialization, classify scope with `--intent` and pass the actual host surface; no extra interview is needed. The default `native_planning: "selective"` recommends native planning for explicitly substantial design work (`architecture`, `migration`, `complex_refactor`, `complex_feature`) or unspecified greenfield work, not small features, local fixes, reviews or unspecified rework. Set `"native_planning": "off"` in the project policy to suppress the recommendation. This choice never changes required GAICA reviews.
+
+```bash
+python3 .claude/engineering/workflow.py init --intent migration --harness claude
+# Complete GAICA discovery using the returned contract.
+python3 .claude/engineering/workflow.py plan --harness claude
+```
+
+Only the successful DISCOVERY → PLANNING transition emits `native_planning.trigger: true` when selected. The result names the documented mechanism (Claude/Gemini entry/exit tools; Codex/Copilot/Cursor/OpenCode client planning modes; others unknown). It is an instruction to the active agent, not a Python invocation of a tool. An advertised, permitted entry tool can be used to explore the design; if planning mode is already active reuse it. Client-only modes are optional: do not simulate slash commands, force a mode or prompt solely to switch. Where the host forbids draft writes in its native mode, follow host controls to leave it before persisting the plan. Reuse the validated discovery and do not produce independent competing plans. Native approval is not GAICA's final seal approval.
+
+`status` and resumed sessions only report advice, never trigger re-entry. No additional gate is introduced if native planning is unavailable. Runtime mode availability is not inferred just from the registry.

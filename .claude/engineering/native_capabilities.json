@@ -9,17 +9,20 @@
       "code_navigation": ["LSP"],
       "other": ["EnterPlanMode", "ExitPlanMode", "EnterWorktree", "ExitWorktree", "ToolSearch", "ReportFindings", "Monitor"],
       "constraint": "Respect the current mode, tool availability and permissions. Do not auto-continue a required human decision.",
+      "planning": {"mechanism": "tool", "enter": "EnterPlanMode", "exit": "ExitPlanMode"},
       "sources": ["https://code.claude.com/docs/en/tools-reference"]
     },
     "codex": {
       "selection": ["request_user_input"],
       "progress": ["update_plan"],
       "constraint": "Use request_user_input only when advertised and permitted by the active collaboration mode; in Default mode it is for optional material questions, not mandatory blockers or permission escalation. For a required blocker ask one concise direct question, and do not invent a text multiple-choice menu. Do not use update_plan in Plan mode.",
+      "planning": {"mechanism": "client", "mode": "Plan Mode", "note": "Only the host can change collaboration mode; never use update_plan to switch."},
       "sources": ["https://github.com/openai/codex/blob/main/codex-rs/collaboration-mode-templates/templates/default.md", "https://github.com/openai/codex/blob/main/codex-rs/collaboration-mode-templates/templates/plan.md"]
     },
     "copilot": {
       "selection": ["ask_user", "vscode/askQuestions"],
       "constraint": "Select by actual surface: Copilot CLI or SDK uses ask_user; VS Code uses vscode/askQuestions (its documented tool reference). Use the exact exposed invocation name. No interactive selection in headless/cloud runs without a human; stop on required input.",
+      "planning": {"mechanism": "client", "mode": "Plan Mode", "note": "Identify the actual surface: CLI or VS Code /plan, SDK host-dependent."},
       "sources": ["https://docs.github.com/en/copilot/reference/hooks-reference", "https://code.visualstudio.com/docs/agents/reference/tools-reference", "https://docs.github.com/en/copilot/how-tos/copilot-sdk/troubleshooting/compatibility"]
     },
     "copilot-cli": {
@@ -27,18 +30,21 @@
       "delegation": ["task"],
       "other": ["run_program", "bash", "powershell", "glob", "grep", "view", "create", "edit", "web_fetch"],
       "constraint": "Only use ask_user when interactive and enabled; --no-ask-user disables it. run_program is optional programmatic tool calling, not a bypass for gates or permissions.",
-      "sources": ["https://docs.github.com/en/copilot/reference/hooks-reference", "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference"]
+      "planning": {"mechanism": "client", "mode": "/plan"},
+      "sources": ["https://docs.github.com/en/copilot/reference/hooks-reference", "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference", "https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-best-practices"]
     },
     "copilot-vscode": {
       "selection": ["vscode/askQuestions"],
       "progress": ["todos"],
       "delegation": ["agent/runSubagent"],
       "constraint": "These are documented VS Code tool references; use the actual advertised invocation name, not a guessed internal name.",
-      "sources": ["https://code.visualstudio.com/docs/agents/reference/tools-reference"]
+      "planning": {"mechanism": "client", "mode": "/plan"},
+      "sources": ["https://code.visualstudio.com/docs/agents/reference/tools-reference", "https://code.visualstudio.com/docs/agents/run/planning"]
     },
     "copilot-sdk": {
       "selection": ["ask_user"],
       "constraint": "Requires a registered user-input handler in the host and a genuine interactive user.",
+      "planning": {"mechanism": "unknown", "note": "Use only if the host explicitly exposes a planning mode."},
       "sources": ["https://docs.github.com/en/copilot/how-tos/copilot-sdk/troubleshooting/compatibility"]
     },
     "gemini": {
@@ -47,7 +53,8 @@
       "skills": ["activate_skill"],
       "other": ["tracker_create_task", "tracker_update_task", "tracker_get_task", "tracker_list_tasks", "tracker_add_dependency", "tracker_visualize"],
       "constraint": "Task tracker tools are experimental and only usable when enabled and advertised.",
-      "sources": ["https://geminicli.com/docs/reference/tools/"]
+      "planning": {"mechanism": "tool", "enter": "enter_plan_mode", "exit": "exit_plan_mode"},
+      "sources": ["https://geminicli.com/docs/reference/tools/", "https://geminicli.com/docs/tools/planning/"]
     },
     "opencode": {
       "selection": ["question"],
@@ -55,16 +62,19 @@
       "delegation": ["subagent"],
       "other": ["execute"],
       "constraint": "Requires a client supporting interactive forms; use the actual advertised tools for the installed version. execute is not a gate bypass.",
-      "sources": ["https://opencode.ai/docs/tools/"]
+      "planning": {"mechanism": "client", "mode": "plan", "note": "Use the built-in Plan primary agent if enabled; normal project edits are restricted."},
+      "sources": ["https://opencode.ai/docs/tools/", "https://opencode.ai/docs/agents/"]
     },
     "cursor": {
       "selection": ["AskQuestion"],
       "constraint": "The interactive ask-question tool is model/client dependent; use it only if advertised and wait before any dependent work.",
-      "sources": ["https://cursor.com/changelog/page/13", "https://forum.cursor.com/t/ask-tool-disapear/165742/6"]
+      "planning": {"mechanism": "client", "mode": "Plan Mode"},
+      "sources": ["https://cursor.com/changelog/page/13", "https://forum.cursor.com/t/ask-tool-disapear/165742/6", "https://cursor.com/blog/plan-mode"]
     },
     "generic": {
       "selection": [],
       "constraint": "Use the host's advertised interactive question tool if available and allowed; never guess its name.",
+      "planning": {"mechanism": "unknown", "note": "Inspect the actual host surface; never guess a tool or command."},
       "sources": []
     }
   }
