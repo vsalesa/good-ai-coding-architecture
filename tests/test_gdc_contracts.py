@@ -168,5 +168,22 @@ class CapabilityTests(unittest.TestCase):
             self.assertIn(payload["status"], ("BLOCKED", "NOT_SUPPORTED"))
 
 
+    def test_registered_sequence_stops_on_failure_and_binds_receipts(self):
+        item = request("json.normalize_validate", document="[1,]")
+        result = gdc.invoke(self.root, item)
+        self.assertEqual(result["status"], "DETERMINISTIC")
+        self.assertFalse(result["authorization"])
+        self.assertEqual(result["result"]["document"], "[1]")
+        steps = result["result"]["steps"]
+        self.assertEqual([s["capability_id"] for s in steps], ["json.normalize", "json.validate"])
+        for step, document in zip(steps, ("[1,]", "[1]")):
+            self.assertEqual(step["receipt"], gdc.invoke(self.root, request(step["capability_id"], document=document))["receipt"])
+        self.assertEqual(result, gdc.invoke(self.root, item))
+        failed = gdc.invoke(self.root, request("json.normalize_validate", document="[1"))
+        self.assertEqual(failed["status"], "BLOCKED")
+        self.assertEqual(failed["failed_step"], "json.normalize")
+        self.assertNotIn("receipt", failed)
+        self.assertEqual(gdc.invoke(self.root, request("json.normalize_validate", document="1", steps=[]))["status"], "BLOCKED")
+
 if __name__ == "__main__":
     unittest.main()
