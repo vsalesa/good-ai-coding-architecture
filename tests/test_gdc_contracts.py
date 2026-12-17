@@ -391,5 +391,33 @@ class CapabilityTests(unittest.TestCase):
         self.assertEqual(json.loads(result.stdout)["status"], "DETERMINISTIC")
         self.assertTrue(gdc.journal_path(self.root, item).is_file())
 
+    def test_checkpoint_policy_change_invalidates_identity(self):
+        item = request("json.normalize_validate", document="1")
+        policy = self.root / ".claude/engineering/policy.json"
+        policy.parent.mkdir(parents=True)
+        policy.write_text("{}", encoding="utf-8")
+        first = gdc.journal_path(self.root, item)
+        self.assertEqual(gdc.invoke_checkpointed(self.root, item)["status"], "DETERMINISTIC")
+        policy.write_text('{"changed":true}', encoding="utf-8")
+        second = gdc.journal_path(self.root, item)
+        self.assertNotEqual(first, second)
+        self.assertFalse(second.exists())
+        self.assertEqual(gdc.invoke_checkpointed(self.root, item)["status"], "DETERMINISTIC")
+        self.assertTrue(second.exists())
+
+    def test_checkpoint_rejects_policy_drift_during_execution(self):
+        item = request("json.normalize_validate", document="1")
+        policy = self.root / ".claude/engineering/policy.json"
+        policy.parent.mkdir(parents=True)
+        policy.write_text("{}", encoding="utf-8")
+        original = gdc.invoke(self.root, item)
+        def changed(root, request):
+            policy.write_text('{"changed":true}', encoding="utf-8")
+            return original
+        with patch.object(gdc, "invoke", side_effect=changed):
+            result = gdc.invoke_checkpointed(self.root, item)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertFalse(gdc.journal_path(self.root, item).exists())
+
 if __name__ == "__main__":
     unittest.main()
