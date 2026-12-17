@@ -1,6 +1,6 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-17T05:49:10+00:00. Repository: vsalesa/good-ai-coding-architecture.
+Updated (UTC, ISO 8601): 2026-12-17T05:55:14+00:00. Repository: vsalesa/good-ai-coding-architecture.
 Active documentation branch: feature/gex-contract-evidence. Main 525d5b1c24d255f2cfaa663c408ed312c86ea9ea (PR #15 merged).
 Branch base at checkpoint: 525d5b1c24d255f2cfaa663c408ed312c86ea9ea.
 
@@ -144,3 +144,5 @@ Git is the source of truth. A new chat needs only the repository URL and instruc
 - Evidence links pin the reviewed source revision 525d5b1; validation checks file, symbol and line. If implementation changes, review the educational model and refresh evidence links/lines with the new revision. Shared definitions separate guidance, conditional host integration and external/unverified behavior from implemented contracts. Test payloads are excerpts, not a universal tool-call API. Classification describes rules and uncertainty, not observed live execution.
 - URL case/step restoration and the blocked path do not write workflow state or authorize actions. Recovery button returns to the educational walkthrough, not an actual runtime retry. Real GDE diagrams remain navigable; GEX map is an educational projection.
 - Local tests: 7 explorer activation/contracts, 4 guided scenarios, 7 portability routing, 9 interaction catalog; JS and browser script compile. Browser CI and public Pages required before closure.
+
+- PR #16 head 4adef13: docs 49987047373 and portability gate 49987047364 passed (native matrix skipped), Python 3.10/3.12 and Chromium GEX passed in GAICA 49987047386; WebKit mobile visibility assertion failed. Follow-up coalesces History API URL updates and isolates history write errors from rendering, flushes before atlas navigation, and asserts selected case/disclosure plus eventual URL in browser regression. Suspected rapid History API write limit; exact WebKit fix still needs CI verification. No merge or deployment at this checkpoint.

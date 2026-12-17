@@ -58,13 +58,32 @@ const contractStatuses = {
   "not-verified-for-example": "Externo; no verificado para este ejemplo"
 };
 
-function remember(caseId, stepId) {
+// WebKit limits frequent History API calls. Coalesce rapid step/case changes
+// and flush before following an atlas link; persistence must never block rendering.
+let pendingLocation;
+let locationTimer;
+function flushRemember() {
+  clearTimeout(locationTimer);
+  locationTimer = undefined;
+  if (!pendingLocation) return;
   const url = new URL(location.href);
-  url.searchParams.set("case", caseId);
-  if (stepId) url.searchParams.set("step", stepId);
+  url.searchParams.set("case", pendingLocation.caseId);
+  if (pendingLocation.stepId) url.searchParams.set("step", pendingLocation.stepId);
   else url.searchParams.delete("step");
-  history.replaceState(null, "", url);
+  try {
+    if (url.href !== location.href) history.replaceState(null, "", url);
+    pendingLocation = undefined;
+  } catch {
+    // A throttled or unavailable History API must not break the walkthrough.
+    locationTimer = setTimeout(flushRemember, 1000);
+  }
 }
+function remember(caseId, stepId) {
+  pendingLocation = {caseId, stepId};
+  clearTimeout(locationTimer);
+  locationTimer = setTimeout(flushRemember, 400);
+}
+window.addEventListener("pagehide", flushRemember);
 
 function evidenceLink(ref, revision) {
   const link = element("a", ref.path + ":" + ref.line + (ref.symbol ? " — " + ref.symbol : ""));
@@ -137,6 +156,7 @@ function loadTechnicalData() {
 function atlasLink(component, label) {
   const link = element("a", label);
   link.href = "../gde/" + encodeURIComponent(component) + ".html#read";
+  link.addEventListener("click", flushRemember);
   return link;
 }
 
@@ -284,7 +304,6 @@ function renderWalkthrough(scenario, activation, contracts, caseId, initialStepI
       toggle.textContent = "Explorar fallo (simulación)";
       toggle.setAttribute("aria-expanded", "false");
     }
-    remember(caseId, ordered[selected].id);
     for (const [j, section] of sections.entries()) {
       section.hidden = j !== selected;
       if (j === selected) buttons[j].setAttribute("aria-current", "step");
@@ -294,6 +313,7 @@ function renderWalkthrough(scenario, activation, contracts, caseId, initialStepI
     previous.disabled = selected === 0;
     next.disabled = selected === ordered.length - 1;
     map.select(ordered[selected]);
+    remember(caseId, ordered[selected].id);
   }
   previous.addEventListener("click", () => selectStep(selected - 1));
   next.addEventListener("click", () => selectStep(selected + 1));
@@ -358,8 +378,8 @@ async function load() {
     }
     select.addEventListener("change", () => {
       status.textContent = "";
-      remember(select.value);
       render(model.cases.find(item => item.id === select.value));
+      remember(select.value);
     });
     select.disabled = false;
     status.textContent = model.cases.length + " ejemplos disponibles.";

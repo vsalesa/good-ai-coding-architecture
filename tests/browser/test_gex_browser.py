@@ -1,6 +1,7 @@
 """Exercise the beginner guide locally and against the published Pages URL."""
 import json
 import os
+import re
 from functools import partial
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -56,10 +57,12 @@ def scenario(engine, options, base, label):
         if not ref:
             continue
         page.locator("#case").select_option(item["id"])
+        expect(page.locator("#example h3").first).to_have_text(item["title"])
         page.get_by_text("Ver el flujo técnico de este ejemplo", exact=True).click()
         steps = technical_cases[ref]["steps"]
         count = len(steps)
         detail = page.locator("#example > details")
+        expect(detail).to_have_attribute("open", "")
         expect(detail.locator("ol.technical-steps > li")).to_have_count(count)
         expect(detail.locator(".technical-step:visible")).to_have_count(1)
         expect(detail.locator(".technical-step:visible")).to_contain_text("Contrato ilustrativo")
@@ -113,8 +116,8 @@ def scenario(engine, options, base, label):
     expect(current.locator(".failure-branch")).not_to_be_visible()
     expect(detail.get_by_role("button", name="Siguiente")).to_be_enabled()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    expect(page).to_have_url(re.compile(r"[?&]case=first-web&step=init(?:&|$)"))
     saved_url = page.url
-    assert "case=first-web" in saved_url and "step=init" in saved_url
     page.reload()
     expect(detail.locator(".step-progress")).to_contain_text("Paso 2 de")
     current.get_by_role("link", name="Componente:", exact=False).click()
