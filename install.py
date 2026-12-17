@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import sys
+import subprocess
 
 HERE = Path(__file__).resolve().parent
 MARKER = "<!-- good-ai-coding-architecture -->"
@@ -110,9 +111,12 @@ def plan(target, profiles, enable_hooks, github_ci=False):
             raise ValueError("Refusing symlinked installation path: " + str(path))
     return writes
 
-def install(target, enable_hooks, profiles=("claude",), dry_run=False, github_ci=False):
+def install(target, enable_hooks, profiles=("claude",), dry_run=False, github_ci=False, enable_qmd=False):
     target = target.resolve()
     writes = plan(target, profiles, enable_hooks, github_ci)
+    database = target / ".hms-state/gcr/index.sqlite"
+    if any(p.is_symlink() for p in (database, database.parent, database.parent.parent)):
+        raise ValueError("Refusing symlinked GCR database path")
     for path, data in sorted(writes.items()):
         if path.exists() and path.read_bytes() == data:
             continue
@@ -121,6 +125,16 @@ def install(target, enable_hooks, profiles=("claude",), dry_run=False, github_ci
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
+    if dry_run:
+        print("Would rebuild GCR index", database.relative_to(target))
+        if enable_qmd:
+            print("Would enable project-local QMD indexing")
+    else:
+        command = [sys.executable, str(target / CORE / "gcr.py"),
+                   "--root", str(target), "--database", str(database), "reindex"]
+        if enable_qmd:
+            command.append("--enable-qmd")
+        subprocess.run(command, check=True)
     native = [p for p in profiles if enable_hooks and "hooks" in PROFILES[p]]
     manual = [p for p in profiles if p not in native]
     print(("Plan: " if dry_run else "Installed: ") + ", ".join(profiles))
@@ -144,6 +158,7 @@ def main():
     parser.add_argument("--github-ci", action="store_true", help="Opt into the starter GitHub Actions architecture gate workflow")
     parser.add_argument("--skills-path", type=project_path, help="Override the generic harness skill directory")
     parser.add_argument("--instructions-path", type=project_path, help="Override the generic harness instruction file")
+    parser.add_argument("--enable-qmd", action="store_true", help="Opt into project-local QMD indexing; requires QMD and may download models")
     parser.add_argument("--dry-run", action="store_true", help="Print changes without writing files")
     args = parser.parse_args()
     selected = args.harness or ["claude"]
@@ -156,8 +171,8 @@ def main():
         if args.instructions_path:
             PROFILES["generic"]["instructions"] = args.instructions_path
     try:
-        install(args.target, args.enable_hooks, profiles, args.dry_run, args.github_ci)
-    except (OSError, ValueError, TypeError) as exc:
+        install(args.target, args.enable_hooks, profiles, args.dry_run, args.github_ci, args.enable_qmd)
+    except (OSError, ValueError, TypeError, subprocess.CalledProcessError) as exc:
         sys.exit(str(exc))
 
 if __name__ == "__main__":

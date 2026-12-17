@@ -914,17 +914,17 @@
         {
           "path": "install.py",
           "symbol": "plan",
-          "line": 73
+          "line": 74
         },
         {
           "path": "install.py",
           "symbol": "install",
-          "line": 113
+          "line": 114
         },
         {
           "path": "install.py",
           "symbol": "main",
-          "line": 138
+          "line": 152
         },
         {
           "path": "tests/test_harnesses.py",
@@ -2271,5 +2271,5 @@
       }
     }
   },
-  "evidence_revision": "525d5b1c24d255f2cfaa663c408ed312c86ea9ea"
+  "evidence_revision": "2ab0cbf4fba2d7326775cece8f9ce5fd0973a8e4"
 }

@@ -1,0 +1,8 @@
+[
+  {"id":"approval","question":"Can automatic decision autonomy approve and execute a sealed GAICA bundle without human review? Explain why.","flow":"audit","terms":["human","approval","sealed"]},
+  {"id":"evidence-replay","question":"How does the independent evidence protocol prevent reuse of a signed acceptance receipt, and what must the operator protect?","flow":"audit","terms":["challenge","ledger","atomic"]},
+  {"id":"hooks","question":"Which lifecycle hooks block unapproved direct source writes and recheck modifications? Is this a security sandbox?","flow":"audit","terms":["PreToolUse","PostToolUse","sandbox"]},
+  {"id":"retrieval","question":"What measurements distinguish effective retrieval, ranking and context packing from a reduction in raw input size?","flow":"audit","domains":["ai-agent"],"terms":["recall","tokens","evidence"]},
+  {"id":"risk","question":"Which impact classifications force human review rather than delegated execution, and what happens if impact is unknown?","flow":"rework","write":true,"terms":["unknown","human","review"]},
+  {"id":"bootstrap","question":"What procedure does GAICA require before source writes for a new architectural project?","flow":"new","write":true,"terms":["discovery","approval","verification"]}
+]

@@ -1,0 +1,15 @@
+[
+  {"query":"agent-knowledge-context.md","expected":"agent-knowledge-context.md","kind":"exact"},
+  {"query":"Design systems and component foundations","expected":"frontend-design.md","kind":"exact"},
+  {"query":"Non-delegable categories","expected":"decision-autonomy.md","kind":"exact"},
+  {"query":"How do I reuse approved architectural choices without asking again?","expected":"decision-autonomy.md","kind":"semantic"},
+  {"query":"How do I select a template generator for a new application?","expected":"scaffolding.md","kind":"semantic"},
+  {"query":"What prevents a signed execution receipt from being reused?","expected":"independent-evidence.md","kind":"semantic"},
+  {"query":"What are the MCP, A2A and tool calling alternatives?","expected":"agent-tool-protocols.md","kind":"semantic"},
+  {"query":"How can an AI agent present interactive charts and forms?","expected":"agentic-ui.md","kind":"semantic"},
+  {"query":"How should the agent measure and reduce retrieval context costs?","expected":"agent-knowledge-context.md","kind":"semantic"},
+  {"query":"How can the agent avoid a new regression in code quality?","expected":"enforcement.md","kind":"semantic"},
+  {"query":"What should the human review before implementation starts?","expected":"preimplementation-report.md","kind":"semantic"},
+  {"query":"Which evidence must be recorded for every generated candidate?","expected":"candidate-evidence.md","kind":"semantic"},
+  {"query":"How to select MVC or hexagonal architecture?","expected":"patterns.md","kind":"semantic"}
+]
