@@ -311,3 +311,5 @@ Sequence: baseline CI checkpoint; mandatory routing and native dispatch; orchest
 - 2026-12-17: graph contract digest now binds registered program and constituent read-only capability contracts, with stale receipt regression tests. This changes receipt digest semantics on the unreleased branch; CI pending. Multi-input joins and parallel scheduling remain pending.
 
 - 2026-12-17: DAG supports multiple ordering predecessors, fan-in joins, explicit dependency evidence in step receipts, and preflight rejection of missing/cyclic/duplicate dependencies. Tests added. Data binding still one typed document source; no concurrent execution or conditional branches yet. CI pending.
+
+- 2026-12-17: registered DAG boolean conditions use verified json.normalize.changed outputs, explicit SKIPPED states and downstream skip propagation; tests cover both branches and invalid condition sources/types. No arbitrary expressions or semantic LLM decisions. CI pending. Parallel scheduling and persistence remain pending.
