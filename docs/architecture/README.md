@@ -62,6 +62,10 @@ Install into a disposable project first. Run workflow.py init with the intended 
 - [docs/guide/06-executable-workflow.md](../../docs/guide/06-executable-workflow.md)
 - [docs/guide/08-deterministic-apply-and-persistence.md](../../docs/guide/08-deterministic-apply-and-persistence.md)
 
+## Getting started
+
+[Guided Explorer — beginner guide (ES)](gex/index.html)
+
 ## All component guides
 
 - [01 · Installation and deployment](installation.md)

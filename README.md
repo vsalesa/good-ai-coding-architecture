@@ -4,6 +4,10 @@
 
 GAICA is a multi-harness engineering kit: 26 routed Agent Skills, a referenced scaffolding and architecture catalogue, durable approvals, a standalone quality gate, optional lifecycle hooks and a bounded rework workflow and an executable state machine for exhaustive candidate review. It is not another giant prompt; its shared rules and evidence live in your project.
 
+## New to GAICA? Guided Explorer
+
+[Start the Guided Explorer (Spanish)](https://vsalesa.github.io/good-ai-coding-architecture/architecture/gex/) — install and use GAICA skills, choose from 20 beginner use cases, try illustrative decisions and recommendations, and inspect progressively more technical details. These examples do not execute commands or grant authorization.
+
 ## Interactive architecture atlas
 
 [Open the interactive atlas online](https://vsalesa.github.io/good-ai-coding-architecture/architecture/) · [Architecture source and Markdown guides](docs/architecture/README.md) — **18 detailed component views and 18 linked SVG block diagrams**, from the overall architecture to installation, skill routing, discovery, candidate evidence, approval, ordered execution, managed tooling, quality, hooks, persistence, agent systems, CI and recovery.
