@@ -6,6 +6,7 @@ import json
 import math
 import os
 import tempfile
+import time
 from contextlib import contextmanager
 import re
 from pathlib import Path
@@ -343,7 +344,7 @@ def graph_dependencies(source, dependencies, condition):
                               + ([condition[0]] if condition is not None else [])))
 
 
-def execute_sequence(root, capability, params, journal=None):
+def execute_sequence(root, capability, params, journal=None, deadline=None):
     program, failed = plan_sequence(SEQUENCES[capability])
     if program is None:
         return outcome(capability, "BLOCKED", "Unapproved step or invalid dependency.", failed_step=failed)
@@ -354,6 +355,8 @@ def execute_sequence(root, capability, params, journal=None):
     # A failed wave never starts a subsequent wave. Already running pure siblings may finish.
     with ThreadPoolExecutor(max_workers=4) as pool:
         while remaining:
+            if deadline is not None and time.monotonic() >= deadline:
+                return outcome(capability, "BLOCKED", "Graph execution time budget exhausted.")
             wave = [entry for entry in remaining if set(graph_dependencies(*entry[2:])).issubset(completed)]
             if not wave:
                 return outcome(capability, "BLOCKED", "Graph scheduler made no progress.")
@@ -380,6 +383,11 @@ def execute_sequence(root, capability, params, journal=None):
                     steps.append({**evidence, "status": "SKIPPED", "reason": skipped})
                 else:
                     response = future.result()
+                    if deadline is not None and time.monotonic() >= deadline:
+                        for _, _, _, _, other, _ in pending:
+                            if other is not None:
+                                other.cancel()
+                        return outcome(capability, "BLOCKED", "Graph execution time budget exhausted.")
                     if response["status"] != "DETERMINISTIC" or not verify_receipt(request, response):
                         for _, _, _, _, other, _ in pending:
                             if other is not None:
@@ -512,7 +520,7 @@ def invoke_checkpointed(root, request):
         return outcome(None, "BLOCKED", "Checkpoint unavailable or invalid; inspect journal.")
 
 
-def invoke(root, request, *, journal=None):
+def invoke(root, request, *, journal=None, deadline=None):
     capability = None
     try:
         capability, params = validate_request(request)
@@ -521,7 +529,7 @@ def invoke(root, request, *, journal=None):
         if capability not in CAPABILITIES:
             return outcome(capability, "NOT_SUPPORTED", "No registered adapter; existing gates still apply.")
         if capability in SEQUENCES:
-            result = execute_sequence(root, capability, params, journal=journal)
+            result = execute_sequence(root, capability, params, journal=journal, deadline=deadline if deadline is not None else time.monotonic() + 30)
             if "status" in result:
                 return result
         elif capability == "json.validate":
