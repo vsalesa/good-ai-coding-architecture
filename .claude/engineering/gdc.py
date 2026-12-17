@@ -143,10 +143,11 @@ def main():
     modes.add_argument("--describe", action="store_true", help="Describe versioned capability contracts")
     modes.add_argument("--invoke", action="store_true", help="Invoke a registered capability from JSON stdin")
     modes.add_argument("--checkpoint", action="store_true", help="Invoke a pure graph with a verified durable checkpoint")
+    modes.add_argument("--inspect-lock", action="store_true", help="Diagnose a checkpoint lock from JSON stdin without modifying it")
     args = parser.parse_args()
     root = args.root.resolve()
     try:
-        if args.describe or args.invoke or args.checkpoint:
+        if args.describe or args.invoke or args.checkpoint or args.inspect_lock:
             import gdc_contracts as contracts
             if args.describe:
                 result = contracts.describe(root)
@@ -159,9 +160,12 @@ def main():
                 except (ValueError, RecursionError):
                     result = contracts.outcome(None, "BLOCKED", "Malformed or oversized JSON capability request.")
                 else:
-                    result = contracts.invoke_checkpointed(root, request) if args.checkpoint else contracts.invoke(root, request)
+                    if args.inspect_lock:
+                        result = {**contracts.inspect_checkpoint_lock(root, request), "authorization": False}
+                    else:
+                        result = contracts.invoke_checkpointed(root, request) if args.checkpoint else contracts.invoke(root, request)
             print(json.dumps(result, indent=2))
-            return 0 if args.describe or result["status"] == "DETERMINISTIC" else 2
+            return 0 if args.describe or result["status"] in ("DETERMINISTIC", "UNLOCKED") else 2
         result = report(root) if args.report else resolve(root, read_json(root / CONFIG / "policy.json"), json.load(sys.stdin))
         print(json.dumps(result, indent=2))
     except (OSError, ValueError, TypeError, KeyError, RecursionError) as exc:
