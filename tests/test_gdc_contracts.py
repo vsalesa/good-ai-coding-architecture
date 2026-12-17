@@ -462,5 +462,19 @@ class CapabilityTests(unittest.TestCase):
         self.assertEqual(gdc.invoke_checkpointed(self.root, item)["status"], "BLOCKED")
         self.assertFalse(identity.exists())
 
+    def test_graph_expired_deadline_prevents_dispatch(self):
+        item = request("json.normalize_validate", document="[1,]")
+        with patch.object(gdc, "normalize_syntax") as normalize:
+            result = gdc.invoke(self.root, item, deadline=0)
+            self.assertEqual(result["status"], "BLOCKED")
+            normalize.assert_not_called()
+
+    def test_graph_deadline_exhausted_during_wave(self):
+        item = request("json.normalize_validate", document="1")
+        with patch.object(gdc.time, "monotonic", side_effect=[0, 0, 2]):
+            result = gdc.invoke(self.root, item, deadline=1)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("budget", result["reason"])
+
 if __name__ == "__main__":
     unittest.main()
