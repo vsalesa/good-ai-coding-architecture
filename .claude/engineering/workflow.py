@@ -176,7 +176,7 @@ def validate_plan(plan, policy):
 
 
 
-def checked_discovery(root, state, policy):
+def discovery_catalogue(root, state, policy):
     if inventory(root, policy) != state["initial"]:
         raise ValueError("Files changed before approval; restore or restart discovery")
     if governance(root) != state["initial_governance"]:
@@ -187,9 +187,13 @@ def checked_discovery(root, state, policy):
     mode = state.get("mode")
     if project_mode(state["initial"], mode) != mode:
         raise ValueError("Evidence mode missing or changed; restart discovery")
-    catalogue = effective_catalogue(catalogue, state.get("extensions", []))
+    return effective_catalogue(catalogue, state.get("extensions", []))
+
+
+def checked_discovery(root, state, policy):
+    catalogue = discovery_catalogue(root, state, policy)
     return catalogue, validate(catalogue["queue"], read_json(root / DRAFT),
-                               mode=mode, initial=state["initial"], root=root)
+                               mode=state["mode"], initial=state["initial"], root=root)
 
 
 def configure_tools(root, state, policy):
@@ -240,7 +244,7 @@ def repair_evaluation(root, state, policy, patch_file):
         raise ValueError("Symlinked evaluation draft")
     original_sha = sha(draft)
     rows = read_json(draft)
-    queue = effective_catalogue(state["catalogue"], state.get("extensions", []))["queue"]
+    queue = discovery_catalogue(root, state, policy)["queue"]
     def check(value):
         return validate(queue, value, mode=state["mode"], initial=state["initial"], root=root)
     try:
@@ -257,6 +261,7 @@ def repair_evaluation(root, state, policy, patch_file):
     result = workflow_repair.repair(rows, diagnostics, request["patches"], validate=check)
     if sha(draft) != original_sha:
         raise ValueError("Evaluation changed during repair")
+    discovery_catalogue(root, state, policy)
     write(draft, result)
     return {"phase": "DISCOVERY", "status": "REPAIRED", "patches": len(request["patches"]),
             "draft_sha256": sha(draft), "next": "Run plan to validate and advance."}
