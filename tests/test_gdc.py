@@ -102,3 +102,16 @@ class GDCTests(unittest.TestCase):
             self.assertEqual(self.resolve(command, workdir="/")["classification"], "UNCLASSIFIED")
         self.policy["operations"].append({"id":"describe", "argv":["python",".claude/engineering/gdc.py","--describe"]})
         self.assertEqual(self.resolve("python .claude/engineering/gdc.py --describe")["action"], "REDIRECT")
+
+    def test_exact_workflow_repair_requires_gateway(self):
+        prefix = "python .claude/engineering/workflow.py repair "
+        for args in ("--syntax " + "a"*64, "--patch repair.json"):
+            out = self.resolve(prefix + args)
+            self.assertEqual(out["classification"], "DIRECT_WORKFLOW_REPAIR")
+            self.assertEqual(out["action"], "REDIRECT")
+            self.assertFalse(out["authorization"])
+        for args in ("--syntax invalid", "--patch ../repair.json", "--patch /tmp/repair.json",
+                     "--patch -repair.json", "--patch repair.json && echo done"):
+            self.assertEqual(self.resolve(prefix + args)["classification"], "UNCLASSIFIED")
+        self.policy["deterministic_dispatch"] = "observe"
+        self.assertEqual(self.resolve(prefix + "--patch repair.json")["action"], "CONTINUE")
