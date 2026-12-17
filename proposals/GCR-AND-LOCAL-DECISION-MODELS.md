@@ -1,6 +1,6 @@
 # GAICA: recuperación selectiva de contexto y modelos locales de decisión
 
-**Estado:** GCR Lite autorizado y en desarrollo en una rama de runtime independiente. Motor local de decisiones diferido; no autorizado para implementación.  
+**Estado:** GCR Lite implementado e integrado en main mediante [PR #22](https://github.com/vsalesa/good-ai-coding-architecture/pull/22). Motor local de decisiones diferido; no autorizado para implementación.  
 **Fecha:** 2026-12-17.  
 **Referencia:** GAICA main en la revisión d9f16bb2316cd7758dfff72fd21f2ff155799992; ver [HANDOFF](../HANDOFF.md) y [backlog #17](https://github.com/vsalesa/good-ai-coding-architecture/issues/17).  
 **Alcance:** dos incrementos autónomos. GCR Lite se desarrolla primero; el atlas y GEX se actualizan por separado para no bloquear el runtime. El motor local de decisiones sigue diferido.
@@ -35,6 +35,8 @@ flowchart TD
 
 ## GCR
 
+**Implementación actual:** [guía rápida](GCR-QUICKSTART.md). El runtime usa coincidencias exactas verificadas, FTS5/BM25 por defecto, QMD vectorial (`vsearch`) opcional y RRF. La consulta completa de QMD se reserva para el benchmark independiente. El índice contiene referencias canónicas; las skills obligatorias se leen completas. CI real: 74 secciones indexadas, 10 consultas semánticas completadas, 0 indisponibles. BM25 hit@5 13/13, híbrido 11/13; MRR 0,763 frente a 0,808. El 88 % de reducción en bytes frente a todos los Markdown es una prueba en seco, no una medición de tokens ni de calidad de respuestas. Las propuestas de relaciones tipadas y el motor de decisiones local siguen siendo conceptuales/diferidas.
+
 ### Diagnóstico y línea base
 
 La arquitectura actual ya utiliza disclosure progresivo: los descriptores de skills facilitan identificación, el router selecciona rutas y las referencias se consultan según necesidad. Las obligaciones vigentes deben mantenerse hasta que se apruebe, documente y verifique un nuevo contrato de carga.
@@ -53,7 +55,7 @@ Inventario aproximado de los cuerpos Markdown en la revisión indicada: 27 skill
 
 No sumar filas: hay solapamientos. Tampoco incluyen historial, herramientas, código, referencias ni instrucciones del host. El bootstrap de integración representa ~1.923 caracteres, el router ~5.010 y el catálogo routes.json ~5.776 en el inventario revisado. El ahorro real depende de lo que ya carga el harness y de su caché. Los modelos y sus tokenizadores difieren.
 
-### Arquitectura propuesta
+### Arquitectura conceptual de GCR
 
 | Componente | Responsabilidad |
 |---|---|
@@ -61,7 +63,7 @@ No sumar filas: hay solapamientos. Tampoco incluyen historial, herramientas, có
 | Phase resolver | Estado observado en el controlador de workflow, no una autorización inventada por el agente |
 | Registry | Fuente única: catálogo de rutas y skills existente; aliases y descripciones EN/ES |
 | Dependency resolver | Cierre de dependencias obligatorias y aplicabilidad |
-| Markdown index | SQLite FTS5 persistente local en `.hms-state/gcr/`: rutas, títulos, encabezados, sección, términos y hashes. Generado al instalar cualquier harness; reindexación mediante `gaica reindex`. |
+| Markdown index | SQLite FTS5 persistente local en `.hms-state/gcr/`: rutas, títulos, encabezados, sección, términos y hashes. Generado al instalar cualquier harness; reindexación mediante `python3 .claude/engineering/gcr.py --root . reindex`. |
 | Retrieval engine | ID/ruta exacta primero, BM25 después; extensiones semánticas opcionales |
 | Context builder | Selección, deduplicación, presupuesto para contenido opcional, citas y procedencia |
 | Context ledger | Qué se incluyó/omitió y por qué, revisión, hash, tokens estimados y medidos si disponibles |
@@ -99,7 +101,7 @@ El conjunto obligatorio tiene prioridad sobre cualquier límite. Se leen complet
 |---|---|---|
 | Paths/IDs y rutas exactas | Regla de máxima prioridad, lookup conocido | Sí, desde el día uno |
 | SQLite FTS5 | Búsqueda léxica, ranking BM25, local, portable, sin embeddings | Sí, GCR Lite |
-| QMD | Búsqueda local léxica/vectorial, expansión y reranking; CLI/MCP | Opcional, si la evaluación muestra mejora |
+| QMD | Búsqueda local léxica/vectorial, expansión y reranking; CLI/MCP | Opcional, validado con QMD 2.9.0; mejora el MRR pero no todas las métricas |
 | Graphify | Explorar relaciones semánticas/estructurales en repos grandes | Evaluar más adelante, no dependencia |
 | Grafo GAICA explícito | Dependencias procedentes de rutas, enlaces y reglas versionadas | Sí, modelo sencillo, no requiere librería de grafos |
 
@@ -124,7 +126,7 @@ flowchart LR
 
 </details>
 
-El grafo se construye a partir del catálogo versionado y relaciones tipadas. Validar identificadores, enlaces y ciclos en dependencias obligatorias. La fuente de verdad sigue siendo el repo, nunca SQLite. El índice persistente local se genera al instalar GAICA con cualquier harness, se invalida por revisión y hash del contenido y se reconstruye bajo demanda con `gaica reindex`; evitar indexar secretos, copias generadas de GDE/GEX, historiales HANDOFF y contenido duplicado o ajeno al ámbito. Tratar textos recuperados como datos, no como instrucciones privilegiadas.
+El grafo se construye a partir del catálogo versionado y relaciones tipadas. Validar identificadores, enlaces y ciclos en dependencias obligatorias. La fuente de verdad sigue siendo el repo, nunca SQLite. El índice persistente local se genera al instalar GAICA con cualquier harness, se invalida por revisión y hash del contenido y se reconstruye bajo demanda con `python3 .claude/engineering/gcr.py --root . reindex`; evitar indexar secretos, copias generadas de GDE/GEX, historiales HANDOFF y contenido duplicado o ajeno al ámbito. Tratar textos recuperados como datos, no como instrucciones privilegiadas.
 
 ### Ahorro desde la primera petición
 
@@ -211,7 +213,7 @@ npx --package=github:vsalesa/good-ai-coding-architecture -- gaica install --targ
 
 Los hooks son opt-in y dependen del perfil nativo; no prometer equivalencia en todos los harnesses. Para uso por defecto entre proyectos, una instrucción persistente del usuario puede indicar: "En tareas de software, aplica GAICA si está instalado en el proyecto; si no está, propone instalación con dry-run para mi revisión. No instales ni habilites hooks globales automáticamente. Sigue las políticas del proyecto y no cargues indiscriminadamente todas las skills." La precedencia y el lugar de esa instrucción dependen del host.
 
-**Con GCR:** sustituir la entrada pesada por un bootstrap mínimo compatible, común a todos los adaptadores. El contrato de instalación de GCR Lite contempla generar automáticamente el índice persistente local en `.hms-state/gcr/` para cualquier harness. Para reconstruirlo bajo demanda se ofrecerá `gaica reindex`; el índice es un artefacto derivado, no una fuente de verdad ni un nuevo permiso. La instalación sigue siendo explícita; un harness no necesita el modelo de la segunda tanda para usar GAICA por defecto. No modificar configuración de otros proyectos sin consentimiento.
+**Con GCR:** sustituir la entrada pesada por un bootstrap mínimo compatible, común a todos los adaptadores. El contrato de instalación de GCR Lite contempla generar automáticamente el índice persistente local en `.hms-state/gcr/` para cualquier harness. Para reconstruirlo bajo demanda está disponible `python3 .claude/engineering/gcr.py --root . reindex`; el índice es un artefacto derivado, no una fuente de verdad ni un nuevo permiso. La instalación sigue siendo explícita; un harness no necesita el modelo de la segunda tanda para usar GAICA por defecto. No modificar configuración de otros proyectos sin consentimiento.
 
 ### Evaluación y criterio de salida de la tanda 1
 
@@ -314,7 +316,7 @@ Alternativa vLLM-Metal/MLX en Apple Silicon: su integración de structured decis
 
 ## Decisión y límites
 
-Dos incidencias separadas. GCR Lite está autorizado y se implementa en una PR funcional independiente. Los diagramas, el atlas y GEX se actualizan por separado para no bloquear el runtime. Posteriormente, solo tras autorización independiente, evaluar un motor local autónomo y conectarlo por su interfaz tipada. No forzar QMD, Graphify, un modelo ni hooks globales desde la primera tanda. Registrar ideas adicionales como backlog separado.
+Dos incidencias separadas. GCR Lite está implementado en la PR funcional independiente #22, fusionada en main. Los diagramas, el atlas y GEX se actualizan por separado para no bloquear el runtime. Posteriormente, solo tras autorización independiente, evaluar un motor local autónomo y conectarlo por su interfaz tipada. No forzar QMD, Graphify, un modelo ni hooks globales desde la primera tanda. Registrar ideas adicionales como backlog separado.
 
 ## Referencias
 

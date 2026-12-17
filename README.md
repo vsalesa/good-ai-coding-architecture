@@ -8,6 +8,10 @@ GAICA is a multi-harness engineering kit: 26 routed Agent Skills, a referenced s
 
 [Start the Guided Explorer (Spanish)](https://vsalesa.github.io/good-ai-coding-architecture/architecture/gex/) — install and use GAICA skills, choose from 20 beginner use cases, try illustrative decisions and recommendations, and inspect progressively more technical details. These examples do not execute commands or grant authorization.
 
+## Context retrieval (GCR Lite)
+
+GCR is included in GAICA main. Installation automatically builds a project-local SQLite FTS5/BM25 index; optional QMD vector retrieval combines with BM25 using RRF. Mandatory skills remain complete and approval gates unchanged. Use the [GCR quickstart](proposals/GCR-QUICKSTART.md) or [GCR illustrated walkthrough](https://vsalesa.github.io/good-ai-coding-architecture/architecture/gcr/). QMD is opt-in; verified hybrid retrieval does not establish better answers or measured LLM token savings.
+
 ## Interactive architecture atlas
 
 [Open the interactive atlas online](https://vsalesa.github.io/good-ai-coding-architecture/architecture/) · [Architecture source and Markdown guides](docs/architecture/README.md) — **18 detailed component views and 18 linked SVG block diagrams**, from the overall architecture to installation, skill routing, discovery, candidate evidence, approval, ordered execution, managed tooling, quality, hooks, persistence, agent systems, CI and recovery.

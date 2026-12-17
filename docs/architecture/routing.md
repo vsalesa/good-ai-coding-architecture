@@ -22,6 +22,8 @@ Skills express engineering disciplines and research behaviours; routing is not i
 
 The primary good-ai-coding-architecture skill is the entry point. routes.json defines always-for-code skills, named flows for new, rework, audit, resume and gate-failure, and trigger terms. New work routes to discovery, selection, scaffolding and planning; rework adds architecture audit and code rework. Both require modularity, verification and human handover.
 
+After classifying the task, the harness calls GCR context with explicit flow, write applicability, domains and query. Required skills remain complete; exact canonical lookup precedes BM25 and opt-in QMD vsearch plus RRF. Optional evidence is budgeted and attributed; failure falls back to direct canonical reads.
+
 
 <a id="specialists"></a>
 ## Discover specialists before planning
@@ -48,3 +50,4 @@ Keep components small, separate presentation, logic, configuration, localization
 - [.claude/skills/good-ai-coding-architecture/SKILL.md](../../.claude/skills/good-ai-coding-architecture/SKILL.md)
 - [.claude/skills/skill-discovery/SKILL.md](../../.claude/skills/skill-discovery/SKILL.md)
 - [.claude/engineering/references/superpowers.md](../../.claude/engineering/references/superpowers.md)
+- [proposals/GCR-QUICKSTART.md](../../proposals/GCR-QUICKSTART.md)
