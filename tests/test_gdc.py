@@ -81,6 +81,12 @@ class GDCTests(unittest.TestCase):
         observed = gdc.report(self.root)
         self.assertEqual(observed["observed_attempts"], 2)
         self.assertEqual(observed["counts"]["UNCLASSIFIED:CONTINUE"], 1)
+        repair = call("PreToolUse", tool_name="Bash", tool_input={
+            "command":"python .claude/engineering/workflow.py repair --patch repair.json"})
+        self.assertEqual(repair.returncode, 2)
+        self.assertIn("workflow.repair", repair.stderr)
+        self.assertEqual(gdc.report(self.root)["counts"]["DIRECT_WORKFLOW_REPAIR:REDIRECT"], 1)
+
 
     def test_governance_only_change_changes_snapshot(self):
         subprocess.run([sys.executable,str(KIT/"install.py"),"--target",str(self.root)],
