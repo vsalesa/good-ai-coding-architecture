@@ -198,5 +198,12 @@ class CapabilityTests(unittest.TestCase):
         with patch.dict(gdc.CAPABILITIES["json.validate"], {"output": "changed contract"}):
             self.assertNotEqual(first["contract_sha256"], gdc.invoke(self.root, a)["receipt"]["contract_sha256"])
 
+    def test_nonserializable_request_never_reaches_adapter(self):
+        for value in (float("nan"), float("inf"), object()):
+            with patch.object(gdc, "gcr_context") as adapter:
+                result = gdc.invoke(self.root, self.context(query=value))
+                self.assertEqual(result["status"], "BLOCKED")
+                adapter.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()
