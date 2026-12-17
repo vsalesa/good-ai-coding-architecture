@@ -70,6 +70,12 @@ def resolve(root, policy, event):
     if checks:
         return {**result, "classification": "DETERMINISTIC_CHECK", "registered_ids": sorted(set(checks)),
                 "reason": "Exact registered check. Exploratory execution is allowed, but only workflow verification creates acceptance evidence."}
+    # Recognize the explicit gateway itself without granting permissions.
+    if (len(argv) == 3 and argv[0] in ("python", "python3")
+            and argv[1] in (".claude/engineering/gdc.py", "./.claude/engineering/gdc.py")
+            and argv[2] in ("--describe", "--report")):
+        return {**result, "classification": "GDC_INTROSPECTION",
+                "reason": "Registered gateway introspection; existing gates still apply."}
     # Exact canonical GCR context invocations are recognized separately.
     # Do not redirect arbitrary GCR flags, alternative roots or shell syntax.
     if (len(argv) >= 3 and argv[0] in ("python", "python3")
