@@ -285,5 +285,27 @@ class CapabilityTests(unittest.TestCase):
         with patch.dict(gdc.CAPABILITIES["json.validate"], {"output": "new contract"}):
             self.assertFalse(gdc.verify_receipt(item, result))
 
+    def test_graph_join_waits_for_all_predecessors(self):
+        graph = (("join", "json.validate", "normalize", ("check_a", "check_b")),
+                 ("check_a", "json.validate", "normalize"),
+                 ("check_b", "json.validate", "normalize"),
+                 ("normalize", "json.normalize", None))
+        with patch.dict(gdc.SEQUENCES, {"json.normalize_validate": graph}):
+            result = gdc.invoke(self.root, request("json.normalize_validate", document="[1,]"))
+            self.assertEqual(result["status"], "DETERMINISTIC")
+            steps = result["result"]["steps"]
+            self.assertEqual([step["node_id"] for step in steps], ["normalize", "check_a", "check_b", "join"])
+            self.assertEqual(steps[-1]["dependencies"], ["normalize", "check_a", "check_b"])
+
+    def test_graph_join_rejects_missing_cyclic_and_duplicate_dependencies(self):
+        for deps in (("missing",), ("join",), ("normalize", "normalize"), (1,)):
+            graph = (("normalize", "json.normalize", None),
+                     ("join", "json.validate", "normalize", deps))
+            with patch.dict(gdc.SEQUENCES, {"json.normalize_validate": graph}):
+                with patch.object(gdc, "normalize_syntax") as normalize:
+                    result = gdc.invoke(self.root, request("json.normalize_validate", document="[1,]"))
+                    self.assertEqual(result["status"], "BLOCKED")
+                    normalize.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()
