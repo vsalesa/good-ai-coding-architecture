@@ -12,6 +12,13 @@ class GuidedExplorerTests(unittest.TestCase):
     def test_canonical_scenarios(self):
         validate(self.model, self.components)
 
+    def test_referenced_skills_exist(self):
+        skill_root = SOURCE.parents[2] / ".claude" / "skills"
+        for scenario in self.model["scenarios"]:
+            for name in scenario["usage"]["skills"]:
+                with self.subTest(scenario=scenario["id"], skill=name):
+                    self.assertTrue((skill_root / name / "SKILL.md").is_file(), name)
+
     def test_invalid_steps(self):
         for field, value in (("component", "unknown"), ("kind", "unknown"),
                              ("next", "unknown"), ("next", "route"),

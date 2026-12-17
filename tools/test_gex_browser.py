@@ -46,21 +46,27 @@ def scenario(engine, options, base, label):
         page.get_by_role("radio", name=item["interaction"]["options"][0]["label"], exact=True).check()
         expect(page.locator(".choice-result")).to_contain_text(item["interaction"]["options"][0]["label"])
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), item["id"]
-    page.locator("#case").select_option("responsive-settings")
-    page.get_by_text("Ver el flujo técnico de este ejemplo", exact=True).click()
-    expect(page.locator("#example details ol > li")).to_have_count(10)
-    expect(page.locator("#example details")).to_contain_text("Decisión humana")
-    expect(page.locator("#example details")).to_contain_text("Contrato")
-    for href in set(page.locator("#example details a").evaluate_all("links => links.map(a => a.href)")):
-        assert page.request.get(href.split("#")[0]).ok, href
-    capture(page, label + "-gex-technical")
-    overflow = page.evaluate("""() => ({
-        viewport: innerWidth, actual: document.documentElement.scrollWidth,
-        offenders: Array.from(document.querySelectorAll('#example details *'))
-          .filter(node => node.getBoundingClientRect().right > innerWidth)
-          .map(node => [node.tagName, node.textContent.slice(0, 100)])
-    })""")
-    assert overflow["actual"] <= overflow["viewport"], overflow
+    technical_cases = {s["id"]: s for s in json.loads(
+        (DOCS / "architecture/source/explorer-scenarios.json").read_text(encoding="utf-8")
+    )["scenarios"]}
+    for item in CASES:
+        ref = item["simulation"]["scenario_ref"]
+        if not ref:
+            continue
+        page.locator("#case").select_option(item["id"])
+        page.get_by_text("Ver el flujo técnico de este ejemplo", exact=True).click()
+        expect(page.locator("#example details ol > li")).to_have_count(len(technical_cases[ref]["steps"]))
+        expect(page.locator("#example details")).to_contain_text("Contrato")
+        for href in set(page.locator("#example details a").evaluate_all("links => links.map(a => a.href)")):
+            assert page.request.get(href.split("#")[0]).ok, href
+        capture(page, label + "-gex-technical-" + ref)
+        overflow = page.evaluate("""() => ({
+            viewport: innerWidth, actual: document.documentElement.scrollWidth,
+            offenders: Array.from(document.querySelectorAll('#example details *'))
+              .filter(node => node.getBoundingClientRect().right > innerWidth)
+              .map(node => [node.tagName, node.textContent.slice(0, 100)])
+        })""")
+        assert overflow["actual"] <= overflow["viewport"], (ref, overflow)
     page.locator("#case").select_option("first-web")
     page.get_by_role("radio", name="No lo sé. Recomiéndame una opción.").check()
     capture(page, label + "-gex-beginner")

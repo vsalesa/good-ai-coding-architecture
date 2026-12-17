@@ -17,6 +17,18 @@ WEB_OR_ROUTING = frozenset({
     "tests/test_architecture_documentation.py",
     "tools/test_gde_browser.py",
     "tools/test_mobile_atlas.py",
+    # GEX is a static educational site and its local catalog checks.
+    # Shared builders, runtime code and unknown new files remain fail-closed.
+    "docs/architecture/gex/index.html",
+    "docs/architecture/gex/explorer.css",
+    "docs/architecture/gex/explorer.js",
+    "docs/architecture/source/explorer-scenarios.json",
+    "docs/architecture/source/interaction-use-cases.json",
+    "tools/validate_explorer.py",
+    "tools/validate_interaction_cases.py",
+    "tools/test_gex_browser.py",
+    "tests/test_guided_explorer.py",
+    "tests/test_interaction_cases.py",
     ".github/workflows/portable-architecture-tools.yml",
     "tools/ci_portability_scope.py",
     "tests/test_ci_portability_scope.py",

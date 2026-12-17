@@ -44,7 +44,7 @@
       },
       "simulation": {
         "status": "illustrative",
-        "scenario_ref": null
+        "scenario_ref": "first-web"
       },
       "runtime": {
         "status": "not-bound",
@@ -386,7 +386,7 @@
       },
       "simulation": {
         "status": "illustrative",
-        "scenario_ref": null
+        "scenario_ref": "bug"
       },
       "runtime": {
         "status": "not-bound",
@@ -557,7 +557,7 @@
       },
       "simulation": {
         "status": "illustrative",
-        "scenario_ref": null
+        "scenario_ref": "modularize"
       },
       "runtime": {
         "status": "not-bound",
@@ -956,7 +956,7 @@
       },
       "simulation": {
         "status": "illustrative",
-        "scenario_ref": null
+        "scenario_ref": "resume"
       },
       "runtime": {
         "status": "not-bound",
