@@ -24,6 +24,10 @@ When `require_workflow` is enabled, configure human-reviewed commands, run `pyth
 
 In v0.8, register discovered options using add-option, complete each automation assessment, and use the generated draft, dossier and backlog rather than manually formatting them. Prefer run after approval for consecutive deterministic provisioning/generator/verification steps; it stops for manual work. See the [deterministic apply reference](../../engineering/references/deterministic-apply.md).
 
+## Contract-first structured generation
+
+Before generating or editing the evaluation JSON, consume the contract returned by workflow init, or run `python3 .claude/engineering/workflow.py contract` when resuming. Read its vocabulary, immutable fields, conditional requirements and instructions before producing values. For greenfield, explicitly declare intended technology profiles at init (including agent profile when applicable); do not infer that an empty inventory means no intended stack. Use the generated draft, preserve canonical identity, and generate only semantic fields. Never guess enum values or fabricate evidence. Check each row against the contract before submission. If plan reports validation errors, repair only affected rows, retain accepted values and rerun validation; stop repeated identical failures and report the blocker. This does not replace independent controller validation or human approval.
+
 ## Configurable decision autonomy
 
 Before init, inspect `workflow.py autonomy` and use the human-selected mode; do not modify the policy on the agent's behalf. In automatic/critical, make delegated design choices with evidence without asking unnecessary questions; in all mode, present every recorded choice in batches. After completing the draft, run `workflow.py review` and present HUMAN_REVIEW questions and alternatives, then seal. Human-only acknowledgement of exact required decision IDs and final sealed approval is mandatory in every mode. Show delegated decisions in the dossier for later review. Follow the [decision autonomy reference](../../engineering/references/decision-autonomy.md).
