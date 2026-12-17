@@ -289,7 +289,7 @@ def plan_sequence(program):
         raise ValueError("Invalid registered sequence length")
     nodes = {}
     for index, entry in enumerate(program):
-        if not isinstance(entry, tuple) or len(entry) not in (2, 3, 4):
+        if not isinstance(entry, tuple) or len(entry) not in (2, 3, 4, 5):
             raise ValueError("Invalid registered node")
         if len(entry) == 2:
             step, bindings = entry
@@ -306,11 +306,16 @@ def plan_sequence(program):
             raise ValueError("Duplicate node or invalid dependency")
         if bindings is not None and bindings != {"document": "document"}:
             return None, step
-        dependencies = entry[3] if len(entry) == 4 else ()
+        dependencies = entry[3] if len(entry) >= 4 else ()
         if not isinstance(dependencies, tuple) or not all(isinstance(dep, str) for dep in dependencies) or len(set(dependencies)) != len(dependencies):
             raise ValueError("Invalid additional dependencies")
-        nodes[node] = (step, source, dependencies)
-    for step, source, dependencies in nodes.values():
+        condition = entry[4] if len(entry) == 5 else None
+        if condition is not None and (not isinstance(condition, tuple) or len(condition) != 2 or not isinstance(condition[0], str) or type(condition[1]) is not bool):
+            raise ValueError("Invalid boolean condition")
+        nodes[node] = (step, source, dependencies, condition)
+    for step, source, dependencies, condition in nodes.values():
+        if condition is not None and (condition[0] not in nodes or nodes[condition[0]][0] != "json.normalize"):
+            return None, step
         if any(dep not in nodes for dep in dependencies):
             return None, step
         if source is not None and (source not in nodes or nodes[source][0] != "json.normalize"):
@@ -318,8 +323,9 @@ def plan_sequence(program):
     ordered = []
     remaining = dict(nodes)
     while remaining:
-        ready = [node for node, (_, source, dependencies) in remaining.items()
-                 if (source is None or source in ordered) and all(dep in ordered for dep in dependencies)]
+        ready = [node for node, (_, source, dependencies, condition) in remaining.items()
+                 if (source is None or source in ordered) and all(dep in ordered for dep in dependencies)
+                 and (condition is None or condition[0] in ordered)]
         if not ready:
             raise ValueError("Cyclic registered sequence")
         for node in ready:
@@ -335,7 +341,17 @@ def execute_sequence(root, capability, params):
     outputs = {}
     steps = []
     first_result = None
-    for node, step, source, dependencies in program:
+    for node, step, source, dependencies, condition in program:
+        if any(dep not in outputs for dep in dependencies) or (source is not None and source not in outputs) or (condition is not None and condition[0] not in outputs):
+            steps.append({"node_id": node, "capability_id": step, "status": "SKIPPED", "reason": "Predecessor skipped"})
+            continue
+        if condition is not None:
+            changed = outputs[condition[0]].get("changed")
+            if type(changed) is not bool:
+                return outcome(capability, "BLOCKED", "Invalid condition output.", failed_step=step)
+            if changed is not condition[1]:
+                steps.append({"node_id": node, "capability_id": step, "status": "SKIPPED", "reason": "Condition false"})
+                continue
         arguments = params if source is None else {"document": outputs[source]["document"]}
         request = {"schema_version": VERSION, "capability_id": step, "parameters": arguments}
         response = invoke(root, request)
@@ -346,7 +362,7 @@ def execute_sequence(root, capability, params):
         outputs[node] = response["result"]
         if first_result is None:
             first_result = outputs[node]
-        steps.append({"node_id": node, "capability_id": step, "dependencies": list(dict.fromkeys(([source] if source is not None else []) + list(dependencies))), "receipt": response["receipt"]})
+        steps.append({"node_id": node, "capability_id": step, "dependencies": list(dict.fromkeys(([source] if source is not None else []) + list(dependencies) + ([condition[0]] if condition is not None else []))), "receipt": response["receipt"]})
     return {**first_result, "steps": steps}
 
 
