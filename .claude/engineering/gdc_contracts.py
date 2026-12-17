@@ -394,12 +394,22 @@ def execute_sequence(root, capability, params):
     return {**first_result, "steps": steps}
 
 
+def checkpoint_policy_digest(root):
+    policy = local_path(root.resolve(), ".claude/engineering/policy.json")
+    if not policy.exists():
+        return None
+    if not policy.is_file() or policy.stat().st_size > MAX_REQUEST:
+        raise ValueError("Invalid checkpoint policy")
+    return hashlib.sha256(policy.read_bytes()).hexdigest()
+
+
 def journal_path(root, request):
     """Content-addressed cache for pure graph executions only."""
     capability, _ = validate_request(request)
     if capability not in SEQUENCES:
         raise ValueError("Only registered pure graphs support replay")
-    identity = canonical_digest({"request": request, "contract": contract_digest(capability)})
+    identity = canonical_digest({"request": request, "contract": contract_digest(capability),
+                                 "policy": checkpoint_policy_digest(root)})
     return local_path(root.resolve(), ".hms-state/gdc-journal/" + identity + ".json")
 
 
@@ -415,12 +425,16 @@ def read_checkpoint(root, request):
     return response
 
 
-def write_checkpoint(root, request, response):
+def write_checkpoint(root, request, response, expected_path=None):
     if not verify_receipt(request, response):
         raise ValueError("Cannot persist unverified response")
     path = journal_path(root, request)
+    if expected_path is not None and path != expected_path:
+        raise ValueError("Checkpoint policy or contract changed")
     path.parent.mkdir(parents=True, exist_ok=True)
     path = journal_path(root, request)
+    if expected_path is not None and path != expected_path:
+        raise ValueError("Checkpoint policy or contract changed")
     raw = json.dumps(response, sort_keys=True, ensure_ascii=True, allow_nan=False).encode()
     if len(raw) > 4 * MAX_REQUEST:
         raise ValueError("Checkpoint exceeds size limit")
@@ -440,14 +454,17 @@ def invoke_checkpointed(root, request):
     """Explicit pure-graph checkpoint API; no mutation replay or authorization."""
     try:
         # Cached bytes are not trusted evidence: recompute pure work and compare.
+        identity = journal_path(root, request)
         prior = read_checkpoint(root, request)
         response = invoke(root, request)
         if response["status"] != "DETERMINISTIC":
             return response
+        if journal_path(root, request) != identity:
+            return outcome(request["capability_id"], "BLOCKED", "Checkpoint policy or contract changed during execution.")
         if prior is not None and prior != response:
             return outcome(request["capability_id"], "BLOCKED", "Checkpoint differs from recomputed result.")
         if prior is None:
-            write_checkpoint(root, request, response)
+            write_checkpoint(root, request, response, expected_path=identity)
         return response
     except (OSError, ValueError, TypeError, KeyError, RecursionError):
         return outcome(None, "BLOCKED", "Checkpoint unavailable or invalid; inspect journal.")
