@@ -273,3 +273,17 @@ User authorized all identified enforcement improvements. Keep PR #29 open until 
 - [ ] Negative tests for ambiguity, malformed inputs, stale approvals, unsupported harnesses, bypasses, timeout and replay; real Claude smoke and measured token/call comparison.
 - [ ] Document actual guarantees and limitations after functional closure; update GDE/GEX/Pages separately.
 Do not claim universal enforcement or treat a hook as a security sandbox. Keep existing gates and compatibility for explicit authorized fallback. First inspect native hook capabilities and existing workflow apply contract before implementing automatic dispatch.
+
+### GDC evolution backlog — user authorized 2026-12-17
+Implement incrementally with independent acceptance gates; preserve the bounded baseline and avoid unbounded scope. Beyond the enforcement checklist above:
+- Versioned capability registry with schema compatibility, dependency checks, capability discovery and harness-specific feature negotiation; explicit unsupported states.
+- Typed intent routing and deterministic DAG/sequence executor: conditional branches on validated results, bounded loops, safe parallel read-only steps, cancellation and time budgets; pause/resume at semantic or human decisions.
+- Durable execution journal: idempotency keys bound to operation/input/state, locking, replay detection, crash recovery, reconciliation of uncertain effects; never promise exactly-once for external effects.
+- Pre/postconditions, provenance, canonical hashes, policy/version binding, stale receipt rejection, independent output validation and protected governance.
+- Capability adapters for existing registered scaffolding, checks, formatting, static analysis, tests, structured edits and context retrieval; no arbitrary shell gateway; only proven equivalence.
+- Explicit fallback policy, structured diagnostics, bounded repair, circuit breakers, fail-closed for mandatory operations and preserve exploratory work under existing gates.
+- Harness adapter conformance matrix, native tool interception/rewrites where supported, safe degradation otherwise; distinguish hook coverage from sandbox guarantees.
+- Observe/enforce migration, per-capability policy, dry-run and explain, compact user-visible progress, privacy-safe telemetry, actual execution versus attempted routing metrics, measured tokens/time/error comparisons.
+- Contract/property/fuzz, concurrency, crash/replay, adversarial bypass, cross-platform and real harness tests; staged rollout and rollback.
+- Optional future extension points: local semantic decision model integration via separate JEV contract (not bundled into GDC), capability suggestions from observed repetitive work subject to human review, never automatic governance mutation.
+Sequence: baseline CI checkpoint; mandatory routing and native dispatch; orchestration; durable receipts/recovery; adapter coverage; evaluation; documentation. Each increment must be independently testable. No claim of universal determinism or universal interception.
