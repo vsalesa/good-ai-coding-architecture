@@ -293,3 +293,5 @@ Sequence: baseline CI checkpoint; mandatory routing and native dispatch; orchest
 - 2026-12-17: installed repair hook integration test a8fad03; ambiguous operation IDs sharing argv now require explicit workflow selection (b6d3aba), regression coverage added. CI pending. Group subsequent changes by functional block; user requests no intermediate reporting.
 
 - 2026-12-17: c4759d5/dd590c8 fail closed on check/operation ambiguity in enforce mode. 33dec97 adds first fixed registered in-memory sequence json.normalize_validate, with ordered step receipts and stop on failure; regression tests added. Not a general DAG executor yet. CI pending. Next generalize typed registered sequences and add request/policy-bound receipts; check registry-count assertions and installed CLI tests.
+
+- 2026-12-17: 5d1800d binds successful receipts to canonical request and registered contract hashes as well as result hash; regression coverage added. This is not yet a policy/state-bound durable journal. CI pending.
