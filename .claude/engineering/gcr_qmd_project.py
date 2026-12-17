@@ -1,0 +1,94 @@
+"""Opt-in, project-local QMD indexing. No global collection is modified."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+COLLECTION = "gaica-references"
+INDEX = "gaica"
+PREFIX = Path(".claude/engineering/references")
+
+
+class QMDProject:
+    def __init__(self, root, executable="qmd"):
+        self.root = Path(root).resolve(strict=True)
+        self.state = self.root / ".hms-state/gcr/qmd"
+        self.config = self.state / "config"
+        self.cache = self.state / "cache"
+        self.references = self.root / PREFIX
+        self.executable = executable
+
+    def _checked(self, path):
+        if not path.resolve().is_relative_to(self.root) or any(
+                p.is_symlink() for p in (path, *path.parents) if p != self.root and p.is_relative_to(self.root)):
+            raise ValueError("Unsafe managed QMD path")
+        return path
+
+    def _check_tree(self, path):
+        self._checked(path)
+        if path.exists():
+            for child in path.rglob("*"):
+                self._checked(child)
+
+    @property
+    def enabled(self):
+        return self._checked(self.state / "enabled").is_file()
+
+    def _configuration(self):
+        # JSON is a YAML subset. No custom model URLs or update shell hooks.
+        return json.dumps({"collections": {COLLECTION: {
+            "path": str(self.references), "pattern": "**/*.md"
+        }}}, sort_keys=True) + "\n"
+
+    def _run(self, *args, timeout):
+        self._check_tree(self.config)
+        self._check_tree(self.cache)
+        self._check_tree(self.references)
+        if self._checked(self.config / (INDEX + ".yml")).read_text(encoding="utf-8") != self._configuration():
+            raise ValueError("Managed QMD configuration changed")
+        env = {key: value for key, value in os.environ.items()
+               if key not in {"INDEX_PATH", "PWD"} and not key.startswith("QMD_")}
+        env.update(QMD_CONFIG_DIR=str(self.config), XDG_CACHE_HOME=str(self.cache))
+        # Named index and neutral working directory prevent selection of a repo's
+        # unrelated .qmd configuration; explicit config/cache isolate user data.
+        try:
+            with tempfile.TemporaryDirectory(prefix="gaica-qmd-") as cwd:
+                env["PWD"] = cwd
+                return subprocess.run([self.executable, "--index", INDEX, *args],
+                                      cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+                                      capture_output=True, text=True, encoding="utf-8",
+                                      timeout=timeout, check=True).stdout
+        except subprocess.TimeoutExpired as exc:
+            raise TimeoutError("Managed QMD timed out") from exc
+        except subprocess.CalledProcessError as exc:
+            raise ValueError("Managed QMD command failed") from exc
+
+    def reindex(self):
+        for path in (self.config, self.cache):
+            self._checked(path).mkdir(parents=True, exist_ok=True)
+        self._checked(self.state / "enabled").touch()
+        ready = self._checked(self.state / "ready")
+        ready.unlink(missing_ok=True)
+        self._check_tree(self.references)
+        self._checked(self.config / (INDEX + ".yml")).write_text(self._configuration(), encoding="utf-8")
+        try:
+            self._run("update", timeout=300)
+            self._run("embed", timeout=1800)
+        except (OSError, TimeoutError, ValueError):
+            return "unavailable"
+        ready.touch()
+        return "indexed"
+
+    def __call__(self, query, limit):
+        if not self._checked(self.state / "ready").is_file():
+            raise ValueError("Managed QMD requires a successful reindex")
+        if type(limit) is not int or not 1 <= limit <= 100:
+            raise ValueError("Invalid limit")
+        if not isinstance(query, str) or not query.strip():
+            return []
+        payload = json.loads(self._run("query", "-c", COLLECTION, "-n", str(limit),
+                                       "--json", "--", query, timeout=120))
+        if not isinstance(payload, list) or any(not isinstance(item, dict) for item in payload):
+            raise ValueError("Unexpected QMD response")
+        return payload[:limit]

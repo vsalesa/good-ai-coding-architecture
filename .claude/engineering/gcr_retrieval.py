@@ -6,7 +6,11 @@ Semantic retrieval never determines mandatory routes or permissions.
 from gcr_index import search
 
 
-def retrieve(connection, query, *, sufficient, semantic=None, limit=10):
+def retrieve(connection, query, *, sufficient, semantic=None, limit=10, exact=None):
+    if exact is not None:
+        matches = exact(query, limit)
+        if matches:
+            return {"source": "exact", "status": "sufficient", "results": matches}
     lexical = search(connection, query, limit)
     if sufficient(query, lexical):
         return {"source": "fts5-bm25", "status": "sufficient", "results": lexical}

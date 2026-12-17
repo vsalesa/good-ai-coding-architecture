@@ -1,5 +1,6 @@
 """Exercise real installation and GCR CLI without external models."""
 import json
+import os
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -34,6 +35,27 @@ class GCRInstalledTests(unittest.TestCase):
                 self.assertEqual(payload["optional"], [])
                 self.run_cli(*args, "reindex")
                 self.assertTrue((target / DB).is_file())
+
+    def test_opt_in_qmd_missing_is_lexical_fallback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory)
+            # Absolute Python interpreter works with PATH empty; no real QMD
+            # binary or external model download can be triggered by this test.
+            env = dict(os.environ, PATH=str(target / "no-executables"))
+            output = subprocess.check_output(
+                [sys.executable, str(ROOT / "install.py"), "--target", str(target),
+                 "--enable-qmd"], env=env, text=True)
+            self.assertIn('"qmd_status": "unavailable"', output)
+            self.assertTrue((target / DB).is_file())
+            self.assertTrue((target / ".hms-state/gcr/qmd/enabled").is_file())
+            cli = target / ".claude/engineering/gcr.py"
+            payload = json.loads(subprocess.check_output(
+                [sys.executable, str(cli), "--root", str(target), "context",
+                 "--flow", "audit", "--query", "How do I audit an architecture?",
+                 "--budget", "0"], env=env, text=True))
+            self.assertEqual(payload["retrieval_status"], "semantic_unavailable")
+            self.assertEqual(payload["retrieval_source"], "fts5-bm25")
+            self.assertTrue(payload["required"])
 
 
 if __name__ == "__main__":

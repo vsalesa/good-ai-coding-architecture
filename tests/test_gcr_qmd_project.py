@@ -1,0 +1,57 @@
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / ".claude/engineering"))
+from gcr_qmd_project import COLLECTION, QMDProject
+
+
+class ManagedQMDTests(unittest.TestCase):
+    def test_isolated_index_and_query(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            project = QMDProject(root)
+            project.references.mkdir(parents=True)
+            with patch("gcr_qmd_project.subprocess.run") as run:
+                run.return_value.stdout = "[]"
+                self.assertFalse(project.enabled)
+                self.assertEqual(project.reindex(), "indexed")
+                self.assertTrue(project.enabled)
+                self.assertEqual(project("query", 3), [])
+                calls = run.call_args_list
+                self.assertEqual([x.args[0][3] for x in calls], ["update", "embed", "query"])
+                for call in calls:
+                    self.assertEqual(call.args[0][:3], ["qmd", "--index", "gaica"])
+                    env = call.kwargs["env"]
+                    self.assertEqual(env["QMD_CONFIG_DIR"], str(project.config))
+                    self.assertEqual(env["XDG_CACHE_HOME"], str(project.cache))
+                    self.assertNotIn("INDEX_PATH", env)
+                    self.assertNotEqual(call.kwargs["cwd"], str(root))
+                config = json.loads((project.config / "gaica.yml").read_text())
+                self.assertEqual(config, {"collections": {COLLECTION: {
+                    "path": str(project.references), "pattern": "**/*.md"}}})
+                (project.config / "gaica.yml").write_text("{}")
+                with self.assertRaises(ValueError):
+                    project("query", 3)
+                self.assertEqual(run.call_count, 3)
+
+    def test_failed_embed_disables_query(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = QMDProject(directory)
+            project.references.mkdir(parents=True)
+            with patch("gcr_qmd_project.subprocess.run") as run:
+                run.return_value.stdout = "[]"
+                self.assertEqual(project.reindex(), "indexed")
+                run.side_effect = [run.return_value, subprocess.CalledProcessError(1, ["qmd"])]
+                self.assertEqual(project.reindex(), "unavailable")
+                self.assertTrue(project.enabled)
+                with self.assertRaises(ValueError):
+                    project("query", 3)
+
+
+if __name__ == "__main__":
+    unittest.main()

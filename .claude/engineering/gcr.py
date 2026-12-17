@@ -8,6 +8,8 @@ from gcr_routes import load_registry, resolve, read_required
 from gcr_index import rebuild
 from gcr_retrieval import retrieve
 from gcr_qmd import QMDAdapter
+from gcr_qmd_project import COLLECTION, QMDProject
+from gcr_exact import lookup
 from gcr_fusion import fuse
 from gcr_context import assemble
 
@@ -19,7 +21,9 @@ def main():
     parser.add_argument("--skills-root", type=Path, default=Path(".claude/skills"),
                         help="Installed profile skill directory, relative to root")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("reindex")
+    reindex = commands.add_parser("reindex")
+    reindex.add_argument("--enable-qmd", action="store_true",
+                         help="Opt into project-local QMD indexing and model downloads")
     context = commands.add_parser("context")
     context.add_argument("--flow", required=True)
     context.add_argument("--write", action="store_true")
@@ -35,12 +39,19 @@ def main():
     if not database.resolve().is_relative_to(root) or any(
             p.is_symlink() for p in (database, *database.parents) if p != root and p.is_relative_to(root)):
         parser.error("Database must be inside project without symlink components")
+    project_qmd = QMDProject(root)
     if args.command == "reindex":
         database.parent.mkdir(parents=True, exist_ok=True)
         with sqlite3.connect(database) as connection:
             paths = [p.relative_to(root).as_posix() for p in
                      (root / ".claude/engineering/references").rglob("*.md")]
-            print(json.dumps({"indexed_sections": rebuild(connection, root, paths)}))
+            result = {"indexed_sections": rebuild(connection, root, paths)}
+        try:
+            if args.enable_qmd or project_qmd.enabled:
+                result["qmd_status"] = project_qmd.reindex()
+        except (OSError, ValueError, TimeoutError):
+            result["qmd_status"] = "unavailable"
+        print(json.dumps(result))
         return
     registry = load_registry(root / ".claude/engineering/routes.json")
     skills_root = root / args.skills_root
@@ -49,16 +60,24 @@ def main():
         parser.error("Skills directory must be inside project without symlink components")
     required = read_required(skills_root, resolve(
         registry, flow=args.flow, write=args.write, domains=args.domain, query=args.query))
-    adapter = QMDAdapter(collection=args.qmd_collection) if args.qmd_collection else None
-    # Until calibrated, lexical sufficiency is not asserted automatically.
-    # An explicitly enabled semantic backend is consulted for every query.
+    collection = args.qmd_collection
+    adapter = QMDAdapter(collection=collection) if collection else None
+    if adapter is None:
+        try:
+            if project_qmd.enabled:
+                adapter, collection = project_qmd, COLLECTION
+        except (OSError, ValueError):
+            # A damaged managed state must not prevent lexical retrieval.
+            pass
+    # Until benchmark calibration, only exact verified hits bypass semantic search.
     with sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True) as connection:
         retrieval = retrieve(connection, args.query, sufficient=lambda query, hits: False,
-                             semantic=adapter)
+                             semantic=adapter, exact=lambda query, limit: lookup(
+                                 connection, root, query, limit))
         candidates = retrieval["results"]
         if retrieval["source"] == "hybrid":
             candidates = fuse(connection, candidates, retrieval["semantic_candidates"],
-                              collection=args.qmd_collection)
+                              collection=collection)
         result = assemble(root, required, candidates, args.budget)
     result["retrieval_source"] = retrieval["source"]
     result["retrieval_status"] = retrieval["status"]
