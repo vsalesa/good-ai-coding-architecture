@@ -103,7 +103,7 @@ def plan(target, profiles, enable_hooks, github_ci=False):
         writes[path] = append_instructions(path, skill_path).encode("utf-8")
     ignore = target / ".gitignore"
     old = ignore.read_text(encoding="utf-8") if ignore.exists() else ""
-    entries = [".hms-state/", ".claude/engineering/__pycache__/", ".gaica/gcr.sqlite*"]
+    entries = [".hms-state/", ".claude/engineering/__pycache__/"]
     missing = [line for line in entries if line not in old.splitlines()]
     writes[ignore] = (old.rstrip() + "\n" + "\n".join(missing) + "\n" if missing else old).encode("utf-8")
     for path in writes:
@@ -114,6 +114,9 @@ def plan(target, profiles, enable_hooks, github_ci=False):
 def install(target, enable_hooks, profiles=("claude",), dry_run=False, github_ci=False):
     target = target.resolve()
     writes = plan(target, profiles, enable_hooks, github_ci)
+    database = target / ".hms-state/gcr/index.sqlite"
+    if any(p.is_symlink() for p in (database, database.parent, database.parent.parent)):
+        raise ValueError("Refusing symlinked GCR database path")
     for path, data in sorted(writes.items()):
         if path.exists() and path.read_bytes() == data:
             continue
@@ -122,12 +125,9 @@ def install(target, enable_hooks, profiles=("claude",), dry_run=False, github_ci
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
-    database = target / ".gaica/gcr.sqlite"
     if dry_run:
         print("Would rebuild GCR index", database.relative_to(target))
     else:
-        if any(p.is_symlink() for p in (database, database.parent)):
-            raise ValueError("Refusing symlinked GCR database path")
         subprocess.run([sys.executable, str(target / CORE / "gcr.py"),
                         "--root", str(target), "--database", str(database), "reindex"],
                        check=True)
