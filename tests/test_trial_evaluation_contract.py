@@ -1,0 +1,62 @@
+"""Regression coverage for corrective trial evaluation contracts (INC #26)."""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / ".claude" / "engineering"))
+from workflow_catalog import draft_row, evaluation_contract, validate
+
+
+def candidate(identity):
+    return {"id": identity, "group": "architecture", "candidate": identity,
+            "reference": "references/patterns.md"}
+
+
+def valid_row(identity):
+    row = draft_row(candidate(identity))
+    row.update(decision="REJECT", source="Project brief", reason="Alternative preferred")
+    row["argument"] = {"basis": "REQUIREMENT", "premise": identity + " premise",
+                       "analysis": identity + " analysis", "tradeoff": identity + " tradeoff",
+                       "conclusion": identity + " conclusion"}
+    row["automation"].update(status="NONE", decision="DEFER", reason="No reusable operation")
+    return row
+
+
+class TrialEvaluationTests(unittest.TestCase):
+    def validate_rows(self, rows):
+        return validate([candidate("a"), candidate("b")], rows, mode="greenfield", initial={})
+
+    def test_multiple_invalid_rows(self):
+        with self.assertRaises(ValueError) as caught:
+            self.validate_rows([draft_row(candidate("a")), draft_row(candidate("b"))])
+        self.assertIn("/0:", str(caught.exception))
+        self.assertIn("/1:", str(caught.exception))
+
+    def test_duplicate_and_missing(self):
+        with self.assertRaises(ValueError) as caught:
+            self.validate_rows([valid_row("a"), valid_row("a")])
+        self.assertIn("duplicate candidate", str(caught.exception))
+        self.assertIn("Missing 1 candidates", str(caught.exception))
+
+    def test_non_object_and_unknown(self):
+        with self.assertRaises(ValueError) as caught:
+            self.validate_rows([None, valid_row("unknown")])
+        self.assertIn("/0: Candidate must be an object", str(caught.exception))
+        self.assertIn("/1:", str(caught.exception))
+        self.assertIn("Missing 2 candidates", str(caught.exception))
+
+    def test_valid_rows_return_canonical_order(self):
+        self.assertEqual(["a", "b"], [r["id"] for r in self.validate_rows(
+            [valid_row("b"), valid_row("a")])])
+
+    def test_contract_mode_and_vocabulary(self):
+        green = evaluation_contract("greenfield")
+        rework = evaluation_contract("rework")
+        self.assertNotIn("OBSERVED_PROJECT", green["argument"]["basis"])
+        self.assertIn("OBSERVED_PROJECT", rework["argument"]["basis"])
+        self.assertIn("PERSIST", green["automation"]["decision"])
+        self.assertEqual(["id", "group", "candidate", "reference"], green["immutable"])
+
+
+if __name__ == "__main__":
+    unittest.main()
