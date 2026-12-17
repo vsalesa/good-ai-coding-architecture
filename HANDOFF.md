@@ -1,15 +1,16 @@
 # GAICA — Development handoff
 
-Updated (UTC, ISO 8601): 2026-12-17T10:09:04.315Z. Repository: vsalesa/good-ai-coding-architecture.
+Updated (UTC, ISO 8601): 2026-12-17T12:07:53.397Z. Repository: vsalesa/good-ai-coding-architecture.
 Active development: GCR Lite hybrid increment on feature/gcr-lite, explicitly authorized by maintainer. Stable GAICA/GEX release remains closed; other features remain deferred.
-Last GCR implementation checkpoint: 7326ff0da9b7e0040714db7562164ec8c59924ec; quickstart 4c05ce517dca747787ce874f94af20387a7bce58.
+Last GCR implementation checkpoint: 2ab0cbf4fba2d7326775cece8f9ce5fd0973a8e4; quickstart 4c05ce517dca747787ce874f94af20387a7bce58.
 
 ## Active GCR checkpoint (supersedes historical freeze only for GCR)
-- Main/base was 2b4c07b7d3ad9cc1df2500df4988aac9dd97ddb4; branch initially 11 ahead / 0 behind. PR #20 belongs to separate documentation work; do not combine it with this implementation.
-- Initial modules: gcr_routes, gcr_index (FTS5 BM25), gcr_retrieval, gcr_qmd, gcr_fusion (RRF), gcr_context, gcr CLI. Explicit QMD hybrid scope confirmed; JEV/DCR remains deferred. No claims of measured savings.
-- Installation and CLI now use .hms-state/gcr/index.sqlite and accept explicit installed skills-root. Actual installed-profile regression tests cover Claude, Codex and OpenCode, including dry-run and reindex. Local executor unavailable; none of these tests have been executed in this session. Next open draft PR to trigger CI; retain draft until verified.
-- Pending: verify QMD CLI/live integration and coordinated indexing, exact lookup and calibrated lexical sufficiency, trusted workflow/harness activation, stale index recovery, real benchmark, portability and release. Maintain existing required routes and approval gates. Documentation/atlas/GEX integration follows functional release separately.
-- INC #21 remains deferred; no implementation.
+- Main/base was 2b4c07b7d3ad9cc1df2500df4988aac9dd97ddb4; implementation draft PR #22. PR #20 belongs to separate documentation work; do not combine.
+- Modules: gcr_routes, gcr_index (FTS5 BM25), gcr_retrieval, gcr_qmd, gcr_fusion (RRF), gcr_context, gcr CLI. Installed Claude/Codex/OpenCode regression tests cover dry-run, reindex and mandatory context.
+- CI at 29c9ecb4b0f291c81eefc6632af6d3c182ee357f: Python 3.10 and 3.12 passed (169 tests on 3.12); documentation build and portability passed; mobile-atlas failed on hardcoded GEX evidence revision, corrected at 744fcac4f4fa6557540d79767326bb351bc907be.
+- Implementation 2ab0cbf4fba2d7326775cece8f9ce5fd0973a8e4: exact unique verified file/heading routing before BM25; ambiguous/stale hits consult QMD when enabled. Opt-in --enable-qmd on installer and reindex; project-local named QMD index with independent config/cache, update/embed, fallback on errors, automatic refresh while enabled. No global collection mutation. Four focused local unit tests passed (context, exact routing, managed QMD mocked subprocess isolation and failure); new installed-profile fallback regression awaits CI. Actual QMD executable/models are unavailable in this environment; no claim of live semantic compatibility or measured savings.
+- Pending: exact-head CI, real QMD end-to-end execution with actual embeddings/retrieval, benchmark and calibrated BM25 sufficiency for non-exact cases, trusted workflow/harness activation, stale index recovery, then release. Keep required routes and approval gates. Documentation/atlas/GEX integration follows functional release separately.
+- INC #21 (cards), INC #23 (Gitflow) and JEV/DCR remain deferred; no scope expansion.
 
 ## Resume procedure
 Read this file, inspect current branch HEAD and compare with main. Inspect CI and any open PRs. Reconcile newer commits before editing; never reset to this checkpoint. Continue pending work autonomously, in coherent tested batches. Update this file at each meaningful checkpoint, recording actual commits, test results, blockers and next action. No artificial maximum or minimum number of changes (Alph's separate ten-change rule does not apply). Do not report unexecuted tests as passing.

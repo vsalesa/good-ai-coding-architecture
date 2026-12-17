@@ -924,7 +924,7 @@
         {
           "path": "install.py",
           "symbol": "main",
-          "line": 148
+          "line": 152
         },
         {
           "path": "tests/test_harnesses.py",
@@ -2271,5 +2271,5 @@
       }
     }
   },
-  "evidence_revision": "472b5286d1d0e042f8ca3e78b15a2f2f7e336552"
+  "evidence_revision": "2ab0cbf4fba2d7326775cece8f9ce5fd0973a8e4"
 }
