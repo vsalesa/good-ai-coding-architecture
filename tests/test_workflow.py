@@ -133,7 +133,8 @@ class WorkflowTests(unittest.TestCase):
             row["automation"] = {"status": "NOT_APPLICABLE", "existing_tool": "", "decision": "NOT_APPLICABLE",
                                  "reason": "The fixture rejects this option and requires no automation.", "proposal": {}}
             if state["mode"] == "rework":
-                name = next(p for p, h in state["initial"].items() if p != ".gitignore" and not h.startswith("link:"))
+                name = next(p for p, h in state["initial"].items() if p != ".gitignore" and not h.startswith("link:")
+                            and not p.startswith("graphify-out/"))
                 row["evidence"] = [{"kind": "lines", "path": name, "start_line": 1, "end_line": 1,
                                     "observation": "The fixture provides a preexisting project artifact."}]
         workflow.write(self.root / workflow.DRAFT, draft)
@@ -462,6 +463,12 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(self.cli("init", "--restart", "--mode", "greenfield")["mode"], "greenfield")
         (self.root / "app.py").write_text("print('existing')\n")
         self.assertEqual(self.cli("init", "--restart")["mode"], "rework")
+        # GAICA-001: all 42 anchors cited graphify-out/graph.json instead of project files.
+        draft = self.fill()
+        draft[0]["evidence"] = [{"kind": "lines", "path": "graphify-out/graph.json", "start_line": 1,
+                                 "end_line": 1, "observation": "The graph export lists no nodes."}]
+        workflow.write(self.root / workflow.DRAFT, draft)
+        self.assertIn("derived tool output", self.cli("plan", ok=False)["reason"])
 
     def test_plan_requires_human_mode_confirmation(self):
         started = self.cli("init")
