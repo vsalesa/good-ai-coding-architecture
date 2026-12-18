@@ -1,0 +1,4 @@
+# Roadmap and scope
+Current owner priority: P0 stabilization before feature expansion. Recover exact P0–P4 definitions from current issues/handoff; do not invent mappings.
+Baseline A: bounded pure DAG, receipts, locking and uncertain-effect protection. B: registered routes, equivalence, contracts, permission boundaries. C: existing adapters, installation and representative flows. D: diagnostics, structured status, native task reconciliation and proportional UX. E: supported platforms, exact-head CI, actual Claude acceptance, release gates. F: GAICA/GDE/GEX/Pages documentation and real examples. These blocks are not a substitute for current P0–P4 issue priorities.
+Deferred: generic orchestrator, speculative adapters, advanced external reconciliation, independent cancellation/loop engines, workflow studio, new GUI/wizard engine. Require observed need and explicit scope approval.
