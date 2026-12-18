@@ -10,6 +10,7 @@ import unittest
 
 KIT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KIT / ".claude/engineering"))
+import autonomy
 import quality
 import workflow
 import workflow_catalog
@@ -228,6 +229,12 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("slice:C1", preview["required_ids"])
         self.assertIn("plan:architecture", preview["required_ids"])
         self.assertIn("operations:generate", preview["required_ids"])
+        groups = preview["native_selection"]["groups"]
+        grouped = [identity for group in groups for identity in group["ids"]]
+        self.assertEqual(sorted(grouped), sorted(preview["required_ids"]))
+        self.assertEqual(len(grouped), len(set(grouped)))
+        order = [autonomy.QUESTION_ORDER.index(g["category"]) for g in groups if g["category"] in autonomy.QUESTION_ORDER]
+        self.assertEqual(order, sorted(order))
         result = self.cli("seal")
         self.assertEqual(result["required_decision_ids"], preview["required_ids"])
         decision = result["human_decision_fields"]
