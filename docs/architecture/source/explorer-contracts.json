@@ -126,7 +126,7 @@
         {
           "path": ".claude/engineering/workflow_catalog.py",
           "symbol": "validate",
-          "line": 226
+          "line": 233
         },
         {
           "path": ".claude/engineering/workflow_evidence.py",
@@ -482,7 +482,7 @@
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_run_approved_pauses_manual_then_finishes_deterministic_slice",
-          "line": 674
+          "line": 691
         },
         {
           "path": "tests/test_workflow.py",
@@ -904,12 +904,12 @@
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_failed_registered_operation_is_not_replayed",
-          "line": 720
+          "line": 737
         },
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_timed_out_registered_operation_is_not_replayed",
-          "line": 723
+          "line": 740
         }
       ],
       "examples": []

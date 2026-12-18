@@ -151,6 +151,14 @@ def anchor_receipt(anchor, initial, root=None, cache=None):
     return {**result, "receipt": receipt}
 
 
+def anchor_required(row, mode):
+    """Rework rows cite project files, except N/A rows whose stated basis is not the project (owner decision 2026-12-18)."""
+    if mode != "rework":
+        return False
+    basis = (row.get("argument") or {}).get("basis") if isinstance(row.get("argument"), dict) else None
+    return not (row.get("decision") == "NOT_APPLICABLE" and basis in BASIS - {"OBSERVED_PROJECT"})
+
+
 def evaluate(row, mode, initial, root=None, cache=None):
     if mode not in {"greenfield", "rework"}:
         raise ValueError("Evidence mode missing; restart with the current workflow")
@@ -158,7 +166,7 @@ def evaluate(row, mode, initial, root=None, cache=None):
     anchors = row.get("evidence")
     if not isinstance(anchors, list):
         raise ValueError("Evidence must be an array (empty only for greenfield)")
-    if mode == "rework" and not anchors:
+    if anchor_required(row, mode) and not anchors:
         raise ValueError("Every rework candidate needs evidence anchored to an initial project file")
     captured = [anchor_receipt(a, initial, root, cache) for a in anchors]
     identities = [(a["path"], a.get("start_line"), a.get("end_line")) for a in captured]

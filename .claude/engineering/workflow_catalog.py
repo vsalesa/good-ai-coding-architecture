@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from configure import collect
-from workflow_evidence import evaluate, ARGUMENT_FIELDS, BASIS, PLACEHOLDERS, text, initial_hash, span_bounds
+from workflow_evidence import evaluate, ARGUMENT_FIELDS, BASIS, PLACEHOLDERS, text, initial_hash, anchor_required, span_bounds
 from automation_assessment import assess, blank, STATUSES, DECISIONS, ARTIFACTS, FIELDS
 
 CORE = Path(__file__).parent
@@ -137,10 +137,17 @@ def evaluation_schema(mode):
                "argument": obj({"basis": enum(BASIS - ({"OBSERVED_PROJECT"} if mode == "greenfield" else set())),
                                 **{key: substantive for key in ARGUMENT_FIELDS}}),
                "evidence": {"type": "array", "items": anchor,
-                            "minItems": 1 if mode == "rework" else 0},
+                            "minItems": 0},
                "automation": automation})
     row["allOf"] = [{"if": {"properties": {"decision": {"enum": ["APPLY", "EVALUATE"]}}},
                      "then": {"properties": {"next_action": substantive}}}]
+    if mode == "rework":
+        # Rework rows cite a project file unless NOT_APPLICABLE on a non-project basis.
+        row["allOf"].append({"if": {"properties": {"decision": {"const": "NOT_APPLICABLE"},
+                                                   "argument": {"properties": {"basis": {"enum": sorted(BASIS - {"OBSERVED_PROJECT"})}},
+                                                                "required": ["basis"]}},
+                                    "required": ["decision", "argument"]},
+                             "else": {"properties": {"evidence": {"minItems": 1}}}})
     return {"$schema": "https://json-schema.org/draft/2020-12/schema",
             "type": "array", "items": row}
 
@@ -302,7 +309,7 @@ def validate(queue, evaluations, *, mode, initial, root=None, evidence_cache=Non
         anchors = row.get("evidence")
         if not isinstance(anchors, list):
             report(path + "/evidence", "invalid_type", "Evidence must be an array")
-        elif mode == "rework" and not anchors:
+        elif anchor_required(row, mode) and not anchors:
             report(path + "/evidence", "required", "Rework requires initial file evidence")
         elif isinstance(anchors, list):
             for anchor_index, anchor in enumerate(anchors):
