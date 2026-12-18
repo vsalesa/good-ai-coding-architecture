@@ -807,6 +807,28 @@ class TestCountEvidenceTests(unittest.TestCase):
                     else:
                         with self.assertRaises(ValueError):
                             tool_operations.execute(root, command)
+            for output in [
+                "GAICA_METRICS {}",
+                "GAICA_METRICS not-json",
+                'GAICA_METRICS {"tests_run": 2, "tests_run": 3, "tests_failed": 0, "tests_skipped": 0}',
+                'GAICA_METRICS {"tests_run": 2, "tests_failed": 0, "tests_skipped": NaN}',
+                'GAICA_METRICS {"tests_run": 2, "tests_failed": 0, "tests_skipped": 0}\nGAICA_METRICS {}',
+            ]:
+                with self.subTest(output=output):
+                    command = {"id": "test", "capture_metrics": True,
+                               "require_test_counts": True,
+                               "argv": [sys.executable, "-c", "print(" + repr(output) + ")"]}
+                    with self.assertRaises(ValueError):
+                        tool_operations.execute(root, command)
+            for flags in [
+                {"require_test_counts": True},
+                {"require_test_counts": "true", "capture_metrics": True},
+                {"require_test_counts": True, "capture_metrics": "true"},
+            ]:
+                with self.subTest(flags=flags):
+                    with self.assertRaises(ValueError):
+                        tool_operations.execute(root, {"id": "test",
+                            "argv": [sys.executable, "-c", "pass"], **flags})
             legacy = {"id": "lint", "argv": [sys.executable, "-c", "pass"]}
             self.assertEqual(tool_operations.execute(root, legacy)["exit_code"], 0)
 
