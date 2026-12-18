@@ -1,3 +1,9 @@
+## P0.1 runner negative regressions — 2026-12-18
+
+- `4753902873a0e81aec608c742c85e5c3fef26412`: four malformed count cases through the subprocess runner.
+- `766c249ac722b7136556b344442bc3ba0e016592`: eight additional malformed protocol and invalid policy cases.
+- Neither increment has verified test execution or CI. Aggregate count validation is not individual mandatory-case evidence. Next inspect the sealed case-to-check mapping and quality gate, then implement case-level evidence and run the complete suite. P0.2–P0.4 remain pending; do not close P0.1 yet.
+
 ## P0.1 subprocess regression and contract — 2026-12-18
 
 - `9833fee33b766918ddcbb36c6e637f5f7c2e1ba7`: subprocess integration tests for valid, zero, failed, skipped and missing metrics, plus legacy command compatibility.
