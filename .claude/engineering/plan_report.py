@@ -156,6 +156,10 @@ def validate_testing(plan, approved_checks, required):
         text_list(ids, "testing framework check_ids")
         if not ids or len(ids) != len(set(ids)) or not set(ids) <= approved_checks.keys():
             raise ValueError("Testing framework must map to existing approved executable checks")
+        if required and any(not approved_checks[identity].get("require_test_counts")
+                            or not approved_checks[identity].get("capture_metrics")
+                            for identity in ids):
+            raise ValueError("Required testing checks must enable capture_metrics and require_test_counts")
         mapped.update(ids)
 
     contracts = index(plan["contracts"])
