@@ -64,7 +64,7 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "main",
-          "line": 912
+          "line": 925
         },
         {
           "path": "tests/test_workflow.py",
@@ -462,12 +462,12 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "execute",
-          "line": 753
+          "line": 758
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "run_approved",
-          "line": 823
+          "line": 836
         },
         {
           "path": ".claude/engineering/workflow.py",
@@ -614,7 +614,7 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "execute",
-          "line": 753
+          "line": 758
         },
         {
           "path": ".claude/engineering/workflow.py",
@@ -689,12 +689,12 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "execute",
-          "line": 753
+          "line": 758
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "completion_problem",
-          "line": 715
+          "line": 720
         },
         {
           "path": ".claude/engineering/quality.py",
@@ -762,12 +762,12 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "status",
-          "line": 847
+          "line": 860
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "main",
-          "line": 912
+          "line": 925
         },
         {
           "path": "tests/test_workflow.py",
@@ -862,14 +862,14 @@
       ],
       "validation_before": "status y run contrastan paquete, secuencia y boundary. Rework aplica presupuesto de intentos en execute.",
       "validation_after": "Los recibos completados deben seguir orden y ser exitosos; no repetir una operación ya aplicada en el mismo paso.",
-      "failure": "Paquete obsoleto, estado inválido, cambios fuera de alcance o límite agotado: bloqueo.",
-      "retry": "Consultar status y resolver dentro del alcance aprobado; nueva revisión si cambia el paquete. No garantizar rollback automático.",
-      "limitations": "La sesión conversacional no se reconstruye automáticamente; el estado persistido es el que se comprueba.",
+      "failure": "Paquete obsoleto, estado inválido, cambios fuera de alcance, operación de resultado incierto o límite agotado: bloqueo.",
+      "retry": "Consultar status. Las verificaciones pueden corregirse dentro del presupuesto; una operación reservada sin recibos confirmados requiere inspeccionar sus efectos y replanificar, sin repetirla automáticamente.",
+      "limitations": "La sesión conversacional no se reconstruye automáticamente; se comprueba el estado persistido. El inventario local no acredita efectos externos ni garantiza rollback.",
       "evidence": [
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "status",
-          "line": 847
+          "line": 860
         },
         {
           "path": ".claude/engineering/workflow.py",
@@ -879,17 +879,27 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "run_approved",
-          "line": 823
+          "line": 836
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "execute",
-          "line": 753
+          "line": 758
         },
         {
           "path": "tests/test_hooks_and_routes.py",
           "symbol": "test_restart_recovers_and_revalidates_previous_failure",
           "line": 115
+        },
+        {
+          "path": "tests/test_workflow.py",
+          "symbol": "test_failed_registered_operation_is_not_replayed",
+          "line": 469
+        },
+        {
+          "path": "tests/test_workflow.py",
+          "symbol": "test_timed_out_registered_operation_is_not_replayed",
+          "line": 472
         }
       ],
       "examples": []
@@ -2271,5 +2281,5 @@
       }
     }
   },
-  "evidence_revision": "601980887cd517fadbb8e81de2075be649c0da32"
+  "evidence_revision": "11a65f967ee74afd5849e77fdba6fcca1f9b07fd"
 }
