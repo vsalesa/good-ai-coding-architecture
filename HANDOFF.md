@@ -7,7 +7,8 @@
 - **P1.6 rule 1 (`b015331` test, `322a1be` fix, `e069f81` docs).** `workflow_evidence.initial_hash` rejects `DERIVED_PREFIXES` paths: "derived tool output, not project evidence; cite the source file". Rule 2 (rework N/A rows with non-`OBSERVED_PROJECT` basis need no anchor) **awaits owner decision**; not implemented.
 - **Tests (executed):** `python3 -m unittest discover -s tests` → 313/313 at `2174b1b`, 314/314 at `8bfe2b3` and at `e069f81` (Python 3.13, Linux). Explorer anchors re-anchored mechanically for moved symbols.
 - **CI:** `2174b1b`: GAICA tests, documentation and Portable (incl. macOS) success; GCR live QMD cancelled (superseded by the next push, not a failure). `8bfe2b3`: tests and docs success, GCR/Portable running at writing time. `e069f81` pending. P0 code is therefore exact-head green except GCR on `2174b1b`; not claimed closed until a head with all four workflows green.
-- **Next executable task:** confirm all-green exact-head CI on the latest head and record P0/P1 closure here; P1.6 rule 2 if the owner approves; then P2.9 native task reconciliation and P2.10 `status --summary` (parked patch, anchors need refresh).
+- **CI closure (2026-12-18T18:07Z):** exact head `680415cb3b041b1da2aeb760901d481f93f95b0a` — GAICA tests (50355521659), documentation (50355521615), GCR live QMD (50355521784) and Portable incl. macOS (50355521624) all success. P0.1–P0.4 and P1.5, P1.7, P1.8, P1.6 rule 1 are **verified** (implemented + exact-head CI); not owner-accepted. Earlier `portability-gate` failures on `ff3772d`/`9e11beb` were macOS jobs cancelled by superseding pushes.
+- **Next executable task:** P1.6 rule 2 if the owner approves; then P2.9 native task reconciliation and P2.10 `status --summary` (parked patch, anchors need refresh).
 
 ## P0.2–P0.4 mode classification, human confirmation and declared stack — 2026-12-18T17:55Z
 
