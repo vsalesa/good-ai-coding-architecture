@@ -201,6 +201,13 @@ def handle(data):
             emit(event,message(report))
         save(statefile,state)
         return 0
+    if event == "TaskCompleted" and strict and (ROOT / workflow.STATE).exists():
+        # Intermediate GAICA milestones close on verified controller state alone (read-only, no rework count).
+        verdict = workflow.milestone_verdict(ROOT, policy, decision, data.get("task_subject"))
+        if verdict is not None:
+            if not verdict[0]:
+                print(verdict[1], file=sys.stderr)
+            return 0 if verdict[0] else 2
     if event in {"Stop","SubagentStop","TaskCompleted"}:
         if current == state["start_snapshot"] and state["status"] not in {"REWORK_REQUIRED","BLOCKED"} and not any(unresolved_sessions(statefile)) and not (strict and event == "TaskCompleted" and (ROOT / workflow.STATE).exists()):
             return 0

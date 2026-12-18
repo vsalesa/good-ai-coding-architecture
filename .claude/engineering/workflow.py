@@ -8,6 +8,7 @@ import errno
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -780,6 +781,49 @@ def receipt_context(state):
     return {"task": state["task"], "bundle_sha256": state["bundle_sha256"]}
 
 
+MILESTONE = re.compile(r"GAICA ([A-Z][A-Z0-9_-]*):")
+
+
+def milestones(state, bundle):
+    """GAICA-owned native task milestones derived from canonical state; native task IDs are never stored."""
+    phase = state["phase"]
+    rows = [{"id": "DISCOVERY", "verified": phase != "DISCOVERY"},
+            {"id": "PLANNING", "verified": phase not in {"DISCOVERY", "PLANNING"}},
+            {"id": "APPROVAL", "verified": bundle is not None}]
+    done = {r["id"] for r in state["completed"]}
+    if bundle is not None:
+        rows += [{"id": s["id"], "verified": s["id"] in done} for s in bundle["plan"]["changes"]]
+    rows.append({"id": "FINAL", "verified": phase == "COMPLETE"})
+    return [r | {"subject_prefix": f"GAICA {r['id']}:"} for r in rows]
+
+
+def milestone_verdict(root, policy, decision, subject):
+    """Read-only verdict for closing a native task named "GAICA <milestone>: ...".
+
+    None means the subject is FINAL or not GAICA-owned: the full independent gate applies.
+    """
+    match = MILESTONE.match(subject) if isinstance(subject, str) else None
+    if not match or match.group(1) == "FINAL":
+        return None
+    ident = match.group(1)
+    state = load(root)
+    try:
+        bundle = approved_bundle(root, state, decision)
+    except (OSError, ValueError, KeyError, TypeError):
+        bundle = None
+    if bundle is not None:
+        try:
+            next_step(state, bundle)  # receipt sequence, scope and exit codes
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            return False, f"GAICA {ident} cannot close: {exc}"
+    verified = {r["id"]: r["verified"] for r in milestones(state, bundle)}
+    if ident not in verified:
+        return False, f"Unknown GAICA milestone {ident}; use the milestones listed by workflow.py status."
+    if not verified[ident]:
+        return False, f"GAICA {ident} is not verified yet; keep the task open and run workflow.py status."
+    return True, f"GAICA {ident} verified"
+
+
 def completion_problem(root, policy, decision):
     try:
         state = load(root)
@@ -981,6 +1025,7 @@ def _status(root, state, policy, decision, harness):
                           next="For fenced JSON or a trailing comma, run repair --syntax with the draft SHA; otherwise correct only the reported syntax.")
             if isinstance(transaction, dict) and transaction.get("stage") in RepairJournal.PENDING:
                 result["next"] = "Reinvoke the exact original GDC repair request to reconcile pending work; do not start a new repair."
+            result["milestones"] = milestones(state, bundle)
             return result, bundle
         # Check each row's full evidence, not merely whether a decision was entered.
         by_id = {}
@@ -1027,6 +1072,7 @@ def _status(root, state, policy, decision, harness):
                 result["next"] = "start " + step["id"] if step else "finish" if state["phase"] != "COMPLETE" else "complete"
         except (OSError, ValueError, KeyError, TypeError) as exc:
             result["blocked"] = str(exc)
+    result["milestones"] = milestones(state, bundle)
     return result, bundle
 
 
