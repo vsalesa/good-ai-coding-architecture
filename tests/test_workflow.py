@@ -792,6 +792,10 @@ class TestCountEvidenceTests(unittest.TestCase):
                 ({"tests_run": 2, "tests_failed": 1, "tests_skipped": 0}, False),
                 ({"tests_run": 2, "tests_failed": 0, "tests_skipped": 1}, False),
                 (None, False),
+                ({"tests_run": 2, "tests_failed": 0}, False),
+                ({"tests_run": True, "tests_failed": 0, "tests_skipped": 0}, False),
+                ({"tests_run": -1, "tests_failed": 0, "tests_skipped": 0}, False),
+                ({"tests_run": 2.5, "tests_failed": 0, "tests_skipped": 0}, False),
             ]:
                 with self.subTest(counts=counts):
                     output = "" if counts is None else "GAICA_METRICS " + json.dumps(counts)
