@@ -1,3 +1,9 @@
+## P0.1 incremental handoff — 2026-12-18
+
+- Commit `23533e35ea9fc5253460edf9720a49da659052e7`: added `validate_test_counts` to `verification_quality.py`. Rejects absent/invalid integer counts, zero tests, failures and skips. Aggregate counts do not prove individual case coverage.
+- Not wired into workflow or quality gates yet; tests and CI not verified. Do not mark P0.1 complete.
+- Next: add unit tests, inspect approved check definitions and wire fresh native runner metrics into required behavioral checks without changing lint/build semantics. Validate case-level evidence separately. Continue P0 sequentially; no scope expansion.
+
 # GAICA — Development handoff
 
 ## Roadmap P0–P4 · 2026-12-18, 10:05 Madrid
