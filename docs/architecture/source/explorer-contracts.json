@@ -69,7 +69,7 @@
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_approval_report_policy_and_restart",
-          "line": 389
+          "line": 397
         }
       ],
       "examples": [
@@ -98,7 +98,7 @@
           "evidence": {
             "path": "tests/test_workflow.py",
             "symbol": "test_approval_report_policy_and_restart",
-            "line": 389
+            "line": 397
           }
         }
       ]
@@ -141,12 +141,12 @@
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_existing_option_evidence_is_mandatory_and_verified",
-          "line": 418
+          "line": 426
         },
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_greenfield_requires_argument_not_faked_project_evidence",
-          "line": 467
+          "line": 475
         }
       ],
       "examples": [
@@ -177,7 +177,7 @@
           "evidence": {
             "path": "tests/test_workflow.py",
             "symbol": "test_existing_option_evidence_is_mandatory_and_verified",
-            "line": 418
+            "line": 426
           }
         }
       ]
@@ -214,7 +214,7 @@
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_preapproval_and_missing_checks",
-          "line": 406
+          "line": 414
         }
       ],
       "examples": [
@@ -280,7 +280,7 @@
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_preapproval_and_missing_checks",
-          "line": 406
+          "line": 414
         }
       ],
       "examples": [
@@ -308,7 +308,7 @@
           "evidence": {
             "path": "tests/test_workflow.py",
             "symbol": "test_preapproval_and_missing_checks",
-            "line": 406
+            "line": 414
           }
         }
       ]
@@ -400,7 +400,7 @@
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_approval_report_policy_and_restart",
-          "line": 389
+          "line": 397
         },
         {
           "path": "tests/test_workflow.py",
@@ -435,7 +435,7 @@
           "evidence": {
             "path": "tests/test_workflow.py",
             "symbol": "test_approval_report_policy_and_restart",
-            "line": 389
+            "line": 397
           }
         }
       ]
@@ -482,12 +482,12 @@
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_run_approved_pauses_manual_then_finishes_deterministic_slice",
-          "line": 691
+          "line": 699
         },
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_codex_apply_patch_command_schema_preserves_scope",
-          "line": 368
+          "line": 376
         },
         {
           "path": ".claude/engineering/hooks.py",
@@ -782,7 +782,7 @@
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_existing_option_evidence_is_mandatory_and_verified",
-          "line": 418
+          "line": 426
         }
       ],
       "examples": []
@@ -904,12 +904,12 @@
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_failed_registered_operation_is_not_replayed",
-          "line": 737
+          "line": 745
         },
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_timed_out_registered_operation_is_not_replayed",
-          "line": 740
+          "line": 748
         }
       ],
       "examples": []
