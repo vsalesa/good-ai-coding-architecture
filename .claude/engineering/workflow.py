@@ -225,7 +225,7 @@ def init(root, policy, selected, restart, requested_mode="auto", intent="unspeci
     state = {"task": uuid.uuid4().hex, "phase": "DISCOVERY", "catalogue": catalogue, "mode": mode, "intent": intent,
              "initial": initial, "before": scorecard.capture(root),
              "initial_governance": governance(root), "initial_policy": policy,
-             "extensions": [], "completed": [], "active": None}
+             "extensions": [], "completed": [], "active": None, "mode_confirmation": None}
     write(root / STATE, state)
     write(root / DRAFT, [draft_row(row) for row in catalogue["queue"]])
     write(root / EVIDENCE, {"task": state["task"], "mode": mode, "status": "PENDING"})
@@ -234,7 +234,31 @@ def init(root, policy, selected, restart, requested_mode="auto", intent="unspeci
             "profiles": catalogue["profiles"], "mode": mode, "autonomy": config, "evaluation": DRAFT.as_posix(), "plan": PLAN.as_posix(),
             "contract": evaluation_contract(mode),
             "native_planning": native_planning.decision(state, policy, harness),
-            "evidence_rule": "initial file anchors + argument" if mode == "rework" else "structured design argument"}
+            "evidence_rule": "initial file anchors + argument" if mode == "rework" else "structured design argument",
+            "mode_confirmation": MODE_QUESTION | {"proposed": mode}}
+
+
+MODE_QUESTION = {
+    "required": True,
+    "ask": "Ask the human with the native question tool (AskUserQuestion in Claude) whether this is a "
+           "new project (greenfield) or changes an existing one (rework). Show the proposed mode; never answer for them.",
+    "record": "workflow.py confirm-mode greenfield|rework",
+    "on_mismatch": "If the human picks the other mode, run init --restart --mode <their choice>."}
+
+
+def confirm_mode(root, state, answer):
+    """Record the human's native answer; the sealed approval binds the mode again later."""
+    if state["phase"] != "DISCOVERY":
+        raise ValueError("Mode can be confirmed only during DISCOVERY")
+    if answer not in {"greenfield", "rework"}:
+        raise ValueError("confirm-mode needs greenfield or rework")
+    if answer != state["mode"]:
+        project_mode(state["initial"], answer)  # refuses a choice the evidence cannot support
+        raise ValueError(f"Human chose {answer} but the task was initialized as {state['mode']}; "
+                         f"run init --restart --mode {answer}")
+    state["mode_confirmation"] = {"mode": answer, "source": "native_human_question"}
+    write(root / STATE, state)
+    return {"phase": state["phase"], "mode": answer, "mode_confirmation": state["mode_confirmation"]}
 
 
 def validate_plan(plan, policy):
@@ -496,6 +520,8 @@ def repair_evaluation(root, state, policy, patch_file, syntax_sha=None, *, inten
 def plan_phase(root, state, policy, harness="generic"):
     if state["phase"] != "DISCOVERY":
         raise ValueError("Only DISCOVERY can enter PLANNING")
+    if (state.get("mode_confirmation") or {}).get("mode") != state["mode"]:
+        raise ValueError("Confirm the project mode with the human first: ask natively, then run confirm-mode")
     catalogue, evaluations = checked_discovery(root, state, policy)
     native = native_planning.decision({**state, "phase": "PLANNING"}, policy, harness, transition=True)
     write(root / EVIDENCE, {"task": state["task"], "mode": state["mode"], "status": "CAPTURED",
@@ -945,6 +971,9 @@ def status(root, state, policy, decision, harness="generic"):
         result["next"] = ("Reinvoke the exact original GDC repair request to reconcile pending work; do not start a new repair."
                           if isinstance(transaction, dict) and transaction.get("stage") in RepairJournal.PENDING
                           else "Complete candidate decisions, then run plan to validate the matrix.")
+        if (state.get("mode_confirmation") or {}).get("mode") != state["mode"]:
+            result["mode_confirmation"] = MODE_QUESTION | {"proposed": state["mode"]}
+            result["next"] = "Confirm the project mode with the human (native question), run confirm-mode, then continue discovery."
         try:
             validate(queue, rows, mode=state.get("mode"),
                      initial=state["initial"], root=root)
@@ -970,7 +999,7 @@ def status(root, state, policy, decision, harness="generic"):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract", "repair"))
+    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract", "repair", "confirm-mode"))
     parser.add_argument("step", nargs="?")
     parser.add_argument("--profile", action="append", default=[])
     parser.add_argument("--restart", action="store_true")
@@ -1020,6 +1049,8 @@ def main():
                     result = repair_evaluation(root, load(root), policy, args.patch, args.syntax, intent=intent, key=key)
                 elif args.action == "review":
                     result = review_preview(root, load(root), policy, args.plan or root / PLAN, args.harness)
+                elif args.action == "confirm-mode":
+                    result = confirm_mode(root, load(root), args.step)
                 elif args.action == "configure-tools":
                     result = configure_tools(root, load(root), policy)
                 elif args.action == "add-option":
