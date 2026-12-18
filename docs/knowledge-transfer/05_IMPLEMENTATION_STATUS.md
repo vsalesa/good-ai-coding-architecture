@@ -1,0 +1,3 @@
+# Historical implementation snapshot — 2026-12-18
+Not a live status report. Main handoff records GCR PR #22 merged at 23c809f5de2c55dea7455f9587281c09f58ff4ef. Corrective PR #27 targets 0.8.1; handoff records 228 local tests and installer migration checks, but fresh CI/native acceptance required at that checkpoint.
+GDC PR #29 handoff records baseline A closed at 87646d99c2f34469ee024c0f05711034f4720840 (295 local tests; four workflows passed); B closed at a84048bdc22be0b91ba1b434037119ac8c3cd7a4 (296 local tests; four workflows passed). These are historical claims from repository handoff, not independently rerun here. Read newest branch entries for subsequent progress. Never infer advanced scope completion from baseline closure.
