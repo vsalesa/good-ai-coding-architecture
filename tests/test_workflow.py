@@ -897,6 +897,87 @@ sys.exit(workflow.main())
         self.assertIn("approved test command assertion", workflow.final_case_problem(
             self.root, decision, [{**fresh, "cases": {"passed": []}}]))
 
+    def summary(self):
+        """status --summary must be deterministic, read-only and derived from full status."""
+        state_file = self.root / workflow.STATE
+        before = state_file.read_bytes()
+        full = self.cli("status")
+        compact = self.cli("status", "--summary")
+        self.assertEqual(compact, self.cli("status", "--summary"))
+        self.assertEqual(state_file.read_bytes(), before)
+        self.assertNotIn("summary_version", full)
+        self.assertEqual((compact["task"], compact["phase"]), (full["task"], full["phase"]))
+        self.assertEqual(compact["completed_slices"], full["completed"])
+        self.assertEqual([r["id"] for r in compact["rows"]][:2], ["phase", "status"])
+        self.assertEqual(sum(p["state"] == "current" for p in compact["phases"]),
+                         0 if compact["status"] == "COMPLETE" else 1)
+        self.assertNotIn("percent", json.dumps(compact).lower())
+        return full, compact
+
+    def test_status_summary_tracks_every_phase_without_inventing_data(self):
+        self.cli("status", "--summary", ok=False)  # uninitialized: same failure as status
+        self.cli("init", "--profile", "Python")
+        full, compact = self.summary()
+        self.assertEqual(compact["status"], "IN_PROGRESS")
+        self.assertEqual(compact["stage"], "DISCOVERY")
+        self.assertEqual(compact["counts"]["candidates"]["completed"], full["progress"]["validated_individually"])
+        self.assertEqual(compact["counts"]["candidates"]["total"], full["progress"]["total"])
+        self.assertEqual(compact["counts"]["candidates"]["with_errors"], len(full["evidence_errors"]))
+        self.assertIsNone(compact["counts"]["slices"])
+        self.assertEqual(compact["next"], full["next"])
+        draft = self.root / workflow.DRAFT
+        original = draft.read_bytes()
+        draft.write_text("[{", encoding="utf-8")
+        full, compact = self.summary()
+        self.assertEqual(compact["status"], "BLOCKED")
+        self.assertEqual(compact["blocker"], full["validation_error"])
+        self.assertIsNone(compact["counts"]["candidates"])
+        draft.write_bytes(original)
+        self.fill()
+        full, compact = self.summary()
+        self.assertEqual(compact["counts"]["candidates"]["display"],
+                         f"{full['progress']['total']}/{full['progress']['total']}")
+        self.cli("plan")
+        _, compact = self.summary()
+        self.assertEqual((compact["stage"], compact["status"]), ("PLANNING", "IN_PROGRESS"))
+        self.assertEqual([p["state"] for p in compact["phases"]][:3], ["done", "current", "pending"])
+        workflow.write(self.root / workflow.PLAN, self.plan)
+        sealed = self.cli("seal")
+        decision = sealed["human_decision_fields"]
+        decision["reviewed_decision_ids"] = sealed["required_decision_ids"]
+        decision["approved_by"] = "fixture human"
+        _, compact = self.summary()
+        self.assertEqual(compact["status"], "AWAITING_APPROVAL")
+        self.assertIsNone(compact["blocker"])
+        self.approve({**decision, "workflow_sha256": "0" * 64})
+        full, compact = self.summary()
+        self.assertEqual(compact["status"], "BLOCKED")
+        self.assertEqual(compact["blocker"], full["blocked"])
+        self.approve(decision)
+        _, compact = self.summary()
+        self.assertEqual(compact["status"], "IN_PROGRESS")
+        self.assertEqual(compact["counts"]["slices"]["display"], "0/2")
+        self.assertEqual(compact["next"], "start C1")
+        self.cli("start", "C1")
+        _, compact = self.summary()
+        self.assertEqual((compact["stage"], compact["active_slice"]), ("EXECUTION", "C1"))
+        (self.root / "page.html").write_text("ok")
+        self.cli("verify", "C1")
+        _, compact = self.summary()
+        self.assertEqual((compact["phase"], compact["counts"]["slices"]["display"]), ("READY", "1/2"))
+        self.assertIsNone(compact["active_slice"])
+        self.cli("start", "C2")
+        self.cli("apply", "C2")
+        self.cli("verify", "C2")
+        _, compact = self.summary()
+        self.assertEqual((compact["stage"], compact["next"]), ("VALIDATION", "finish"))
+        self.cli("finish")
+        _, compact = self.summary()
+        self.assertEqual(compact["status"], "COMPLETE")
+        self.assertEqual(compact["counts"]["slices"]["display"], "2/2")
+        self.assertTrue(all(p["state"] == "done" for p in compact["phases"]))
+        self.assertEqual(self.cli("plan", "--summary", ok=False)["reason"], "--summary applies only to status")
+
     def test_unknown_legacy_lock_is_not_removed(self):
         lock = self.root / workflow.WORK / "lock"
         lock.mkdir(parents=True)
