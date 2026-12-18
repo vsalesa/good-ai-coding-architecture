@@ -608,6 +608,7 @@ def review_preview(root, state, policy, source, harness="generic"):
             "review_path": REVIEW.as_posix(), "review_sha256": autonomy.fingerprint(review),
             "required_ids": review["required_ids"],
             "native_selection": {"required_choice_count": len(review["required_ids"]),
+                                 "groups": autonomy.question_groups(review),
                                  "tools": preference(harness)["selection"], "guidance": reminder(harness)},
             "notice": "Present required choices to the human; no approval or execution occurs."}
 

@@ -87,6 +87,14 @@ def candidate_category(row):
     return "candidate"
 
 
+NOT_SELECTED = {"REJECT", "NOT_APPLICABLE", "DEFER"}
+
+
+def option_category(option):
+    """A rejected, N/A or deferred alternative changes nothing sealed; free text stays reviewed."""
+    return "candidate" if option.get("decision") in NOT_SELECTED else "architecture"
+
+
 def build(plan, evaluations, policy):
     config = configuration(policy)
     if config is None:
@@ -98,15 +106,43 @@ def build(plan, evaluations, policy):
         rows.append({"id": identity, "category": category, "owner": owner, "label": label,
                      "choice": choice, "evidence": evidence})
 
+    def owner(category):
+        return "HUMAN_REVIEW" if config["effective"][category] == "ask" else "AGENT_DELEGATED"
+
+    by_label = {}
     for row in evaluations:
         add("candidate:" + row["id"], candidate_category(row), row["candidate"],
             row["decision"], {"group": row["group"], "source": row["source"],
                               "reason": row["reason"], "argument": row["argument"],
                               "automation": row["automation"]["decision"]})
+        by_label.setdefault(row["candidate"], []).append(rows[-1])
+
+    def fold(identity, category, label, choice=None):
+        """Reuse the candidate's stable identity for an exact duplicate of the same choice.
+
+        Only a unique label match with the same decision and the same review owner
+        is folded, so the set of human-reviewed choices never shrinks.
+        """
+        matches = by_label.get(label, [])
+        if (len(matches) != 1 or (choice is not None and matches[0]["choice"] != choice)
+                or matches[0]["owner"] != owner(category)):
+            return None
+        matches[0].setdefault("covers", []).append(identity)
+        return matches[0]
+
     for key, category in (("architecture", "architecture"), ("scaffold", "scaffold"),
                           ("goal", "scope"), ("constraints", "constraints"), ("unknowns", "unknowns")):
-        add("plan:" + key, category, key.capitalize(), plan[key], {"source": "sealed structured plan"})
-    for field, category in (("options", "architecture"), ("patterns", "pattern"),
+        label = plan[key].split(":", 1)[0].strip() if key in ("architecture", "scaffold") and ":" in plan[key] else None
+        target = label and fold("plan:" + key, category, label)
+        if target:
+            target["evidence"]["plan_" + key] = plan[key]
+        else:
+            add("plan:" + key, category, key.capitalize(), plan[key], {"source": "sealed structured plan"})
+    for index, row in enumerate(plan.get("options", []), 1):
+        category = option_category(row)
+        if not fold(f"options:{index}", category, row["name"], row["decision"]):
+            add(f"options:{index}", category, row["name"], row["decision"], row)
+    for field, category in (("patterns", "pattern"),
                             ("tools", "tool_selection"), ("contracts", "contract"),
                             ("targets", "target"), ("agent_research", "research"), ("superpowers", "research")):
         for index, row in enumerate(plan.get(field, []), 1):
@@ -126,6 +162,27 @@ def build(plan, evaluations, policy):
     required = [row["id"] for row in rows if row["owner"] == "HUMAN_REVIEW"]
     return {"config": config, "decisions": rows, "required_ids": required,
             "counts": dict(Counter(row["owner"] for row in rows))}
+
+
+QUESTION_ORDER = ("scope", "constraints", "unknowns", "architecture", "critical_candidate",
+                  "security_candidate", "scaffold", "persistence", "contract", "tool_selection",
+                  "execution_definition", "external_install", "migration", "high_risk", "medium_risk",
+                  "sensitive_impact", "unknown_impact")
+
+
+def question_groups(review):
+    """Presentation only: required choices grouped in a fixed category order.
+
+    One native question per group; acceptance still compares exact IDs.
+    """
+    rank = {category: index for index, category in enumerate(QUESTION_ORDER)}
+    groups = {}
+    for row in review["decisions"]:
+        if row["owner"] == "HUMAN_REVIEW":
+            groups.setdefault(row["category"], []).append(
+                {"id": row["id"], "label": row["label"], "choice": row["choice"], "covers": row.get("covers", [])})
+    return [{"category": category, "ids": [c["id"] for c in choices], "choices": choices}
+            for category, choices in sorted(groups.items(), key=lambda item: (rank.get(item[0], len(rank)), item[0]))]
 
 
 def approval_fields(review):
