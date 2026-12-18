@@ -535,6 +535,23 @@ class WorkflowTests(unittest.TestCase):
         workflow.write(self.root / workflow.DRAFT, draft)
         self.assertIn("derived tool output", self.cli("plan", ok=False)["reason"])
 
+    def test_rework_requirement_based_not_applicable_rows_need_no_citation(self):
+        # P1.6 (owner decision 2026-12-18): GAICA-001 forced 26 N/A rows to cite a file unrelated to their reason.
+        (self.root / "app.py").write_text("print('existing')\n")
+        self.assertEqual(self.cli("init")["mode"], "rework")
+        draft = self.fill()
+        draft[0]["argument"]["basis"] = "REQUIREMENT"
+        draft[0]["evidence"] = []
+        workflow.write(self.root / workflow.DRAFT, draft)
+        self.assertEqual(self.cli("plan")["phase"], "PLANNING")
+        for decision, basis in (("REJECT", "REQUIREMENT"), ("NOT_APPLICABLE", "OBSERVED_PROJECT")):
+            self.cli("init", "--restart")
+            draft = self.fill()
+            draft[0].update(decision=decision, evidence=[])
+            draft[0]["argument"]["basis"] = basis
+            workflow.write(self.root / workflow.DRAFT, draft)
+            self.assertIn("evidence anchored", self.cli("plan", ok=False)["reason"], decision)
+
     def test_plan_requires_human_mode_confirmation(self):
         started = self.cli("init")
         self.assertEqual(started["mode_confirmation"]["proposed"], "greenfield")

@@ -91,7 +91,9 @@ class TrialEvaluationTests(unittest.TestCase):
         rework = evaluation_contract("rework")["schema"]["items"]
         self.assertFalse(green["additionalProperties"])
         self.assertEqual(0, green["properties"]["evidence"]["minItems"])
-        self.assertEqual(1, rework["properties"]["evidence"]["minItems"])
+        # Rework requires an anchor via a conditional rule, except non-project-basis N/A rows.
+        self.assertEqual(0, rework["properties"]["evidence"]["minItems"])
+        self.assertIn(1, [r["else"]["properties"]["evidence"]["minItems"] for r in rework["allOf"] if "else" in r])
         self.assertEqual(set(draft_row(candidate("a"))), set(green["required"]))
         self.assertNotIn("OBSERVED_PROJECT",
                          green["properties"]["argument"]["properties"]["basis"]["enum"])
