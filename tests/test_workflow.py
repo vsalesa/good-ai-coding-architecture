@@ -503,6 +503,30 @@ class WorkflowTests(unittest.TestCase):
         (self.root / "app.py").write_text("print('existing')\n")  # rework: stack comes from evidence
         self.assertEqual(self.cli("init", "--restart", declare_profile=False)["mode"], "rework")
 
+    def test_small_scope_intent_excludes_design_patterns_with_audit(self):
+        # GAICA-001 (small_feature): the 9 GoF rows were all NOT_APPLICABLE.
+        full = self.cli("init", "--intent", "unspecified")["candidates"]
+        started = self.cli("init", "--restart", "--intent", "small_feature")
+        self.assertEqual(started["candidates"], full - 9)
+        catalogue = workflow.load(self.root)["catalogue"]
+        self.assertFalse([r for r in catalogue["queue"] if r["group"] == "design"])
+        self.assertEqual(catalogue["excluded"][0]["group"], "design")
+        self.assertIn("Builder", catalogue["excluded"][0]["candidates"])
+        self.assertIn("small_feature", catalogue["excluded"][0]["reason"])
+        self.assertEqual(started["excluded"], catalogue["excluded"])
+        for intent in ("architecture", "complex_feature"):
+            self.assertEqual(self.cli("init", "--restart", "--intent", intent)["candidates"], full)
+        self.cli("init", "--restart", "--intent", "small_feature")
+        self.cli("add-option", "--group", "patterns", "--name", "Builder",
+                 "--reference", "references/patterns.md")  # escape hatch stays open
+        self.fill()
+        self.assertEqual(self.cli("plan")["phase"], "PLANNING")
+        workflow.write(self.root / workflow.PLAN, self.plan)
+        result = self.cli("seal")
+        index = (self.root / result["human_decision_fields"]["report_path"]).read_text()
+        self.assertIn("## Excluded by declared intent", index)
+        self.assertIn("small_feature", index)
+
     def test_paginated_dossier_is_complete_and_page_tamper_blocks(self):
         import dossier_report
         self.cli("init", "--profile", "Python", "--profile", "AI agents / RAG")
