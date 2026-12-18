@@ -774,5 +774,26 @@ sys.exit(workflow.main())
         self.cli("init", ok=False)
         self.assertTrue(lock.is_dir())
 
+class TestCountEvidenceTests(unittest.TestCase):
+    def test_accepts_positive_clean_counts(self):
+        from verification_quality import validate_test_counts
+        validate_test_counts({"tests_run": 3, "tests_failed": 0, "tests_skipped": 0})
+
+    def test_rejects_missing_invalid_or_unsuccessful_counts(self):
+        from verification_quality import validate_test_counts
+        clean = {"tests_run": 3, "tests_failed": 0, "tests_skipped": 0}
+        invalid = [None, {}, {"tests_run": 3}]
+        for key in clean:
+            for value in (True, -1, 1.5, "1", None):
+                invalid.append({**clean, key: value})
+        invalid.extend([{**clean, "tests_run": 0},
+                        {**clean, "tests_failed": 1},
+                        {**clean, "tests_skipped": 1}])
+        for observation in invalid:
+            with self.subTest(observation=observation):
+                with self.assertRaises(ValueError):
+                    validate_test_counts(observation)
+
+
 if __name__ == "__main__":
     unittest.main()
