@@ -1,3 +1,9 @@
+## P0.1 subprocess regression and contract — 2026-12-18
+
+- `9833fee33b766918ddcbb36c6e637f5f7c2e1ba7`: subprocess integration tests for valid, zero, failed, skipped and missing metrics, plus legacy command compatibility.
+- `72f9d980c7eec80e4b0973b74278b29de2831a06`: documented required policy flags and fresh native count protocol.
+- CI not verified; next audit all strict fixtures/examples and final quality path, then run regression and address case-level evidence. No P0.2 until P0.1 closure.
+
 ## P0.1 strict seal integration — 2026-12-18
 
 - `55e1106ed384170d1e3958df455ed49498a00ddb`: strict testing design now requires capture_metrics and require_test_counts on mapped approved checks.
