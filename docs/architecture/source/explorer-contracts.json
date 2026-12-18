@@ -64,7 +64,7 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "main",
-          "line": 953
+          "line": 970
         },
         {
           "path": "tests/test_workflow.py",
@@ -462,12 +462,12 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "execute",
-          "line": 785
+          "line": 802
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "run_approved",
-          "line": 864
+          "line": 881
         },
         {
           "path": ".claude/engineering/workflow.py",
@@ -624,7 +624,7 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "execute",
-          "line": 785
+          "line": 802
         },
         {
           "path": ".claude/engineering/workflow.py",
@@ -699,7 +699,7 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "execute",
-          "line": 785
+          "line": 802
         },
         {
           "path": ".claude/engineering/workflow.py",
@@ -772,12 +772,12 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "status",
-          "line": 888
+          "line": 905
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "main",
-          "line": 953
+          "line": 970
         },
         {
           "path": "tests/test_workflow.py",
@@ -879,7 +879,7 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "status",
-          "line": 888
+          "line": 905
         },
         {
           "path": ".claude/engineering/workflow.py",
@@ -889,12 +889,12 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "run_approved",
-          "line": 864
+          "line": 881
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "execute",
-          "line": 785
+          "line": 802
         },
         {
           "path": "tests/test_hooks_and_routes.py",

@@ -774,6 +774,23 @@ def verify_planned_cases(plan, step, receipts):
             verification_quality.validate_case_evidence(required, receipt)
 
 
+def final_case_problem(root, decision, results):
+    """Final gate: fresh command results must evidence every sealed planned case."""
+    try:
+        bundle = approved_bundle(root, load(root), decision)
+    except (OSError, ValueError, KeyError, TypeError):
+        return None  # approval/completion problems are reported by their own gates
+    cases = bundle["plan"].get("testing", {}).get("cases", [])
+    try:
+        for result in results:
+            required = {case["test_ref"] for case in cases if case["check_id"] == result["id"]}
+            if required and result.get("exit_code") == 0:
+                verification_quality.validate_case_evidence(required, result)
+    except (ValueError, KeyError, TypeError) as exc:
+        return str(exc)
+    return None
+
+
 def check_provisioned(root, state, policy):
     pool = commands(policy, "operations")
     receipts = [r for step in state["completed"] for r in step["operations"]]
