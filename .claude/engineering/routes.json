@@ -266,6 +266,11 @@
       "diagrama",
       "atlas",
       "ladrillos"
+    ],
+    "gaica-telemetry-upload": [
+      "sube la telemetría",
+      "sube evidencias",
+      "upload gaica telemetry"
     ]
   },
   "domain_flows": {
