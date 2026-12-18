@@ -20,6 +20,7 @@
   "html_ui_literals": true,
   "require_preimplementation_report": true,
   "require_workflow": true,
+  "require_test_design": true,
   "operations": [],
   "autonomy": {
     "mode": "critical",
