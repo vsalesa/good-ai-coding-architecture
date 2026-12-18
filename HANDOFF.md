@@ -1,3 +1,9 @@
+## P0.1 strict seal integration — 2026-12-18
+
+- `55e1106ed384170d1e3958df455ed49498a00ddb`: strict testing design now requires capture_metrics and require_test_counts on mapped approved checks.
+- `d094f52094582807923e3cc4ba5d39b2ece2375f`: adapted workflow fixture to emit fresh assertion count metrics; added rejection regressions for missing flags.
+- No CI or full suite verified. Next audit other strict fixtures and examples, add runner end-to-end zero/skip tests, document native reporter adapters and distinguish aggregate counts from case-level evidence. Do not mark P0.1 closed.
+
 ## P0.1 runner integration — 2026-12-18
 
 - Commit `cbef3e6986b84ce53c09f35927259442a89a2ec4`: shared tool_operations runner enforces strict counts when approved command has require_test_counts=true; requires capture_metrics=true, includes flag in preview, rejects zero/fail/skip via existing ValueError paths in workflow and quality. Legacy commands unchanged.
