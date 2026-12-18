@@ -31,8 +31,69 @@ class WorkflowTests(unittest.TestCase):
         workflow.write(self.core / "policy.json", self.policy)
         self.plan = json.loads((KIT / "examples/preimplementation-plan.json").read_text(encoding="utf-8"))
         self.plan["mode"] = "greenfield"
+        self.plan["testing"] = self.testing_fixture()
         self.plan["changes"][0].update(paths=["page.html"], check_ids=["test"])
         self.plan["changes"][1].update(paths=["result.txt"], check_ids=["test"], operation_ids=["generate"])
+
+    @staticmethod
+    def testing_fixture():
+        return {
+            "frameworks": [{"name": "Python stdlib executable assertion",
+                            "reason": "Reuse the fixture's approved native check.",
+                            "evidence": "policy commands.test argv",
+                            "check_ids": ["test"]}],
+            "cases": [{"id": "TC1", "contract_id": "B1", "kind": "nominal",
+                       "scenario": "Read the generated fixture page",
+                       "expected": "The page contains ok",
+                       "test_ref": "approved test command assertion",
+                       "check_id": "test"}],
+            "not_applicable": {"B1": {
+                "negative": "This fixture checks a constant artifact, not user input.",
+                "boundary": "The fixture's assertion compares a fixed string."}}
+        }
+
+    def test_testing_enforcement_rejects_missing_design_before_seal(self):
+        self.policy["require_test_design"] = True
+        workflow.write(self.core / "policy.json", self.policy)
+        self.cli("init", "--profile", "Python")
+        self.fill()
+        planned = self.cli("plan")
+        self.assertTrue(planned["plan_contract"].get("testing", {}).get("required"))
+        self.assertEqual(quality.read_json(self.root / workflow.PLAN)["testing"]["cases"], [])
+        self.plan.pop("testing", None)
+        workflow.write(self.root / workflow.PLAN, self.plan)
+        self.assertIn("testing", self.cli("seal", ok=False)["reason"].lower())
+        self.plan["testing"] = self.testing_fixture()
+        workflow.write(self.root / workflow.PLAN, self.plan)
+        self.assertEqual(self.cli("seal")["phase"], "APPROVAL")
+
+    def test_testing_enforcement_validates_required_cases_and_frameworks(self):
+        self.policy["require_test_design"] = True
+        self.plan["testing"] = self.testing_fixture()
+        workflow.validate_plan(self.plan, self.policy)
+        for label, mutate in (
+            ("no frameworks", lambda t: t.update(frameworks=[])),
+            ("no cases", lambda t: t.update(cases=[])),
+            ("unknown check", lambda t: t["cases"][0].update(check_id="missing")),
+            ("unknown contract", lambda t: t["cases"][0].update(contract_id="B99")),
+            ("unapproved framework check", lambda t: t["frameworks"][0].update(check_ids=["missing"])),
+            ("missing boundary decision", lambda t: t["not_applicable"]["B1"].pop("boundary")),
+            ("blank exclusion", lambda t: t["not_applicable"]["B1"].update(boundary=" ")),
+            ("duplicate case", lambda t: t["cases"].append(copy.deepcopy(t["cases"][0]))),
+            ("unknown technique", lambda t: t["cases"][0].update(kind="magic")),
+            ("blank reference", lambda t: t["cases"][0].update(test_ref="")),
+            ("contradictory exclusion", lambda t: t["not_applicable"]["B1"].update(nominal="Not used")),
+            ("unknown exclusion contract", lambda t: t["not_applicable"].update(B99={"boundary":"No input"})),
+        ):
+            with self.subTest(label=label):
+                invalid = copy.deepcopy(self.plan)
+                mutate(invalid["testing"])
+                with self.assertRaises((ValueError, KeyError, TypeError)):
+                    workflow.validate_plan(invalid, self.policy)
+        # Existing policy files can still use their sealed legacy plans unchanged.
+        self.policy.pop("require_test_design")
+        self.plan.pop("testing")
+        workflow.validate_plan(self.plan, self.policy)
 
     def cli(self, *args, ok=True):
         p = subprocess.run([sys.executable, str(self.core / "workflow.py"), "--root", str(self.root), *args],
