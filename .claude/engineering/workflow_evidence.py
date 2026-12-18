@@ -13,7 +13,7 @@ BRIEF_ONLY = BOOTSTRAP | {"readme.md", "license", "license.md", "notice", "brief
                          "requirements.md", "spec.md", "docs/brief.md", "docs/requirements.md", "docs/spec.md"}
 # Output of code-graph/indexing tools, regenerated from the project: proven
 # derived artifacts that do not by themselves indicate an existing project.
-DERIVED_PREFIXES = ("graphify-out/",)
+DERIVED_DIRECTORIES = {"graphify-out"}
 ARGUMENT_FIELDS = ("premise", "analysis", "tradeoff", "conclusion")
 BASIS = {"OBSERVED_PROJECT", "REQUIREMENT", "DESIGN_ASSUMPTION", "CONSTRAINT"}
 PLACEHOLDERS = {"todo", "tbd", "n/a", "na", "none", "-", "not applicable", "unknown", "placeholder"}
@@ -22,9 +22,14 @@ MAX_TEXT_BYTES = 4 * 1024 * 1024
 MAX_SPAN_LINES = 100
 
 
+def is_derived(name):
+    """True below a known tool-output directory at any depth, case-insensitively (directories only)."""
+    return any(part.lower() in DERIVED_DIRECTORIES for part in str(name).split("/")[:-1])
+
+
 def classifying(initial):
     """Files that indicate existing software; the integrity inventory keeps all files."""
-    return [p for p in initial if p.lower() not in BRIEF_ONLY and not p.startswith(DERIVED_PREFIXES)]
+    return [p for p in initial if p.lower() not in BRIEF_ONLY and not is_derived(p)]
 
 
 def project_mode(initial, requested="auto"):
@@ -62,7 +67,7 @@ def initial_hash(initial, name):
     if (not isinstance(name, str) or name.endswith("/") or not valid_scope(name)
             or name.lower() in BOOTSTRAP or name not in initial):
         raise ValueError(f"Evidence path is not a substantive initial project file: {name}")
-    if name.startswith(DERIVED_PREFIXES):
+    if is_derived(name):
         raise ValueError(f"Evidence path is derived tool output, not project evidence; cite the source file: {name}")
     fingerprint = initial[name]
     if not isinstance(fingerprint, str) or not re.fullmatch(r"[0-9]+:[0-9a-f]{64}", fingerprint):
@@ -155,8 +160,11 @@ def anchor_required(row, mode):
     """Rework rows cite project files, except N/A rows whose stated basis is not the project (owner decision 2026-12-18)."""
     if mode != "rework":
         return False
-    basis = (row.get("argument") or {}).get("basis") if isinstance(row.get("argument"), dict) else None
-    return not (row.get("decision") == "NOT_APPLICABLE" and basis in BASIS - {"OBSERVED_PROJECT"})
+    if not isinstance(row, dict):
+        return True
+    basis = row["argument"].get("basis") if isinstance(row.get("argument"), dict) else None
+    return not (row.get("decision") == "NOT_APPLICABLE" and isinstance(basis, str)
+                and basis in BASIS - {"OBSERVED_PROJECT"})
 
 
 def evaluate(row, mode, initial, root=None, cache=None):

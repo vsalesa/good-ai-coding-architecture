@@ -117,7 +117,7 @@ def build(plan, evaluations, policy):
                               "automation": row["automation"]["decision"]})
         by_label.setdefault(row["candidate"], []).append(rows[-1])
 
-    def fold(identity, category, label, choice=None):
+    def fold(identity, category, label, choice=None, selected=False):
         """Reuse the candidate's stable identity for an exact duplicate of the same choice.
 
         Only a unique label match with the same decision and the same review owner
@@ -125,6 +125,7 @@ def build(plan, evaluations, policy):
         """
         matches = by_label.get(label, [])
         if (len(matches) != 1 or (choice is not None and matches[0]["choice"] != choice)
+                or (selected and matches[0]["choice"] in NOT_SELECTED)
                 or matches[0]["owner"] != owner(category)):
             return None
         matches[0].setdefault("covers", []).append(identity)
@@ -133,7 +134,8 @@ def build(plan, evaluations, policy):
     for key, category in (("architecture", "architecture"), ("scaffold", "scaffold"),
                           ("goal", "scope"), ("constraints", "constraints"), ("unknowns", "unknowns")):
         label = plan[key].split(":", 1)[0].strip() if key in ("architecture", "scaffold") and ":" in plan[key] else None
-        target = label and fold("plan:" + key, category, label)
+        # A plan field states what is chosen; it cannot hide behind a REJECT/N/A/DEFER candidate.
+        target = label and fold("plan:" + key, category, label, selected=True)
         if target:
             target["evidence"]["plan_" + key] = plan[key]
         else:

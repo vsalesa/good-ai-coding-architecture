@@ -215,12 +215,17 @@ def commands(policy, key):
     return result
 
 
+PHASE_LOG_LIMIT = 200
+
+
 def log_phase(state, action, slice_id=None):
     """Append a UTC transition record for measurement only; it never gates or alters workflow decisions."""
-    entry = {"utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "action": action, "phase": state["phase"]}
+    entry = {"utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "task": state["task"][:8],
+             "action": action, "phase": state["phase"]}
     if slice_id:
         entry["slice"] = slice_id
     state.setdefault("phase_log", []).append(entry)
+    del state["phase_log"][:-PHASE_LOG_LIMIT]
 
 
 def init(root, policy, selected, restart, requested_mode="auto", intent="unspecified", harness="generic"):
@@ -245,6 +250,11 @@ def init(root, policy, selected, restart, requested_mode="auto", intent="unspeci
              "initial": initial, "before": scorecard.capture(root),
              "initial_governance": governance(root), "initial_policy": policy,
              "extensions": [], "completed": [], "active": None, "mode_confirmation": None}
+    if (root / STATE).exists():
+        try:
+            state["phase_log"] = list(load(root).get("phase_log", []))  # a restart continues the same timeline
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            pass
     log_phase(state, "init")
     write(root / STATE, state)
     write(root / DRAFT, [draft_row(row) for row in catalogue["queue"]])
@@ -820,10 +830,12 @@ def milestone_verdict(root, policy, decision, subject):
         return None
     ident = match.group(1)
     state = load(root)
+    bundle = None
     try:
         bundle = approved_bundle(root, state, decision)
-    except (OSError, ValueError, KeyError, TypeError):
-        bundle = None
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        if ident not in {"DISCOVERY", "PLANNING"} and state["phase"] not in {"DISCOVERY", "PLANNING"}:
+            return False, f"GAICA {ident} cannot close: sealed approval is not valid ({exc})"
     if bundle is not None:
         try:
             next_step(state, bundle)  # receipt sequence, scope and exit codes
@@ -1161,8 +1173,11 @@ def main():
                               else execute(root, state, policy, decision, args.action, args.step))
         print(json.dumps(result, indent=2, ensure_ascii=True))
         return 0
-    except (OSError, ValueError, KeyError, TypeError) as exc:
-        error = {"phase": "BLOCKED", "reason": str(exc)}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        # A bare KeyError/AttributeError means malformed state, not a user-facing validation message.
+        reason = (f"Corrupt workflow state or unexpected structure ({type(exc).__name__}: {exc}); "
+                  "inspect .hms-state/workflow/state.json or restart") if isinstance(exc, (KeyError, AttributeError)) else str(exc)
+        error = {"phase": "BLOCKED", "reason": reason}
         if isinstance(exc, EvaluationValidationError):
             error["diagnostics"] = exc.diagnostics
         print(json.dumps(error), file=sys.stderr)

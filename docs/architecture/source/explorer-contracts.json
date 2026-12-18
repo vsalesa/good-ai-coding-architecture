@@ -54,22 +54,22 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "init",
-          "line": 226
+          "line": 231
         },
         {
           "path": ".claude/engineering/workflow_evidence.py",
           "symbol": "project_mode",
-          "line": 30
+          "line": 35
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "main",
-          "line": 1094
+          "line": 1106
         },
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_approval_report_policy_and_restart",
-          "line": 397
+          "line": 434
         }
       ],
       "examples": [
@@ -98,7 +98,7 @@
           "evidence": {
             "path": "tests/test_workflow.py",
             "symbol": "test_approval_report_policy_and_restart",
-            "line": 397
+            "line": 434
           }
         }
       ]
@@ -131,22 +131,22 @@
         {
           "path": ".claude/engineering/workflow_evidence.py",
           "symbol": "anchor_receipt",
-          "line": 110
+          "line": 115
         },
         {
           "path": ".claude/engineering/workflow_evidence.py",
           "symbol": "argument",
-          "line": 49
+          "line": 54
         },
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_existing_option_evidence_is_mandatory_and_verified",
-          "line": 426
+          "line": 463
         },
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_greenfield_requires_argument_not_faked_project_evidence",
-          "line": 475
+          "line": 512
         }
       ],
       "examples": [
@@ -177,7 +177,7 @@
           "evidence": {
             "path": "tests/test_workflow.py",
             "symbol": "test_existing_option_evidence_is_mandatory_and_verified",
-            "line": 426
+            "line": 463
           }
         }
       ]
@@ -204,17 +204,17 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "plan_phase",
-          "line": 550
+          "line": 560
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "checked_discovery",
-          "line": 346
+          "line": 356
         },
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_preapproval_and_missing_checks",
-          "line": 414
+          "line": 451
         }
       ],
       "examples": [
@@ -260,12 +260,12 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "validate_plan",
-          "line": 294
+          "line": 304
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "planning_inputs",
-          "line": 601
+          "line": 611
         },
         {
           "path": "examples/preimplementation-plan.json",
@@ -280,7 +280,7 @@
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_preapproval_and_missing_checks",
-          "line": 414
+          "line": 451
         }
       ],
       "examples": [
@@ -308,7 +308,7 @@
           "evidence": {
             "path": "tests/test_workflow.py",
             "symbol": "test_preapproval_and_missing_checks",
-            "line": 414
+            "line": 451
           }
         }
       ]
@@ -335,12 +335,12 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "seal",
-          "line": 631
+          "line": 641
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "planning_inputs",
-          "line": 601
+          "line": 611
         },
         {
           "path": "tests/test_workflow.py",
@@ -390,17 +390,17 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "approved_bundle",
-          "line": 660
+          "line": 670
         },
         {
           "path": ".claude/engineering/autonomy.py",
           "symbol": "verify",
-          "line": 195
+          "line": 197
         },
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_approval_report_policy_and_restart",
-          "line": 397
+          "line": 434
         },
         {
           "path": "tests/test_workflow.py",
@@ -435,7 +435,7 @@
           "evidence": {
             "path": "tests/test_workflow.py",
             "symbol": "test_approval_report_policy_and_restart",
-            "line": 397
+            "line": 434
           }
         }
       ]
@@ -462,17 +462,17 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "execute",
-          "line": 905
+          "line": 917
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "run_approved",
-          "line": 985
+          "line": 997
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "boundary",
-          "line": 726
+          "line": 736
         },
         {
           "path": "tests/test_workflow.py",
@@ -482,12 +482,12 @@
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_run_approved_pauses_manual_then_finishes_deterministic_slice",
-          "line": 699
+          "line": 793
         },
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_codex_apply_patch_command_schema_preserves_scope",
-          "line": 376
+          "line": 413
         },
         {
           "path": ".claude/engineering/hooks.py",
@@ -624,12 +624,12 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "execute",
-          "line": 905
+          "line": 917
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "next_step",
-          "line": 708
+          "line": 718
         },
         {
           "path": ".claude/engineering/tool_operations.py",
@@ -699,12 +699,12 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "execute",
-          "line": 905
+          "line": 917
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "completion_problem",
-          "line": 840
+          "line": 852
         },
         {
           "path": ".claude/engineering/quality.py",
@@ -772,17 +772,17 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "status",
-          "line": 1009
+          "line": 1021
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "main",
-          "line": 1094
+          "line": 1106
         },
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_existing_option_evidence_is_mandatory_and_verified",
-          "line": 426
+          "line": 463
         }
       ],
       "examples": []
@@ -812,7 +812,7 @@
         {
           "path": ".claude/engineering/autonomy.py",
           "symbol": "verify",
-          "line": 195
+          "line": 197
         },
         {
           "path": "tests/test_autonomy.py",
@@ -879,22 +879,22 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "status",
-          "line": 1009
+          "line": 1021
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "next_step",
-          "line": 708
+          "line": 718
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "run_approved",
-          "line": 985
+          "line": 997
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "execute",
-          "line": 905
+          "line": 917
         },
         {
           "path": "tests/test_hooks_and_routes.py",
@@ -904,12 +904,12 @@
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_failed_registered_operation_is_not_replayed",
-          "line": 745
+          "line": 839
         },
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_timed_out_registered_operation_is_not_replayed",
-          "line": 748
+          "line": 842
         }
       ],
       "examples": []
@@ -1005,7 +1005,7 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "approved_bundle",
-          "line": 660
+          "line": 670
         }
       ],
       "examples": []
