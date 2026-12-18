@@ -40,6 +40,15 @@ class GDCTests(unittest.TestCase):
         self.assertEqual(self.resolve("ruff format .", workdir="/")["classification"], "UNCLASSIFIED")
         self.assertEqual(self.resolve("ruff format .", env={"PATH":"/tmp"})["classification"], "UNCLASSIFIED")
 
+    def test_documented_direct_gcr_command_is_observed(self):
+        # P3.12: the documented compatibility form put global options before "context" and was UNCLASSIFIED.
+        command = "python3 .claude/engineering/gcr.py --root . --skills-root .claude/skills/ context --flow audit --query audit"
+        self.assertEqual(self.resolve(command)["classification"], "DIRECT_GCR_CONTEXT")
+        for other in ("python3 .claude/engineering/gcr.py --root /elsewhere context --flow audit",
+                      "python3 .claude/engineering/gcr.py --skills-root ../x context --flow audit",
+                      "python3 .claude/engineering/gcr.py --root . stats"):
+            self.assertEqual(self.resolve(other)["classification"], "UNCLASSIFIED", other)
+
     def test_direct_gcr_observation_preserves_registered_operation_precedence(self):
         command = "python .claude/engineering/gcr.py context --flow=audit"
         result = self.resolve(command)
