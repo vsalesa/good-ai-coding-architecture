@@ -782,6 +782,30 @@ sys.exit(workflow.main())
         self.assertTrue(lock.is_dir())
 
 class TestCountEvidenceTests(unittest.TestCase):
+    def test_shared_runner_enforces_fresh_metrics(self):
+        import tool_operations
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for counts, accepted in [
+                ({"tests_run": 2, "tests_failed": 0, "tests_skipped": 0}, True),
+                ({"tests_run": 0, "tests_failed": 0, "tests_skipped": 0}, False),
+                ({"tests_run": 2, "tests_failed": 1, "tests_skipped": 0}, False),
+                ({"tests_run": 2, "tests_failed": 0, "tests_skipped": 1}, False),
+                (None, False),
+            ]:
+                with self.subTest(counts=counts):
+                    output = "" if counts is None else "GAICA_METRICS " + json.dumps(counts)
+                    command = {"id": "test", "capture_metrics": True,
+                               "require_test_counts": True,
+                               "argv": [sys.executable, "-c", "print(" + repr(output) + ")"]}
+                    if accepted:
+                        self.assertEqual(tool_operations.execute(root, command)["metrics"], counts)
+                    else:
+                        with self.assertRaises(ValueError):
+                            tool_operations.execute(root, command)
+            legacy = {"id": "lint", "argv": [sys.executable, "-c", "pass"]}
+            self.assertEqual(tool_operations.execute(root, legacy)["exit_code"], 0)
+
     def test_accepts_positive_clean_counts(self):
         from verification_quality import validate_test_counts
         validate_test_counts({"tests_run": 3, "tests_failed": 0, "tests_skipped": 0})
