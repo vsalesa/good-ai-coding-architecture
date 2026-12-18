@@ -11,6 +11,9 @@ from workflow_scope import valid_scope
 BOOTSTRAP = {".gitignore", ".gitattributes", ".gitkeep"}
 BRIEF_ONLY = BOOTSTRAP | {"readme.md", "license", "license.md", "notice", "brief.md",
                          "requirements.md", "spec.md", "docs/brief.md", "docs/requirements.md", "docs/spec.md"}
+# Output of code-graph/indexing tools, regenerated from the project: proven
+# derived artifacts that do not by themselves indicate an existing project.
+DERIVED_PREFIXES = ("graphify-out/",)
 ARGUMENT_FIELDS = ("premise", "analysis", "tradeoff", "conclusion")
 BASIS = {"OBSERVED_PROJECT", "REQUIREMENT", "DESIGN_ASSUMPTION", "CONSTRAINT"}
 PLACEHOLDERS = {"todo", "tbd", "n/a", "na", "none", "-", "not applicable", "unknown", "placeholder"}
@@ -19,11 +22,16 @@ MAX_TEXT_BYTES = 4 * 1024 * 1024
 MAX_SPAN_LINES = 100
 
 
+def classifying(initial):
+    """Files that indicate existing software; the integrity inventory keeps all files."""
+    return [p for p in initial if p.lower() not in BRIEF_ONLY and not p.startswith(DERIVED_PREFIXES)]
+
+
 def project_mode(initial, requested="auto"):
     substantive = [p for p in initial if p.lower() not in BOOTSTRAP]
     if requested == "auto":
-        return "rework" if substantive else "greenfield"
-    if requested == "greenfield" and any(p.lower() not in BRIEF_ONLY for p in initial):
+        return "rework" if classifying(initial) else "greenfield"
+    if requested == "greenfield" and classifying(initial):
         raise ValueError("Existing inventoried project artifacts require rework mode; cannot bypass file evidence")
     if requested == "rework" and not substantive:
         raise ValueError("Rework requires existing project evidence; no substantive baseline files")

@@ -59,7 +59,7 @@
         {
           "path": ".claude/engineering/workflow_evidence.py",
           "symbol": "project_mode",
-          "line": 22
+          "line": 30
         },
         {
           "path": ".claude/engineering/workflow.py",
@@ -131,12 +131,12 @@
         {
           "path": ".claude/engineering/workflow_evidence.py",
           "symbol": "anchor_receipt",
-          "line": 100
+          "line": 108
         },
         {
           "path": ".claude/engineering/workflow_evidence.py",
           "symbol": "argument",
-          "line": 41
+          "line": 49
         },
         {
           "path": "tests/test_workflow.py",
@@ -482,7 +482,7 @@
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_run_approved_pauses_manual_then_finishes_deterministic_slice",
-          "line": 515
+          "line": 528
         },
         {
           "path": "tests/test_workflow.py",
@@ -904,12 +904,12 @@
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_failed_registered_operation_is_not_replayed",
-          "line": 561
+          "line": 574
         },
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_timed_out_registered_operation_is_not_replayed",
-          "line": 564
+          "line": 577
         }
       ],
       "examples": []
