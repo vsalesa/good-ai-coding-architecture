@@ -28,7 +28,7 @@ CORE_SECTIONS = [
     ("execution", "Tooling and implementation sequence",
      ("Reproducible tooling selection", "Planned changes (not executed)")),
     ("validation", "Behavior contracts, verification and human review",
-     ("Behavior preservation", "Targets (proposed, unmeasured until after implementation)", "Human review")),
+     ("Behavior preservation", "Testing design (planned, not executed)", "Targets (proposed, unmeasured until after implementation)", "Human review")),
 ]
 
 
