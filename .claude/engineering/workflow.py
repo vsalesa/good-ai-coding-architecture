@@ -219,9 +219,17 @@ def init(root, policy, selected, restart, requested_mode="auto", intent="unspeci
     native_planning.configuration(policy)
     if intent not in native_planning.INTENTS:
         raise ValueError("Unknown native planning intent")
+    declared_none = NO_PROFILE in selected
+    selected = [name for name in selected if name != NO_PROFILE]
+    if declared_none and selected:
+        raise ValueError(f"--profile {NO_PROFILE} cannot be combined with other profiles")
     catalogue = build(root, selected)
     initial = inventory(root, policy)
     mode = project_mode(initial, requested_mode)
+    if mode == "greenfield" and not catalogue["profiles"] and not declared_none:
+        # GAICA-001: the user named Python but init ran without it (profiles=[]).
+        raise ValueError("Greenfield has no detectable stack: declare the intended technology with --profile "
+                         f"({', '.join(available_profiles())}) or --profile {NO_PROFILE} if it is outside the catalogue")
     state = {"task": uuid.uuid4().hex, "phase": "DISCOVERY", "catalogue": catalogue, "mode": mode, "intent": intent,
              "initial": initial, "before": scorecard.capture(root),
              "initial_governance": governance(root), "initial_policy": policy,
@@ -238,10 +246,18 @@ def init(root, policy, selected, restart, requested_mode="auto", intent="unspeci
             "mode_confirmation": MODE_QUESTION | {"proposed": mode}}
 
 
+NO_PROFILE = "none"
+
+
+def available_profiles():
+    return [p["name"] for p in read_json(Path(__file__).resolve().parent / "toolbox.json")["profiles"]]
+
+
 MODE_QUESTION = {
     "required": True,
     "ask": "Ask the human with the native question tool (AskUserQuestion in Claude) whether this is a "
-           "new project (greenfield) or changes an existing one (rework). Show the proposed mode; never answer for them.",
+           "new project (greenfield) or changes an existing one (rework), showing the proposed mode and the "
+           "technology profiles in use; never answer for them. A different stack also requires init --restart.",
     "record": "workflow.py confirm-mode greenfield|rework",
     "on_mismatch": "If the human picks the other mode, run init --restart --mode <their choice>."}
 
