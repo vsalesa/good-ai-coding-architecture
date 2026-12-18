@@ -81,3 +81,42 @@ def validate_test_counts(observations):
         raise ValueError("Required behavioral check executed zero tests")
     if observations["tests_failed"] or observations["tests_skipped"]:
         raise ValueError("Required behavioral check contains failures or skips")
+
+
+CASES_PREFIX = "GAICA_CASES "
+
+
+def parse_cases(stdout):
+    """Read exactly one per-case record: {"passed": [native test IDs]}.
+
+    The IDs must come from the runner's result object or report for this
+    invocation; the controller only checks them against the sealed plan.
+    """
+    records = [line[len(CASES_PREFIX):] for line in stdout.splitlines()
+               if line.startswith(CASES_PREFIX)]
+    if len(records) != 1:
+        raise ValueError("Expected exactly one GAICA_CASES record")
+    if len(records[0].encode("utf-8")) > MAX_METRIC_BYTES:
+        raise ValueError("Case record exceeds size limit")
+    values = json.loads(records[0], object_pairs_hook=unique_object)
+    if not isinstance(values, dict) or set(values) != {"passed"}:
+        raise ValueError('Case record must be {"passed": [...]}')
+    passed = values["passed"]
+    if (not isinstance(passed, list) or not all(isinstance(i, str) and i.strip() for i in passed)
+            or len(passed) != len(set(passed))):
+        raise ValueError("Passed cases must be unique nonempty test IDs")
+    return values
+
+
+def validate_case_evidence(required, receipt):
+    """Every planned test reference must appear among this run's passed cases."""
+    cases = receipt.get("cases")
+    if not isinstance(cases, dict):
+        raise ValueError("Missing per-case test evidence for " + str(receipt.get("id")))
+    passed = cases["passed"]
+    if len(passed) > receipt["metrics"]["tests_run"]:
+        raise ValueError("More passed cases than tests run for " + str(receipt.get("id")))
+    missing = sorted(set(required) - set(passed))
+    if missing:
+        raise ValueError(f"Planned test cases without passing evidence in {receipt.get('id')}: "
+                         + ", ".join(missing[:10]))

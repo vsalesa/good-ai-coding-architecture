@@ -26,8 +26,11 @@ class WorkflowTests(unittest.TestCase):
         self.policy = quality.read_json(self.core / "policy.json")
         self.policy["commands"] = [{"id": "test", "capture_metrics": True, "require_test_counts": True,
              "argv": [sys.executable, "-c",
-             "from pathlib import Path; assert Path('page.html').read_text() == 'ok'; "
-             "print('GAICA_METRICS {\"tests_run\":1,\"tests_failed\":0,\"tests_skipped\":0}')"]}]
+             "from pathlib import Path; text = Path('page.html').read_text(); "
+             "assert text in ('ok', 'ok-unlisted'); "
+             "print('GAICA_METRICS {\"tests_run\":1,\"tests_failed\":0,\"tests_skipped\":0}'); "
+             "print('GAICA_CASES {\"passed\":[' + ('' if text == 'ok-unlisted' else "
+             "'\"approved test command assertion\"') + ']}')"]}]
         self.policy["operations"] = [{"id": "generate", "argv": [sys.executable, "-c",
              "from pathlib import Path; Path('result.txt').write_text('generated')"]}]
         workflow.write(self.core / "policy.json", self.policy)
@@ -775,6 +778,20 @@ sys.exit(workflow.main())
             self.assertFalse((self.root / workflow.WORK / "lock").exists())
             self.assertEqual(draft.read_bytes(), b"[{")
 
+    def test_verify_requires_passing_evidence_for_each_planned_case(self):
+        decision = self.seal()
+        self.approve(decision)
+        self.cli("start", "C1")
+        (self.root / "page.html").write_text("ok-unlisted")
+        reason = self.cli("verify", "C1", ok=False)["reason"]
+        self.assertIn("Planned test cases without passing evidence in test", reason)
+        self.assertIn("approved test command assertion", reason)
+        self.assertEqual(workflow.load(self.root)["phase"], "EXECUTING")
+        (self.root / "page.html").write_text("ok")
+        self.assertEqual(self.cli("verify", "C1")["phase"], "READY")
+        receipt = workflow.load(self.root)["completed"][0]["checks"][0]
+        self.assertEqual(receipt["cases"], {"passed": ["approved test command assertion"]})
+
     def test_unknown_legacy_lock_is_not_removed(self):
         lock = self.root / workflow.WORK / "lock"
         lock.mkdir(parents=True)
@@ -798,7 +815,8 @@ class TestCountEvidenceTests(unittest.TestCase):
                 ({"tests_run": 2.5, "tests_failed": 0, "tests_skipped": 0}, False),
             ]:
                 with self.subTest(counts=counts):
-                    output = "" if counts is None else "GAICA_METRICS " + json.dumps(counts)
+                    output = "" if counts is None else ("GAICA_METRICS " + json.dumps(counts)
+                                                         + '\nGAICA_CASES {"passed": ["t1"]}')
                     command = {"id": "test", "capture_metrics": True,
                                "require_test_counts": True,
                                "argv": [sys.executable, "-c", "print(" + repr(output) + ")"]}
@@ -831,6 +849,24 @@ class TestCountEvidenceTests(unittest.TestCase):
                             "argv": [sys.executable, "-c", "pass"], **flags})
             legacy = {"id": "lint", "argv": [sys.executable, "-c", "pass"]}
             self.assertEqual(tool_operations.execute(root, legacy)["exit_code"], 0)
+
+    def test_case_record_protocol(self):
+        import verification_quality as vq
+        self.assertEqual(vq.parse_cases('x\nGAICA_CASES {"passed": ["a", "b"]}'), {"passed": ["a", "b"]})
+        for output in ["", 'GAICA_CASES {"passed": ["a"]}\nGAICA_CASES {"passed": []}',
+                       'GAICA_CASES {"passed": ["a", "a"]}', 'GAICA_CASES {"passed": [""]}',
+                       'GAICA_CASES {"passed": "a"}', 'GAICA_CASES {"passed": [], "failed": []}',
+                       'GAICA_CASES {"passed": [1]}', "GAICA_CASES not-json"]:
+            with self.subTest(output=output), self.assertRaises(ValueError):
+                vq.parse_cases(output)
+        receipt = {"id": "unit", "metrics": {"tests_run": 1}, "cases": {"passed": ["a"]}}
+        vq.validate_case_evidence({"a"}, receipt)
+        with self.assertRaises(ValueError):
+            vq.validate_case_evidence({"a", "b"}, receipt)
+        with self.assertRaises(ValueError):
+            vq.validate_case_evidence({"a"}, {**receipt, "cases": {"passed": ["a", "c"]}})
+        with self.assertRaises(ValueError):
+            vq.validate_case_evidence({"a"}, {"id": "unit", "metrics": {"tests_run": 1}})
 
     def test_accepts_positive_clean_counts(self):
         from verification_quality import validate_test_counts

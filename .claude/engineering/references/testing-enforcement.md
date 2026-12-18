@@ -88,4 +88,34 @@ The existing stdout protocol accepts exactly one record, for example:
 GAICA_METRICS {"tests_run":3,"tests_failed":0,"tests_skipped":0}
 ````
 
-Counts must be nonnegative integers; tests_run must be positive and failures/skips must be zero for this required command. Keep optional skipped tests outside the required selection, with reviewed exclusions. Aggregate counts do not establish that each planned selector executed: retain native per-case evidence and review its correspondence with the plan. Nonbehavioral checks do not require these flags. Existing legacy policies remain compatible unless they opt into the stricter command contract.
+Counts must be nonnegative integers; tests_run must be positive and failures/skips must be zero for this required command. Keep optional skipped tests outside the required selection, with reviewed exclusions.
+
+### Per-case evidence
+
+Aggregate counts do not prove that each planned selector executed. The same required command must also print exactly one per-case record listing the native IDs of the tests that passed in this invocation:
+
+```text
+GAICA_CASES {"passed":["test_csv.CsvTests.test_valid","test_csv.CsvTests.test_bad_headers"]}
+```
+
+At `verify`, every planned case whose `check_id` is the verified check and whose contract belongs to the slice must have its exact `test_ref` in `passed`; otherwise the slice stays EXECUTING with "Planned test cases without passing evidence". `passed` may not exceed `tests_run`. Use the runner's real IDs as `test_ref` (for unittest, `module.Class.method`). Matching is exact, not fuzzy. The controller cannot prove that a test's assertions are meaningful; human review of the sealed cases still does that.
+
+Minimal project-owned unittest adapter (standard library only, derives both records from the actual result object):
+
+```python
+import json, sys, unittest
+
+class Result(unittest.TextTestResult):
+    def startTestRun(self):
+        super().startTestRun(); self.passed = []
+    def addSuccess(self, test):
+        super().addSuccess(test); self.passed.append(test.id())
+
+suite = unittest.defaultTestLoader.discover("tests")
+result = unittest.TextTestRunner(resultclass=Result).run(suite)
+failed = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
+print("GAICA_METRICS " + json.dumps({"tests_run": result.testsRun, "tests_failed": failed,
+                                     "tests_skipped": len(result.skipped)}))
+print("GAICA_CASES " + json.dumps({"passed": result.passed}))
+sys.exit(0 if result.wasSuccessful() else 1)
+``` Nonbehavioral checks do not require these flags. Existing legacy policies remain compatible unless they opt into the stricter command contract.

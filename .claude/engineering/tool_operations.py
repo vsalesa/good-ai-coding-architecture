@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-from verification_quality import parse_stdout, validate_test_counts
+from verification_quality import parse_cases, parse_stdout, validate_test_counts
 from urllib.parse import urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
@@ -149,12 +149,14 @@ def resolve_argv(root, argv, recipes):
     return result
 
 
-def argv_result(root, argv, timeout, capture_metrics=False):
+def argv_result(root, argv, timeout, capture_metrics=False, capture_cases=False):
     result = subprocess.run(argv, cwd=root, shell=False, capture_output=True,
                             text=True, timeout=timeout, errors="replace")
     receipt = {"exit_code": result.returncode, "output": (result.stdout + result.stderr)[-3000:]}
     if capture_metrics and result.returncode == 0:
         receipt["metrics"] = parse_stdout(result.stdout)
+    if capture_cases and result.returncode == 0:
+        receipt["cases"] = parse_cases(result.stdout)
     return receipt
 
 
@@ -235,7 +237,8 @@ def execute(root, row, recipes=None):
     kind = row.get("kind", "command")
     if kind == "command":
         receipt = argv_result(root, resolve_argv(root, row["argv"], recipes or {}),
-                              row.get("timeout", 120), row.get("capture_metrics", False))
+                              row.get("timeout", 120), row.get("capture_metrics", False),
+                              row.get("require_test_counts", False))
         if row.get("require_test_counts") and receipt["exit_code"] == 0:
             validate_test_counts(receipt.get("metrics"))
         return receipt

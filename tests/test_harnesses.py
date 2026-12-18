@@ -11,6 +11,8 @@ import unittest
 
 KIT = Path(__file__).resolve().parents[1]
 PROFILES = json.loads((KIT / "harnesses.json").read_text())["profiles"]
+sys.path.insert(0, str(KIT))
+from install import OWNER_ONLY_SKILLS
 
 class HarnessTests(unittest.TestCase):
     def setUp(self):
@@ -28,7 +30,8 @@ class HarnessTests(unittest.TestCase):
         for spec in PROFILES.values():
             skills = self.root / spec["skills"]
             self.assertEqual({p.parent.name for p in skills.glob("*/SKILL.md")},
-                             {p.parent.name for p in (KIT / ".claude/skills").glob("*/SKILL.md")})
+                             {p.parent.name for p in (KIT / ".claude/skills").glob("*/SKILL.md")}
+                             - OWNER_ONLY_SKILLS)
             self.assertIn("good-ai-coding-architecture", (self.root/spec["instructions"]).read_text())
             router = (skills / "good-ai-coding-architecture/SKILL.md").read_text()
             self.assertIn("workflow.py contract", router)

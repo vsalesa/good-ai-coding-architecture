@@ -14,6 +14,8 @@ CORE = Path(".claude/engineering")
 VERSION = json.loads((HERE / "package.json").read_text(encoding="utf-8"))["version"]
 LEGACY = json.loads((HERE / "installer-legacy.json").read_text(encoding="utf-8"))
 MUTABLE = {"policy.json", "decision.json", "baseline.json"}
+# Maintainer-only validation tooling kept in this repository, never projected into user projects.
+OWNER_ONLY_SKILLS = {"gaica-telemetry-upload"}
 CLAUDE_COMMAND = 'python3 "$CLAUDE_PROJECT_DIR/.claude/engineering/hooks.py"'
 CODEX_COMMAND = 'GAICA_HARNESS=codex python3 "$(git rev-parse --show-toplevel)/.claude/engineering/hooks.py"'
 EVENTS = {
@@ -66,6 +68,8 @@ def skill_files(target, source_dir, destination):
         if not src.is_file() or "__pycache__" in src.parts:
             continue
         rel = src.relative_to(source_dir)
+        if rel.parts[0] in OWNER_ONLY_SKILLS:
+            continue
         dst = target / destination / rel
         data = src.read_bytes()
         if src.suffix == ".md":

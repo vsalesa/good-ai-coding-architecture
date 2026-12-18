@@ -25,6 +25,7 @@ import workflow_repair
 from workflow_repair_journal import RepairJournal, bytes_digest, json_bytes, repair_key, patch_intent
 from gdc_lock import exclusive_file_lock
 import tool_operations
+import verification_quality
 import quality
 import scorecard
 from quality import CONFIG, read_json
@@ -763,6 +764,16 @@ def run_commands(root, pool, ids, recipes=None):
 
 
 
+def verify_planned_cases(plan, step, receipts):
+    """Bind sealed testing cases to this slice's fresh per-case runner evidence."""
+    cases = plan.get("testing", {}).get("cases", [])
+    for receipt in receipts:
+        required = {case["test_ref"] for case in cases
+                    if case["check_id"] == receipt["id"] and case["contract_id"] in step["contracts"]}
+        if required:
+            verification_quality.validate_case_evidence(required, receipt)
+
+
 def check_provisioned(root, state, policy):
     pool = commands(policy, "operations")
     receipts = [r for step in state["completed"] for r in step["operations"]]
@@ -817,6 +828,7 @@ def execute(root, state, policy, decision, action, step_id):
         else:
             if after != current:
                 raise ValueError("Verification mutated inventoried files; restore before retry")
+            verify_planned_cases(bundle["plan"], step, receipts)
             state["completed"].append({"id": step_id, "inventory": after, "checks": receipts,
                                        "operations": active["operations"]})
             state.update(active=None, phase="VALIDATION" if len(state["completed"]) == len(bundle["plan"]["changes"]) else "READY")

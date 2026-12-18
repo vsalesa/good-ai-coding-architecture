@@ -37,6 +37,9 @@ class IntegrationTests(unittest.TestCase):
         for flow in registry["flows"].values():
             routed.update(flow)
         self.assertEqual(names,routed)
+        # Maintainer-only validation tooling stays in the kit and is never installed.
+        self.assertTrue((Path(__file__).resolve().parents[1]/".claude/skills/gaica-telemetry-upload/SKILL.md").is_file())
+        self.assertNotIn("gaica-telemetry-upload",names)
         for file in (self.root/".claude/skills").glob("*/SKILL.md"):
             text=file.read_text()
             self.assertEqual(re.search(r"^name: (.*)$",text,re.M).group(1),file.parent.name)
