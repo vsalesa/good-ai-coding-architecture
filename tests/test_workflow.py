@@ -19,7 +19,7 @@ class WorkflowTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name)
+        self.root = Path(temp.name).resolve()
         subprocess.run([sys.executable, str(KIT / "install.py"), "--target", str(self.root)],
                        check=True, capture_output=True)
         self.core = self.root / quality.CONFIG
@@ -29,7 +29,7 @@ class WorkflowTests(unittest.TestCase):
         self.policy["operations"] = [{"id": "generate", "argv": [sys.executable, "-c",
              "from pathlib import Path; Path('result.txt').write_text('generated')"]}]
         workflow.write(self.core / "policy.json", self.policy)
-        self.plan = json.loads((KIT / "examples/preimplementation-plan.json").read_text())
+        self.plan = json.loads((KIT / "examples/preimplementation-plan.json").read_text(encoding="utf-8"))
         self.plan["mode"] = "greenfield"
         self.plan["changes"][0].update(paths=["page.html"], check_ids=["test"])
         self.plan["changes"][1].update(paths=["result.txt"], check_ids=["test"], operation_ids=["generate"])
@@ -217,6 +217,27 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(quality.assess(self.root)["status"], "PASS")
         (self.root / "result.txt").write_text("changed")
         self.assertEqual(quality.assess(self.root)["status"], "BLOCKED")
+
+    def test_codex_apply_patch_command_schema_preserves_scope(self):
+        def patch(path):
+            return f"*** Begin Patch\n*** Add File: {path}\n+ok\n*** End Patch"
+        allowed = patch("page.html")
+        # This is the documented native Codex PreToolUse payload, not a
+        # simulated execution of the actual Codex client.
+        def pre(**payload):
+            return self.hook("PreToolUse", tool_name="apply_patch", tool_input=payload)
+        self.assertEqual(pre(command=allowed).returncode, 2)
+        decision = self.seal()
+        self.approve(decision)
+        self.cli("start", "C1")
+        self.assertEqual(pre(command=allowed).returncode, 0)
+        self.assertEqual(pre(patch=allowed).returncode, 0)
+        self.assertEqual(pre(input=allowed).returncode, 0)
+        self.assertEqual(pre(command=patch("other.txt")).returncode, 2)
+        self.assertEqual(pre(command=patch("../outside.txt")).returncode, 2)
+        self.assertEqual(pre(command=patch("other.txt"), patch=allowed).returncode, 2)
+        self.assertEqual(pre(command=allowed, patch=patch("other.txt")).returncode, 2)
+        self.assertFalse((self.root / "page.html").exists())
 
     def test_approval_report_policy_and_restart(self):
         decision = self.seal()
@@ -434,6 +455,44 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(self.cli("run")["phase"], "COMPLETE")
         self.assertEqual((self.root / "result.txt").read_text(), "generated")
 
+    def _uncertain_operation(self, *, timeout=False):
+        external = tempfile.TemporaryDirectory()
+        self.addCleanup(external.cleanup)
+        effect = Path(external.name) / "external-effect.txt"
+        command = ("from pathlib import Path; import sys, time; "
+                   "with_file = Path(sys.argv[1]); "
+                   "with_file.write_text(with_file.read_text() + 'X' if with_file.exists() else 'X'); "
+                   + ("time.sleep(10)" if timeout else "sys.exit(1)"))
+        self.policy["operations"] = [{"id": "generate", "argv": [sys.executable, "-c", command, str(effect)],
+                                      "timeout": 1 if timeout else 120}]
+        workflow.write(self.core / "policy.json", self.policy)
+        decision = self.seal()
+        self.approve(decision)
+        self.cli("start", "C1")
+        (self.root / "page.html").write_text("ok")
+        self.cli("verify", "C1")
+        self.cli("start", "C2")
+        self.cli("apply", "C2", ok=False)
+        self.assertEqual(effect.read_text(), "X")
+        # No inventoried file changed; repeating a failed operation would
+        # nevertheless duplicate a real external effect.
+        blocked = self.cli("apply", "C2", ok=False)
+        self.assertEqual(effect.read_text(), "X")
+        self.assertIn("uncertain", blocked["reason"].lower())
+        self.assertIn("uncertain", self.cli("status")["blocked"].lower())
+        self.assertIn("uncertain", self.cli("run", ok=False)["reason"].lower())
+        self.cli("verify", "C2", ok=False)
+        self.assertEqual(effect.read_text(), "X")
+        state = workflow.load(self.root)
+        self.assertEqual(state["active"]["operation_intent"]["ids"], ["generate"])
+        self.assertEqual(state["active"]["operations"], [])
+
+    def test_failed_registered_operation_is_not_replayed(self):
+        self._uncertain_operation()
+
+    def test_timed_out_registered_operation_is_not_replayed(self):
+        self._uncertain_operation(timeout=True)
+
     def test_provision_recipe_is_reviewed_and_download_receipt_verified(self):
         import hashlib
         import tool_operations
@@ -501,6 +560,158 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(self.cli("status")["repair_attempts_remaining"], remaining)
         self.assertIn("budget exhausted", self.cli("repair", "--syntax", status["draft_sha256"], ok=False)["reason"])
         self.assertEqual(draft.read_text(), "[{")
+
+    def test_gdc_real_repair_preserves_draft_and_budget(self):
+        self.cli("init")
+        original = self.fill()
+        draft = self.root / workflow.DRAFT
+        def invoke(**params):
+            result = subprocess.run([sys.executable, str(self.core / "gdc.py"), "--root",
+                                     str(self.root), "--invoke"], cwd=self.root, text=True,
+                                    input=json.dumps({"schema_version": 1, "capability_id": "workflow.repair",
+                                                      "parameters": params}), capture_output=True)
+            return result, json.loads(result.stdout)
+        malformed = ("\x60\x60\x60json\n" + json.dumps(original)[:-1] + ",]\n\x60\x60\x60\n").encode()
+        draft.write_bytes(malformed)
+        status = self.cli("status")
+        proc, result = invoke(syntax_sha=status["draft_sha256"])
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(result["status"], "DETERMINISTIC")
+        self.assertEqual((self.root / result["result"]["backup"]).read_bytes(), malformed)
+        self.assertEqual(quality.read_json(draft), original)
+        replay, same = invoke(syntax_sha=status["draft_sha256"])
+        self.assertEqual(replay.returncode, 0, replay.stdout + replay.stderr)
+        self.assertEqual(same, result)
+        self.assertEqual(self.cli("status")["repair_attempts_remaining"], 2)
+        broken = copy.deepcopy(original)
+        broken[0]["reason"] = ""
+        workflow.write(draft, broken)
+        patch_file = self.root / ".hms-state/audit/repair-request.json"
+        workflow.write(patch_file, {"draft_sha256": self.cli("status")["draft_sha256"],
+                                    "patches": [{"op": "replace", "path": "/0/reason", "value": original[0]["reason"]}]})
+        proc, result = invoke(patch_file=patch_file.relative_to(self.root).as_posix())
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertFalse(result["authorization"])
+        self.assertEqual(quality.read_json(draft), original)
+        self.assertEqual(self.cli("status")["repair_attempts_remaining"], 1)
+        replay, same = invoke(patch_file=patch_file.relative_to(self.root).as_posix())
+        self.assertEqual(replay.returncode, 0, replay.stdout + replay.stderr)
+        self.assertEqual(same, result)
+        self.assertEqual(self.cli("status")["repair_attempts_remaining"], 1)
+        self.assertEqual(self.cli("status")["phase"], "DISCOVERY")
+        self.assertEqual(self.cli("plan")["phase"], "PLANNING")
+
+    def _crash_repair(self, boundary):
+        self.cli("init")
+        original = self.fill()
+        draft = self.root / workflow.DRAFT
+        raw = ("```json\n" + json.dumps(original)[:-1] + ",]\n```\n").encode()
+        draft.write_bytes(raw)
+        before = self.cli("status")["draft_sha256"]
+        # Real installed controller and real durable writes, with a forced
+        # process exit injected immediately after a selected persisted boundary.
+        source = """
+import os, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import workflow
+from workflow_repair_journal import repair_key
+root, before, boundary = Path(sys.argv[2]), sys.argv[3], sys.argv[4]
+real_write = workflow.write
+def write(path, value):
+    real_write(path, value)
+    if boundary in ("STARTED", "PREPARED") and path == root / workflow.STATE and value.get("repair_transaction", {}).get("stage") == boundary:
+        os._exit(79)
+    if boundary == "DRAFT" and path == root / workflow.DRAFT:
+        os._exit(79)
+workflow.write = write
+key = repair_key({"draft_sha256": before, "kind": "syntax"})
+sys.argv = ["workflow.py", "--root", str(root), "--idempotent-repair", "--repair-key", key, "repair", "--syntax", before]
+sys.exit(workflow.main())
+"""
+        crashed = subprocess.run([sys.executable, "-c", source, str(self.core), str(self.root),
+                                  before, boundary], capture_output=True, timeout=30)
+        self.assertEqual(crashed.returncode, 79, crashed.stdout + crashed.stderr)
+        snapshot = self.cli("status")
+        self.assertEqual(snapshot["repair_transaction"]["stage"], "STARTED" if boundary == "STARTED" else "PREPARED")
+        self.assertEqual(snapshot["repair_attempts_remaining"], 2)
+        self.assertTrue((self.root / workflow.WORK / "lock" / "repair.json").is_file())
+        self.assertEqual(draft.read_bytes() == raw, boundary != "DRAFT")
+        self.cli("plan", ok=False)  # unrelated action may not bypass uncertain work
+
+        def invoke(sha):
+            return subprocess.run([sys.executable, str(self.core / "gdc.py"), "--root",
+                                   str(self.root), "--invoke"], cwd=self.root, text=True,
+                                  input=json.dumps({"schema_version": 1, "capability_id": "workflow.repair",
+                                                    "parameters": {"syntax_sha": sha}}), capture_output=True, timeout=30)
+        wrong = invoke("f" * 64)
+        self.assertEqual(wrong.returncode, 2, wrong.stdout + wrong.stderr)
+        self.assertTrue((self.root / workflow.WORK / "lock" / "repair.json").is_file())
+        return original, draft, raw, before, invoke
+
+    def _finish_crash_repair(self, boundary):
+        original, draft, raw, before, invoke = self._crash_repair(boundary)
+        prior = draft.read_bytes()
+        prior_stat = draft.stat()
+        restored = invoke(before)
+        self.assertEqual(restored.returncode, 0, restored.stdout + restored.stderr)
+        receipt = json.loads(restored.stdout)
+        self.assertEqual(receipt["status"], "DETERMINISTIC")
+        self.assertFalse(receipt["authorization"])
+        self.assertEqual((self.root / receipt["result"]["backup"]).read_bytes(), raw)
+        self.assertEqual(quality.read_json(draft), original)
+        if boundary == "DRAFT":
+            self.assertEqual(draft.read_bytes(), prior)
+            self.assertEqual(draft.stat().st_ino, prior_stat.st_ino)
+            self.assertEqual(draft.stat().st_mtime_ns, prior_stat.st_mtime_ns)
+        self.assertEqual(self.cli("status")["repair_attempts_remaining"], 2)
+        self.assertEqual(self.cli("status")["repair_transaction"]["stage"], "COMPLETE")
+        self.assertFalse((self.root / workflow.WORK / "lock").exists())
+        self.assertEqual(json.loads(invoke(before).stdout), receipt)
+        self.assertEqual(self.cli("status")["repair_attempts_remaining"], 2)
+        self.assertEqual(self.cli("plan")["phase"], "PLANNING")
+
+    def test_repair_crash_after_reservation_resumes_without_consuming_again(self):
+        self._finish_crash_repair("STARTED")
+
+    def test_repair_crash_after_prepare_resumes_without_consuming_again(self):
+        self._finish_crash_repair("PREPARED")
+
+    def test_repair_crash_after_draft_commit_reconciles_without_consuming_again(self):
+        self._finish_crash_repair("DRAFT")
+
+    def test_repair_crash_with_conflicting_draft_fails_closed(self):
+        _, draft, _, before, invoke = self._crash_repair("PREPARED")
+        draft.write_bytes(b"[]")
+        result = invoke(before)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertEqual(draft.read_bytes(), b"[]")
+        self.assertEqual(self.cli("status")["repair_transaction"]["stage"], "PREPARED")
+        self.assertEqual(self.cli("status")["repair_attempts_remaining"], 2)
+        self.assertTrue((self.root / workflow.WORK / "lock").exists())
+
+    def test_rejected_gdc_repair_cannot_consume_same_attempt_twice(self):
+        self.cli("init")
+        self.fill()
+        draft = self.root / workflow.DRAFT
+        draft.write_bytes(b"[{")
+        before = self.cli("status")["draft_sha256"]
+        item = {"schema_version": 1, "capability_id": "workflow.repair", "parameters": {"syntax_sha": before}}
+        for _ in range(2):
+            process = subprocess.run([sys.executable, str(self.core / "gdc.py"), "--root", str(self.root),
+                                      "--invoke"], input=json.dumps(item), text=True, capture_output=True)
+            self.assertEqual(process.returncode, 2, process.stdout + process.stderr)
+            snapshot = self.cli("status")
+            self.assertEqual(snapshot["repair_attempts_remaining"], 2)
+            self.assertEqual(snapshot["repair_transaction"]["stage"], "REJECTED")
+            self.assertFalse((self.root / workflow.WORK / "lock").exists())
+            self.assertEqual(draft.read_bytes(), b"[{")
+
+    def test_unknown_legacy_lock_is_not_removed(self):
+        lock = self.root / workflow.WORK / "lock"
+        lock.mkdir(parents=True)
+        self.cli("init", ok=False)
+        self.assertTrue(lock.is_dir())
 
 if __name__ == "__main__":
     unittest.main()
