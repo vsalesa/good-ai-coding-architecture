@@ -300,6 +300,48 @@ class WorkflowTests(unittest.TestCase):
         (self.root / "result.txt").write_text("changed")
         self.assertEqual(quality.assess(self.root)["status"], "BLOCKED")
 
+    def test_native_milestone_tasks_close_only_when_verified(self):
+        # GAICA-001: native task #1 was refused while EXECUTING and closed only after COMPLETE.
+        def close(subject):
+            return self.hook("TaskCompleted", task_id="1", task_subject=subject)
+        self.cli("init", "--profile", "Python")
+        self.assertIn("not verified", close("GAICA DISCOVERY: research options").stderr)
+        self.cli("init", "--restart", "--profile", "Python")
+        self.fill()
+        self.cli("plan")
+        workflow.write(self.root / workflow.PLAN, self.plan)
+        sealed = self.cli("seal")
+        decision = {**sealed["human_decision_fields"], "reviewed_decision_ids": sealed["required_decision_ids"],
+                    "approved_by": "fixture human"}
+        self.assertEqual(close("GAICA DISCOVERY: research options").returncode, 0)
+        self.assertEqual(close("GAICA PLANNING: seal the plan").returncode, 0)
+        self.assertEqual(close("GAICA APPROVAL: human approval").returncode, 2)
+        self.approve(decision)
+        self.assertEqual(close("GAICA APPROVAL: human approval").returncode, 0)
+        self.cli("start", "C1")
+        (self.root / "page.html").write_text("ok")
+        self.cli("verify", "C1")
+        sessions = sorted(p.read_bytes() for p in (self.root / ".hms-state").glob("*.json"))
+        self.assertEqual(close("GAICA C1: create the page").returncode, 0)
+        refused = close("GAICA C2: generate result")
+        self.assertEqual(refused.returncode, 2)
+        self.assertIn("C2", refused.stderr)
+        self.assertEqual(close("GAICA C9: unknown").returncode, 2)
+        # Milestone verdicts are read-only: no rework attempt or session state is written.
+        self.assertEqual(sorted(p.read_bytes() for p in (self.root / ".hms-state").glob("*.json")), sessions)
+        milestones = {m["id"]: m["verified"] for m in self.cli("status")["milestones"]}
+        self.assertEqual(milestones, {"DISCOVERY": True, "PLANNING": True, "APPROVAL": True,
+                                      "C1": True, "C2": False, "FINAL": False})
+        # Final and unrelated tasks keep the full independent gate.
+        self.assertEqual(close("GAICA FINAL: deliver").returncode, 2)
+        self.assertEqual(close("Fix README typo").returncode, 2)
+        self.cli("start", "C2")
+        self.cli("apply", "C2")
+        self.cli("verify", "C2")
+        self.cli("finish")
+        self.assertEqual(close("GAICA FINAL: deliver").returncode, 0)
+        self.assertTrue(all(m["verified"] for m in self.cli("status")["milestones"]))
+
     def test_codex_apply_patch_command_schema_preserves_scope(self):
         def patch(path):
             return f"*** Begin Patch\n*** Add File: {path}\n+ok\n*** End Patch"
