@@ -17,6 +17,7 @@ from gdc_lock import LockBusy, exclusive_file_lock
 from gcr_routes import load_registry, read_required, resolve
 from gcr_index import sections
 from workflow_repair import normalize_syntax
+from workflow_repair_journal import repair_key, patch_intent
 
 VERSION = 1
 MAX_REQUEST = 1_000_000
@@ -44,7 +45,7 @@ CAPABILITIES = {
                          "properties": {"patch_file": {"type": "string", "maxLength": 1024},
                                         "syntax_sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
                          "oneOf": [{"required": ["patch_file"]}, {"required": ["syntax_sha"]}]},
-        "output": "Existing workflow repair receipt; no phase advancement or approval",
+        "output": "Persisted repair receipt bound to exact intent, task, attempt and draft; no phase advancement or approval",
         "scope": "existing locked DISCOVERY repair only",
         "fallback": "Inspect workflow diagnostics; never retry automatically",
     },
@@ -223,6 +224,7 @@ def workflow_repair_call(root, params):
         if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
             raise ValueError("Invalid draft SHA")
         options = ["--syntax", value]
+        intent = {"draft_sha256": value, "kind": "syntax"}
     elif set(params) == {"patch_file"}:
         value = params["patch_file"]
         if not isinstance(value, str) or not value or len(value) > 1024:
@@ -233,11 +235,13 @@ def workflow_repair_call(root, params):
         patch = local_path(root, relative)
         if not patch.is_file() or patch.stat().st_size > MAX_REQUEST:
             raise ValueError("Missing or oversized patch file")
+        intent = patch_intent(strict_json(patch.read_bytes()))
         options = ["--patch", str(patch)]
     else:
         raise ValueError("Expected exactly one repair parameter")
     engine = local_path(root, ".claude/engineering/workflow.py")
-    process = subprocess.run([sys.executable, str(engine), "--root", str(root), "repair", *options],
+    key = repair_key(intent)
+    process = subprocess.run([sys.executable, str(engine), "--root", str(root), "--idempotent-repair", "--repair-key", key, "repair", *options],
                              cwd=root, capture_output=True, timeout=120, check=False)
     if process.returncode != 0:
         raise ValueError("Workflow controller rejected repair; inspect workflow status")
@@ -250,6 +254,18 @@ def workflow_repair_call(root, params):
     draft = local_path(root, ".hms-state/workflow/evaluation.json")
     if hashlib.sha256(draft.read_bytes()).hexdigest() != result["draft_sha256"]:
         raise ValueError("Repair receipt does not match persisted draft; inspect state before retrying")
+    state_path = local_path(root, ".claude/engineering/workflow/state.json")
+    state = strict_json(state_path.read_bytes())
+    record = state["repair_transaction"]
+    if (state["phase"] != "DISCOVERY" or state["task"] != result.get("task")
+            or record["stage"] != "COMPLETE" or record["key"] != key or result.get("repair_key") != key
+            or record["task"] != state["task"] or record["receipt"] != result
+            or record["governance_sha256"] != repair_key(state["initial_governance"])
+            or result.get("governance_sha256") != record["governance_sha256"]
+            or record["before_sha256"] != intent["draft_sha256"] or result.get("before_sha256") != intent["draft_sha256"]
+            or type(record["attempts"]) is not int or not 1 <= record["attempts"] <= 3
+            or record["attempts"] != result.get("attempt") or record["attempts"] != state["evaluation_repair_attempts"]):
+        raise ValueError("Repair receipt does not match durable transaction; inspect state before retrying")
     return result
 
 

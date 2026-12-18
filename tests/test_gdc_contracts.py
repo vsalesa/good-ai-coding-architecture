@@ -1,6 +1,7 @@
 """Contract boundaries, real installed adapters, and negative paths."""
 import json
 import hashlib
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -79,7 +80,18 @@ class CapabilityTests(unittest.TestCase):
         draft = self.root / ".hms-state/workflow/evaluation.json"
         draft.parent.mkdir(parents=True)
         draft.write_bytes(b"[]")
-        receipt = {"phase": "DISCOVERY", "status": "REPAIRED_SYNTAX", "draft_sha256": hashlib.sha256(b"[]").hexdigest()}
+        key = gdc.repair_key({"draft_sha256": "a" * 64, "kind": "syntax"})
+        governance = gdc.repair_key({})
+        receipt = {"phase": "DISCOVERY", "status": "REPAIRED_SYNTAX", "draft_sha256": hashlib.sha256(b"[]").hexdigest(),
+                   "task": "b" * 32, "repair_key": key, "before_sha256": "a" * 64, "attempt": 1,
+                   "governance_sha256": governance}
+        state_path = self.root / ".claude/engineering/workflow/state.json"
+        state_path.parent.mkdir(parents=True)
+        record = {"key": key, "task": receipt["task"], "before_sha256": "a" * 64, "attempts": 1,
+                  "stage": "COMPLETE", "receipt": receipt, "governance_sha256": governance}
+        state = {"phase": "DISCOVERY", "task": receipt["task"], "evaluation_repair_attempts": 1,
+                 "initial_governance": {}, "repair_transaction": record}
+        state_path.write_text(json.dumps(state), encoding="utf-8")
         with patch.object(gdc.subprocess, "run", return_value=subprocess.CompletedProcess(
                 [], 0, stdout=json.dumps(receipt).encode())) as run:
             result = gdc.invoke(self.root, request("workflow.repair", syntax_sha="a" * 64))
@@ -136,6 +148,19 @@ class CapabilityTests(unittest.TestCase):
         self.assertFalse(result["authorization"])
         self.assertEqual(len(result["receipt"]["result_sha256"]), 64)
         self.assertIn('gdc.py --invoke', (self.root / "AGENTS.md").read_text())
+
+    def test_gcr_transport_preserves_unicode_with_legacy_stdout_encoding(self):
+        self.install()
+        # Real subprocesses inherit this encoding, reproducing the Windows
+        # redirected-console failure on platforms with UTF-8 by default.
+        item = self.context()
+        with patch.dict(os.environ, {"PYTHONIOENCODING": "ascii"}):
+            result = self.cli("--invoke", data=json.dumps(item))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        decoded = json.loads(result.stdout)
+        self.assertEqual(decoded["status"], "DETERMINISTIC")
+        self.assertTrue(gdc.verify_receipt(item, decoded))
+        self.assertTrue(any(not entry["content"].isascii() for entry in decoded["result"]["required"]))
 
     def test_optional_context_provenance(self):
         self.install()

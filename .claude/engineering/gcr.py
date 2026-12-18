@@ -109,7 +109,9 @@ def main():
         result["observation"] = gcr_observability.record(root, result, round((time.monotonic() - started) * 1000))
     except (sqlite3.Error, OSError, ValueError):
         result["observation"] = {"status": "unavailable"}
-    print(json.dumps(result, ensure_ascii=False))
+    # JSON on a redirected Windows stdout may otherwise use a legacy code
+    # page. ASCII JSON preserves every Unicode code point after decoding.
+    print(json.dumps(result, ensure_ascii=True))
 
 
 if __name__ == "__main__":
