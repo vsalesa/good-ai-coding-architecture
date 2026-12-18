@@ -120,7 +120,13 @@ def handle(data):
                 return 2
         raw = payload.get("file_path")
         if strict and tool == "apply_patch":
-            patch = payload.get("patch") or payload.get("input")
+            # Codex's native apply_patch envelope uses command; keep legacy
+            # bridge aliases, but never accept contradictory patch content.
+            patches = [payload[key] for key in ("command", "patch", "input") if key in payload]
+            if not patches or not all(isinstance(value, str) and value == patches[0] for value in patches):
+                print("Missing or conflicting patch payload; use one unambiguous patch.", file=sys.stderr)
+                return 2
+            patch = patches[0]
             prefixes = ("*** Add File: ", "*** Update File: ", "*** Delete File: ", "*** Move to: ")
             names = [line[len(prefix):] for line in patch.splitlines() for prefix in prefixes
                      if line.startswith(prefix)] if isinstance(patch, str) else []

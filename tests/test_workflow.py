@@ -218,6 +218,27 @@ class WorkflowTests(unittest.TestCase):
         (self.root / "result.txt").write_text("changed")
         self.assertEqual(quality.assess(self.root)["status"], "BLOCKED")
 
+    def test_codex_apply_patch_command_schema_preserves_scope(self):
+        def patch(path):
+            return f"*** Begin Patch\n*** Add File: {path}\n+ok\n*** End Patch"
+        allowed = patch("page.html")
+        # This is the documented native Codex PreToolUse payload, not a
+        # simulated execution of the actual Codex client.
+        def pre(**payload):
+            return self.hook("PreToolUse", tool_name="apply_patch", tool_input=payload)
+        self.assertEqual(pre(command=allowed).returncode, 2)
+        decision = self.seal()
+        self.approve(decision)
+        self.cli("start", "C1")
+        self.assertEqual(pre(command=allowed).returncode, 0)
+        self.assertEqual(pre(patch=allowed).returncode, 0)
+        self.assertEqual(pre(input=allowed).returncode, 0)
+        self.assertEqual(pre(command=patch("other.txt")).returncode, 2)
+        self.assertEqual(pre(command=patch("../outside.txt")).returncode, 2)
+        self.assertEqual(pre(command=patch("other.txt"), patch=allowed).returncode, 2)
+        self.assertEqual(pre(command=allowed, patch=patch("other.txt")).returncode, 2)
+        self.assertFalse((self.root / "page.html").exists())
+
     def test_approval_report_policy_and_restart(self):
         decision = self.seal()
         self.approve(decision)

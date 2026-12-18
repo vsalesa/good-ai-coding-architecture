@@ -45,8 +45,8 @@ jobs:
         run: python -m unittest discover -s tests -p test_verification_quality.py
       - name: Test GDC contracts and process crash recovery
         run: python -m unittest discover -s tests -p test_gdc_contracts.py
-      - name: Test installed workflow repair and uncertain-operation recovery
-        run: python -m unittest discover -s tests -p test_workflow.py -k repair -k registered_operation
+      - name: Test installed workflow recovery and native patch contract
+        run: python -m unittest discover -s tests -p test_workflow.py -k repair -k registered_operation -k codex_apply_patch
       - name: Test declarative documentation generation
         run: python -m unittest discover -s tests -p test_architecture_documentation.py
   portability-gate:
