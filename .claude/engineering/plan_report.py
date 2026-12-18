@@ -131,6 +131,76 @@ def validate(plan):
         require_text(target, ["metric", "target", "verification"])
 
 
+CORE_TEST_KINDS = {"nominal", "negative", "boundary"}
+TEST_KINDS = CORE_TEST_KINDS | {
+    "regression", "property", "integration", "contract", "state", "recovery",
+    "concurrency", "security", "performance", "accessibility", "compatibility",
+    "e2e", "fuzz", "mutation"
+}
+
+
+def validate_testing(plan, approved_checks, required):
+    """Check traceability, not the truth or semantic adequacy of the proposed cases."""
+    if "testing" not in plan and not required:
+        return
+    design = plan.get("testing")
+    if not isinstance(design, dict):
+        raise ValueError("Missing testing design: select frameworks and contract cases before seal")
+    frameworks = design.get("frameworks")
+    if not isinstance(frameworks, list) or not frameworks:
+        raise ValueError("Testing requires at least one selected native or approved framework/check")
+    mapped = set()
+    for framework in frameworks:
+        require_text(framework, ["name", "reason", "evidence"])
+        ids = framework.get("check_ids")
+        text_list(ids, "testing framework check_ids")
+        if not ids or len(ids) != len(set(ids)) or not set(ids) <= approved_checks.keys():
+            raise ValueError("Testing framework must map to existing approved executable checks")
+        mapped.update(ids)
+
+    contracts = index(plan["contracts"])
+    cases = index(design.get("cases"))
+    exclusions = design.get("not_applicable")
+    if not cases or not isinstance(exclusions, dict) or not exclusions.keys() <= contracts.keys():
+        raise ValueError("Testing needs cases and contract-specific exclusions")
+    covered = {key: set() for key in contracts}
+    scheduled = {key: {check for step in plan["changes"] if key in step["contracts"]
+                       for check in step["check_ids"]} for key in contracts}
+    used = set()
+    for case in cases.values():
+        require_text(case, ["contract_id", "kind", "scenario", "expected", "test_ref", "check_id"])
+        contract, kind, check = case["contract_id"], case["kind"], case["check_id"]
+        if contract not in contracts or kind not in TEST_KINDS:
+            raise ValueError(f"Unknown testing contract or technique in {case['id']}")
+        if check not in mapped or check not in scheduled[contract]:
+            raise ValueError(f"Testing case {case['id']} needs a selected, approved check scheduled for {contract}")
+        covered[contract].add(kind)
+        used.add(check)
+    if mapped != used:
+        raise ValueError("Testing framework checks must be used by at least one concrete test case")
+    for contract, kinds in covered.items():
+        omitted = exclusions.get(contract, {})
+        if not isinstance(omitted, dict) or not omitted.keys() <= TEST_KINDS or omitted.keys() & kinds:
+            raise ValueError(f"Invalid or contradictory testing exclusions for {contract}")
+        require_text(omitted, omitted.keys())
+        if not kinds or not CORE_TEST_KINDS <= kinds | omitted.keys():
+            raise ValueError(f"Testing {contract}: cover nominal, negative and boundary or justify each omission")
+
+
+def testing_section(design):
+    return ["## Testing design (planned, not executed)", "",
+            "Structural traceability only; the human reviews adequacy and executable checks provide runtime evidence.", "",
+            *table(["Framework / native check", "Reason", "Evidence", "Approved checks"],
+                   [(f["name"], f["reason"], f["evidence"], ", ".join(f["check_ids"]))
+                    for f in design["frameworks"]]),
+            *table(["Case", "Contract", "Technique", "Scenario", "Expected", "Test reference", "Check"],
+                   [[c[k] for k in ("id", "contract_id", "kind", "scenario", "expected", "test_ref", "check_id")]
+                    for c in design["cases"]]),
+            *table(["Contract", "Omitted technique", "Reason"],
+                   [(contract, kind, reason) for contract, kinds in design["not_applicable"].items()
+                    for kind, reason in kinds.items()])]
+
+
 def cell(value):
     # Prevent table, raw HTML and code-fence injection from evidence values.
     return html.escape(str(value).replace("\n", " ").replace("\r", " "), quote=False).replace("|", "&#124;").replace("`", "&#96;")
@@ -210,6 +280,7 @@ def render(plan, before):
                   [(c["id"], c["title"], ", ".join(c["paths"]), c["risk"], ", ".join(c["depends_on"]) or "—", c["method"] + ": " + ", ".join(c["tools"]), c["reason"], ", ".join(c["contracts"]), c["verification"], c["rollback"]) for c in plan["changes"]]),
            "## Behavior preservation", "",
            *table(["ID", "Expected behavior", "Baseline evidence", "Required test"], [[c[k] for k in ("id", "expected", "baseline", "test")] for c in plan["contracts"]]),
+           *(testing_section(plan["testing"]) if "testing" in plan else []),
            "## Targets (proposed, unmeasured until after implementation)", "",
            *table(["Metric", "Target", "Verification"], [[t[k] for k in ("metric", "target", "verification")] for t in plan["targets"]]),
            "## Human review", "",
