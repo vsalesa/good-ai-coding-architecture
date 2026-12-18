@@ -1,3 +1,20 @@
+## P0.1 per-case evidence and owner-only telemetry — 2026-12-18T17:40Z
+
+- **Branch / PR:** `fix/gaica-testing-enforcement`, draft PR #30 (base `feature/gdc-balanced-enforcement`, PR #29). Priority P0.1. Writer: Claude.
+- **Implementation SHAs:** `b0a56301c8302931b7090af0ac97423dc7d14f46` (per-case evidence at verify, owner-only telemetry, docs), `c13a511` (final gate binding), `779f7d0` (final-gate regression). Documentation-only follow-up: this entry.
+- **Completed:**
+  - `verification_quality.parse_cases` / `validate_case_evidence`: commands with `require_test_counts` must also print exactly one `GAICA_CASES {"passed": [native IDs]}` record (unique nonempty strings, size-limited, duplicate keys rejected, `passed` ≤ `tests_run`).
+  - `workflow.verify`: a slice stays EXECUTING until every sealed case whose `check_id` is the verified check and whose contract belongs to the slice appears, exactly, in `passed`.
+  - Final gate: `quality.assess` (strict workflow) calls `workflow.final_case_problem` on the fresh command results; missing planned case → FAIL with reason.
+  - `install.py` `OWNER_ONLY_SKILLS = {"gaica-telemetry-upload"}`: kept in the kit, never projected into user projects nor routed (owner: telemetry is for Victor's local validation until GAICA works well). Route added at `54666047` removed.
+  - `testing-enforcement.md`: protocol + stdlib unittest adapter deriving both records from the real result object (executed here on a 2-test fixture: correct counts and IDs, exit 0).
+- **Decision — extend existing stdout protocol (DRY / native-first / fail closed / KISS).** Alternatives: (a) parse runner-specific reports (JUnit XML etc.) in the controller — rejected: per-framework parsers, more code, YAGNI; (b) trust aggregate counts only — rejected: does not prove planned selectors ran (owner's GAICA-001 finding); (c) a new evidence service — rejected: second runner/state. Chosen: one more line in the same protocol, produced by a native runner or small project adapter. Cost: adapters must emit IDs; matching is exact, so `test_ref` must use native IDs. Risk: an adapter can still lie; this proves traceability, not assertion quality — human review of sealed cases and independent acceptance remain required.
+- **Decision — owner-only skill exclusion in installer (SoC / least surprise).** Alternative: distribute with explicit-phrase route only — rejected by owner. Maintenance: one constant; regression in `test_hooks_and_routes` and `test_harnesses`.
+- **Tests (executed):** `python3 -m unittest discover -s tests` (Python 3.13, Linux) → 304/304 OK at the tree of `779f7d0`. New: `test_verify_requires_passing_evidence_for_each_planned_case`, `test_case_record_protocol`; runner fixture updated.
+- **CI:** at `57d2cee`: GAICA tests, documentation, GCR live QMD success; portable queued. At `b0a5630`: documentation success, others running. Exact-head CI for `779f7d0`+ pending — not claimed.
+- **Limitations:** `test_ref` matching is exact (subtests count as their parent ID); case evidence is bound per slice contracts at verify and per check at the final gate; legacy policies without `require_test_counts` unaffected.
+- **Next executable task:** confirm exact-head CI on PR #30, then close P0.1 in this file. Then P0.2 (already reproduced from `gaica-validation` run `20261218T070108Z-discovery-895f87`: `mode=rework` caused solely by derived `graphify-out/graph.json`, 42/42 evidence rows cited it; `profiles=[]`). Acceptance P0.2: documentation-only and proven derived/tool artifacts do not make auto mode `rework`; integrity inventory unchanged; failing test first.
+
 ## Agent handover to Claude + P0.1 suite repair — 2026-12-18T17:30Z
 
 - **Ownership:** ChatGPT is unavailable; Claude (claude.ai project thread, until 2026-12-23) is the single writer on `fix/gaica-testing-enforcement`, owner-authorized to push directly to existing branches (no force-push). This HANDOFF on the most recently active branch is the authoritative priority/tracking record (owner instruction). Reverse handover to ChatGPT on 2026-12-23 per `docs/knowledge-transfer/REVERSE_HANDOVER.md` (branch `docs/claude-knowledge-transfer`).
