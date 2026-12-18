@@ -365,6 +365,14 @@ class WorkflowTests(unittest.TestCase):
         # Read-only commands never add entries.
         self.assertEqual(self.cli("status")["phase_log"], log)
 
+    def test_guidance_presents_controller_summary_not_model_summary(self):
+        # Owner principle: state summaries are deterministic controller output, never model-written.
+        root = Path(__file__).resolve().parents[1]
+        for path in ("CLAUDE.integration.md", ".claude/skills/good-ai-coding-architecture/SKILL.md"):
+            text = (root / path).read_text()
+            self.assertIn("status --summary", text, path)
+            self.assertIn("rows", text, path)
+
     def test_codex_apply_patch_command_schema_preserves_scope(self):
         def patch(path):
             return f"*** Begin Patch\n*** Add File: {path}\n+ok\n*** End Patch"
