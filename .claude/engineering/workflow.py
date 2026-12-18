@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
+from datetime import datetime, timezone
 import subprocess
 import sys
 import tempfile
@@ -214,6 +215,14 @@ def commands(policy, key):
     return result
 
 
+def log_phase(state, action, slice_id=None):
+    """Append a UTC transition record for measurement only; it never gates or alters workflow decisions."""
+    entry = {"utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "action": action, "phase": state["phase"]}
+    if slice_id:
+        entry["slice"] = slice_id
+    state.setdefault("phase_log", []).append(entry)
+
+
 def init(root, policy, selected, restart, requested_mode="auto", intent="unspecified", harness="generic"):
     if (root / STATE).exists() and load(root)["phase"] != "COMPLETE" and not restart:
         raise ValueError("Active task exists. Resume it; --restart invalidates its approval.")
@@ -236,6 +245,7 @@ def init(root, policy, selected, restart, requested_mode="auto", intent="unspeci
              "initial": initial, "before": scorecard.capture(root),
              "initial_governance": governance(root), "initial_policy": policy,
              "extensions": [], "completed": [], "active": None, "mode_confirmation": None}
+    log_phase(state, "init")
     write(root / STATE, state)
     write(root / DRAFT, [draft_row(row) for row in catalogue["queue"]])
     write(root / EVIDENCE, {"task": state["task"], "mode": mode, "status": "PENDING"})
@@ -276,6 +286,7 @@ def confirm_mode(root, state, answer):
         raise ValueError(f"Human chose {answer} but the task was initialized as {state['mode']}; "
                          f"run init --restart --mode {answer}")
     state["mode_confirmation"] = {"mode": answer, "source": "native_human_question"}
+    log_phase(state, "confirm-mode")
     write(root / STATE, state)
     return {"phase": state["phase"], "mode": answer, "mode_confirmation": state["mode_confirmation"]}
 
@@ -551,6 +562,7 @@ def plan_phase(root, state, policy, harness="generic"):
     write(root / PLAN, draft)
     write(root / BACKLOG, {"task": state["task"], "status": "PROPOSED", "proposals": backlog(evaluations)})
     state.update(phase="PLANNING", evaluation_sha256=digest(evaluations))
+    log_phase(state, "plan")
     write(root / STATE, state)
     return {"phase": "PLANNING", "evaluated": len(evaluations), "mode": state["mode"],
             "plan_contract": planning_contract(state, policy), "native_planning": native,
@@ -630,6 +642,7 @@ def seal(root, state, policy, source):
     write(bundle_path, bundle)
     state["phase"] = "APPROVAL"
     state["bundle_sha256"] = sha(bundle_path)
+    log_phase(state, "seal")
     write(root / STATE, state)
     return {"phase": "APPROVAL", "report_pages": 1 + len(bundle["dossier"]["pages"]),
             "candidate_pages": sum(p["kind"] == "candidates" for p in bundle["dossier"]["pages"]),
@@ -964,6 +977,7 @@ def execute(root, state, policy, decision, action, step_id):
             raise ValueError("Independent final quality gate failed or files changed: " + result["status"])
         approved_bundle(root, state, decision)
         state.update(phase="COMPLETE", final=digest(current))
+    log_phase(state, action, None if action == "finish" else step_id)
     write(root / STATE, state)
     return {"phase": state["phase"], "task": state["task"], "completed": [x["id"] for x in state["completed"]]}
 
@@ -1009,7 +1023,8 @@ def _status(root, state, policy, decision, harness):
     bundle = None
     result = {"task": state["task"], "phase": state["phase"], "profiles": state["catalogue"]["profiles"],
               "completed": [r["id"] for r in state["completed"]], "active": state["active"],
-              "mode": state.get("mode"), "native_planning": native_planning.decision(state, policy, harness)}
+              "mode": state.get("mode"), "native_planning": native_planning.decision(state, policy, harness),
+              "phase_log": state.get("phase_log", [])}
     if state["phase"] == "DISCOVERY":
         result["repair_attempts_remaining"] = max(0, 3 - state.get("evaluation_repair_attempts", 0))
         transaction = state.get(RepairJournal.FIELD)
