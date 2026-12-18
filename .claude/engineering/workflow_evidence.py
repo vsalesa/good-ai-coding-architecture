@@ -62,6 +62,8 @@ def initial_hash(initial, name):
     if (not isinstance(name, str) or name.endswith("/") or not valid_scope(name)
             or name.lower() in BOOTSTRAP or name not in initial):
         raise ValueError(f"Evidence path is not a substantive initial project file: {name}")
+    if name.startswith(DERIVED_PREFIXES):
+        raise ValueError(f"Evidence path is derived tool output, not project evidence; cite the source file: {name}")
     fingerprint = initial[name]
     if not isinstance(fingerprint, str) or not re.fullmatch(r"[0-9]+:[0-9a-f]{64}", fingerprint):
         raise ValueError(f"Evidence must be a regular inventoried file, not a symlink: {name}")
