@@ -119,6 +119,7 @@ class WorkflowTests(unittest.TestCase):
     def fill(self):
         draft = quality.read_json(self.root / workflow.DRAFT)
         state = workflow.load(self.root)
+        self.cli("confirm-mode", state["mode"])  # fixture stands in for the human's native answer
         for row in draft:
             row.update(decision="NOT_APPLICABLE", reason="Fixture scope only", source="fixture",
                        argument={"basis": "OBSERVED_PROJECT" if state["mode"] == "rework" else "REQUIREMENT",
@@ -452,6 +453,34 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(self.cli("init", "--restart", "--mode", "greenfield")["mode"], "greenfield")
         (self.root / "app.py").write_text("print('existing')\n")
         self.assertEqual(self.cli("init", "--restart")["mode"], "rework")
+
+    def test_plan_requires_human_mode_confirmation(self):
+        started = self.cli("init")
+        self.assertEqual(started["mode_confirmation"]["proposed"], "greenfield")
+        self.assertIn("AskUserQuestion", started["mode_confirmation"]["ask"])
+        self.fill()
+        workflow.write(self.root / workflow.STATE, {**workflow.load(self.root), "mode_confirmation": None})
+        self.assertIn("confirm-mode", self.cli("status")["next"])
+        self.assertIn("Confirm the project mode", self.cli("plan", ok=False)["reason"])
+        self.cli("confirm-mode", "maybe", ok=False)
+        self.assertEqual(self.cli("confirm-mode", "greenfield")["mode"], "greenfield")
+        self.assertEqual(self.cli("plan")["phase"], "PLANNING")
+        self.cli("confirm-mode", "greenfield", ok=False)  # only during DISCOVERY
+
+    def test_confirm_mode_mismatch_requires_restart_and_evidence(self):
+        (self.root / "app.py").write_text("print('existing')\n")
+        self.assertEqual(self.cli("init")["mode"], "rework")
+        self.assertIn("Existing inventoried project artifacts", self.cli("confirm-mode", "greenfield", ok=False)["reason"])
+        (self.root / "app.py").unlink()
+        self.cli("init", "--restart")
+        self.assertIsNone(workflow.load(self.root)["mode_confirmation"])
+        self.assertIn("Rework requires existing project evidence", self.cli("confirm-mode", "rework", ok=False)["reason"])
+        (self.root / "README.md").write_text("Existing service notes; code lives elsewhere.")
+        self.assertEqual(self.cli("init", "--restart")["mode"], "greenfield")
+        # The human may say "existing project": the task must restart in that mode, not flip silently.
+        self.assertIn("init --restart --mode rework", self.cli("confirm-mode", "rework", ok=False)["reason"])
+        self.assertEqual(self.cli("init", "--restart", "--mode", "rework")["mode"], "rework")
+        self.assertEqual(self.cli("confirm-mode", "rework")["mode"], "rework")
 
     def test_paginated_dossier_is_complete_and_page_tamper_blocks(self):
         import dossier_report
