@@ -653,6 +653,11 @@ def boundary(root, state, bundle, policy, *, allow_operation=False):
         if not step or state["active"]["id"] != step["id"]:
             raise ValueError("Active step does not match the required sequence")
         modified = changes(baseline, current)
+        # Local inventory cannot prove whether an external operation ran.
+        # A reserved, uncommitted attempt must never be replayed automatically.
+        if (not allow_operation and "operation_intent" in state["active"]
+                and not state["active"]["operations"]):
+            raise ValueError("Uncertain operation outcome; inspect last_attempt and external effects before replanning")
         if step.get("operation_ids") and not state["active"]["operations"] and not allow_operation and modified:
             raise ValueError("Restore unverified side effects before running the approved operation.")
         outside = [p for p in modified if not covers(p, step["paths"])]
@@ -768,6 +773,11 @@ def execute(root, state, policy, decision, action, step_id):
             ids = step.get("operation_ids", [])
             if not ids or active["operations"]:
                 raise ValueError("No unapplied deterministic operations")
+            # Reserve the approved batch durably before any command runs.
+            # The existing lock and sealed task own this state; no new
+            # orchestration or general external transaction is required.
+            active["operation_intent"] = {"ids": ids, "inventory_sha256": digest(current)}
+            write(root / STATE, state)
             receipts = run_commands(root, commands(policy, "operations"), ids, commands(policy, "operations"))
         else:
             if [r["id"] for r in active["operations"]] != step.get("operation_ids", []):
@@ -779,12 +789,15 @@ def execute(root, state, policy, decision, action, step_id):
         approved_bundle(root, state, decision)  # commands must not change sealed pages or governance
         _, after = boundary(root, state, bundle, policy, allow_operation=(action == "apply"))
         if any(r.get("exit_code") != 0 for r in receipts):
+            if action == "apply":
+                raise ValueError("Uncertain operation outcome; inspect last_attempt and external effects before replanning")
             raise ValueError("Command failed; inspect last_attempt, rework and retry within budget")
         if action == "apply":
             for receipt in receipts:
                 tool_operations.check_receipt(root, commands(policy, "operations")[receipt["id"]], receipt)
             active["operations"] = receipts
             active["attempts"] = 0
+            del active["operation_intent"]
         else:
             if after != current:
                 raise ValueError("Verification mutated inventoried files; restore before retry")

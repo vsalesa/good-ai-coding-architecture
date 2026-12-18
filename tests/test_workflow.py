@@ -434,6 +434,44 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(self.cli("run")["phase"], "COMPLETE")
         self.assertEqual((self.root / "result.txt").read_text(), "generated")
 
+    def _uncertain_operation(self, *, timeout=False):
+        external = tempfile.TemporaryDirectory()
+        self.addCleanup(external.cleanup)
+        effect = Path(external.name) / "external-effect.txt"
+        command = ("from pathlib import Path; import sys, time; "
+                   "with_file = Path(sys.argv[1]); "
+                   "with_file.write_text(with_file.read_text() + 'X' if with_file.exists() else 'X'); "
+                   + ("time.sleep(10)" if timeout else "sys.exit(1)"))
+        self.policy["operations"] = [{"id": "generate", "argv": [sys.executable, "-c", command, str(effect)],
+                                      "timeout": 1 if timeout else 120}]
+        workflow.write(self.core / "policy.json", self.policy)
+        decision = self.seal()
+        self.approve(decision)
+        self.cli("start", "C1")
+        (self.root / "page.html").write_text("ok")
+        self.cli("verify", "C1")
+        self.cli("start", "C2")
+        self.cli("apply", "C2", ok=False)
+        self.assertEqual(effect.read_text(), "X")
+        # No inventoried file changed; repeating a failed operation would
+        # nevertheless duplicate a real external effect.
+        blocked = self.cli("apply", "C2", ok=False)
+        self.assertEqual(effect.read_text(), "X")
+        self.assertIn("uncertain", blocked["reason"].lower())
+        self.assertIn("uncertain", self.cli("status")["blocked"].lower())
+        self.assertIn("uncertain", self.cli("run", ok=False)["reason"].lower())
+        self.cli("verify", "C2", ok=False)
+        self.assertEqual(effect.read_text(), "X")
+        state = workflow.load(self.root)
+        self.assertEqual(state["active"]["operation_intent"]["ids"], ["generate"])
+        self.assertEqual(state["active"]["operations"], [])
+
+    def test_failed_registered_operation_is_not_replayed(self):
+        self._uncertain_operation()
+
+    def test_timed_out_registered_operation_is_not_replayed(self):
+        self._uncertain_operation(timeout=True)
+
     def test_provision_recipe_is_reviewed_and_download_receipt_verified(self):
         import hashlib
         import tool_operations
