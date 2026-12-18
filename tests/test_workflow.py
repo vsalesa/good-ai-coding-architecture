@@ -440,6 +440,19 @@ class WorkflowTests(unittest.TestCase):
         self.fill()
         self.cli("plan")
 
+    def test_auto_mode_ignores_documentation_and_derived_tool_output(self):
+        # GAICA-001: a lone Graphify export made a greenfield task "rework".
+        (self.root / "README.md").write_text("The proposed app is not implemented.")
+        (self.root / "graphify-out").mkdir()
+        (self.root / "graphify-out/graph.json").write_text('{"nodes": [], "edges": []}')
+        started = self.cli("init")
+        self.assertEqual(started["mode"], "greenfield")
+        # Classification only: the integrity inventory still guards these files.
+        self.assertIn("graphify-out/graph.json", workflow.load(self.root)["initial"])
+        self.assertEqual(self.cli("init", "--restart", "--mode", "greenfield")["mode"], "greenfield")
+        (self.root / "app.py").write_text("print('existing')\n")
+        self.assertEqual(self.cli("init", "--restart")["mode"], "rework")
+
     def test_paginated_dossier_is_complete_and_page_tamper_blocks(self):
         import dossier_report
         self.cli("init", "--profile", "Python", "--profile", "AI agents / RAG")
