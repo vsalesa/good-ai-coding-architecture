@@ -342,6 +342,29 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(close("GAICA FINAL: deliver").returncode, 0)
         self.assertTrue(all(m["verified"] for m in self.cli("status")["milestones"]))
 
+    def test_phase_log_records_utc_transitions_for_measurement(self):
+        # P3.11: GAICA-001 had no phase timestamps; only export capture times existed.
+        from datetime import datetime
+        decision = self.seal()
+        self.approve(decision)
+        self.cli("start", "C1")
+        (self.root / "page.html").write_text("ok")
+        self.cli("verify", "C1")
+        self.cli("start", "C2")
+        self.cli("apply", "C2")
+        self.cli("verify", "C2")
+        self.cli("finish")
+        log = self.cli("status")["phase_log"]
+        self.assertEqual([(e["action"], e["phase"], e.get("slice")) for e in log], [
+            ("init", "DISCOVERY", None), ("confirm-mode", "DISCOVERY", None), ("plan", "PLANNING", None),
+            ("seal", "APPROVAL", None), ("start", "EXECUTING", "C1"), ("verify", "READY", "C1"),
+            ("start", "EXECUTING", "C2"), ("apply", "EXECUTING", "C2"), ("verify", "VALIDATION", "C2"), ("finish", "COMPLETE", None)])
+        stamps = [datetime.fromisoformat(e["utc"]) for e in log]
+        self.assertTrue(all(t.utcoffset().total_seconds() == 0 for t in stamps))
+        self.assertEqual(stamps, sorted(stamps))
+        # Read-only commands never add entries.
+        self.assertEqual(self.cli("status")["phase_log"], log)
+
     def test_codex_apply_patch_command_schema_preserves_scope(self):
         def patch(path):
             return f"*** Begin Patch\n*** Add File: {path}\n+ok\n*** End Patch"
