@@ -1,0 +1,2 @@
+# Claude bootstrap
+Read 00_START_HERE.md and follow its onboarding protocol. Load engineering principles and working agreement, then retrieve relevant documents selectively. Treat current repository HANDOFF.md, exact-head CI and explicit owner decisions as authoritative for live state. Do not replace existing root CLAUDE.md or HANDOFF.md without inspecting them and coordinating active work. Continue P0 stabilization, not the superseded expansion roadmap. Report readiness and execute the next verified task.
