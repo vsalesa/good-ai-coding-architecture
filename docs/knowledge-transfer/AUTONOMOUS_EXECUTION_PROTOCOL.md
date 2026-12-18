@@ -1,0 +1,2 @@
+# Autonomous execution
+Read ENGINEERING_PLAYBOOK.md sections 5–8 as authoritative. Reconcile live P0 backlog, branch ownership and automation before writing. Execute largest safe approved increment, test, commit/push when authorized, verify exact-head CI, update timestamped HANDOFF.md, continue while execution capacity exists. Do not ask for routine continuation. Stop for genuine approval, scope expansion, unsafe effects or unresolved external blockers. Never claim background execution without a real mechanism. On December 23 return responsibility using REVERSE_HANDOVER.md.
