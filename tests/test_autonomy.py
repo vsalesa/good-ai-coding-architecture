@@ -100,6 +100,22 @@ class AutonomyTests(unittest.TestCase):
                                       architecture="Layered: domain, service and CLI layers")
         self.assertIn("plan:architecture", ledger["required_ids"])
 
+    def test_plan_architecture_never_folds_into_a_non_selected_candidate_in_any_mode(self):
+        # Review defect: in mode `all` the owner check no longer masks a REJECT/N/A/DEFER candidate.
+        plan = json.loads((KIT / "examples/preimplementation-plan.json").read_text())
+        plan["architecture"] = "Layered: domain, service and CLI layers"
+        for mode in ("all", "critical"):
+            for decision in ("REJECT", "NOT_APPLICABLE", "DEFER"):
+                ledger = autonomy.build(plan, [self.row("lay", "Layered", decision)],
+                                        {"autonomy": {"mode": mode, "overrides": {}}})
+                ids = [d["id"] for d in ledger["decisions"]]
+                self.assertIn("plan:architecture", ids, (mode, decision))
+                candidate = next(d for d in ledger["decisions"] if d["id"] == "candidate:lay")
+                self.assertNotIn("plan:architecture", candidate.get("covers", []), (mode, decision))
+        ledger = autonomy.build(plan, [self.row("lay", "Layered", "EVALUATE")],
+                                {"autonomy": {"mode": "all", "overrides": {}}})
+        self.assertNotIn("plan:architecture", [d["id"] for d in ledger["decisions"]])
+
     def test_rejected_or_na_option_is_delegated(self):
         options = [self.option(n, d) for n, d in (("A", "NOT_APPLICABLE"), ("B", "REJECT"), ("C", "DEFER"),
                                                   ("D", "APPLY"), ("E", "EVALUATE"))]

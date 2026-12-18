@@ -373,6 +373,43 @@ class WorkflowTests(unittest.TestCase):
             self.assertIn("status --summary", text, path)
             self.assertIn("rows", text, path)
 
+    def test_milestone_refusal_names_the_approval_problem_when_the_bundle_is_invalid(self):
+        # Review defect: a tampered bundle reported "Unknown GAICA milestone C1".
+        decision = self.seal()
+        self.approve(decision)
+        self.cli("start", "C1")
+        (self.root / "page.html").write_text("ok")
+        self.cli("verify", "C1")
+        def close(subject):
+            return self.hook("TaskCompleted", task_id="1", task_subject=subject)
+        self.assertEqual(close("GAICA C1: page").returncode, 0)
+        report = self.root / decision["report_path"]
+        original = report.read_bytes()
+        report.write_bytes(original + b"\nchanged")
+        for subject in ("GAICA C1: page", "GAICA APPROVAL: approved"):
+            refused = close(subject)
+            self.assertEqual(refused.returncode, 2, subject)
+            self.assertIn("approval", refused.stderr.lower(), subject)
+            self.assertNotIn("Unknown GAICA milestone", refused.stderr, subject)
+        report.write_bytes(original)
+        wrong = {**decision, "workflow_task_id": "other-task"}
+        self.approve(wrong)
+        self.assertIn("approval", close("GAICA C1: page").stderr.lower())
+        self.assertEqual(close("GAICA C9: nope").returncode, 2)
+
+    def test_phase_log_survives_restart_and_ignores_failed_commands(self):
+        # Review: restarts are exactly what GAICA-001 timing must show; failures must not log.
+        self.cli("init", "--profile", "Python")
+        first = workflow.load(self.root)["task"]
+        self.cli("init", "--restart", "--profile", "Python")
+        log = self.cli("status")["phase_log"]
+        self.assertEqual([e["action"] for e in log], ["init", "init"])
+        self.assertEqual(log[0]["task"], first[:8])
+        self.assertNotEqual(log[0]["task"], log[1]["task"])
+        self.cli("start", "C1", ok=False)
+        self.cli("plan", ok=False)
+        self.assertEqual(self.cli("status")["phase_log"], log)
+
     def test_codex_apply_patch_command_schema_preserves_scope(self):
         def patch(path):
             return f"*** Begin Patch\n*** Add File: {path}\n+ok\n*** End Patch"
@@ -559,6 +596,63 @@ class WorkflowTests(unittest.TestCase):
             draft[0]["argument"]["basis"] = basis
             workflow.write(self.root / workflow.DRAFT, draft)
             self.assertIn("evidence anchored", self.cli("plan", ok=False)["reason"], decision)
+
+    def test_anchor_rule_is_total_over_malformed_rows(self):
+        # Review defect: an unhashable basis crashed with TypeError; malformed rows must fail closed cleanly.
+        import workflow_evidence
+        for basis in ([], {}, None, 5, "requirement", ""):
+            for decision in ("NOT_APPLICABLE", "not_applicable", None):
+                row = {"decision": decision, "argument": {"basis": basis}}
+                self.assertTrue(workflow_evidence.anchor_required(row, "rework"), (basis, decision))
+        for row in (None, "x", [], {"decision": "NOT_APPLICABLE"}, {"argument": "x"}):
+            self.assertTrue(workflow_evidence.anchor_required(row, "rework"), row)
+        self.assertFalse(workflow_evidence.anchor_required({"decision": "APPLY"}, "greenfield"))
+        self.assertFalse(workflow_evidence.anchor_required(
+            {"decision": "NOT_APPLICABLE", "argument": {"basis": "CONSTRAINT"}}, "rework"))
+        self.assertFalse(workflow_evidence.anchor_required(
+            {"decision": "NOT_APPLICABLE", "argument": {"basis": "DESIGN_ASSUMPTION"}}, "rework"))
+
+    def test_derived_output_is_recognized_at_any_depth_and_case(self):
+        # Review defect: "Graphify-out/" and "pkg/graphify-out/" counted as project software.
+        import workflow_evidence
+        h = "1:" + "0" * 64
+        for derived in ("graphify-out/g.json", "Graphify-Out/g.json", "pkg/graphify-out/g.json", "a/b/GRAPHIFY-OUT/x"):
+            self.assertEqual(workflow_evidence.classifying({derived: h}), [], derived)
+            with self.assertRaisesRegex(ValueError, "derived tool output"):
+                workflow_evidence.initial_hash({derived: h}, derived)
+        for project in ("graphify-out", "graphify-output/x.py", "src/graphify_out/x.py", "app.py"):
+            self.assertEqual(workflow_evidence.classifying({project: h}), [project], project)
+
+    def test_corrupt_state_fails_closed_with_json_for_status_and_summary(self):
+        # Review defect: a malformed `active` crashed `status --summary` with a traceback (exit 1).
+        self.cli("init", "--profile", "Python")
+        state = workflow.load(self.root)
+        for field, value, text in (("active", "C1", None), ("completed", None, "completed")):
+            broken = dict(state)
+            if value is None:
+                broken.pop(field)
+            else:
+                broken[field] = value
+            workflow.write(self.root / workflow.STATE, broken)
+            for args in ((("status", "--summary"),) if field == "active" else (("status",), ("status", "--summary"))):
+                result = self.cli(*args, ok=False)
+                self.assertEqual(result["phase"], "BLOCKED", (field, args))
+                self.assertIn("Corrupt workflow state", result["reason"], (field, args))
+        workflow.write(self.root / workflow.STATE, state)
+        self.assertEqual(self.cli("status", "--summary")["phase"], "DISCOVERY")
+
+    def test_case_record_size_boundary(self):
+        import json as _json
+        import verification_quality as vq
+        def record(size):
+            base = 'GAICA_CASES {"passed": ["%s"]}'
+            pad = size - len((base % "").encode())
+            return base % ("a" * pad)
+        at_limit = record(vq.MAX_METRIC_BYTES + len(vq.CASES_PREFIX))
+        # The cap applies to the JSON object; the prefix is not counted.
+        self.assertEqual(len(_json.dumps(vq.parse_cases(at_limit)["passed"][0])) > 0, True)
+        with self.assertRaisesRegex(ValueError, "size limit"):
+            vq.parse_cases(record(vq.MAX_METRIC_BYTES + len(vq.CASES_PREFIX) + 1))
 
     def test_plan_requires_human_mode_confirmation(self):
         started = self.cli("init")
