@@ -43,6 +43,8 @@ jobs:
           python-version: '3.12'
       - name: Test collector execution and provenance
         run: python -m unittest discover -s tests -p test_verification_quality.py
+      - name: Test GDC contracts and process crash recovery
+        run: python -m unittest discover -s tests -p test_gdc_contracts.py
       - name: Test declarative documentation generation
         run: python -m unittest discover -s tests -p test_architecture_documentation.py
   portability-gate:

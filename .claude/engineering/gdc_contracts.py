@@ -7,13 +7,13 @@ import math
 import os
 import tempfile
 import time
-import socket
 from contextlib import contextmanager
 import re
 from pathlib import Path
 import subprocess
 import sys
 
+from gdc_lock import LockBusy, exclusive_file_lock
 from gcr_routes import load_registry, read_required, resolve
 from gcr_index import sections
 from workflow_repair import normalize_syntax
@@ -426,7 +426,7 @@ def journal_path(root, request):
     capability, _ = validate_request(request)
     if capability not in SEQUENCES:
         raise ValueError("Only registered pure graphs support replay")
-    identity = canonical_digest({"request": request, "contract": contract_digest(capability),
+    identity = canonical_digest({"journal_format": 2, "request": request, "contract": contract_digest(capability),
                                  "policy": checkpoint_policy_digest(root)})
     return local_path(root.resolve(), ".hms-state/gdc-journal/" + identity + ".json")
 
@@ -474,43 +474,26 @@ def atomic_checkpoint_write(path, response):
 
 @contextmanager
 def checkpoint_lock(root, request):
-    """Exclusive per-identity lock; stale locks require explicit reconciliation."""
+    """Exclusive local OS lock, automatically released by process termination."""
     path = journal_path(root, request)
     path.parent.mkdir(parents=True, exist_ok=True)
     path = journal_path(root, request)
     lock = local_path(root.resolve(), path.relative_to(root.resolve()).with_suffix(".lock"))
-    fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-    try:
-        with os.fdopen(fd, "w") as stream:
-            stream.write(json.dumps({"pid": os.getpid(), "host": socket.gethostname()}))
+    with exclusive_file_lock(lock):
         yield path
-    finally:
-        lock.unlink()
 
 
 def inspect_checkpoint_lock(root, request):
-    """Report lock ownership without guessing whether a foreign host is alive."""
-    path = journal_path(root, request)
-    lock = local_path(root.resolve(), path.relative_to(root.resolve()).with_suffix(".lock"))
-    if not lock.exists():
-        return {"status": "UNLOCKED"}
-    if not lock.is_file() or lock.stat().st_size > 4096:
-        return {"status": "UNKNOWN"}
+    """Probe OS ownership without creating, removing or changing lock files."""
     try:
-        owner = strict_json(lock.read_bytes())
-        pid = owner["pid"]
-        if owner["host"] != socket.gethostname() or type(pid) is not int or pid <= 0:
-            return {"status": "UNKNOWN"}
-        # Windows os.kill has different semantics; never probe there.
-        if os.name != "posix":
-            return {"status": "UNKNOWN", "pid": pid}
-        try:
-            os.kill(pid, 0)
-        except ProcessLookupError:
-            return {"status": "STALE_CANDIDATE", "pid": pid}
-        except PermissionError:
-            return {"status": "ACTIVE_OR_UNKNOWN", "pid": pid}
-        return {"status": "ACTIVE_OR_UNKNOWN", "pid": pid}
+        path = journal_path(root, request)
+        lock = local_path(root.resolve(), path.relative_to(root.resolve()).with_suffix(".lock"))
+        with exclusive_file_lock(lock, create=False):
+            return {"status": "UNLOCKED"}
+    except FileNotFoundError:
+        return {"status": "UNLOCKED"}
+    except LockBusy:
+        return {"status": "ACTIVE_OR_UNKNOWN"}
     except (OSError, ValueError, TypeError, KeyError):
         return {"status": "UNKNOWN"}
 

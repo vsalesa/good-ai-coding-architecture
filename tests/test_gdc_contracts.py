@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from unittest.mock import patch
 
@@ -427,14 +428,16 @@ class CapabilityTests(unittest.TestCase):
                 self.assertEqual(result["status"], "BLOCKED")
                 adapter.assert_not_called()
         self.assertEqual(gdc.invoke_checkpointed(self.root, item)["status"], "DETERMINISTIC")
-        self.assertFalse(gdc.journal_path(self.root, item).with_suffix(".lock").exists())
+        self.assertTrue(gdc.journal_path(self.root, item).with_suffix(".lock").is_file())
+        self.assertEqual(gdc.inspect_checkpoint_lock(self.root, item)["status"], "UNLOCKED")
 
     def test_checkpoint_lock_released_after_exception(self):
         item = request("json.normalize_validate", document="1")
         with self.assertRaises(RuntimeError):
             with gdc.checkpoint_lock(self.root, item):
                 raise RuntimeError("interrupted")
-        self.assertFalse(gdc.journal_path(self.root, item).with_suffix(".lock").exists())
+        self.assertTrue(gdc.journal_path(self.root, item).with_suffix(".lock").is_file())
+        self.assertEqual(gdc.inspect_checkpoint_lock(self.root, item)["status"], "UNLOCKED")
 
     def test_partial_node_journal_reconciles_on_rerun(self):
         item = request("json.normalize_validate", document="[1,]")
@@ -478,13 +481,74 @@ class CapabilityTests(unittest.TestCase):
 
     def test_checkpoint_lock_diagnosis_is_conservative(self):
         item = request("json.normalize_validate", document="1")
+        lock = gdc.journal_path(self.root, item).with_suffix(".lock")
         self.assertEqual(gdc.inspect_checkpoint_lock(self.root, item)["status"], "UNLOCKED")
+        self.assertFalse(lock.exists(), "inspection must not create a lock")
         with gdc.checkpoint_lock(self.root, item):
-            with patch.object(gdc.os, "kill", side_effect=ProcessLookupError):
-                if gdc.os.name == "posix":
-                    self.assertEqual(gdc.inspect_checkpoint_lock(self.root, item)["status"], "STALE_CANDIDATE")
-            self.assertTrue(gdc.journal_path(self.root, item).with_suffix(".lock").exists())
+            self.assertEqual(gdc.inspect_checkpoint_lock(self.root, item)["status"], "ACTIVE_OR_UNKNOWN")
+        self.assertTrue(lock.is_file())
         self.assertEqual(gdc.inspect_checkpoint_lock(self.root, item)["status"], "UNLOCKED")
+
+    def test_real_process_kill_releases_installed_checkpoint_lock(self):
+        self.install()
+        item = request("json.normalize_validate", document="[1,]")
+        lock = gdc.journal_path(self.root, item).with_suffix(".lock")
+        marker = self.root / "ready"
+        core = self.root / ".claude/engineering"
+        source = (
+            "import sys, json; from pathlib import Path; "
+            "sys.path.insert(0, sys.argv[1]); import gdc_contracts as gdc\n"
+            "root=Path(sys.argv[2]); request=json.loads(sys.argv[3])\n"
+            "with gdc.checkpoint_lock(root, request) as identity:\n"
+            " node=dict(request, capability_id='json.normalize')\n"
+            " gdc.node_journal(root, identity)('normalize', node, gdc.invoke(root, node))\n"
+            " Path(sys.argv[4]).touch(); sys.stdin.read()\n"
+        )
+        with subprocess.Popen([sys.executable, "-c", source, str(core), str(self.root),
+                               json.dumps(item), str(marker)], stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE) as holder:
+            try:
+                limit = time.monotonic() + 10
+                while not marker.exists() and holder.poll() is None and time.monotonic() < limit:
+                    time.sleep(0.02)
+                self.assertTrue(marker.exists(), "child did not acquire the real OS lock")
+                before = lock.stat()
+                node = gdc.journal_path(self.root, item).with_suffix(".nodes") / "normalize.json"
+                self.assertTrue(node.is_file())
+                persisted = node.read_bytes()
+                denied = self.cli("--checkpoint", data=json.dumps(item))
+                self.assertEqual(denied.returncode, 2, denied.stdout + denied.stderr)
+                self.assertFalse(gdc.journal_path(self.root, item).exists())
+                holder.kill()
+                holder.communicate(timeout=10)
+                self.assertEqual(gdc.inspect_checkpoint_lock(self.root, item)["status"], "UNLOCKED")
+                resumed = self.cli("--checkpoint", data=json.dumps(item))
+                self.assertEqual(resumed.returncode, 0, resumed.stdout + resumed.stderr)
+                self.assertEqual(lock.stat().st_ino, before.st_ino)
+                self.assertEqual(node.read_bytes(), persisted)
+                self.assertTrue(gdc.journal_path(self.root, item).is_file())
+            finally:
+                if holder.poll() is None:
+                    holder.kill()
+                    holder.communicate(timeout=10)
+
+    def test_lock_rejects_directory_and_symlink_without_modifying_target(self):
+        item = request("json.normalize_validate", document="1")
+        lock = gdc.journal_path(self.root, item).with_suffix(".lock")
+        lock.parent.mkdir(parents=True)
+        lock.mkdir()
+        self.assertEqual(gdc.inspect_checkpoint_lock(self.root, item)["status"], "UNKNOWN")
+        self.assertEqual(gdc.invoke_checkpointed(self.root, item)["status"], "BLOCKED")
+        lock.rmdir()
+        target = self.root / "target"
+        target.write_text("unchanged")
+        try:
+            lock.symlink_to(target)
+        except (OSError, NotImplementedError):
+            self.skipTest("Symlinks unavailable")
+        self.assertEqual(gdc.inspect_checkpoint_lock(self.root, item)["status"], "UNKNOWN")
+        self.assertEqual(gdc.invoke_checkpointed(self.root, item)["status"], "BLOCKED")
+        self.assertEqual(target.read_text(), "unchanged")
 
     def test_installed_lock_diagnosis_cli(self):
         self.install()
