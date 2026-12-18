@@ -64,3 +64,20 @@ def parse_stdout(stdout):
     if any(not key.strip() or not number(value) for key, value in values.items()):
         raise ValueError("Metrics must have nonempty IDs and finite numeric values")
     return values
+
+
+def validate_test_counts(observations):
+    """Validate fresh native-runner counts for a required behavioral check.
+
+    Aggregate counts do not establish individual planned-case coverage.
+    """
+    if not isinstance(observations, dict):
+        raise ValueError("Missing test execution metrics")
+    for key in ("tests_run", "tests_failed", "tests_skipped"):
+        value = observations.get(key)
+        if type(value) is not int or value < 0:
+            raise ValueError("Missing or invalid test count: " + key)
+    if observations["tests_run"] == 0:
+        raise ValueError("Required behavioral check executed zero tests")
+    if observations["tests_failed"] or observations["tests_skipped"]:
+        raise ValueError("Required behavioral check contains failures or skips")
