@@ -1,6 +1,6 @@
 ## Deferred idea — GAICA as a service behind an MCP server — 2026-12-18T23:30Z
 
-- Owner idea (Victor, 2026-12-18): move GAICA to a service exposed through an MCP server so the workflow is more agile. **Deferred; not approved; not started.** Recorded in issue #17 (deferred backlog umbrella); do not implement without explicit approval.
+- Owner idea (Victor, 2026-12-18): move GAICA to a service exposed through an MCP server so the workflow is more agile. **Deferred; not approved; not started.** Recorded in issue #17 and tracked as its own incident #31 (design not yet approved); do not implement without explicit approval.
 - Motivations observed in the owner's P4 run (evidence, not a design): one-click human approval through the client instead of hand-written `decision.json`; one authoritative place for state and installed version (the installer manifest records only semver, not the commit); the controller, not the agent, owning restarts (see the `init --restart` defect above); less per-project file copying.
 - Open questions for a future design (unanswered): hosting and trust model (the approval must stay human-only and unforgeable by the agent), offline/CI use, how local hooks and the sealed-bundle hashes map to a remote service, privacy of project data, relation to GDC/GCR and issue #28.
 
