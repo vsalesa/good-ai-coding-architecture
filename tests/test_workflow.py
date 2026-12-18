@@ -24,8 +24,10 @@ class WorkflowTests(unittest.TestCase):
                        check=True, capture_output=True)
         self.core = self.root / quality.CONFIG
         self.policy = quality.read_json(self.core / "policy.json")
-        self.policy["commands"] = [{"id": "test", "argv": [sys.executable, "-c",
-             "from pathlib import Path; assert Path('page.html').read_text() == 'ok'"]}]
+        self.policy["commands"] = [{"id": "test", "capture_metrics": True, "require_test_counts": True,
+             "argv": [sys.executable, "-c",
+             "from pathlib import Path; assert Path('page.html').read_text() == 'ok'; "
+             "print('GAICA_METRICS {\"tests_run\":1,\"tests_failed\":0,\"tests_skipped\":0}')"]}]
         self.policy["operations"] = [{"id": "generate", "argv": [sys.executable, "-c",
              "from pathlib import Path; Path('result.txt').write_text('generated')"]}]
         workflow.write(self.core / "policy.json", self.policy)
@@ -90,6 +92,11 @@ class WorkflowTests(unittest.TestCase):
                 mutate(invalid["testing"])
                 with self.assertRaises((ValueError, KeyError, TypeError)):
                     workflow.validate_plan(invalid, self.policy)
+        for flag in ("capture_metrics", "require_test_counts"):
+            invalid_policy = copy.deepcopy(self.policy)
+            invalid_policy["commands"][0][flag] = False
+            with self.assertRaises(ValueError):
+                workflow.validate_plan(self.plan, invalid_policy)
         # Existing policy files can still use their sealed legacy plans unchanged.
         self.policy.pop("require_test_design")
         self.plan.pop("testing")
@@ -331,7 +338,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_existing_option_evidence_is_mandatory_and_verified(self):
         import hashlib
-        self.policy["commands"][0]["argv"][-1] = "from pathlib import Path; assert Path('page.txt').read_text() == 'ok'"
+        self.policy["commands"][0]["argv"][-1] = self.policy["commands"][0]["argv"][-1].replace("page.html", "page.txt")
         workflow.write(self.core / "policy.json", self.policy)
         artifact = self.root / "page.txt"
         artifact.write_bytes(b"old page\nlegacy text\n")
