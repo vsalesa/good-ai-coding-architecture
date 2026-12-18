@@ -20,6 +20,7 @@ import autonomy
 import dossier_report
 import workflow_draft
 import native_planning
+import workflow_summary
 from harness_capabilities import preference, reminder
 import workflow_repair
 from workflow_repair_journal import RepairJournal, bytes_digest, json_bytes, repair_key, patch_intent
@@ -948,6 +949,20 @@ def run_approved(root, policy, decision):
 
 
 def status(root, state, policy, decision, harness="generic"):
+    return _status(root, state, policy, decision, harness)[0]
+
+
+def status_summary(root, state, policy, decision, harness="generic"):
+    """Compact presentation projection derived only from canonical status()."""
+    full, bundle = _status(root, state, policy, decision, harness)
+    awaiting = state["phase"] == "APPROVAL" and (
+        not quality.approved(decision) or decision.get("workflow_task_id") != state["task"])
+    total = len(bundle["plan"]["changes"]) if bundle else None
+    return workflow_summary.summarize(full, state, total_slices=total, awaiting_approval=awaiting)
+
+
+def _status(root, state, policy, decision, harness):
+    bundle = None
     result = {"task": state["task"], "phase": state["phase"], "profiles": state["catalogue"]["profiles"],
               "completed": [r["id"] for r in state["completed"]], "active": state["active"],
               "mode": state.get("mode"), "native_planning": native_planning.decision(state, policy, harness)}
@@ -966,7 +981,7 @@ def status(root, state, policy, decision, harness="generic"):
                           next="For fenced JSON or a trailing comma, run repair --syntax with the draft SHA; otherwise correct only the reported syntax.")
             if isinstance(transaction, dict) and transaction.get("stage") in RepairJournal.PENDING:
                 result["next"] = "Reinvoke the exact original GDC repair request to reconcile pending work; do not start a new repair."
-            return result
+            return result, bundle
         # Check each row's full evidence, not merely whether a decision was entered.
         by_id = {}
         for row in rows if isinstance(rows, list) else []:
@@ -1012,7 +1027,7 @@ def status(root, state, policy, decision, harness="generic"):
                 result["next"] = "start " + step["id"] if step else "finish" if state["phase"] != "COMPLETE" else "complete"
         except (OSError, ValueError, KeyError, TypeError) as exc:
             result["blocked"] = str(exc)
-    return result
+    return result, bundle
 
 
 def main():
@@ -1033,12 +1048,16 @@ def main():
     parser.add_argument("--idempotent-repair", action="store_true", help="Journal the exact GDC repair intent; never replay uncertain effects")
     parser.add_argument("--repair-key", help="Canonical repair intent digest supplied by GDC")
     parser.add_argument("--syntax", metavar="SHA256", help="Recover unambiguous JSON syntax against this draft hash")
+    parser.add_argument("--summary", action="store_true",
+                        help="With status: compact presentation-ready JSON derived from the full status")
     parser.add_argument("--group", default="tools")
     parser.add_argument("--name")
     parser.add_argument("--reference")
     args = parser.parse_args()
     root = args.root.resolve()
     try:
+        if args.summary and args.action != "status":
+            raise ValueError("--summary applies only to status")
         if args.idempotent_repair != (args.repair_key is not None) or (args.idempotent_repair and args.action != "repair"):
             raise ValueError("Idempotent repair requires its canonical key and repair action")
         policy = read_json(root / CONFIG / "policy.json")
@@ -1053,7 +1072,7 @@ def main():
             result = {"operations": {identity: tool_operations.preview(row)
                                      for identity, row in commands(policy, "operations").items()}}
         elif args.action == "status":
-            result = status(root, load(root), policy, decision, args.harness)
+            result = (status_summary if args.summary else status)(root, load(root), policy, decision, args.harness)
         else:
             intent = repair_request(root, args.patch, args.syntax) if args.idempotent_repair else None
             key = repair_key(intent) if intent is not None else None
