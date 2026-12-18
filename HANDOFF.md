@@ -1,3 +1,8 @@
+## P0.1 increment — 2026-12-18
+
+- Commit `b0e53bb763c0c58f26c13c640b86b95beb71e352`: added unit regressions for positive clean counts and missing, invalid, zero, failed and skipped counts.
+- Tests not executed; gate integration remains pending. Next inspect approved command contracts and wire fresh metrics into behavioral checks; preserve nonbehavioral commands and legacy policy compatibility.
+
 ## P0.1 incremental handoff — 2026-12-18
 
 - Commit `23533e35ea9fc5253460edf9720a49da659052e7`: added `validate_test_counts` to `verification_quality.py`. Rejects absent/invalid integer counts, zero tests, failures and skips. Aggregate counts do not prove individual case coverage.
