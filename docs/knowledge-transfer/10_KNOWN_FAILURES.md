@@ -1,0 +1,7 @@
+# Known failures and lessons
+Original trial: malformed JSON, invalid enum/option calls, repeated plan/review failures, underdeclared agent profile, disproportionate discovery/planning, limited GCR evidence. Corrective contract/repair work exists; verify current state.
+GAICA-001: stale native discovery task while controller progressed; owner reported intermediate closure blocked until COMPLETE. Hypothesis: TaskCompleted hook invokes final quality gate for intermediate milestone. Reproduce actual hook behavior; reconcile only GAICA-owned tasks with verified receipts; preserve final gate.
+Structured status: owner wants compact deterministic status --summary JSON derived from canonical state, native rendering only if actual compatible tool exists; minimal text fallback. No invented percentages/ETA or second state.
+Installer: preserve modified user files, policy and state; refuse unsafe downgrade/unknown modifications. Verify actual Claude native AskUserQuestion availability.
+Uncertain external effects: do not repeat mutation after failure/timeout. Historical regression demonstrated duplicate effects before reservation fix.
+Treat all items as historical until latest branch reconciliation.
