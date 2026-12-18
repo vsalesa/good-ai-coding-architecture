@@ -105,7 +105,9 @@ class WorkflowTests(unittest.TestCase):
         self.plan.pop("testing")
         workflow.validate_plan(self.plan, self.policy)
 
-    def cli(self, *args, ok=True):
+    def cli(self, *args, ok=True, declare_profile=True):
+        if declare_profile and args and args[0] == "init" and "--profile" not in args:
+            args = (*args, "--profile", "none")  # fixtures need no stack; P0.4 requires declaring that
         p = subprocess.run([sys.executable, str(self.core / "workflow.py"), "--root", str(self.root), *args],
                            capture_output=True, text=True)
         self.assertEqual(p.returncode, 0 if ok else 2, p.stdout + p.stderr)
@@ -481,6 +483,18 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("init --restart --mode rework", self.cli("confirm-mode", "rework", ok=False)["reason"])
         self.assertEqual(self.cli("init", "--restart", "--mode", "rework")["mode"], "rework")
         self.assertEqual(self.cli("confirm-mode", "rework")["mode"], "rework")
+
+    def test_greenfield_requires_declared_profile(self):
+        # GAICA-001: Python was requested but init ran with profiles=[].
+        reason = self.cli("init", ok=False, declare_profile=False)["reason"]
+        self.assertIn("declare the intended technology with --profile", reason)
+        self.assertIn("Python", reason)
+        self.assertFalse((self.root / workflow.STATE).exists())
+        self.assertEqual(self.cli("init", "--profile", "Python")["profiles"], ["Python"])
+        self.assertEqual(self.cli("init", "--restart", "--profile", "none")["profiles"], [])
+        self.cli("init", "--restart", "--profile", "none", "--profile", "Python", ok=False)
+        (self.root / "app.py").write_text("print('existing')\n")  # rework: stack comes from evidence
+        self.assertEqual(self.cli("init", "--restart", declare_profile=False)["mode"], "rework")
 
     def test_paginated_dossier_is_complete_and_page_tamper_blocks(self):
         import dossier_report
