@@ -49,6 +49,8 @@ def validate(row):
         if not isinstance(argv, list) or not argv or not all(isinstance(a, str) and a for a in argv):
             raise ValueError(f"Invalid command argv: {identity}")
         return
+    if "require_test_counts" in row or "capture_metrics" in row:
+        raise ValueError("Test evidence flags are only valid for command operations")
     if kind not in KINDS or not isinstance(identity, str) or not ID.fullmatch(identity):
         raise ValueError(f"Unknown provisioning kind or invalid ID: {identity}")
     if "argv" in row:
