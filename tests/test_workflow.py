@@ -791,6 +791,17 @@ sys.exit(workflow.main())
         self.assertEqual(self.cli("verify", "C1")["phase"], "READY")
         receipt = workflow.load(self.root)["completed"][0]["checks"][0]
         self.assertEqual(receipt["cases"], {"passed": ["approved test command assertion"]})
+        self.cli("start", "C2")
+        self.cli("apply", "C2")
+        self.cli("verify", "C2")
+        self.assertEqual(self.cli("finish")["phase"], "COMPLETE")
+        self.assertEqual(quality.assess(self.root)["status"], "PASS")
+        fresh = {"id": "test", "exit_code": 0, "metrics": {"tests_run": 1}}
+        decision = quality.read_json(self.core / "decision.json")
+        self.assertIsNone(workflow.final_case_problem(
+            self.root, decision, [{**fresh, "cases": {"passed": ["approved test command assertion"]}}]))
+        self.assertIn("approved test command assertion", workflow.final_case_problem(
+            self.root, decision, [{**fresh, "cases": {"passed": []}}]))
 
     def test_unknown_legacy_lock_is_not_removed(self):
         lock = self.root / workflow.WORK / "lock"
