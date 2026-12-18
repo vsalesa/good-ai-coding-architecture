@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-from verification_quality import parse_stdout
+from verification_quality import parse_stdout, validate_test_counts
 from urllib.parse import urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
@@ -41,6 +41,10 @@ def validate(row):
     if kind == "command":
         if type(row.get("capture_metrics", False)) is not bool:
             raise ValueError("capture_metrics must be a boolean")
+        if type(row.get("require_test_counts", False)) is not bool:
+            raise ValueError("require_test_counts must be a boolean")
+        if row.get("require_test_counts") and not row.get("capture_metrics"):
+            raise ValueError("Required test counts need capture_metrics")
         argv = row.get("argv")
         if not isinstance(argv, list) or not argv or not all(isinstance(a, str) and a for a in argv):
             raise ValueError(f"Invalid command argv: {identity}")
@@ -87,7 +91,8 @@ def preview(row):
     kind = row.get("kind", "command")
     if kind == "command":
         return {"kind": "command", "argv": row["argv"], "timeout": row.get("timeout", 120),
-                "capture_metrics": row.get("capture_metrics", False)}
+                "capture_metrics": row.get("capture_metrics", False),
+                **({"require_test_counts": True} if row.get("require_test_counts") else {})}
     output = destination(row).as_posix()
     return {**row, "destination": output, "path_reference": f"@gaica-tool:{row['id']}",
             **({"python_reference": f"@gaica-python:{row['id']}"} if kind == "pip-install" else {}),
@@ -227,8 +232,11 @@ def execute(root, row, recipes=None):
     validate(row)
     kind = row.get("kind", "command")
     if kind == "command":
-        return argv_result(root, resolve_argv(root, row["argv"], recipes or {}),
-                           row.get("timeout", 120), row.get("capture_metrics", False))
+        receipt = argv_result(root, resolve_argv(root, row["argv"], recipes or {}),
+                              row.get("timeout", 120), row.get("capture_metrics", False))
+        if row.get("require_test_counts") and receipt["exit_code"] == 0:
+            validate_test_counts(receipt.get("metrics"))
+        return receipt
     if kind == "https-download":
         return download(root, row)
     return install(root, row)
