@@ -119,3 +119,5 @@ print("GAICA_METRICS " + json.dumps({"tests_run": result.testsRun, "tests_failed
 print("GAICA_CASES " + json.dumps({"passed": result.passed}))
 sys.exit(0 if result.wasSuccessful() else 1)
 ``` Nonbehavioral checks do not require these flags. Existing legacy policies remain compatible unless they opt into the stricter command contract.
+
+**Limits of the per-case record.** The `GAICA_CASES` record is capped at 64 KiB (about 2000 test IDs) because receipts are stored in workflow state; a runner must list every passing test, so larger suites should be verified through narrower registered checks (one per module or marker). Any stdout line can forge the record: only `passed` ≤ `tests_run` is cross-checked, so this proves traceability to the runner's own report, not assertion quality.
