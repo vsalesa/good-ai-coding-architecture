@@ -223,7 +223,7 @@ def init(root, policy, selected, restart, requested_mode="auto", intent="unspeci
     selected = [name for name in selected if name != NO_PROFILE]
     if declared_none and selected:
         raise ValueError(f"--profile {NO_PROFILE} cannot be combined with other profiles")
-    catalogue = build(root, selected)
+    catalogue = build(root, selected, intent)
     initial = inventory(root, policy)
     mode = project_mode(initial, requested_mode)
     if mode == "greenfield" and not catalogue["profiles"] and not declared_none:
@@ -243,7 +243,8 @@ def init(root, policy, selected, restart, requested_mode="auto", intent="unspeci
             "contract": evaluation_contract(mode),
             "native_planning": native_planning.decision(state, policy, harness),
             "evidence_rule": "initial file anchors + argument" if mode == "rework" else "structured design argument",
-            "mode_confirmation": MODE_QUESTION | {"proposed": mode}}
+            "mode_confirmation": MODE_QUESTION | {"proposed": mode},
+            "excluded": catalogue.get("excluded", [])}
 
 
 NO_PROFILE = "none"
@@ -320,7 +321,7 @@ def discovery_catalogue(root, state, policy):
         raise ValueError("Files changed before approval; restore or restart discovery")
     if governance(root) != state["initial_governance"]:
         raise ValueError("Configure human-reviewed operations/checks before init; governance changed")
-    catalogue = build(root, state["catalogue"]["profiles"])
+    catalogue = build(root, state["catalogue"]["profiles"], state.get("intent", "unspecified"))
     if catalogue != state["catalogue"]:
         raise ValueError("Catalog/profile detection changed; restart discovery")
     mode = state.get("mode")
@@ -622,7 +623,8 @@ def seal(root, state, policy, source):
     bundle_path, report = paths(root, state)
     if review is not None:
         bundle["decision_review"] = review
-    bundle["dossier"] = dossier_report.write_dossier(report, plan, bundle["before"], evaluations, policy, review)
+    bundle["dossier"] = dossier_report.write_dossier(report, plan, bundle["before"], evaluations, policy, review,
+                                                       catalogue.get("excluded", ()))
     write(bundle_path, bundle)
     state["phase"] = "APPROVAL"
     state["bundle_sha256"] = sha(bundle_path)

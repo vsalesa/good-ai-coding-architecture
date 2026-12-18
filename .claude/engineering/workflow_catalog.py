@@ -21,6 +21,10 @@ GENERAL = {
     "discovery": ["Specialist skill search", "Superpowers availability", "Stack-native scaffolds/templates",
                   "AST codemods and migrations", "Existing reference implementation", "Testing and contract tools"],
 }
+# Groups skipped only for declared narrow-scope intents; any uncertain or broad
+# intent keeps them. Exclusions are recorded in the sealed catalogue, and
+# add-option can still register an excluded candidate.
+CONDITIONAL = {"design": {"small_feature", "local_fix", "review"}}
 SCAFFOLDS = {
     "cross_stack": ["Retain existing layout", "Minimal native scaffold", "Reviewed reference template",
                     "Cookiecutter", "Copier", "GitHub template repositories"],
@@ -54,7 +58,7 @@ def digest(value):
                                      separators=(",", ":")).encode()).hexdigest()
 
 
-def build(root, profiles=()):
+def build(root, profiles=(), intent="unspecified"):
     local = collect(root)
     toolbox = json.loads((CORE / "toolbox.json").read_text())
     tracks = json.loads((CORE / "agent-research-tracks.json").read_text())["tracks"]
@@ -70,7 +74,12 @@ def build(root, profiles=()):
             identity = digest([group, candidate])[:16]
             rows.append({"id": identity, "group": group, "candidate": candidate, "reference": reference})
 
+    excluded = []
     for group, candidates in GENERAL.items():
+        if intent in CONDITIONAL.get(group, ()):
+            excluded.append({"group": group, "candidates": list(candidates),
+                             "reason": f"declared intent {intent}: narrow scope, not researched"})
+            continue
         add(group, candidates, "references/patterns.md" if group != "discovery" else "toolbox.json")
     add("cross_stack/tools", toolbox["cross_stack"]["tools"], "toolbox.json")
     add("cross_stack/scaffolds", SCAFFOLDS["cross_stack"], "references/scaffolding.md")
@@ -84,8 +93,12 @@ def build(root, profiles=()):
     if AGENT in selected:
         for track in tracks:
             add("agent/" + track["id"], track["candidates"], track["reference"])
-    return {"profiles": selected, "detected": sorted(detected), "queue": rows,
-            "catalog_sha256": digest([GENERAL, SCAFFOLDS, toolbox, tracks, FRONTEND])}
+    result = {"profiles": selected, "detected": sorted(detected), "queue": rows,
+              "catalog_sha256": digest([GENERAL, SCAFFOLDS, toolbox, tracks, FRONTEND, sorted(
+                  (group, sorted(intents)) for group, intents in CONDITIONAL.items())])}
+    if excluded:
+        result["excluded"] = excluded
+    return result
 
 
 def evaluation_schema(mode):

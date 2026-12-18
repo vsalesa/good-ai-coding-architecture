@@ -229,7 +229,17 @@ def paginate(plan, before, evaluations, policy, review=None):
     return pages
 
 
-def index_markdown(plan, before, evaluations, pages):
+def excluded_section(excluded):
+    """Groups skipped by declared intent stay visible to the approving human."""
+    if not excluded:
+        return []
+    return ["## Excluded by declared intent", "",
+            *plan_report.table(["Group", "Candidates", "Reason"],
+                               [(cell(group_name(row["group"])), row["candidates"], cell(row["reason"]))
+                                for row in excluded]), ""]
+
+
+def index_markdown(plan, before, evaluations, pages, excluded=()):
     core = [p for p in pages if p.kind != "candidates"]
     metrics = before["metrics"]
     counts = Counter(row["decision"] for row in evaluations)
@@ -248,6 +258,7 @@ def index_markdown(plan, before, evaluations, pages):
             ("Effective blocking findings before", metrics["effective_blocking_findings"]),
             ("Report pages (including this index)", len(pages) + 1)]),
         *plan_report.chart("Disposition of all researched options", dict(counts)),
+        *excluded_section(excluded),
         "## Read the dossier", "",
         *[f"- [{cell(page.title)}]({page.path})" for page in core], "",
         f"The research directory links to all {sum(p.kind == 'candidates' for p in pages)} candidate pages, "
@@ -258,10 +269,10 @@ def index_markdown(plan, before, evaluations, pages):
         "No generator, source edit or implementation may start on the basis of this index alone.", ""])
 
 
-def render(plan, before, evaluations, policy, review=None):
+def render(plan, before, evaluations, policy, review=None, excluded=()):
     """Pure rendering: stable order, complete coverage, no LLM or external dependencies."""
     pages = paginate(plan, before, evaluations, policy, review)
-    result = {"report.md": index_markdown(plan, before, evaluations, pages)}
+    result = {"report.md": index_markdown(plan, before, evaluations, pages, excluded)}
     entries = []
     for idx, page in enumerate(pages):
         nav = ["[Contents](../report.md)"]
@@ -279,8 +290,8 @@ def render(plan, before, evaluations, policy, review=None):
     return result, manifest
 
 
-def write_dossier(report, plan, before, evaluations, policy, review=None):
-    files, manifest = render(plan, before, evaluations, policy, review)
+def write_dossier(report, plan, before, evaluations, policy, review=None, excluded=()):
+    files, manifest = render(plan, before, evaluations, policy, review, excluded)
     directory = report.parent
     page_dir = directory / "pages"
     if any(p.is_symlink() for p in (directory, page_dir, report)):
