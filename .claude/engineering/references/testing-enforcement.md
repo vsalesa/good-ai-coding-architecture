@@ -77,3 +77,15 @@ Illustrative CLI case using the standard library, no external dependencies. Here
 ```
 
 Every contract needs at least one case. Nominal, negative and boundary each need a case or a specific per-contract exclusion in `not_applicable` (e.g. `{"B1":{"boundary":"Fixed constant comparison; no variable-size or ordered inputs"}}`). Other kinds are selected only from the actual risk. Every selected framework/check must be linked to a case; checks for formatting, lint or unrelated quality dimensions need not masquerade as behavioral tests. The sealed dossier shows cases and justifications on its existing validation page. No extra candidate discovery rows or human questions are generated.
+
+## Runtime count evidence
+
+Strict testing designs require every mapped behavioral command to set both `capture_metrics: true` and `require_test_counts: true` in the approved policy before seal. Use a native runner or a small project-owned adapter that derives counts from its actual result object or machine-readable report from the current invocation. Never print invented counts or reuse a previous report. The command must preserve the native failure exit status.
+
+The existing stdout protocol accepts exactly one record, for example:
+
+```text
+GAICA_METRICS {"tests_run":3,"tests_failed":0,"tests_skipped":0}
+````
+
+Counts must be nonnegative integers; tests_run must be positive and failures/skips must be zero for this required command. Keep optional skipped tests outside the required selection, with reviewed exclusions. Aggregate counts do not establish that each planned selector executed: retain native per-case evidence and review its correspondence with the plan. Nonbehavioral checks do not require these flags. Existing legacy policies remain compatible unless they opt into the stricter command contract.
