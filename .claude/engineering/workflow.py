@@ -269,6 +269,7 @@ def validate_plan(plan, policy):
     for row in tests.values():
         if not tool_operations.references(row["argv"], operations) <= provisioned:
             raise ValueError("Final managed-tool checks require approved provisioning")
+    plan_report.validate_testing(plan, tests, policy.get("require_test_design", False))
 
 
 
@@ -498,7 +499,10 @@ def plan_phase(root, state, policy, harness="generic"):
     native = native_planning.decision({**state, "phase": "PLANNING"}, policy, harness, transition=True)
     write(root / EVIDENCE, {"task": state["task"], "mode": state["mode"], "status": "CAPTURED",
                             "evaluation_sha256": digest(evaluations), "evaluation": evaluations})
-    write(root / PLAN, workflow_draft.generate(state["mode"], evaluations))
+    draft = workflow_draft.generate(state["mode"], evaluations)
+    if policy.get("require_test_design", False):
+        draft["testing"] = {"frameworks": [], "cases": [], "not_applicable": {}}
+    write(root / PLAN, draft)
     write(root / BACKLOG, {"task": state["task"], "status": "PROPOSED", "proposals": backlog(evaluations)})
     state.update(phase="PLANNING", evaluation_sha256=digest(evaluations))
     write(root / STATE, state)
@@ -518,6 +522,18 @@ def planning_contract(state, policy):
             "impacts": sorted(autonomy.IMPACTS),
             "check_ids": sorted(commands(policy, "commands")),
             "operation_ids": sorted(commands(policy, "operations")),
+            "testing": {
+                "required": policy.get("require_test_design", False),
+                "core_kinds": sorted(plan_report.CORE_TEST_KINDS),
+                "allowed_kinds": sorted(plan_report.TEST_KINDS),
+                "framework_fields": ["name", "reason", "evidence", "check_ids"],
+                "case_fields": ["id", "contract_id", "kind", "scenario", "expected", "test_ref", "check_id"],
+                "not_applicable": "Map contract ID to omitted technique and specific reason.",
+                "guidance": "Reuse existing or native frameworks; only add specialist tools for evidenced risks. "
+                            "Every contract needs concrete cases and a case or justified omission for each core kind. "
+                            "Add risk-specific cases only when applicable; map them to approved checks in the relevant slices. "
+                            "Use references/testing-enforcement.md; do not evaluate the whole framework catalogue."
+            },
             "instructions": ["Fill generated plan fields, including title, unique record IDs and actual evidence.",
                              "Every change requires at least one approved check ID; nonmanual changes require approved operation IDs.",
                              "Do not invent checks or impact tags; use unknown for uncertain impacts.",
