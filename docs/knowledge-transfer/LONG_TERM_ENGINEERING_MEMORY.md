@@ -1,0 +1,9 @@
+# Long-term engineering memory
+## Decision discipline
+Every material technical decision, including implementing, reusing, simplifying, deferring, removing or refactoring, must identify applicable engineering principle/pattern, evidence, alternatives, benefit, risk/cost and maintenance implications. Explain why the simplest viable alternative was or was not chosen. If no specific pattern applies, state the direct engineering reason. Do not force patterns or verbose ADRs for trivial edits.
+## Principles
+DRY, KISS, YAGNI, SOLID proportionally, high cohesion/low coupling, separation of concerns, composition over inheritance where suitable, explicit dependencies, single source of truth, convention over configuration, native-first and standard tools first. Avoid inline monoliths, hardcoded environment values, circular dependencies, duplicated state, speculative abstraction and unnecessary layers. Separate configuration/secrets from implementation. Prefer proven frameworks, scaffolding and tools; verify actual capabilities before replacing them.
+## AI engineering
+Maximize practical determinism without sacrificing utility. Use generative judgment where needed, bounded by explicit contracts, schema and semantic validation, receipts and recovery. Fail closed on unsafe or uncertain mutations. Never bypass host permissions or independent human approval. Measure real token use and quality before claiming savings. Prefer selective retrieval, mandatory context preservation and explicit fallback. Consider architecture patterns and agent protocols only when relevant to the actual project.
+## Quality
+Reproduce demonstrated defects, regression test, verify exact revision and CI, distinguish authored from executed tests, simulated from real-harness acceptance. Document limitations. Do not declare release or deployment without evidence. Keep docs synchronized with actual behavior, with practical examples and accessible responsive navigation.
