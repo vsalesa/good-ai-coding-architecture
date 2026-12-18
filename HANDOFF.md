@@ -1,3 +1,8 @@
+## P0.1 runner integration — 2026-12-18
+
+- Commit `cbef3e6986b84ce53c09f35927259442a89a2ec4`: shared tool_operations runner enforces strict counts when approved command has require_test_counts=true; requires capture_metrics=true, includes flag in preview, rejects zero/fail/skip via existing ValueError paths in workflow and quality. Legacy commands unchanged.
+- Still opt-in, not mandatory for sealed testing design. Next enforce mapping for strict policies, adapt fixtures/native evidence collectors, add integration regressions, verify CI. Non-workflow quality path still needs review. No tests run in this increment.
+
 ## P0.1 increment — 2026-12-18
 
 - Commit `b0e53bb763c0c58f26c13c640b86b95beb71e352`: added unit regressions for positive clean counts and missing, invalid, zero, failed and skipped counts.
