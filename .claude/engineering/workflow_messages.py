@@ -25,6 +25,10 @@ def render(*, full, stage, status, blocker, counts, active, awaiting_approval, t
                            "This happens when something new is created or edited that you did not approve.",
                            [_option("Add them to the plan (recommended if they are yours)", True),
                             _option("Remove the changes"), _option("Go back to the last good point")], text)
+        if "GAICA_METRICS" in text or "metric" in text.lower():
+            return message("The tests ran, but I can't prove what they covered",
+                           "The tests ran but did not report which cases passed, so I can't prove the plan was followed.",
+                           [_option("Use the standard test runner (recommended)", True), _option("Show me the problem")], text)
         return message("I stopped because something needs fixing",
                        "I hit a problem I can't solve on my own. Nothing was changed beyond what you approved. "
                        "The technical details are saved for the assistant to work through.",
@@ -46,6 +50,13 @@ def render(*, full, stage, status, blocker, counts, active, awaiting_approval, t
             return message("One quick question",
                            f"Is this a brand-new project, or do you want to change code that already exists here? I suggest: {suggestion}.",
                            options, "workflow.py confirm-mode greenfield|rework")
+        if not full.get("facets_answered"):
+            return message("A few quick questions",
+                           "So I don't waste time on things you don't need, tell me if the project will have: a user interface, "
+                           "a database, a web or network API, background or event processing, or several separate services. "
+                           "A simple 'no' to each is fine for a small project.",
+                           [_option("Answer the questions (recommended)", True), _option("Skip, decide for me")],
+                           "workflow.py confirm-facets --facet ui=yes|no ...")
         candidates = counts.get("candidates") or {}
         done = candidates.get("completed")
         total = candidates.get("total")

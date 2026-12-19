@@ -1312,7 +1312,11 @@ sys.exit(workflow.main())
         self.cli("confirm-mode", self.cli("status")["mode"])
         _, compact = self.summary()
         self.assert_plain(compact["message"])
-        self.assertIn("0 of", compact["message"]["text"])  # counts come from the controller
+        self.assertIn("quick questions", compact["message"]["title"].lower())  # then the five facet questions
+        self.cli("confirm-facets", *self.facet_args(*self.FACETS))
+        _, compact = self.summary()
+        self.assert_plain(compact["message"])
+        self.assertRegex(compact["message"]["text"], r"So far \d+ of \d+ are reviewed")  # counts come from the controller
         self.fill()
         self.cli("plan")
         _, compact = self.summary()

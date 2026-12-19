@@ -1232,7 +1232,7 @@ def _installed(root):
 
 def _status(root, state, policy, decision, harness):
     bundle = None
-    result = {"complexity": complexity(state), "task": state["task"], "phase": state["phase"], "profiles": state["catalogue"]["profiles"],
+    result = {"facets_answered": bool(facet_answers(state)), "complexity": complexity(state), "task": state["task"], "phase": state["phase"], "profiles": state["catalogue"]["profiles"],
               "completed": [r["id"] for r in state["completed"]], "active": state["active"],
               "mode": state.get("mode"), "native_planning": native_planning.decision(state, policy, harness),
               "phase_log": state.get("phase_log", []), "commands": workflow_help.lines(state["phase"]), "read_now": workflow_help.reading(state["phase"])}

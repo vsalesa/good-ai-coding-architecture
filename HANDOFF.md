@@ -1,3 +1,9 @@
+## 2026-12-19 Phase reading pointers + two more plain-language messages (implemented, NOT accepted)
+
+- **Decision (owner "sigue" after the GCR proposal; non-critical, recommended option):** for phase guidance the controller names the reference sections to read (`workflow_help.GUIDANCE`/`reading`, shown as `read_now` in `init`/`status` and "Read now" in the hook context) instead of relying on the agent to call GCR. Curated map because the phase is known; GCR stays for open questions. A test checks every pointer is a real heading. Whether it reduces repair loops is unmeasured. Research record: issue #32 (GCR retrieves guidance, not code; Graphify finds code; complementary).
+- **Plain messages added:** the five facet questions (catalogue #3) and "tests did not report which cases passed" (#8). `status` exposes `facets_answered`.
+- Suite 381/381.
+
 ## 2026-12-19 Complexity meter: one deterministic size tier (owner-approved idea; implemented, NOT accepted)
 
 - **What:** `workflow_complexity.assess(intent, facets)` returns `light | standard | large` with plain reasons. light = small/unspecified intent and all five facets answered "no"; large = complex intent (architecture, migration, complex_refactor, complex_feature) or two or more "yes"; otherwise standard. Shown in `status`, `status --summary` (row "Task size") and `confirm-facets`.
