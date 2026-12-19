@@ -138,8 +138,39 @@ def reopen(root, state, slice_id, workflow):
             "next": f"Fix the files inside the approved scope of {slice_id}, then verify {slice_id} and the later steps again in order."}
 
 
+def _amendable(state):
+    if state["phase"] not in {"APPROVAL", "READY", "EXECUTING"}:
+        raise ValueError("The plan can only be amended after it was sealed and before the task is complete")
+    if state["completed"]:
+        raise ValueError("Some steps are already verified: use reopen for the step to fix, not amend")
+    _limit(state)
+
+
+def amend(root, state, workflow, current):
+    """Back from a sealed plan with nothing verified to editing the plan; the old approval no longer applies."""
+    _amendable(state)
+    bundle_path, _ = workflow.paths(root, state)
+    bundle = workflow.read_json(bundle_path)
+    plan_path = root / workflow.PLAN
+    plan_path.parent.mkdir(parents=True, exist_ok=True)
+    plan_path.write_text(json.dumps(bundle["plan"], indent=2, sort_keys=True), encoding="utf-8")
+    state["baseline"] = current
+    for stale in ("bundle_sha256", "final", "visual_receipts"):
+        state.pop(stale, None)
+    state.update(phase="PLANNING", active=None)
+    _record(state, "amend")
+    workflow.log_phase(state, "amend")
+    workflow.write(root / workflow.STATE, state)
+    return {"phase": "PLANNING", "plan_file": str(workflow.PLAN),
+            "next": "Edit the plan file (it holds the previous plan), run seal again, and ask the human to approve it again."}
+
+
 def gate_text(root, state, action, step, workflow):
     """Validate a mutating recovery and return the plain-language prompt for the human (raises when impossible)."""
+    if action == "amend":
+        _amendable(state)
+        return ("Change the plan? The plan you approved is cancelled and its steps are rewritten, then you will be asked to approve "
+                "the new plan. Files already written stay as they are. Press Yes only if you want that.")
     if action == "reopen":
         done = [r["id"] for r in state["completed"]]
         if step not in done:
@@ -152,20 +183,46 @@ def gate_text(root, state, action, step, workflow):
             "The approved plan stays, and no project file is touched. Press Yes only if you want that.")
 
 
+# Every persistent way the controller can refuse to go on, by the wording of its reason. tests/test_workflow.py reads the
+# source of approved_bundle/next_step/boundary/runtime_problem and fails when a reason there is not classified here.
+BLOCKS = (
+    ("unapproved", r"require human approval|Approval does not match|Complete discovery and seal"),
+    ("governance", r"policy/engine/catalog changed|Governance changed|governance changed|Catalog/profile detection changed|Configure human-reviewed|Non-policy governance changed|Tool definitions cannot change|Only operations/checks"),
+    ("sealed-mismatch", r"mode mismatch|Evidence mode missing|Sealed bundle changed|Sealed evidence"),
+    ("sequence", r"Invalid execution sequence|Active step does not match|Missing or failed execution receipt|Receipt contains"),
+    ("uncertain-operation", r"Uncertain operation outcome"),
+    ("unverified-effects", r"Restore unverified side effects"),
+    ("out-of-scope", r"Out-of-scope or unapproved changes"),
+    ("discovery-drift", r"Files or governance changed during discovery|Files changed before approval|Project files changed"),
+)
+
+
+def classify(blocked):
+    import re
+    for name, pattern in BLOCKS:
+        if re.search(pattern, blocked or ""):
+            return name
+    return "other"  # still covered: amend/back/restart below are offered for every block
+
+
 def doctor(root, state, blocked, workflow, messages):
-    """Plain-language diagnosis plus at least one safe way forward for any blocked state."""
+    """Plain-language diagnosis plus at least one safe way forward for any blocked state, whatever the cause."""
     found = points(root, state)
     done = [r["id"] for r in state["completed"]]
+    kind = classify(blocked) if blocked else None
     actions = []
     files = []
-    if blocked and blocked.startswith("Out-of-scope or unapproved changes:"):
+    if kind == "out-of-scope":
         files = [n.strip() for n in blocked.split(":", 1)[1].split(",") if n.strip()]
     bundle = None
     try:
         bundle_path, _ = workflow.paths(root, state)
         bundle = workflow.read_json(bundle_path) if bundle_path.is_file() else None
-    except (OSError, ValueError):
+    except (OSError, ValueError, KeyError, TypeError):
         bundle = None
+    if kind == "unapproved" and state["phase"] == "APPROVAL":
+        actions.append({"action": "approve", "command": "workflow.py approve",
+                        "label": "Ask the person to approve the sealed plan (one Yes click)", "recommended": False})
     if files and bundle:
         for change in bundle["plan"]["changes"]:
             if change["id"] in done and any(workflow.covers(name, change.get("paths", [])) for name in files):
@@ -176,16 +233,32 @@ def doctor(root, state, blocked, workflow, messages):
     if files:
         actions.append({"action": "manual", "command": "undo the listed changes yourself, then run workflow.py status",
                         "label": "Undo the changes in " + ", ".join(files), "recommended": False})
+    if kind == "uncertain-operation":
+        actions.append({"action": "manual", "command": "inspect the external effects, then run workflow.py status",
+                        "label": "Check by hand whether the interrupted operation took effect", "recommended": False})
+    if kind == "unverified-effects":
+        actions.append({"action": "manual", "command": "undo the files changed before the operation, then run workflow.py status",
+                        "label": "Undo the unverified file changes so the approved operation can run", "recommended": False})
+    if kind in {"governance", "discovery-drift"}:
+        actions.append({"action": "manual", "command": "put the changed policy/catalog/project files back, then run workflow.py status",
+                        "label": "Put back the files that changed behind the controller's back", "recommended": False})
+    try:
+        _amendable(state)
+        actions.append({"action": "amend", "command": "workflow.py amend",
+                        "label": "Correct the plan (nothing is verified yet; the old approval is cancelled)", "recommended": False})
+    except ValueError:
+        pass
     try:
         target = previous_point(root, state)
         actions.append({"action": "back", "command": "workflow.py back", "label": f"Go back to '{target['label']}'", "recommended": False})
     except ValueError:
         pass
-    if not actions:
-        actions.append({"action": "restart", "command": "workflow.py init --restart (the human must confirm)",
-                        "label": "Start the task again (the approved plan and progress are discarded)", "recommended": False})
-    actions[0]["recommended"] = True
+    actions.append({"action": "restart", "command": "workflow.py init --restart (the human must confirm)",
+                    "label": "Start the task again (the approved plan and progress are discarded)", "recommended": False})
+    failing = bool((state.get("active") or {}).get("attempts"))
+    if blocked or failing:  # a healthy task gets the list but no push to change anything
+        actions[0]["recommended"] = True
     text = messages.render(full={}, stage="EXECUTION", status="BLOCKED" if blocked else "IN_PROGRESS", blocker=blocked,
                            counts={}, active=None, awaiting_approval=False, total_slices=None)
-    return {"blocked": bool(blocked), "message": text, "actions": actions, "restore_points": len(found),
+    return {"blocked": bool(blocked), "kind": kind, "message": text, "actions": actions, "restore_points": len(found),
             "recoveries_used": len(state.get("recoveries", []))}

@@ -15,6 +15,8 @@ import quality
 import workflow
 import workflow_catalog
 import workflow_query
+import workflow_messages
+import workflow_recover
 
 
 def workflow_facets_names():
@@ -1768,6 +1770,80 @@ sys.exit(workflow.main())
         self.assertIn("verified", self.cli("reopen", "C2", ok=False)["reason"])  # C2 was never verified
         self.assertIn("C9", self.cli("reopen", "C9", ok=False)["reason"])
         self.assertFalse((self.root / self.TOKEN).exists())
+
+    def test_amend_corrects_a_sealed_plan_when_nothing_is_verified_and_keeps_written_files(self):
+        self.accepting_policy()
+        self.approve(self.seal())
+        self.cli("start", "C1")
+        (self.root / "page.html").write_text("ok")  # work already written inside C1's scope
+        self.assertIn("human", self.cli("amend", ok=False)["reason"].lower())
+        self.click("amend")
+        result = self.cli("amend")
+        self.assertEqual("PLANNING", result["phase"])
+        state = workflow.load(self.root)
+        self.assertEqual(("PLANNING", None), (state["phase"], state["active"]))
+        self.assertIn("baseline", state)
+        self.assertEqual(self.plan["changes"][0]["id"], quality.read_json(self.root / workflow.PLAN)["changes"][0]["id"])
+        redo = self.cli("seal")
+        decision = redo["human_decision_fields"]
+        decision["reviewed_decision_ids"] = redo["required_decision_ids"]
+        decision["approved_by"] = "fixture human"
+        self.assertEqual("APPROVAL", workflow.load(self.root)["phase"])
+        self.approve(decision)
+        self.cli("start", "C1")
+        self.assertEqual("READY", self.cli("verify", "C1")["phase"])
+        self.cli("start", "C2")
+        self.cli("apply", "C2")
+        self.assertEqual("VALIDATION", self.cli("verify", "C2")["phase"])
+
+    def test_amend_is_refused_once_a_step_is_verified(self):
+        self.reach_the_p4_block()  # C1 verified: reopen is the tool, not amend
+        out = self.approve_hook(command="python3 .claude/engineering/workflow.py amend")
+        self.assertEqual("deny", json.loads(out.stdout)["hookSpecificOutput"]["permissionDecision"])
+        self.assertIn("reopen", self.cli("amend", ok=False)["reason"])
+
+    def blocking_reasons(self):
+        """Every reason text raised by the functions that decide whether the workflow may go on (read from the source)."""
+        import ast
+        tree = ast.parse((Path(workflow.__file__)).read_text(encoding="utf-8"))
+        wanted = {"approved_bundle", "next_step", "boundary", "runtime_problem", "discovery_catalogue", "configure_tools"}
+        found = []
+        for fn in (n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name in wanted):
+            for node in ast.walk(fn):
+                if isinstance(node, ast.Raise) and isinstance(node.exc, ast.Call) and node.exc.args:
+                    arg = node.exc.args[0]
+                    if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+                        found.append(arg.value)
+                    elif isinstance(arg, ast.BinOp) and isinstance(arg.left, ast.Constant):
+                        found.append(arg.left.value)
+            for node in ast.walk(fn):  # runtime_problem returns its reasons
+                if isinstance(node, ast.Return) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+                    found.append(node.value.value)
+        return found
+
+    def test_every_blocking_reason_is_classified_so_doctor_can_name_the_way_forward(self):
+        reasons = self.blocking_reasons()
+        self.assertGreater(len(reasons), 12)
+        unclassified = [r for r in reasons if workflow_recover.classify(r) == "other"]
+        self.assertEqual([], unclassified, "add the new block reason to workflow_recover.BLOCKS")
+
+    def test_doctor_offers_a_way_forward_for_every_block_in_every_phase_and_never_a_dead_end(self):
+        self.accepting_policy()
+        self.approve(self.seal())
+        reasons = self.blocking_reasons() + ["something nobody has seen before"]
+        for phase, completed in (("APPROVAL", []), ("READY", []), ("EXECUTING", []), ("READY", ["C1"]), ("VALIDATION", ["C1", "C2"])):
+            state = workflow.load(self.root)
+            state.update(phase=phase, completed=[{"id": i} for i in completed])
+            for reason in reasons:
+                report = workflow_recover.doctor(self.root, state, reason, workflow, workflow_messages)
+                actions = report["actions"]
+                label = f"{phase}/{completed}: {reason}"
+                self.assertTrue(actions, label)
+                self.assertEqual(1, sum(a["recommended"] for a in actions), label)  # every reason here is a block
+                self.assertTrue(all(a["command"] and a["label"] for a in actions), label)
+                self.assertEqual("restart", actions[-1]["action"], label)  # the last resort is always there
+                self.assertEqual(not completed, any(a["action"] == "amend" for a in actions), label)
+                self.assertTrue(report["message"]["text"], label)
 
     def test_back_returns_to_the_previous_milestone_after_a_click_and_forgets_the_newer_ones(self):
         self.accepting_policy()

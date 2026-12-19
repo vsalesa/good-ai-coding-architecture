@@ -43,10 +43,13 @@ def route(prompt):
     matches = [name for name, terms in registry["triggers"].items() if any(term in prompt.lower() for term in terms)]
     return "Read the installed good-ai-coding-architecture/SKILL.md and .claude/engineering/routes.json. Candidate routes: " + ", ".join(matches or ["classify task first"]) + "." + " Use GDC gdc.py --describe and --invoke with gcr.context after classifying the actual task (see project instructions); optional results do not authorize writes."
 
+STUCK = " If you are stuck: python3 .claude/engineering/workflow.py doctor lists the safe ways forward (it never changes anything)."
+
+
 def message(report):
     violations = [f'{v["rule"]}: {v["path"]}:{v["line"]} {v["message"]}' for v in report.get("blocking", [])][:12]
     failures = [str(c.get("id")) for c in report.get("commands", []) if c.get("exit_code",0) or "error" in c]
-    return "Architecture gate: " + report["status"] + ". " + report.get("reason","") + "\n" + "\n".join(violations) + "\nFailed commands: " + ", ".join(failures) + "\nUse code-rework; do not weaken rules, tests or baseline."
+    return "Architecture gate: " + report["status"] + ". " + report.get("reason","") + "\n" + "\n".join(violations) + "\nFailed commands: " + ", ".join(failures) + "\nUse code-rework; do not weaken rules, tests or baseline." + (STUCK if report.get("reason") else "")
 
 def prospective_text(tool, payload, old):
     """Simulate only known, unambiguous text-edit schemas."""
@@ -90,7 +93,7 @@ def workflow_commands(payload):
     return found
 
 
-GATED = ("approve", "reopen", "back")
+GATED = ("approve", "reopen", "back", "amend")
 
 
 def gated_action(payload):
@@ -256,7 +259,7 @@ def handle(data):
                 rel = dest.relative_to(ROOT).as_posix()
                 refusal = "Protected governance" if protected(rel) else workflow.write_problem(ROOT, policy, decision, rel)
                 if refusal:
-                    print(refusal, file=sys.stderr)
+                    print(refusal + STUCK, file=sys.stderr)
                     return 2
             # Prospective content checks for arbitrary patches are not implemented;
             # independent post-tool and final validators inspect persisted state.
@@ -265,7 +268,7 @@ def handle(data):
             print("Strict workflow needs a path-aware edit; use approved operations or path-aware tools.", file=sys.stderr)
             return 2
         if (tool == "apply_patch" or (tool in {"Write", "Edit", "MultiEdit"} and not raw)) and problem:
-            print(problem + " Approve before applying patches.", file=sys.stderr)
+            print(problem + " Approve before applying patches." + STUCK, file=sys.stderr)
             return 2
         if tool in {"Write","Edit","MultiEdit"} and raw:
             candidate = Path(raw)
@@ -284,7 +287,7 @@ def handle(data):
                         return 2
                     refusal = workflow.write_problem(ROOT, policy, decision, rel)
                     if refusal:
-                        print(refusal, file=sys.stderr)
+                        print(refusal + STUCK, file=sys.stderr)
                         return 2
                 if path.suffix.lower() in SOURCE and problem and rel != ".hms-state/audit/plan.json" and not (strict and (rel in DRAFTS or rel.startswith(".hms-state/audit/"))):
                     print(problem + " Run discovery and obtain human approval before source writes.",file=sys.stderr)

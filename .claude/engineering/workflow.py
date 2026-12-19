@@ -444,14 +444,20 @@ def validate_plan(plan, policy):
 
 
 
+def base_inventory(state):
+    """Files as they were when planning (re)started: the original inventory, or the one noted by amend."""
+    return state.get("baseline", state["initial"])
+
+
 def discovery_catalogue(root, state, policy):
-    if inventory(root, policy) != state["initial"]:
+    if inventory(root, policy) != base_inventory(state):
         raise ValueError("Files changed before approval; restore or restart discovery")
     if governance(root) != state["initial_governance"]:
         raise ValueError("Configure human-reviewed operations/checks before init; governance changed")
-    catalogue = build(root, state["catalogue"]["profiles"], state.get("intent", "unspecified"))
-    if catalogue != state["catalogue"]:
-        raise ValueError("Catalog/profile detection changed; restart discovery")
+    catalogue = state["catalogue"]
+    if "baseline" not in state:  # after amend the written files legitimately change what detection would find
+        if build(root, catalogue["profiles"], state.get("intent", "unspecified")) != catalogue:
+            raise ValueError("Catalog/profile detection changed; restart discovery")
     mode = state.get("mode")
     if project_mode(state["initial"], mode) != mode:
         raise ValueError("Evidence mode missing or changed; restart discovery")
@@ -472,7 +478,7 @@ def configure_tools(root, state, policy):
     stable = lambda value: {k: v for k, v in value.items() if k not in {"operations", "commands"}}
     if not isinstance(baseline, dict) or stable(baseline) != stable(policy):
         raise ValueError("Only operations/checks may be refreshed; other policy changes require restart")
-    if inventory(root, policy) != state["initial"]:
+    if inventory(root, policy) != base_inventory(state):
         raise ValueError("Project files changed; restart or restore original inventory")
     updated = governance(root)
     policy_name = f"{CONFIG}/policy.json"
@@ -791,6 +797,8 @@ def seal(root, state, policy, source):
               "plan": plan, "before": state["before"], "initial": state["initial"],
               "governance": governance(root)}
     bundle_path, report = paths(root, state)
+    if "baseline" in state:
+        bundle["baseline"] = state["baseline"]
     if review is not None:
         bundle["decision_review"] = review
     bundle["dossier"] = dossier_report.write_dossier(report, plan, bundle["before"], evaluations, policy, review,
@@ -858,7 +866,7 @@ def recovery_request(root, state, action, step):
     return text
 
 
-def recover(root, state, action, step):
+def recover(root, state, action, step, policy=None):
     """reopen/back: validate first, then require the human's click for exactly this action."""
     workflow_recover.gate_text(root, state, action, step, sys.modules[__name__])
     bundle_path, _ = paths(root, state)
@@ -866,6 +874,8 @@ def recover(root, state, action, step):
         raise ValueError("A human confirmation is required: the native Yes prompt has not been answered "
                          "for this recovery (or it expired). Run the command again and wait for the human.")
     module = sys.modules[__name__]
+    if action == "amend":
+        return workflow_recover.amend(root, state, module, inventory(root, policy))
     return (workflow_recover.reopen(root, state, step, module) if action == "reopen"
             else workflow_recover.back(root, state, module))
 
@@ -924,7 +934,7 @@ def next_step(state, bundle):
     done = state["completed"]
     if [r["id"] for r in done] != [s["id"] for s in steps[:len(done)]]:
         raise ValueError("Invalid execution sequence")
-    initial = bundle["initial"]
+    initial = bundle.get("baseline", bundle["initial"])
     for row, step in zip(done, steps):
         if any(not covers(path, step["paths"]) for path in changes(initial, row["inventory"])):
             raise ValueError("Receipt contains out-of-scope changes")
@@ -985,10 +995,10 @@ def runtime_problem(root, policy, decision):
     try:
         state = load(root)
         if state["phase"] in {"DISCOVERY", "PLANNING"}:
-            if inventory(root, policy) != state["initial"] or governance(root) != state["initial_governance"]:
+            if inventory(root, policy) != base_inventory(state) or governance(root) != state["initial_governance"]:
                 return "Files or governance changed during discovery; restore or restart before sealing."
             return None
-        if state["phase"] == "APPROVAL" and inventory(root, policy) == state["initial"]:
+        if state["phase"] == "APPROVAL" and inventory(root, policy) == base_inventory(state):
             if governance(root) != state["initial_governance"]:
                 raise ValueError("Governance changed while awaiting approval; restart before approval")
             bundle_file, report = paths(root, state)
@@ -1335,7 +1345,7 @@ def _status(root, state, policy, decision, harness):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract", "repair", "confirm-mode", "confirm-facets", "fill", "add-test-check", "approve", "query", "restore-points", "doctor", "reopen", "back"))
+    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract", "repair", "confirm-mode", "confirm-facets", "fill", "add-test-check", "approve", "query", "restore-points", "doctor", "reopen", "back", "amend"))
     parser.add_argument("step", nargs="?")
     parser.add_argument("--profile", action="append", default=[])
     parser.add_argument("--restart", action="store_true")
@@ -1416,8 +1426,8 @@ def main():
                     result = confirm_facets(root, load(root), args.facet)
                 elif args.action == "approve":
                     result = approve(root, load(root))
-                elif args.action in {"reopen", "back"}:
-                    result = recover(root, load(root), args.action, args.step)
+                elif args.action in {"reopen", "back", "amend"}:
+                    result = recover(root, load(root), args.action, args.step, policy)
                 elif args.action == "add-test-check":
                     result = add_test_check(root, load(root), policy, args.name)
                 elif args.action == "configure-tools":
@@ -1438,7 +1448,8 @@ def main():
         # A bare KeyError/AttributeError means malformed state, not a user-facing validation message.
         reason = (f"Corrupt workflow state or unexpected structure ({type(exc).__name__}: {exc}); "
                   "inspect .hms-state/workflow/state.json or restart") if isinstance(exc, (KeyError, AttributeError)) else str(exc)
-        error = {"phase": "BLOCKED", "reason": reason}
+        error = {"phase": "BLOCKED", "reason": reason,
+                 "if_stuck": "python3 .claude/engineering/workflow.py doctor lists the safe ways forward and never changes anything"}
         if isinstance(exc, EvaluationValidationError):
             error["diagnostics"] = exc.diagnostics
         print(json.dumps(error), file=sys.stderr)
