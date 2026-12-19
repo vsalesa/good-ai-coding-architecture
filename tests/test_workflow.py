@@ -804,6 +804,16 @@ class WorkflowTests(unittest.TestCase):
         resolved_ids = {r["id"] for r in draft.values() if r["decision"] == "NOT_APPLICABLE"}
         self.assertFalse(resolved_ids & set(status["evidence_errors"]))  # controller-written rows validate
 
+    def test_the_complexity_meter_shows_the_task_size_in_confirm_facets_and_status(self):
+        self.cli("init", "--profile", "Python")
+        self.assertEqual("standard", self.cli("status")["complexity"]["tier"])  # facets not answered yet
+        result = self.cli("confirm-facets", *self.facet_args(*self.FACETS))
+        self.assertEqual("light", result["complexity"]["tier"])
+        summary = self.cli("status", "--summary")
+        self.assertEqual("light", summary["complexity"]["tier"])
+        self.assertIn(("Task size", "light"), [(r["label"], r["value"]) for r in summary["rows"]])
+        self.assertEqual("standard", self.cli("confirm-facets", "--facet", "ui=yes")["complexity"]["tier"])
+
     def test_confirm_facets_leaves_yes_and_unanswered_facets_to_the_model(self):
         self.cli("init", "--profile", "Python")
         result = self.cli("confirm-facets", *self.facet_args("ui=yes", "network_api=no"))

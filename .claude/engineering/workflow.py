@@ -30,6 +30,7 @@ import workflow_messages
 import workflow_query
 import workflow_help
 import workflow_recover
+import workflow_complexity
 from harness_capabilities import preference, reminder
 import workflow_repair
 from workflow_repair_journal import RepairJournal, bytes_digest, json_bytes, repair_key, patch_intent
@@ -370,6 +371,10 @@ def facet_answers(state):
     return (state.get("facets") or {}).get("answers")
 
 
+def complexity(state):
+    return workflow_complexity.assess(state.get("intent"), facet_answers(state))
+
+
 def confirm_facets(root, state, answers):
     """Record the human's native facet answers and let the controller rule out the options they exclude."""
     if state["phase"] != "DISCOVERY":
@@ -387,7 +392,7 @@ def confirm_facets(root, state, answers):
     state["facets"] = {"answers": parsed, "source": "native_human_question"}
     log_phase(state, "confirm-facets")
     write(root / STATE, state)
-    return {"phase": state["phase"], "facets": parsed, "resolved": matched, "written_now": changed,
+    return {"phase": state["phase"], "facets": parsed, "complexity": complexity(state), "resolved": matched, "written_now": changed,
             "unanswered": [f for f in workflow_facets.FACETS if f not in parsed],
             "next": "Decide the remaining candidates (the ruled-out ones are already filled), then run plan."}
 
@@ -748,7 +753,7 @@ def planning_inputs(root, state, policy, source):
 
 def review_preview(root, state, policy, source, harness="generic"):
     _, evaluations, plan = planning_inputs(root, state, policy, source)
-    review = autonomy.build(plan, evaluations, policy, facet_answers(state))
+    review = autonomy.build(plan, evaluations, policy, facet_answers(state), state.get("intent"))
     if review is None:
         return {"mode": "legacy", "notice": "No autonomy configuration; full sealed human approval remains mandatory."}
     write(root / REVIEW, review)
@@ -763,7 +768,7 @@ def review_preview(root, state, policy, source, harness="generic"):
 
 def seal(root, state, policy, source):
     catalogue, evaluations, plan = planning_inputs(root, state, policy, source)
-    review = autonomy.build(plan, evaluations, policy, facet_answers(state))
+    review = autonomy.build(plan, evaluations, policy, facet_answers(state), state.get("intent"))
     bundle = {"task": state["task"], "catalogue": catalogue, "evaluation": evaluations, "mode": state["mode"],
               "plan": plan, "before": state["before"], "initial": state["initial"],
               "governance": governance(root)}
@@ -871,7 +876,7 @@ def approved_bundle(root, state, decision):
     design_contract.validate(bundle["plan"], bundle["evaluation"])
     design_contract.validate_checks(bundle["plan"], policy)
     autonomy.verify(bundle.get("decision_review"), bundle["plan"], bundle["evaluation"], policy, decision,
-                    facet_answers(state))
+                    facet_answers(state), state.get("intent"))
     return bundle
 
 
@@ -1227,7 +1232,7 @@ def _installed(root):
 
 def _status(root, state, policy, decision, harness):
     bundle = None
-    result = {"task": state["task"], "phase": state["phase"], "profiles": state["catalogue"]["profiles"],
+    result = {"complexity": complexity(state), "task": state["task"], "phase": state["phase"], "profiles": state["catalogue"]["profiles"],
               "completed": [r["id"] for r in state["completed"]], "active": state["active"],
               "mode": state.get("mode"), "native_planning": native_planning.decision(state, policy, harness),
               "phase_log": state.get("phase_log", []), "commands": workflow_help.lines(state["phase"])}

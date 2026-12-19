@@ -1,3 +1,10 @@
+## 2026-12-19 Complexity meter: one deterministic size tier (owner-approved idea; implemented, NOT accepted)
+
+- **What:** `workflow_complexity.assess(intent, facets)` returns `light | standard | large` with plain reasons. light = small/unspecified intent and all five facets answered "no"; large = complex intent (architecture, migration, complex_refactor, complex_feature) or two or more "yes"; otherwise standard. Shown in `status`, `status --summary` (row "Task size") and `confirm-facets`.
+- **Behaviour change (real):** `autonomy.mode: adaptive` now resolves to `automatic` only for tier light, so a declared migration/architecture task is never delegated even when every facet is "no" (before this, it was). Hard-gated categories and the sealed final approval are unchanged. The intent is passed into the ledger build/verify so seal and verify agree.
+- **Tests:** meter tiers/reasons, complex intents stay critical, status/summary/confirm-facets show the tier. Suite 380/380.
+- **Limits / not done:** the tier only drives review ownership today. Not yet: skipping discovery rows by tier, auto-running `add-test-check`, or a lighter plan format; those need real-run data from the next P4-style trial. Existing project policies still need `adaptive` set by the owner.
+
 ## 2026-12-19 Recovery: restore points, doctor, reopen, back (owner requirement; implemented, NOT accepted)
 
 - **Why:** P4 stopped at C2 and 59% of the time was redoing work; the only exit was `init --restart`. Owner: "there must always be a way forward". Design: `/mnt/project-files/gaica/recovery-plan.md`.

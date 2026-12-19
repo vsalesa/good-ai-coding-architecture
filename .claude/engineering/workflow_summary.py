@@ -68,7 +68,10 @@ def summarize(full, state, *, total_slices=None, awaiting_approval=False, instal
                      + (f" ({installed['commit'][:7]})" if installed["commit"] else " (commit unknown)")})
     message = workflow_messages.render(full=full, stage=stage, status=status, blocker=blocker, counts=counts,
                                        active=active, awaiting_approval=awaiting_approval, total_slices=total_slices)
-    return {"summary_version": VERSION, "installed": installed, "message": message, "task": full["task"], "phase": phase, "stage": stage,
+    size = full.get("complexity")
+    if size:
+        rows.append({"id": "size", "label": "Task size", "value": size["tier"]})
+    return {"summary_version": VERSION, "installed": installed, "complexity": size, "message": message, "task": full["task"], "phase": phase, "stage": stage,
             "status": status, "phases": phases, "counts": counts, "active_slice": active,
             "completed_slices": list(full.get("completed", [])), "blocker": blocker,
             "next": next_action, "rows": rows}

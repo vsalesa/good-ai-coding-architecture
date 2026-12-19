@@ -15,8 +15,24 @@ class AutonomyTests(unittest.TestCase):
 
     SMALL = {"ui": "no", "persistence": "no", "network_api": "no", "async_events": "no", "multi_service": "no"}
 
-    def adaptive(self, facets):
-        return autonomy.configuration({"autonomy": {"mode": "adaptive", "overrides": {}}}, facets)
+    def adaptive(self, facets, intent=None):
+        return autonomy.configuration({"autonomy": {"mode": "adaptive", "overrides": {}}}, facets, intent)
+
+    def test_a_complex_declared_task_is_never_light_even_when_every_facet_is_no(self):
+        for intent in ("architecture", "migration", "complex_refactor", "complex_feature"):
+            self.assertEqual("critical", self.adaptive(self.SMALL, intent)["mode"], intent)
+        for intent in (None, "unspecified", "local_fix", "small_feature", "review"):
+            self.assertEqual("automatic", self.adaptive(self.SMALL, intent)["mode"], intent)
+
+    def test_the_meter_gives_one_tier_with_plain_reasons(self):
+        import workflow_complexity as meter
+        self.assertEqual("light", meter.assess("local_fix", self.SMALL)["tier"])
+        self.assertEqual("standard", meter.assess(None, {**self.SMALL, "ui": "yes"})["tier"])
+        self.assertEqual("standard", meter.assess("local_fix", {"ui": "no"})["tier"])
+        self.assertEqual("large", meter.assess(None, {**self.SMALL, "ui": "yes", "persistence": "yes"})["tier"])
+        large = meter.assess("migration", self.SMALL)
+        self.assertEqual("large", large["tier"])
+        self.assertIn("migration", large["reasons"][0])
 
     def test_adaptive_mode_scales_review_to_the_declared_size_of_the_project(self):
         small = self.adaptive(self.SMALL)

@@ -35,11 +35,11 @@ def fingerprint(value):
                                      separators=(",", ":")).encode()).hexdigest()
 
 
-def configuration(policy, facets=None):
+def configuration(policy, facets=None, intent=None):
     """Missing config preserves the existing strict human-approval workflow.
 
     ``adaptive`` resolves to ``automatic`` only when the human answered every project facet "no"
-    (see workflow_facets); anything else, including no answers, stays ``critical``.
+    (see workflow_complexity: small intent, no facet applies); anything else, including no answers, stays ``critical``.
     """
     if "autonomy" not in policy:
         return None
@@ -51,8 +51,8 @@ def configuration(policy, facets=None):
     if (mode not in MODES and mode != ADAPTIVE) or not isinstance(overrides, dict):
         raise ValueError("Select autonomy mode automatic, critical, all or adaptive")
     if mode == ADAPTIVE:
-        from workflow_facets import FACETS
-        mode = "automatic" if isinstance(facets, dict) and all(facets.get(k) == "no" for k in FACETS) else "critical"
+        import workflow_complexity
+        mode = "automatic" if workflow_complexity.assess(intent, facets)["tier"] == "light" and facets else "critical"
     if set(overrides) - CATEGORIES or any(v not in ("ask", "delegate") for v in overrides.values()):
         raise ValueError("Unknown autonomy category or disposition")
     if any(overrides.get(k) == "delegate" for k in HARD):
@@ -104,8 +104,8 @@ def option_category(option):
     return "candidate" if option.get("decision") in NOT_SELECTED else "architecture"
 
 
-def build(plan, evaluations, policy, facets=None):
-    config = configuration(policy, facets)
+def build(plan, evaluations, policy, facets=None, intent=None):
+    config = configuration(policy, facets, intent)
     if config is None:
         return None
     rows = []
@@ -203,8 +203,8 @@ def approval_fields(review):
             "reviewed_decision_ids": []}
 
 
-def verify(review, plan, evaluations, policy, decision, facets=None):
-    expected = build(plan, evaluations, policy, facets)
+def verify(review, plan, evaluations, policy, decision, facets=None, intent=None):
+    expected = build(plan, evaluations, policy, facets, intent)
     if review != expected:
         raise ValueError("Decision ownership ledger changed; reseal the full workflow")
     if review is None:
