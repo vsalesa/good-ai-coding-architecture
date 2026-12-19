@@ -26,6 +26,7 @@ import workflow_summary
 import workflow_facets
 import workflow_fill
 import workflow_approval
+import workflow_messages
 from harness_capabilities import preference, reminder
 import workflow_repair
 from workflow_repair_journal import RepairJournal, bytes_digest, json_bytes, repair_key, patch_intent
@@ -1258,12 +1259,16 @@ def main():
     parser.add_argument("--facet", action="append", default=[], metavar="NAME=yes|no",
                         help="With confirm-facets: the human's answer for one project facet")
     parser.add_argument("--lines", type=Path, help="With fill: file, or - for stdin (preferred: no file inside the project), one decision per line: ref|DECISION|BASIS|source|reason")
+    parser.add_argument("--text", action="store_true",
+                        help="With status --summary: print the plain-language message as text, for any harness")
     parser.add_argument("--group", default="tools")
     parser.add_argument("--name")
     parser.add_argument("--reference")
     args = parser.parse_args()
     root = args.root.resolve()
     try:
+        if args.text and not (args.summary and args.action == "status"):
+            raise ValueError("--text applies only to status --summary")
         if args.summary and args.action != "status":
             raise ValueError("--summary applies only to status")
         if args.idempotent_repair != (args.repair_key is not None) or (args.idempotent_repair and args.action != "repair"):
@@ -1317,7 +1322,10 @@ def main():
                     result = (plan_phase(root, state, policy, args.harness) if args.action == "plan"
                               else seal(root, state, policy, args.plan or root / PLAN) if args.action == "seal"
                               else execute(root, state, policy, decision, args.action, args.step))
-        print(json.dumps(result, indent=2, ensure_ascii=True))
+        if args.text:
+            print(workflow_messages.as_text(result["message"]))
+        else:
+            print(json.dumps(result, indent=2, ensure_ascii=True))
         return 0
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         # A bare KeyError/AttributeError means malformed state, not a user-facing validation message.

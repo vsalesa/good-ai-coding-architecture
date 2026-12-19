@@ -17,9 +17,11 @@ ROOT = Path(os.environ.get("GAICA_PROJECT_DIR") or
             (os.environ.get("CLAUDE_PROJECT_DIR") if HARNESS == "claude" else None) or DEFAULT_ROOT).resolve()
 STATE = ROOT / ".hms-state"
 
-def emit(event, message):
+def emit(event, message, notice=None):
+    """``notice`` is shown to the person by the harness itself (systemMessage), without the model."""
     if event in {"SessionStart", "UserPromptSubmit", "SubagentStart", "PostToolUse", "PreToolUse"}:
-        print(json.dumps({"hookSpecificOutput":{"hookEventName":event,"additionalContext":message}}))
+        print(json.dumps({**({"systemMessage": notice} if notice else {}),
+                          "hookSpecificOutput":{"hookEventName":event,"additionalContext":message}}))
     elif os.environ.get("GAICA_HARNESS") == "codex":
         print(json.dumps({"systemMessage": message}))
     else:
@@ -137,6 +139,14 @@ def handle(data):
         summary += reminder(HARNESS)
         if state.get("report", {}).get("status") and unresolved in {"REWORK_REQUIRED", "BLOCKED"}:
             summary += "\n" + message(state["report"])
+        notice = None
+        if strict and event in {"SessionStart", "UserPromptSubmit"}:
+            try:
+                import workflow_messages
+                notice = workflow_messages.as_text(workflow.status_summary(
+                    ROOT, workflow.load(ROOT), policy, decision, HARNESS)["message"])
+            except (OSError, ValueError, KeyError, TypeError):
+                notice = None  # no active workflow: the model-facing context below still explains how to start
         if strict:
             try:
                 progress = workflow.status(ROOT, workflow.load(ROOT), policy, decision, HARNESS)
@@ -144,7 +154,7 @@ def handle(data):
                 summary += " Native planning status: " + progress["native_planning"]["action"] + ". Do not re-trigger on status."
             except (OSError, ValueError, KeyError, TypeError):
                 summary += " Start with python3 .claude/engineering/workflow.py init (select intended profiles for greenfield)."
-        emit(event,summary)
+        emit(event, summary, notice)
         return 0
     if event == "ConfigChange":
         print(json.dumps({"systemMessage":"Review engineering policy and settings changes with a human. ConfigChange is an advisory hook."}))

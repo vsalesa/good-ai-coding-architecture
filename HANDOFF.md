@@ -22,6 +22,13 @@
 - **Process notes:** this session's helper script for the owner (`/mnt/project-files/p4/p4_metrics.py`) is read-only and reads `phase_log` and `evaluation.json`; the owner's local folder is `gaica_test_2`, and Claude wrongly wrote `gaica_test2` in earlier commands (retracted). CI of the pushed head is green (exact-head CI for this documentation-only chain not separately gated).
 - **Next executable task:** wait for the owner's P4 evidence upload; compute rows N/A/HUMAN_REVIEW, tokens and manual-step count against `/mnt/project-files/p3/gaica-001-baseline.md`; then propose the ordered improvement plan for owner approval. Reverse handover to ChatGPT due 2026-12-23.
 
+## 2026-12-19 plain-language messages in `status --summary` (implemented, not accepted)
+
+- New `workflow_messages.py`: a templated, controller-derived `message` {title, text, options[{label, recommended}], detail} for each situation (mode question, discovery progress, planning, awaiting approval, executing, blocked by files outside the plan, blocked generically, complete). Counts come from the controller; phase names, hashes and command names are kept out of title/text/labels and live in `detail`. Recommended option always first; tests assert no jargon and exactly one recommended option.
+- Harness independence (owner, 2026-12-19): `status --summary --text` prints the message as text, and the SessionStart/UserPromptSubmit hook shows it to the person through `systemMessage`, so presentation does not depend on the agent running a command or on the model. Real Claude Code rendering of `systemMessage` is not accepted yet.
+- Not done: translating messages (English only), messages for every blocking reason (only out-of-scope files has a specific text), integration with Recovery `doctor`.
+- Tests: 366/366 locally. CI of the exact head pending.
+
 ## 2026-12-19 one-click human approval (owner requirement; implemented, NOT accepted, real Claude acceptance pending)
 
 - `workflow.py approve` replaces hand-writing `decision.json` with hashes. Flow: the agent runs the command; the PreToolUse hook sees `workflow.py ... approve`, builds a plain-language summary (plan architecture, steps, files, test cases, count of choices) and answers `permissionDecision: "ask"`, which shows Claude Code's native Yes prompt; it also arms a single-use token `.hms-state/workflow/approval-token.json` (task, exact bundle SHA-256, 5-minute expiry). Only if the human answers Yes does `approve` run; it consumes the token (any failure also deletes it), writes `decision.json` from the sealed bundle (`approved_by: Human (native confirmation prompt)`, `approval_reference: native-confirmation <UTC>`, all required decision ids acknowledged) and logs `approve`. Without a fresh matching token it refuses.

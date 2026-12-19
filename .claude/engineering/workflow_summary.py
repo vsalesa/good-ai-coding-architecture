@@ -5,6 +5,8 @@ state. It owns no state, runs no validation and never estimates progress: every
 value is copied or counted from canonical data, and unknown values stay null.
 """
 
+import workflow_messages
+
 VERSION = 1
 PHASE_ORDER = ("DISCOVERY", "PLANNING", "APPROVAL", "EXECUTION", "VALIDATION", "COMPLETE")
 PHASE_LABELS = {"DISCOVERY": "Discovery", "PLANNING": "Planning", "APPROVAL": "Human approval",
@@ -64,7 +66,9 @@ def summarize(full, state, *, total_slices=None, awaiting_approval=False, instal
     if installed["version"]:
         rows.append({"id": "installed", "label": "GAICA", "value": installed["version"]
                      + (f" ({installed['commit'][:7]})" if installed["commit"] else " (commit unknown)")})
-    return {"summary_version": VERSION, "installed": installed, "task": full["task"], "phase": phase, "stage": stage,
+    message = workflow_messages.render(full=full, stage=stage, status=status, blocker=blocker, counts=counts,
+                                       active=active, awaiting_approval=awaiting_approval, total_slices=total_slices)
+    return {"summary_version": VERSION, "installed": installed, "message": message, "task": full["task"], "phase": phase, "stage": stage,
             "status": status, "phases": phases, "counts": counts, "active_slice": active,
             "completed_slices": list(full.get("completed", [])), "blocker": blocker,
             "next": next_action, "rows": rows}

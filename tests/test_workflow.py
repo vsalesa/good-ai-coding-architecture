@@ -1279,6 +1279,76 @@ sys.exit(workflow.main())
         _, compact = self.summary()
         self.assertEqual(compact["installed"], {"version": None, "commit": None})
 
+    JARGON = ("DISCOVERY", "PLANNING", "APPROVAL", "EXECUTING", "sha256", "hash", "decision.json",
+              "workflow.py", "state machine", "evaluation.json", "slice")
+
+    def assert_plain(self, message):
+        self.assertEqual({"title", "text", "options", "detail"}, set(message))
+        blob = (message["title"] + " " + message["text"] + " " +
+                " ".join(o["label"] for o in message["options"]))
+        for word in self.JARGON:  # internal phase names are upper-case; plain words like "approval" are fine
+            self.assertNotIn(word, blob) if word.isupper() else self.assertNotIn(word.lower(), blob.lower(), word)
+        if message["options"]:
+            self.assertEqual(1, sum(o["recommended"] for o in message["options"]))
+            self.assertTrue(message["options"][0]["recommended"])  # recommended option first
+
+    def test_status_summary_message_is_plain_language_at_every_step(self):
+        self.cli("init", "--profile", "Python")
+        _, compact = self.summary()
+        self.assert_plain(compact["message"])
+        self.assertIn("new project", compact["message"]["text"].lower())  # asks the mode question first
+        self.assertEqual(2, len(compact["message"]["options"]))
+        self.cli("confirm-mode", self.cli("status")["mode"])
+        _, compact = self.summary()
+        self.assert_plain(compact["message"])
+        self.assertIn("0 of", compact["message"]["text"])  # counts come from the controller
+        self.fill()
+        self.cli("plan")
+        _, compact = self.summary()
+        self.assert_plain(compact["message"])
+        workflow.write(self.root / workflow.PLAN, self.plan)
+        self.cli("seal")
+        _, compact = self.summary()
+        self.assert_plain(compact["message"])
+        self.assertEqual(["Approve", "Change something", "Cancel"], [o["label"] for o in compact["message"]["options"]])
+        self.assertIn("approve", compact["message"]["detail"])  # technical hint stays in detail, not in the text
+
+    def test_status_text_prints_the_plain_message_for_any_harness(self):
+        self.cli("init", "--profile", "Python")
+        run = subprocess.run([sys.executable, str(self.core / "workflow.py"), "--root", str(self.root),
+                              "status", "--summary", "--text"], capture_output=True, text=True)
+        self.assertEqual(0, run.returncode, run.stderr)
+        self.assertIn("One quick question", run.stdout)
+        self.assertIn("1. ", run.stdout)
+        self.assertIn("(recommended)", run.stdout)
+        self.assertNotIn("{", run.stdout)  # human text, not JSON
+        bad = subprocess.run([sys.executable, str(self.core / "workflow.py"), "--root", str(self.root),
+                              "status", "--text"], capture_output=True, text=True)
+        self.assertEqual(2, bad.returncode)  # --text belongs to --summary only
+
+    def test_hook_shows_the_plain_message_to_the_person_without_the_model(self):
+        self.cli("init", "--profile", "Python")
+        out = self.hook("UserPromptSubmit", prompt="hello")
+        self.assertEqual(0, out.returncode, out.stderr)
+        payload = json.loads(out.stdout)
+        self.assertIn("One quick question", payload["systemMessage"])  # shown to the user by the harness
+        self.assertIn("additionalContext", payload["hookSpecificOutput"])  # the model still gets its context
+        self.assertNotIn("DISCOVERY", payload["systemMessage"])
+
+    def test_status_summary_message_explains_a_boundary_block_in_plain_words(self):
+        self.seal()
+        self.cli("approve", ok=False)
+        self.approve_hook()
+        self.cli("approve")
+        self.cli("start", "C1")
+        (self.root / "stray.txt").write_text("not in the plan")
+        _, compact = self.summary()
+        message = compact["message"]
+        self.assert_plain(message)
+        self.assertIn("stray.txt", message["text"])
+        self.assertIn("not part of the approved plan", message["text"].lower())
+        self.assertGreaterEqual(len(message["options"]), 2)
+
     def test_status_summary_tracks_every_phase_without_inventing_data(self):
         self.cli("status", "--summary", ok=False)  # uninitialized: same failure as status
         self.cli("init", "--profile", "Python")
