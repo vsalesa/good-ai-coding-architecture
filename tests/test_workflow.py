@@ -81,6 +81,27 @@ class WorkflowTests(unittest.TestCase):
         workflow.write(self.root / workflow.PLAN, self.plan)
         self.assertEqual(self.cli("seal")["phase"], "APPROVAL")
 
+    def test_a_check_cannot_run_in_a_step_before_the_tests_it_needs_exist(self):
+        """P5 trial: C1 (code) ran the unit check while the tests were only created in C2; no step could ever verify."""
+        self.policy["require_test_design"] = True
+        plan = copy.deepcopy(self.plan)
+        plan["changes"][0].update(paths=["hello_sum.py"], check_ids=["test"])
+        plan["changes"][1].update(paths=["tests/"], check_ids=["test"], operation_ids=["generate"])
+        plan["testing"]["cases"][0]["test_ref"] = "tests.test_hello_sum.SumTests.test_adds"
+        with self.assertRaises(ValueError) as caught:
+            workflow.validate_plan(plan, self.policy)
+        message = str(caught.exception)
+        self.assertIn("C1", message)
+        self.assertIn("C2", message)
+        self.assertIn("tests/test_hello_sum", message)
+        plan["changes"][0]["paths"] = ["hello_sum.py", "tests/"]  # tests created together with the code: fine
+        plan["changes"][1].update(paths=["result.txt"])
+        workflow.validate_plan(plan, self.policy)
+        plan["changes"][0]["paths"] = ["hello_sum.py"]  # free text cannot be resolved to a file: not judged
+        plan["changes"][1]["paths"] = ["tests/"]
+        plan["testing"]["cases"][0]["test_ref"] = "approved test command assertion"  # free text cannot be resolved: not judged
+        workflow.validate_plan(plan, self.policy)
+
     def test_testing_enforcement_validates_required_cases_and_frameworks(self):
         self.policy["require_test_design"] = True
         self.plan["testing"] = self.testing_fixture()

@@ -189,6 +189,39 @@ def validate_testing(plan, approved_checks, required):
         require_text(omitted, omitted.keys())
         if not kinds or not CORE_TEST_KINDS <= kinds | omitted.keys():
             raise ValueError(f"Testing {contract}: cover nominal, negative and boundary or justify each omission")
+    validate_check_order(plan)
+
+
+def test_files(test_ref):
+    """Candidate test files named by a case reference; empty when it is free text we cannot resolve."""
+    ref = str(test_ref).strip()
+    if re.fullmatch(r"[\w./-]+\.py(::\S+)?", ref):
+        return [ref.split("::", 1)[0]]
+    if re.fullmatch(r"[A-Za-z_]\w*(\.[A-Za-z_]\w*)+", ref):
+        parts = ref.split(".")
+        return ["/".join(parts[:k]) + ".py" for k in range(1, len(parts))]
+    return []
+
+
+def validate_check_order(plan):
+    """A step that runs a check must not precede the step that creates the tests the check runs."""
+    from workflow_scope import covers
+    steps = plan["changes"]
+    for case in (plan.get("testing") or {}).get("cases", []):
+        created = found = None
+        for candidate in test_files(case["test_ref"]):
+            created = next((i for i, step in enumerate(steps) if covers(candidate, step["paths"])), None)
+            if created is not None:
+                found = candidate
+                break
+        if created is None:
+            continue
+        for index, step in enumerate(steps[:created]):
+            if case["check_id"] in step["check_ids"]:
+                raise ValueError(
+                    f"Step {step['id']} runs check '{case['check_id']}' but the tests it needs ({found}) are only created in "
+                    f"step {steps[created]['id']}, so {step['id']} could never pass. Create the tests in {step['id']} too "
+                    f"(add their path to it) or run the check from {steps[created]['id']} on.")
 
 
 def testing_section(design):

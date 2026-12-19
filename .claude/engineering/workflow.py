@@ -746,6 +746,7 @@ def planning_contract(state, policy):
             "instructions": ["Fill generated plan fields, including title, unique record IDs and actual evidence.",
                              "Every change requires at least one approved check ID; nonmanual changes require approved operation IDs.",
                              "Do not invent checks or impact tags; use unknown for uncertain impacts.",
+                             "A step's checks run when the step is verified: put the tests in the same step as the code they test (or in an earlier one). A check scheduled before its tests exist can never pass, and seal rejects it.",
                              "Review before seal; independent human approval remains mandatory."]}
 
 
