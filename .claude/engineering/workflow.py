@@ -349,7 +349,7 @@ def fill_lines(root, state, source):
     log_phase(state, "fill")
     write(root / STATE, state)
     return {"phase": state["phase"], "filled": filled,
-            "next": "Run status for what remains; APPLY, EVALUATE and DEFER rows still go in the JSON draft."}
+            "next": "Run: python3 .claude/engineering/workflow.py query remaining (what is left). Decide REJECT/NOT_APPLICABLE rows with fill; edit only the mutable fields of APPLY, EVALUATE and DEFER rows in the draft; then run: python3 .claude/engineering/workflow.py plan"}
 
 
 def query(root, state, what, name):
@@ -403,7 +403,7 @@ def confirm_facets(root, state, answers):
     write(root / STATE, state)
     return {"phase": state["phase"], "facets": parsed, "complexity": complexity(state), "resolved": matched, "written_now": changed,
             "unanswered": [f for f in workflow_facets.FACETS if f not in parsed],
-            "next": "Decide the remaining candidates (the ruled-out ones are already filled), then run plan."}
+            "next": "Decide the remaining candidates (the ruled-out ones are already filled): run python3 .claude/engineering/workflow.py query next, then run: python3 .claude/engineering/workflow.py plan"}
 
 
 def validate_plan(plan, policy):
@@ -600,7 +600,7 @@ def repair_evaluation(root, state, policy, patch_file, syntax_sha=None, *, inten
                      "before_sha256": before_sha, "governance_sha256": transaction.governance}
                     if transaction is not None else {})
         return {"phase": "DISCOVERY", "status": "REPAIRED_SYNTAX" if backup is not None else "REPAIRED",
-                **extra, **identity, "draft_sha256": after, "next": "Run plan to validate and advance."}
+                **extra, **identity, "draft_sha256": after, "next": "Run: python3 .claude/engineering/workflow.py plan"}
     if transaction is not None and transaction.record is not None:
         record = transaction.record
         if record["before_sha256"] != before_sha:
@@ -1213,7 +1213,7 @@ def run_approved(root, policy, decision):
             raise ValueError("No ordered step available")
         if step["method"] == "manual":
             return {"phase": state["phase"], "status": "MANUAL_REQUIRED", "step": step["id"],
-                    "next": "Start the manual slice, implement within its approved scope, verify, then resume run."}
+                    "next": "Run: python3 .claude/engineering/workflow.py start " + step["id"] + ", implement inside its approved paths, run: python3 .claude/engineering/workflow.py verify " + step["id"] + ", then run: python3 .claude/engineering/workflow.py run"}
         if state["phase"] in {"APPROVAL", "READY"}:
             execute(root, state, policy, decision, "start", step["id"])
             state = load(root)
@@ -1246,6 +1246,16 @@ def _installed(root):
         return {"version": None, "commit": None}
     return {"version": version if isinstance(version, str) else None,
             "commit": commit if isinstance(commit, str) and commit != "unknown" else None}
+
+
+def next_command(nxt, state):
+    """The exact shell command for a short `next` such as "start C1" (None when `next` is already a full sentence)."""
+    if not isinstance(nxt, str):
+        return None
+    word = nxt.split(" ", 1)[0]
+    if word in {"start", "apply", "verify", "finish"} and len(nxt.split()) <= 2:
+        return "python3 .claude/engineering/workflow.py " + nxt
+    return None
 
 
 def _status(root, state, policy, decision, harness):
@@ -1296,7 +1306,7 @@ def _status(root, state, policy, decision, harness):
                           else "Complete candidate decisions, then run plan to validate the matrix.")
         if (state.get("mode_confirmation") or {}).get("mode") != state["mode"]:
             result["mode_confirmation"] = MODE_QUESTION | {"proposed": state["mode"]}
-            result["next"] = "Confirm the project mode with the human (native question), run confirm-mode, then continue discovery."
+            result["next"] = "Ask the human mode_confirmation.native_question with the native question tool, then run: python3 .claude/engineering/workflow.py confirm-mode greenfield|rework"
         try:
             validate(queue, rows, mode=state.get("mode"),
                      initial=state["initial"], root=root)
@@ -1305,7 +1315,7 @@ def _status(root, state, policy, decision, harness):
             if isinstance(exc, EvaluationValidationError):
                 result["diagnostics"] = exc.diagnostics
     elif state["phase"] == "PLANNING":
-        result["next"] = "Read contract, then complete the structured plan; run review to preview questions, then seal for human approval."
+        result["next"] = "Run: python3 .claude/engineering/workflow.py contract; fill the blank rows of the plan draft (path: query paths); run: python3 .claude/engineering/workflow.py review; then run: python3 .claude/engineering/workflow.py seal"
     else:
         try:
             bundle = approved_bundle(root, state, decision)
@@ -1317,6 +1327,7 @@ def _status(root, state, policy, decision, harness):
         except (OSError, ValueError, KeyError, TypeError) as exc:
             result["blocked"] = str(exc)
     result["milestones"] = milestones(state, bundle)
+    result["next_command"] = next_command(result.get("next"), state)
     return result, bundle
 
 
@@ -1349,6 +1360,8 @@ def main():
     parser.add_argument("--name")
     parser.add_argument("--reference")
     args = parser.parse_args()
+    if args.action in {"start", "apply", "verify"} and args.step is None and args.name:
+        args.step = args.name  # agents often write `start --name C1`; both spellings mean the same step
     root = args.root.resolve()
     try:
         if args.text and not (args.summary and args.action == "status"):
