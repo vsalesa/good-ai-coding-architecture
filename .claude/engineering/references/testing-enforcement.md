@@ -100,24 +100,8 @@ GAICA_CASES {"passed":["test_csv.CsvTests.test_valid","test_csv.CsvTests.test_ba
 
 At `verify`, every planned case whose `check_id` is the verified check and whose contract belongs to the slice must have its exact `test_ref` in `passed`; otherwise the slice stays EXECUTING with "Planned test cases without passing evidence". `passed` may not exceed `tests_run`. Use the runner's real IDs as `test_ref` (for unittest, `module.Class.method`). Matching is exact, not fuzzy. The controller cannot prove that a test's assertions are meaningful; human review of the sealed cases still does that.
 
-Minimal project-owned unittest adapter (standard library only, derives both records from the actual result object):
+Ready-made unittest adapter (standard library only, derives both records from the actual result object): copy `.claude/engineering/templates/python_unittest_adapter.py` into the project (for example `run_tests.py`) and register it as the check command. Do not write your own adapter or edit the copy: agent-written adapters have broken on newer Python versions. Other runners must print the same two records.
 
-```python
-import json, sys, unittest
-
-class Result(unittest.TextTestResult):
-    def startTestRun(self):
-        super().startTestRun(); self.passed = []
-    def addSuccess(self, test):
-        super().addSuccess(test); self.passed.append(test.id())
-
-suite = unittest.defaultTestLoader.discover("tests")
-result = unittest.TextTestRunner(resultclass=Result).run(suite)
-failed = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
-print("GAICA_METRICS " + json.dumps({"tests_run": result.testsRun, "tests_failed": failed,
-                                     "tests_skipped": len(result.skipped)}))
-print("GAICA_CASES " + json.dumps({"passed": result.passed}))
-sys.exit(0 if result.wasSuccessful() else 1)
-``` Nonbehavioral checks do not require these flags. Existing legacy policies remain compatible unless they opt into the stricter command contract.
+Nonbehavioral checks do not require these flags. Existing legacy policies remain compatible unless they opt into the stricter command contract.
 
 **Limits of the per-case record.** The `GAICA_CASES` record is capped at 64 KiB (about 2000 test IDs) because receipts are stored in workflow state; a runner must list every passing test, so larger suites should be verified through narrower registered checks (one per module or marker). Any stdout line can forge the record: only `passed` ≤ `tests_run` is cross-checked, so this proves traceability to the runner's own report, not assertion quality.

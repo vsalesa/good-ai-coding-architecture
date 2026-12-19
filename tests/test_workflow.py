@@ -1234,6 +1234,26 @@ sys.exit(workflow.main())
                         "echo --restart"):
             self.assertNotIn("permissionDecision", self.restart_hook(command).stdout, command)
 
+class ShippedTestAdapterTests(unittest.TestCase):
+    ADAPTER = Path(__file__).resolve().parents[1] / ".claude/engineering/templates/python_unittest_adapter.py"
+
+    def test_shipped_adapter_prints_both_evidence_records_from_the_real_result(self):
+        import subprocess, sys, tempfile
+        self.assertTrue(self.ADAPTER.is_file(), "adapter template must ship with the controller")
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "tests").mkdir()
+            (Path(tmp) / "tests/test_a.py").write_text(
+                "import unittest\nclass A(unittest.TestCase):\n"
+                "    def test_ok(self): pass\n    def test_bad(self): self.fail('x')\n"
+                "    @unittest.skip('s')\n    def test_skip(self): pass\n")
+            run = subprocess.run([sys.executable, str(self.ADAPTER)], cwd=tmp, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 1, run.stderr)
+        lines = {l.split(" ", 1)[0]: json.loads(l.split(" ", 1)[1]) for l in run.stdout.splitlines()
+                 if l.startswith(("GAICA_METRICS ", "GAICA_CASES "))}
+        self.assertEqual(lines["GAICA_METRICS"], {"tests_run": 3, "tests_failed": 1, "tests_skipped": 1})
+        self.assertEqual(lines["GAICA_CASES"], {"passed": ["test_a.A.test_ok"]})
+
+
 class TestCountEvidenceTests(unittest.TestCase):
     def test_shared_runner_enforces_fresh_metrics(self):
         import tool_operations

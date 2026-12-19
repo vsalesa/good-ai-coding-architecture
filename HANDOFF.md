@@ -22,6 +22,12 @@
 - **Process notes:** this session's helper script for the owner (`/mnt/project-files/p4/p4_metrics.py`) is read-only and reads `phase_log` and `evaluation.json`; the owner's local folder is `gaica_test_2`, and Claude wrongly wrote `gaica_test2` in earlier commands (retracted). CI of the pushed head is green (exact-head CI for this documentation-only chain not separately gated).
 - **Next executable task:** wait for the owner's P4 evidence upload; compute rows N/A/HUMAN_REVIEW, tokens and manual-step count against `/mnt/project-files/p3/gaica-001-baseline.md`; then propose the ordered improvement plan for owner approval. Reverse handover to ChatGPT due 2026-12-23.
 
+## 2026-12-19 patch 4 (P4 findings F3/F4): shipped test adapter + "never rewrite the draft" rule
+
+- New `.claude/engineering/templates/python_unittest_adapter.py` (installed with the controller) prints `GAICA_METRICS`/`GAICA_CASES` from the real result object; `testing-enforcement.md` now points to it instead of an inline snippet and says not to write or edit one. `executable-workflow.md`: never rewrite `evaluation.json` wholesale; edit mutable fields only, fix diagnosed fields with `repair`.
+- Red test first (`ShippedTestAdapterTests`: runs the adapter on a pass/fail/skip project). Full suite 338/338 after re-anchoring. CI of the exact head pending. Implemented, not accepted.
+- Not done: an `add-test-check` command so the agent never edits `policy.json` (post-P4 list).
+
 ## 2026-12-19 patch 3 (P4 finding F5): installed source commit recorded and shown
 
 - `install.py` now writes `source_commit` in `.hms-state/installer/manifest.json` (schema stays 1, additive): `GAICA_SOURCE_COMMIT` env, else `git rev-parse HEAD` of the installer's own folder, else `unknown` (never guessed). `status --summary` gains `installed {version, commit}` and an `installed` row ("0.8.1 (abc1234)", or "commit unknown"), derived from the manifest by the controller.
