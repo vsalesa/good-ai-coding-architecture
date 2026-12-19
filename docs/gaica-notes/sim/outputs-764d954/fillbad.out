@@ -1,0 +1,1 @@
+{"phase": "BLOCKED", "reason": "Fill rejected, nothing written:\nline 1: unknown candidate 'C77'; expected a row id or exact candidate name (see: workflow.py query next)\nline 2: expected 10 fields ref|DECISION|BASIS|source|reason|premise|analysis|tradeoff|conclusion|next_action; got 5", "fix_command": "python3 .claude/engineering/workflow.py doctor"}

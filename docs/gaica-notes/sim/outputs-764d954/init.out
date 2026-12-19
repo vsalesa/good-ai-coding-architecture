@@ -1,0 +1,178 @@
+{
+  "task": "c158ed6416a4435f820da37ff07c1c2a",
+  "phase": "DISCOVERY",
+  "candidates": 45,
+  "git": "initialised",
+  "profiles": [
+    "Python"
+  ],
+  "mode": "greenfield",
+  "autonomy": {
+    "mode": "critical",
+    "details": "run: workflow.py autonomy"
+  },
+  "evaluation": ".hms-state/workflow/evaluation.json",
+  "plan": ".hms-state/audit/plan.json",
+  "contract": {
+    "by_reference": "python3 .claude/engineering/workflow.py contract",
+    "note": "Field names and allowed values; read it only when you write JSON rows."
+  },
+  "native_planning": {
+    "policy": "selective",
+    "intent": "small_feature",
+    "harness": "claude",
+    "action": "continue_gaica",
+    "reason": "No declared substantial design work; avoid redundant host planning.",
+    "host": {
+      "mechanism": "tool",
+      "enter": "EnterPlanMode",
+      "exit": "ExitPlanMode"
+    },
+    "trigger": false,
+    "changes_host_mode": false,
+    "final_sealed_approval_required": true,
+    "guidance": "Do not enter or re-enter native planning based on status alone. Respect the active host mode; do not write while it prohibits writes. Follow GAICA's structured plan and sealed approval."
+  },
+  "evidence_rule": "structured design argument",
+  "mode_confirmation": {
+    "required": true,
+    "native_question": {
+      "question": "Is this a brand-new project, or do you want to change code that already exists here?",
+      "header": "Project type",
+      "multiSelect": false,
+      "options": [
+        {
+          "label": "New project",
+          "description": "The folder has nothing of yours yet; I start from scratch.",
+          "mode": "greenfield"
+        },
+        {
+          "label": "Existing project",
+          "description": "There is code here that I must respect and change carefully.",
+          "mode": "rework"
+        }
+      ]
+    },
+    "how_to_ask": "Show native_question exactly as written; put the proposed mode's option first and mark it (Recommended). Map the answer through each option's `mode` to confirm-mode.",
+    "ask": "Ask the human with the native question tool (AskUserQuestion in Claude) whether this is a new project (greenfield) or changes an existing one (rework), showing the proposed mode and the technology profiles in use; never answer for them. A different stack also requires init --restart.",
+    "record": "workflow.py confirm-mode greenfield|rework",
+    "on_mismatch": "If the human picks the other mode, run init --restart --mode <their choice>.",
+    "proposed": "greenfield"
+  },
+  "facet_questions": {
+    "optional": true,
+    "ask": "Ask the human with the native question tool (AskUserQuestion in Claude), in as many calls as it allows, whether the project will have each of: ui = a user interface; persistence = a database or other persistent storage; network_api = a network API or web service; async_events = asynchronous or event-driven processing; multi_service = several cooperating services. Never answer for them. Record the answers; options they rule out are resolved by the controller.",
+    "native_questions": [
+      {
+        "question": "Which of these will the project need?",
+        "header": "Project needs",
+        "multiSelect": true,
+        "options": [
+          {
+            "label": "None of these (Recommended)",
+            "description": "No screen, no database, no web service: for example a small script.",
+            "facets": []
+          },
+          {
+            "label": "A screen or user interface",
+            "description": "People will click or tap things.",
+            "facets": [
+              "ui"
+            ]
+          },
+          {
+            "label": "A database or saved data",
+            "description": "It must keep information between runs.",
+            "facets": [
+              "persistence"
+            ]
+          },
+          {
+            "label": "A web or network service",
+            "description": "It offers or calls an online service.",
+            "facets": [
+              "network_api"
+            ]
+          }
+        ]
+      },
+      {
+        "question": "And will it need either of these?",
+        "header": "More needs",
+        "multiSelect": true,
+        "options": [
+          {
+            "label": "Neither (Recommended)",
+            "description": "Everything runs in one place, one step after another.",
+            "facets": []
+          },
+          {
+            "label": "Background or event processing",
+            "description": "Work that happens later or reacts to events.",
+            "facets": [
+              "async_events"
+            ]
+          },
+          {
+            "label": "Several separate services",
+            "description": "Parts that run apart and talk to each other.",
+            "facets": [
+              "multi_service"
+            ]
+          }
+        ]
+      }
+    ],
+    "how_to_ask": "Show native_questions exactly as written in ONE native question call (each option's `facets` list says which facet it answers yes to). Facets whose option was not ticked are \"no\"; record all five with confirm-facets.",
+    "record": "workflow.py confirm-facets --facet ui=no --facet persistence=yes ... (yes|no per facet)"
+  },
+  "commands": [
+    "confirm-mode greenfield|rework: Record the human's native answer: new or existing project.",
+    "confirm-facets --facet ui=no --facet persistence=no ...: Record the human's yes/no project facets; the controller fills the options they rule out.",
+    "fill --lines -   (stdin: ref|REJECT or NOT_APPLICABLE|BASIS|source|reason): Decide simple rows with one line each; never rewrite evaluation.json.",
+    "repair --patch FILE | --syntax SHA: Fix only diagnosed fields of the draft.",
+    "add-option --group tools --name X --reference R: Register a newly discovered option.",
+    "add-test-check --name unit: Register the shipped test adapter; never hand-edit policy.json.",
+    "configure-tools: Refresh human-reviewed commands before sealing.",
+    "contract: Show the controller-owned evaluation contract.",
+    "plan: Validate coverage and move to PLANNING.",
+    "init --profile NAME [--restart]: Start (or, with the human's confirmation, restart) a task.",
+    "autonomy: Show who decides what.",
+    "status --summary --text: Plain-language progress for the person; plain `status` is the full diagnostic.",
+    "help COMMAND: Arguments, one example and typical errors of any command, on demand.",
+    "doctor: When blocked: plain-language diagnosis and at least one safe way forward.",
+    "restore-points: List the milestones recovery can return to.",
+    "reopen C1: After the human's Yes: forget a verified step and later ones so they can be verified again.",
+    "amend: After the human's Yes: nothing verified yet and the sealed plan is wrong; edit it and seal again.",
+    "back: After the human's Yes: return to the previous milestone.",
+    "query remaining | next [--name N] | row --name X | files --name PATTERN | paths | get --name a.b: Look things up read-only instead of writing code or exploring."
+  ],
+  "read_now": [
+    ".claude/engineering/references/candidate-evidence.md -> Write the generated matrix",
+    ".claude/engineering/references/decision-autonomy.md -> Choose the policy before initialization",
+    ".claude/engineering/references/executable-workflow.md -> Asking the controller for information"
+  ],
+  "speaking": [
+    "Speak to the person in plain language, as to someone who has never heard of GAICA: say what is happening, what you need, and the recommended option.",
+    "Never show them phase names, hashes, ids, file or command names, or words like greenfield, rework, slice, candidate, sealed. Keep that in your own notes.",
+    "Ask questions with the native question tool using the exact texts the controller supplies (mode_confirmation.question, facet_questions, plain_questions); do not reword them.",
+    "For progress use `status --summary --text` and relay it as is. Do not ask for approval yourself: run `approve` and let the system prompt the person."
+  ],
+  "excluded": [
+    {
+      "group": "design",
+      "candidates": [
+        "Factory Method",
+        "Builder",
+        "Singleton",
+        "Adapter",
+        "Decorator",
+        "Facade",
+        "Strategy",
+        "Observer",
+        "Command"
+      ],
+      "reason": "declared intent small_feature: narrow scope, not researched"
+    }
+  ]
+}
