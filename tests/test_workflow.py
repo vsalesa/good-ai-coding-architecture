@@ -14,6 +14,7 @@ import autonomy
 import quality
 import workflow
 import workflow_catalog
+import workflow_query
 
 
 class WorkflowTests(unittest.TestCase):
@@ -1312,6 +1313,91 @@ sys.exit(workflow.main())
         self.assert_plain(compact["message"])
         self.assertEqual(["Approve", "Change something", "Cancel"], [o["label"] for o in compact["message"]["options"]])
         self.assertIn("approve", compact["message"]["detail"])  # technical hint stays in detail, not in the text
+
+    def test_query_answers_where_what_is_left_and_one_row_without_the_agent_writing_code(self):
+        self.cli("init", "--profile", "Python")
+        located = self.cli("query", "paths")["paths"]
+        self.assertEqual(".claude/engineering/workflow/state.json", located["state"]["path"])
+        self.assertTrue(located["state"]["exists"] and located["draft"]["exists"])
+        self.assertFalse(located["plan_bundle"]["exists"])
+        total = len(quality.read_json(self.root / workflow.DRAFT))
+        remaining = self.cli("query", "remaining")
+        self.assertEqual(total, remaining["count"])
+        self.assertEqual({"id", "group", "candidate"}, set(remaining["rows"][0]))
+        self.cli("confirm-facets", *self.facet_args(*self.FACETS))
+        self.assertLess(self.cli("query", "remaining")["count"], total)
+        row = self.cli("query", "row", "--name", "Layered / N-Tier")["row"]
+        self.assertEqual("Layered / N-Tier", row["candidate"])
+        by_id = self.cli("query", "row", "--name", row["id"])["row"]
+        self.assertEqual(row, by_id)
+        self.assertIn("unknown", self.cli("query", "row", "--name", "Nope", ok=False)["reason"].lower())
+
+    def test_query_files_finds_project_files_by_name_or_pattern(self):
+        (self.root / "src").mkdir()
+        (self.root / "src/expense_summary.py").write_text("x = 1\n")
+        (self.root / "src/helpers.py").write_text("y = 2\n")
+        (self.root / "run_tests.py").write_text("z = 3\n")
+        self.cli("init", "--profile", "Python")
+        everything = self.cli("query", "files")
+        self.assertGreaterEqual(everything["count"], 3)
+        self.assertIn("src/helpers.py", everything["files"])
+        self.assertEqual(["src/expense_summary.py"], self.cli("query", "files", "--name", "expense")["files"])
+        self.assertEqual(["src/expense_summary.py", "src/helpers.py"],
+                         self.cli("query", "files", "--name", "src/*.py")["files"])
+        self.assertEqual(0, self.cli("query", "files", "--name", "nothing-like-this")["count"])
+        capped = workflow_query.files({f"f{i}.txt": "h" for i in range(500)}, None)
+        self.assertEqual((500, 200, True), (capped["count"], len(capped["files"]), capped["truncated"]))
+
+    def test_query_next_walks_the_undecided_rows_one_by_one_or_in_batches(self):
+        self.cli("init", "--profile", "Python")
+        first = self.cli("query", "next")
+        self.assertEqual(1, len(first["rows"]))
+        self.assertEqual(self.cli("query", "remaining")["rows"][0]["id"], first["rows"][0]["id"])
+        self.assertIn("reference", first["rows"][0])
+        self.assertEqual(self.cli("query", "remaining")["count"], first["left"])
+        three = self.cli("query", "next", "--name", "3")["rows"]
+        self.assertEqual(3, len(three))
+        line = f"{first['rows'][0]['id']}|REJECT|REQUIREMENT|Task brief|Not needed here"
+        run = subprocess.run([sys.executable, str(self.core / "workflow.py"), "--root", str(self.root), "fill", "--lines", "-"],
+                             input=line + "\n", capture_output=True, text=True)
+        self.assertEqual(0, run.returncode, run.stderr)
+        self.assertNotEqual(first["rows"][0]["id"], self.cli("query", "next")["rows"][0]["id"])  # it advances
+        self.cli("query", "next", "--name", "0", ok=False)
+        self.cli("query", "next", "--name", "many", ok=False)
+
+    def test_query_get_reads_a_dotted_path_and_explains_a_wrong_one(self):
+        self.cli("init", "--profile", "Python")
+        self.assertEqual(["Python"], self.cli("query", "get", "--name", "catalogue.profiles")["value"])
+        self.assertEqual("DISCOVERY", self.cli("query", "get", "--name", "phase")["value"])
+        first = self.cli("query", "get", "--name", "catalogue.queue.0.candidate")["value"]
+        self.assertEqual("MVC", first)
+        bad = self.cli("query", "get", "--name", "catalogue.nothing", ok=False)["reason"]
+        self.assertIn("queue", bad)  # lists what exists at the failing level
+        import workflow_query
+        with self.assertRaises(ValueError) as caught:
+            workflow_query.get({"big": ["x" * 100] * 500}, "big")
+        self.assertIn("too large", str(caught.exception).lower())
+        self.cli("query", "bogus", ok=False)
+
+    def test_every_workflow_command_is_taught_to_the_agent_for_the_phases_it_applies_to(self):
+        import re, workflow_help
+        source = (self.core / "workflow.py").read_text(encoding="utf-8")
+        actions = set(re.findall(r'"([a-z-]+)"', re.search(r'parser.add_argument\("action", choices=\(([^)]*)\)', source).group(1)))
+        taught = {c["action"] for phase in workflow_help.PHASES for c in workflow_help.for_phase(phase)}
+        self.assertEqual(set(), actions - taught, "commands the agent is never told about")
+        self.assertEqual(set(), taught - actions, "documented commands that do not exist")
+        discovery = {c["action"] for c in workflow_help.for_phase("DISCOVERY")}
+        self.assertTrue({"query", "fill", "confirm-facets", "add-test-check", "confirm-mode"} <= discovery)
+        self.assertNotIn("approve", discovery)
+        self.assertIn("approve", {c["action"] for c in workflow_help.for_phase("APPROVAL")})
+
+    def test_commands_reach_the_agent_through_init_status_and_the_session_hook(self):
+        started = self.cli("init", "--profile", "Python")
+        self.assertIn("query", " ".join(started["commands"]))
+        status = self.cli("status")
+        self.assertEqual(started["commands"], status["commands"])
+        out = self.hook("UserPromptSubmit", prompt="hello")
+        self.assertIn("query remaining", json.loads(out.stdout)["hookSpecificOutput"]["additionalContext"])
 
     def test_status_text_prints_the_plain_message_for_any_harness(self):
         self.cli("init", "--profile", "Python")

@@ -1,0 +1,67 @@
+"""Phase-aware command cheat sheet delivered by the controller, so the agent never has to guess or program.
+
+One source of truth: tests assert that every workflow action is taught for at least one phase.
+"""
+PHASES = ("DISCOVERY", "PLANNING", "APPROVAL", "EXECUTION", "COMPLETE")
+
+
+def _c(action, example, why):
+    return {"action": action, "example": example, "why": why}
+
+
+ALWAYS = [
+    _c("status", "status --summary --text", "Plain-language progress for the person; plain `status` is the full diagnostic."),
+    _c("query", "query remaining | next [--name N] | row --name X | files --name PATTERN | paths | get --name a.b",
+       "Look things up read-only instead of writing code or exploring."),
+]
+BY_PHASE = {
+    "DISCOVERY": [
+        _c("confirm-mode", "confirm-mode greenfield|rework", "Record the human's native answer: new or existing project."),
+        _c("confirm-facets", "confirm-facets --facet ui=no --facet persistence=no ...",
+           "Record the human's yes/no project facets; the controller fills the options they rule out."),
+        _c("fill", "fill --lines -   (stdin: ref|REJECT or NOT_APPLICABLE|BASIS|source|reason)",
+           "Decide simple rows with one line each; never rewrite evaluation.json."),
+        _c("repair", "repair --patch FILE | --syntax SHA", "Fix only diagnosed fields of the draft."),
+        _c("add-option", "add-option --group tools --name X --reference R", "Register a newly discovered option."),
+        _c("add-test-check", "add-test-check --name unit", "Register the shipped test adapter; never hand-edit policy.json."),
+        _c("configure-tools", "configure-tools", "Refresh human-reviewed commands before sealing."),
+        _c("contract", "contract", "Show the controller-owned evaluation contract."),
+        _c("plan", "plan", "Validate coverage and move to PLANNING."),
+        _c("init", "init --profile NAME [--restart]", "Start (or, with the human's confirmation, restart) a task."),
+        _c("autonomy", "autonomy", "Show who decides what."),
+    ],
+    "PLANNING": [
+        _c("add-test-check", "add-test-check --name unit", "Register the shipped test adapter; never hand-edit policy.json."),
+        _c("configure-tools", "configure-tools", "Refresh human-reviewed commands before sealing."),
+        _c("review", "review", "Preview which choices the human must review."),
+        _c("seal", "seal", "Freeze the plan for the human's approval."),
+        _c("tools", "tools", "Preview approved operations."),
+        _c("init", "init --restart", "Only with the human's confirmation: discards the plan."),
+        _c("autonomy", "autonomy", "Show who decides what."),
+        _c("contract", "contract", "Show the controller-owned evaluation contract."),
+    ],
+    "APPROVAL": [
+        _c("approve", "approve", "The human answers a native Yes prompt; never write decision.json yourself."),
+        _c("tools", "tools", "Preview approved operations."),
+    ],
+    "EXECUTION": [
+        _c("start", "start SLICE", "Begin the next approved slice."),
+        _c("apply", "apply SLICE", "Run the slice's approved operations."),
+        _c("verify", "verify SLICE", "Run the slice's required checks."),
+        _c("run", "run", "Run approved commands."),
+        _c("finish", "finish", "Final validation when every slice is verified."),
+        _c("tools", "tools", "Preview approved operations."),
+    ],
+    "COMPLETE": [
+        _c("init", "init --profile NAME", "Start a new task."),
+    ],
+}
+STAGE = {"READY": "EXECUTION", "EXECUTING": "EXECUTION", "VALIDATION": "EXECUTION"}
+
+
+def for_phase(phase):
+    return [*BY_PHASE.get(STAGE.get(phase, phase), []), *ALWAYS]
+
+
+def lines(phase):
+    return [f"{c['example']}: {c['why']}" for c in for_phase(phase)]

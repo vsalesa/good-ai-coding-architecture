@@ -151,6 +151,8 @@ def handle(data):
             try:
                 progress = workflow.status(ROOT, workflow.load(ROOT), policy, decision, HARNESS)
                 summary += f" Workflow phase: {progress['phase']}. Next: {progress.get('next', progress.get('blocked', 'inspect status'))}."
+                import workflow_help
+                summary += " Commands for this phase: " + " | ".join(workflow_help.lines(progress["phase"])) + "."
                 summary += " Native planning status: " + progress["native_planning"]["action"] + ". Do not re-trigger on status."
             except (OSError, ValueError, KeyError, TypeError):
                 summary += " Start with python3 .claude/engineering/workflow.py init (select intended profiles for greenfield)."

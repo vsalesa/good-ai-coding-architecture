@@ -22,6 +22,18 @@
 - **Process notes:** this session's helper script for the owner (`/mnt/project-files/p4/p4_metrics.py`) is read-only and reads `phase_log` and `evaluation.json`; the owner's local folder is `gaica_test_2`, and Claude wrongly wrote `gaica_test2` in earlier commands (retracted). CI of the pushed head is green (exact-head CI for this documentation-only chain not separately gated).
 - **Next executable task:** wait for the owner's P4 evidence upload; compute rows N/A/HUMAN_REVIEW, tokens and manual-step count against `/mnt/project-files/p3/gaica-001-baseline.md`; then propose the ordered improvement plan for owner approval. Reverse handover to ChatGPT due 2026-12-23.
 
+## 2026-12-19 the agent is taught the commands (owner: "a failure we have had")
+
+- New `workflow_help.py`: a phase-aware cheat sheet (command, example, why) delivered by the controller itself in `init`, in full `status` (`commands`) and in the SessionStart/UserPromptSubmit hook context, so the agent does not depend on having read the references. A test asserts that every workflow action in the CLI is taught for at least one phase and that nothing documented is missing, so a new command cannot ship unannounced. Phase-specific: approve appears only in APPROVAL, fill/confirm-facets/add-test-check in DISCOVERY.
+- Owner principle (2026-12-19, "corset"): tight rails by default, loosened on purpose and by the human, never by accident. Idea registered, not approved: a visible rails level with per-rule loosening and an audit record (who, when, why); `autonomy.mode: adaptive` is the first instance. Hard categories and the final sealed approval stay out of any loosening.
+- Not verified: whether a real agent follows the list (the P4 agent ignored GCR instructions); needs a real run.
+
+## 2026-12-19 `workflow.py query` (owner idea: the agent must not program to obtain information)
+
+- Read-only lookups: `query paths` (path map with `exists` flags), `query remaining` (undecided rows: id, group, candidate), `query row --name ID_OR_NAME`, `query get --name a.b.0.c` (dotted path over the state; a wrong path lists what exists at that level; output capped at 20 KB). Owner asked JMESPath vs jsonquery: decision (Claude, non-critical) = no query language now (stdlib-only, no dependency, no new attack surface); named queries plus dotted get cover the observed needs; vendoring JMESPath stays an option if a real need appears.
+- Also `query files [--name SUBSTRING_OR_GLOB]` (live project files, sorted, capped at 200 with `truncated`) so the agent never explores to find a file, and `query next [--name N]` (next N undecided rows with reference, default 1, max 20): the owner's foreach idea; walk the rows one by one or in batches and answer each with a `fill` line. Tradeoff not measured: one-by-one lowers per-call context but adds calls.
+- Tests: 4 new query tests; full suite run follows; CI of the exact head pending.
+
 ## 2026-12-19 plain-language messages in `status --summary` (implemented, not accepted)
 
 - New `workflow_messages.py`: a templated, controller-derived `message` {title, text, options[{label, recommended}], detail} for each situation (mode question, discovery progress, planning, awaiting approval, executing, blocked by files outside the plan, blocked generically, complete). Counts come from the controller; phase names, hashes and command names are kept out of title/text/labels and live in `detail`. Recommended option always first; tests assert no jargon and exactly one recommended option.
