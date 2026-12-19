@@ -697,6 +697,71 @@ class WorkflowTests(unittest.TestCase):
     def facet_args(self, *answers):
         return [a for answer in answers for a in ("--facet", answer)]
 
+    def write_lines(self, *lines):
+        outside = tempfile.TemporaryDirectory()  # the project tree must stay untouched before approval
+        self.addCleanup(outside.cleanup)
+        path = Path(outside.name) / "fill.txt"
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return path
+
+    def test_fill_expands_one_line_per_row_into_full_rows(self):
+        self.cli("init", "--profile", "Python")
+        draft = quality.read_json(self.root / workflow.DRAFT)
+        solid = next(r for r in draft if r["candidate"] == "Layered / N-Tier")
+        path = self.write_lines(
+            "# comments and blank lines are ignored", "",
+            f"{solid['id']}|REJECT|DESIGN_ASSUMPTION|Task brief|Four pure functions do not need layers | really",
+            "Strategy|NOT_APPLICABLE|REQUIREMENT|Task brief|Only one algorithm exists")
+        result = self.cli("fill", "--lines", str(path))
+        self.assertEqual(2, result["filled"])
+        after = {r["candidate"]: r for r in quality.read_json(self.root / workflow.DRAFT)}
+        row = after["Layered / N-Tier"]
+        self.assertEqual("REJECT", row["decision"])
+        self.assertEqual("Four pure functions do not need layers | really", row["reason"])  # only 4 splits
+        self.assertEqual({"basis": "DESIGN_ASSUMPTION"}, row["argument"])
+        self.assertEqual("NOT_APPLICABLE", row["automation"]["status"])
+        self.assertEqual({k: solid[k] for k in ("id", "group", "candidate", "reference")},
+                         {k: row[k] for k in ("id", "group", "candidate", "reference")})
+        status = self.cli("status")
+        self.assertFalse({row["id"], after["Strategy"]["id"]} & set(status["evidence_errors"]))
+
+    def test_fill_reads_stdin_so_no_file_lands_in_the_project(self):
+        self.cli("init", "--profile", "Python")
+        before = {p.relative_to(self.root).as_posix() for p in self.root.rglob("*") if p.is_file()
+                  and ".hms-state" not in p.parts and "__pycache__" not in p.parts}
+        run = subprocess.run([sys.executable, str(self.core / "workflow.py"), "--root", str(self.root), "fill", "--lines", "-"],
+                             input="Strategy|REJECT|REQUIREMENT|Task brief|One algorithm only\n", capture_output=True, text=True)
+        self.assertEqual(0, run.returncode, run.stderr)
+        self.assertEqual(1, json.loads(run.stdout)["filled"])
+        after = {p.relative_to(self.root).as_posix() for p in self.root.rglob("*") if p.is_file()
+                 and ".hms-state" not in p.parts and "__pycache__" not in p.parts}
+        self.assertEqual(before, after)
+
+    def test_fill_is_all_or_nothing_and_explains_each_bad_line(self):
+        self.cli("init", "--profile", "Python")
+        before = (self.root / workflow.DRAFT).read_bytes()
+        path = self.write_lines(
+            "Strategy|REJECT|REQUIREMENT|Task brief|Fine",
+            "Strategy2|REJECT|REQUIREMENT|Task brief|Unknown candidate",
+            "Builder|APPLY|REQUIREMENT|Task brief|Needs the full row",
+            "Singleton|REJECT|MADE_UP|Task brief|Bad basis",
+            "Observer|REJECT|REQUIREMENT|Task brief",
+            "Adapter|REJECT|REQUIREMENT|Task brief|todo")
+        error = self.cli("fill", "--lines", str(path), ok=False)["reason"]
+        for fragment in ("line 2", "line 3", "line 4", "line 5", "line 6"):
+            self.assertIn(fragment, error)
+        self.assertNotIn("line 1:", error)
+        self.assertEqual(before, (self.root / workflow.DRAFT).read_bytes())
+
+    def test_fill_never_overwrites_a_decided_row_and_stays_in_discovery(self):
+        self.cli("init", "--profile", "Python")
+        path = self.write_lines("MVC|REJECT|REQUIREMENT|Task brief|No views")
+        self.cli("fill", "--lines", str(path))
+        self.assertIn("already decided", self.cli("fill", "--lines", str(path), ok=False)["reason"])
+        self.fill()
+        self.cli("plan")
+        self.assertIn("DISCOVERY", self.cli("fill", "--lines", str(path), ok=False)["reason"])
+
     def test_confirm_facets_pre_resolves_not_applicable_rows_the_human_ruled_out(self):
         started = self.cli("init", "--profile", "Python")
         self.assertIn("confirm-facets", started["facet_questions"]["record"])

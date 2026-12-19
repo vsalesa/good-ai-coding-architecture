@@ -24,6 +24,7 @@ import workflow_draft
 import native_planning
 import workflow_summary
 import workflow_facets
+import workflow_fill
 from harness_capabilities import preference, reminder
 import workflow_repair
 from workflow_repair_journal import RepairJournal, bytes_digest, json_bytes, repair_key, patch_intent
@@ -315,6 +316,24 @@ def confirm_mode(root, state, answer):
     log_phase(state, "confirm-mode")
     write(root / STATE, state)
     return {"phase": state["phase"], "mode": answer, "mode_confirmation": state["mode_confirmation"]}
+
+
+def fill_lines(root, state, source):
+    """Expand the model's one-line REJECT/NOT_APPLICABLE decisions into full draft rows."""
+    if state["phase"] != "DISCOVERY":
+        raise ValueError("Rows can be filled only during DISCOVERY")
+    transaction = state.get(RepairJournal.FIELD)
+    if isinstance(transaction, dict) and transaction.get("stage") in RepairJournal.PENDING:
+        raise ValueError("A repair is pending; finish it before filling rows")
+    rows = read_evaluation(root / DRAFT)
+    if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+        raise ValueError("The draft is not a list of candidate objects; repair it first")
+    filled = workflow_fill.apply(rows, source, state["mode"])
+    write(root / DRAFT, rows)
+    log_phase(state, "fill")
+    write(root / STATE, state)
+    return {"phase": state["phase"], "filled": filled,
+            "next": "Run status for what remains; APPLY, EVALUATE and DEFER rows still go in the JSON draft."}
 
 
 def facet_answers(state):
@@ -1161,7 +1180,7 @@ def _status(root, state, policy, decision, harness):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract", "repair", "confirm-mode", "confirm-facets"))
+    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract", "repair", "confirm-mode", "confirm-facets", "fill"))
     parser.add_argument("step", nargs="?")
     parser.add_argument("--profile", action="append", default=[])
     parser.add_argument("--restart", action="store_true")
@@ -1180,6 +1199,7 @@ def main():
                         help="With status: compact presentation-ready JSON derived from the full status")
     parser.add_argument("--facet", action="append", default=[], metavar="NAME=yes|no",
                         help="With confirm-facets: the human's answer for one project facet")
+    parser.add_argument("--lines", type=Path, help="With fill: file, or - for stdin (preferred: no file inside the project), one decision per line: ref|DECISION|BASIS|source|reason")
     parser.add_argument("--group", default="tools")
     parser.add_argument("--name")
     parser.add_argument("--reference")
@@ -1219,6 +1239,11 @@ def main():
                     result = review_preview(root, load(root), policy, args.plan or root / PLAN, args.harness)
                 elif args.action == "confirm-mode":
                     result = confirm_mode(root, load(root), args.step)
+                elif args.action == "fill":
+                    if args.lines is None:
+                        raise ValueError("fill needs --lines FILE")
+                    source = sys.stdin.read() if str(args.lines) == "-" else args.lines.read_text(encoding="utf-8")
+                    result = fill_lines(root, load(root), source)
                 elif args.action == "confirm-facets":
                     result = confirm_facets(root, load(root), args.facet)
                 elif args.action == "configure-tools":
