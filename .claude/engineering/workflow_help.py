@@ -11,6 +11,7 @@ def _c(action, example, why):
 
 ALWAYS = [
     _c("status", "status --summary --text", "Plain-language progress for the person; plain `status` is the full diagnostic."),
+    _c("help", "help COMMAND", "Arguments, one example and typical errors of any command, on demand."),
     _c("doctor", "doctor", "When blocked: plain-language diagnosis and at least one safe way forward."),
     _c("restore-points", "restore-points", "List the milestones recovery can return to."),
     _c("reopen", "reopen C1", "After the human's Yes: forget a verified step and later ones so they can be verified again."),

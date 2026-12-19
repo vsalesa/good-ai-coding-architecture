@@ -26,10 +26,10 @@ EVENTS = {
     "Stop": None, "TaskCompleted": None, "ConfigChange": "*",
 }
 
-CONTROLLER_ALLOW = ("status", "query", "contract", "doctor", "restore-points", "review", "tools", "autonomy",
+CONTROLLER_ALLOW = ("status", "help", "query", "contract", "doctor", "restore-points", "review", "tools", "autonomy",
                     "fill", "confirm-mode", "confirm-facets", "add-test-check", "configure-tools", "add-option",
                     "plan", "seal", "repair", "start", "apply", "verify", "finish", "run")
-HUMAN_ONLY = ("approve", "reopen", "back", "init")
+HUMAN_ONLY = ("approve", "reopen", "back", "amend", "init")
 
 
 def hook_groups(profile):

@@ -30,6 +30,8 @@ import workflow_messages
 import workflow_query
 import workflow_help
 import workflow_recover
+import workflow_hints
+import workflow_reference
 import workflow_complexity
 import workflow_questions
 from harness_capabilities import preference, reminder
@@ -1345,6 +1347,7 @@ def _status(root, state, policy, decision, harness):
                 result["next"] = "start " + step["id"] if step else "finish" if state["phase"] != "COMPLETE" else "complete"
         except (OSError, ValueError, KeyError, TypeError) as exc:
             result["blocked"] = str(exc)
+            result["blocked_help"] = workflow_hints.hint(result["blocked"])
             try:
                 result["recovery"] = workflow_recover.doctor(root, state, result["blocked"], sys.modules[__name__], workflow_messages)["question"]
             except (OSError, ValueError, KeyError, TypeError):
@@ -1354,10 +1357,10 @@ def _status(root, state, policy, decision, harness):
     return result, bundle
 
 
-def main():
+def build_parser():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract", "repair", "confirm-mode", "confirm-facets", "fill", "add-test-check", "approve", "query", "restore-points", "doctor", "reopen", "back", "amend"))
+    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract", "repair", "confirm-mode", "confirm-facets", "fill", "add-test-check", "approve", "query", "restore-points", "doctor", "reopen", "back", "amend", "help"))
     parser.add_argument("step", nargs="?")
     parser.add_argument("--profile", action="append", default=[])
     parser.add_argument("--restart", action="store_true")
@@ -1382,7 +1385,11 @@ def main():
     parser.add_argument("--group", default="tools")
     parser.add_argument("--name")
     parser.add_argument("--reference")
-    args = parser.parse_args()
+    return parser
+
+
+def main():
+    args = build_parser().parse_args()
     if args.action in {"start", "apply", "verify"} and args.step is None and args.name:
         args.step = args.name  # agents often write `start --name C1`; both spellings mean the same step
     root = args.root.resolve()
@@ -1393,6 +1400,9 @@ def main():
             raise ValueError("--summary applies only to status")
         if args.idempotent_repair != (args.repair_key is not None) or (args.idempotent_repair and args.action != "repair"):
             raise ValueError("Idempotent repair requires its canonical key and repair action")
+        if args.action == "help":
+            print(json.dumps(workflow_reference.lookup(args.step), indent=2, ensure_ascii=True))
+            return 0
         policy = read_json(root / CONFIG / "policy.json")
         decision = read_json(root / CONFIG / "decision.json", {})
         if args.action == "contract":
@@ -1460,7 +1470,7 @@ def main():
         # A bare KeyError/AttributeError means malformed state, not a user-facing validation message.
         reason = (f"Corrupt workflow state or unexpected structure ({type(exc).__name__}: {exc}); "
                   "inspect .hms-state/workflow/state.json or restart") if isinstance(exc, (KeyError, AttributeError)) else str(exc)
-        error = {"phase": "BLOCKED", "reason": reason,
+        error = {"phase": "BLOCKED", "reason": reason, **workflow_hints.hint(reason),
                  "if_stuck": "python3 .claude/engineering/workflow.py doctor lists the safe ways forward and never changes anything"}
         if isinstance(exc, EvaluationValidationError):
             error["diagnostics"] = exc.diagnostics

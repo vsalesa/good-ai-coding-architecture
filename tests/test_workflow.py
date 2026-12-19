@@ -16,6 +16,8 @@ import quality
 import workflow
 import workflow_catalog
 import workflow_query
+import workflow_hints
+import workflow_reference
 import workflow_messages
 import workflow_recover
 
@@ -1849,6 +1851,31 @@ sys.exit(workflow.main())
         self.assertGreater(len(reasons), 12)
         unclassified = [r for r in reasons if workflow_recover.classify(r) == "other"]
         self.assertEqual([], unclassified, "add the new block reason to workflow_recover.BLOCKS")
+
+    def test_every_block_says_what_was_expected_and_the_exact_command_to_get_out(self):
+        for reason in self.blocking_reasons() + ["something nobody has seen before"]:
+            help_ = workflow_hints.hint(reason)
+            self.assertTrue(help_["expected"], reason)
+            self.assertTrue(help_["fix_command"].startswith("python3 .claude/engineering/workflow.py "), reason)
+        self.assertIn("contract", workflow_hints.hint("Missing/non-text field: status")["fix_command"])
+        self.assertIn("'status'", workflow_hints.hint("Missing/non-text field: status")["expected"])
+        self.assertIn("module.Class.method", workflow_hints.hint("Planned test cases without passing evidence in C1: x")["expected"])
+        blocked = self.cli("seal", ok=False)  # nothing to seal yet: the failure itself carries both answers
+        self.assertTrue(blocked["expected"] and blocked["fix_command"])
+
+    def test_every_command_has_a_usage_reference_and_its_example_parses(self):
+        import shlex
+        parser = workflow.build_parser()
+        commands = next(a for a in parser._actions if a.dest == "action").choices
+        self.assertEqual(set(commands), set(workflow_reference.REFERENCE))
+        for name, entry in workflow_reference.REFERENCE.items():
+            words = shlex.split(entry["example"])
+            self.assertEqual("workflow.py", Path(words[1]).name, name)
+            self.assertEqual(name, parser.parse_args(words[2:]).action, name)  # the example really is that command
+            self.assertTrue(entry["what"] and entry["arguments"], name)
+        shown = self.cli("help", "seal")
+        self.assertEqual("seal", shown["command"])
+        self.assertIn("Unknown command", self.cli("help", "nope", ok=False)["reason"])
 
     def test_doctor_offers_a_way_forward_for_every_block_in_every_phase_and_never_a_dead_end(self):
         self.accepting_policy()

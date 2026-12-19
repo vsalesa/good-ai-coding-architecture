@@ -1,3 +1,9 @@
+## 2026-12-19 LLM-facing communication: #34 blocks carry expected value + exact command; #37 `help <command>` (implemented, NOT accepted)
+
+- **#34:** every CLI failure now carries `expected` (allowed value/format) and `fix_command` (exact), `status.blocked_help` likewise (`workflow_hints.py`: specific hints for schema fields, test-case evidence, automation mismatch; per-kind hints; doctor as fallback). Test: every block reason in the source gets both.
+- **#37 part 1:** `workflow.py help <command>` (`workflow_reference.py`): what/arguments/example/typical errors for every command; tests assert every parser command has an entry and its example parses with the real parser. `amend` is human-only in the installer allow-list policy; `help` is allowed.
+- Suite 395/395. Next: measure and trim `init` output (#33), per-phase DO/DON'T table (#37).
+
 ## 2026-12-19 P5 blocker: check-order validator, `amend`, block inventory (implemented, NOT accepted)
 
 - **Root cause of the P5 stop:** sealed plan C1 (code) ran check `unit`, whose tests were created only in C2; C1 could never verify and C2 could not start. Same class as P4's CK002. **Fix 1 (f954d00):** `plan_report.validate_check_order` rejects at seal a check scheduled before the step that creates the tests it needs (plain message); contract instruction says to put tests with their code.
