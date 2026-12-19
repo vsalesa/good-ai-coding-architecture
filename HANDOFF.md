@@ -22,6 +22,10 @@
 - **Process notes:** this session's helper script for the owner (`/mnt/project-files/p4/p4_metrics.py`) is read-only and reads `phase_log` and `evaluation.json`; the owner's local folder is `gaica_test_2`, and Claude wrongly wrote `gaica_test2` in earlier commands (retracted). CI of the pushed head is green (exact-head CI for this documentation-only chain not separately gated).
 - **Next executable task:** wait for the owner's P4 evidence upload; compute rows N/A/HUMAN_REVIEW, tokens and manual-step count against `/mnt/project-files/p3/gaica-001-baseline.md`; then propose the ordered improvement plan for owner approval. Reverse handover to ChatGPT due 2026-12-23.
 
+## 2026-12-19 patch 2 (P4 finding F3): immutable-field error says what to fix
+
+- `immutable_field` diagnostics now name the expected value and point to `catalogue.queue` in `.claude/engineering/workflow/state.json`, and say to use `repair`, never rewrite the draft. Red test first (`test_identity_change_names_expected_value_and_where_to_find_it`). Full suite 335/335 locally; CI of the exact head pending. Implemented, not accepted.
+
 ## Deferred idea — GAICA as a service behind an MCP server — 2026-12-18T23:30Z
 
 - Owner idea (Victor, 2026-12-18): move GAICA to a service exposed through an MCP server so the workflow is more agile. **Deferred; not approved; not started.** Recorded in issue #17 and tracked as its own incident #31 (design not yet approved); do not implement without explicit approval.

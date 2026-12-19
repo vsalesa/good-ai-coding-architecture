@@ -49,6 +49,17 @@ class TrialEvaluationTests(unittest.TestCase):
         self.assertEqual(["a", "b"], [r["id"] for r in self.validate_rows(
             [valid_row("b"), valid_row("a")])])
 
+    def test_identity_change_names_expected_value_and_where_to_find_it(self):
+        row = valid_row("a")
+        row["reference"] = "references/wrong.md"
+        with self.assertRaises(EvaluationValidationError) as caught:
+            self.validate_rows([row, valid_row("b")])
+        item = next(d for d in caught.exception.diagnostics if d["code"] == "immutable_field")
+        self.assertEqual("/0/reference", item["path"])
+        self.assertIn("references/patterns.md", item["message"])
+        self.assertIn("catalogue.queue", item["message"])
+        self.assertIn("repair", item["message"])
+
     def test_structured_field_errors(self):
         row = draft_row(candidate("a"))
         with self.assertRaises(EvaluationValidationError) as caught:

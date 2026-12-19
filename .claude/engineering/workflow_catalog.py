@@ -260,7 +260,10 @@ def validate(queue, evaluations, *, mode, initial, root=None, evidence_cache=Non
         errors.extend(schema_diagnostics(row_schema, draft_view(row), path))
         for key in ("group", "candidate", "reference"):
             if row.get(key) != expected[identity][key]:
-                report(path + "/" + key, "immutable_field", f"Candidate identity changed: {identity}")
+                report(path + "/" + key, "immutable_field",
+                       f"Candidate identity changed: {identity}. {key} must stay {expected[identity][key]!r} "
+                       "(see catalogue.queue in .claude/engineering/workflow/state.json). "
+                       "Never rewrite the draft: fix only this row with repair.")
         decision = row.get("decision")
         if not isinstance(decision, str) or decision not in OUTCOMES:
             report(path + "/decision", "invalid_enum", f"Missing/invalid decision: {identity}")
