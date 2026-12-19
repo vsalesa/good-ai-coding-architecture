@@ -23,7 +23,7 @@
   "require_test_design": true,
   "operations": [],
   "autonomy": {
-    "mode": "critical",
+    "mode": "adaptive",
     "overrides": {}
   }
 }

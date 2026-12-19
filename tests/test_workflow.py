@@ -255,6 +255,31 @@ class WorkflowTests(unittest.TestCase):
         self.approve(decision)
         self.assertEqual(self.cli("start", "C1")["phase"], "EXECUTING")
 
+    def adaptive_review(self, answers):
+        self.policy["autonomy"] = {"mode": "adaptive", "overrides": {}}
+        workflow.write(self.core / "policy.json", self.policy)
+        self.cli("init")
+        if answers:
+            self.cli("confirm-facets", *self.facet_args(*answers))
+        self.fill()
+        self.cli("plan")
+        workflow.write(self.root / workflow.PLAN, self.plan)
+        return self.cli("review", "--harness", "claude")
+
+    def test_adaptive_autonomy_asks_less_for_a_project_declared_small(self):
+        small = self.adaptive_review(self.FACETS)
+        self.assertEqual("automatic", small["mode"])
+        self.assertNotIn("plan:architecture", small["required_ids"])  # delegated for a small project
+        self.assertIn("operations:generate", small["required_ids"])  # execution commands are never delegated
+        sealed = self.cli("seal")
+        self.assertEqual(small["required_ids"], sealed["required_decision_ids"])
+        self.assertTrue(sealed["human_decision_fields"])  # final sealed approval is still required
+
+    def test_adaptive_autonomy_stays_critical_without_facet_answers(self):
+        asked = self.adaptive_review([])
+        self.assertEqual("critical", asked["mode"])
+        self.assertIn("plan:architecture", asked["required_ids"])
+
     def test_candidate_coverage_detects_agents_and_missing_duplicate(self):
         (self.root / "pyproject.toml").write_text("[project]\ndependencies=['langgraph']")
         data = self.cli("init")
@@ -666,6 +691,61 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(self.cli("confirm-mode", "greenfield")["mode"], "greenfield")
         self.assertEqual(self.cli("plan")["phase"], "PLANNING")
         self.cli("confirm-mode", "greenfield", ok=False)  # only during DISCOVERY
+
+    FACETS = ("ui=no", "persistence=no", "network_api=no", "async_events=no", "multi_service=no")
+
+    def facet_args(self, *answers):
+        return [a for answer in answers for a in ("--facet", answer)]
+
+    def test_confirm_facets_pre_resolves_not_applicable_rows_the_human_ruled_out(self):
+        started = self.cli("init", "--profile", "Python")
+        self.assertIn("confirm-facets", started["facet_questions"]["record"])
+        result = self.cli("confirm-facets", *self.facet_args(*self.FACETS))
+        draft = {r["candidate"]: r for r in quality.read_json(self.root / workflow.DRAFT)}
+        resolved = [name for name, r in draft.items() if r["decision"] == "NOT_APPLICABLE"]
+        for name in ("MVC", "MVVM", "REST", "GraphQL", "gRPC", "Repository", "CQRS",
+                     "Event-driven architecture", "Microservices"):
+            row = draft[name]
+            self.assertEqual("NOT_APPLICABLE", row["decision"], name)
+            self.assertEqual({"basis": "REQUIREMENT"}, row["argument"], name)
+            self.assertIn(name, row["reason"])
+            self.assertEqual("NOT_APPLICABLE", row["automation"]["status"])
+        self.assertEqual(len(resolved), result["resolved"])
+        self.assertGreaterEqual(result["resolved"], 9)
+        self.assertEqual("", draft["SOLID"]["decision"])  # judgment rows stay with the model
+        status = self.cli("status")
+        self.assertEqual(result["resolved"], status["progress"]["validated_individually"])
+        resolved_ids = {r["id"] for r in draft.values() if r["decision"] == "NOT_APPLICABLE"}
+        self.assertFalse(resolved_ids & set(status["evidence_errors"]))  # controller-written rows validate
+
+    def test_confirm_facets_leaves_yes_and_unanswered_facets_to_the_model(self):
+        self.cli("init", "--profile", "Python")
+        result = self.cli("confirm-facets", *self.facet_args("ui=yes", "network_api=no"))
+        draft = {r["candidate"]: r for r in quality.read_json(self.root / workflow.DRAFT)}
+        self.assertEqual("", draft["MVC"]["decision"])
+        self.assertEqual("", draft["Microservices"]["decision"])
+        self.assertEqual("NOT_APPLICABLE", draft["GraphQL"]["decision"])
+        self.assertEqual(["async_events", "multi_service", "persistence"], sorted(result["unanswered"]))
+
+    def test_confirm_facets_never_overwrites_a_row_the_model_already_decided(self):
+        self.cli("init", "--profile", "Python")
+        draft = quality.read_json(self.root / workflow.DRAFT)
+        mvc = next(r for r in draft if r["candidate"] == "MVC")
+        mvc.update(decision="REJECT", source="mine", reason="My own reason", argument={"basis": "REQUIREMENT"})
+        workflow.write(self.root / workflow.DRAFT, draft)
+        self.cli("confirm-facets", *self.facet_args(*self.FACETS))
+        after = {r["candidate"]: r for r in quality.read_json(self.root / workflow.DRAFT)}
+        self.assertEqual(("REJECT", "My own reason"), (after["MVC"]["decision"], after["MVC"]["reason"]))
+
+    def test_confirm_facets_rejects_bad_input_and_late_use(self):
+        self.cli("init", "--profile", "Python")
+        for bad in (["ui=maybe"], ["colour=no"], ["ui"], []):
+            self.cli("confirm-facets", *self.facet_args(*bad), ok=False)
+        self.cli("confirm-facets", *self.facet_args(*self.FACETS))
+        self.cli("confirm-facets", *self.facet_args(*self.FACETS))  # idempotent
+        self.fill()
+        self.cli("plan")
+        self.assertIn("DISCOVERY", self.cli("confirm-facets", *self.facet_args("ui=no"), ok=False)["reason"])
 
     def test_confirm_mode_mismatch_requires_restart_and_evidence(self):
         (self.root / "app.py").write_text("print('existing')\n")

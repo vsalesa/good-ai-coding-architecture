@@ -8,6 +8,7 @@ import hashlib
 import json
 
 MODES = ("automatic", "critical", "all")
+ADAPTIVE = "adaptive"  # automatic for a project the human declared small, critical otherwise
 HARD = {
     "execution_definition": "Exact executable commands/checks must be human-reviewed.",
     "external_install": "New provisioning or external skill installation needs human review.",
@@ -34,17 +35,24 @@ def fingerprint(value):
                                      separators=(",", ":")).encode()).hexdigest()
 
 
-def configuration(policy):
-    """Missing config preserves the existing strict human-approval workflow."""
+def configuration(policy, facets=None):
+    """Missing config preserves the existing strict human-approval workflow.
+
+    ``adaptive`` resolves to ``automatic`` only when the human answered every project facet "no"
+    (see workflow_facets); anything else, including no answers, stays ``critical``.
+    """
     if "autonomy" not in policy:
         return None
     raw = policy["autonomy"]
     if not isinstance(raw, dict) or set(raw) - {"mode", "overrides"}:
         raise ValueError("Invalid autonomy configuration; use mode and overrides")
-    mode = raw.get("mode")
+    mode = configured = raw.get("mode")
     overrides = raw.get("overrides", {})
-    if mode not in MODES or not isinstance(overrides, dict):
-        raise ValueError("Select autonomy mode automatic, critical or all")
+    if (mode not in MODES and mode != ADAPTIVE) or not isinstance(overrides, dict):
+        raise ValueError("Select autonomy mode automatic, critical, all or adaptive")
+    if mode == ADAPTIVE:
+        from workflow_facets import FACETS
+        mode = "automatic" if isinstance(facets, dict) and all(facets.get(k) == "no" for k in FACETS) else "critical"
     if set(overrides) - CATEGORIES or any(v not in ("ask", "delegate") for v in overrides.values()):
         raise ValueError("Unknown autonomy category or disposition")
     if any(overrides.get(k) == "delegate" for k in HARD):
@@ -54,7 +62,8 @@ def configuration(policy):
                  for k in sorted(CATEGORIES)}
     effective.update(overrides)
     return {"mode": mode, "overrides": overrides, "effective": effective,
-            "non_delegable": HARD, "final_sealed_approval_required": True}
+            "non_delegable": HARD, "final_sealed_approval_required": True,
+            **({"configured_mode": ADAPTIVE} if configured == ADAPTIVE else {})}
 
 
 def change_category(step):
@@ -95,8 +104,8 @@ def option_category(option):
     return "candidate" if option.get("decision") in NOT_SELECTED else "architecture"
 
 
-def build(plan, evaluations, policy):
-    config = configuration(policy)
+def build(plan, evaluations, policy, facets=None):
+    config = configuration(policy, facets)
     if config is None:
         return None
     rows = []
@@ -194,8 +203,8 @@ def approval_fields(review):
             "reviewed_decision_ids": []}
 
 
-def verify(review, plan, evaluations, policy, decision):
-    expected = build(plan, evaluations, policy)
+def verify(review, plan, evaluations, policy, decision, facets=None):
+    expected = build(plan, evaluations, policy, facets)
     if review != expected:
         raise ValueError("Decision ownership ledger changed; reseal the full workflow")
     if review is None:

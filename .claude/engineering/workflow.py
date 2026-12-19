@@ -23,6 +23,7 @@ import dossier_report
 import workflow_draft
 import native_planning
 import workflow_summary
+import workflow_facets
 from harness_capabilities import preference, reminder
 import workflow_repair
 from workflow_repair_journal import RepairJournal, bytes_digest, json_bytes, repair_key, patch_intent
@@ -244,7 +245,7 @@ def init(root, policy, selected, restart, requested_mode="auto", intent="unspeci
             selected, carried["profile"] = list(old_profiles), list(old_profiles)
         if intent == "unspecified" and old_intent != "unspecified":
             intent, carried["intent"] = old_intent, old_intent
-    config = autonomy.configuration(policy)
+    config = autonomy.configuration(policy)  # facets are unknown at init: adaptive starts as critical
     native_planning.configuration(policy)
     if intent not in native_planning.INTENTS:
         raise ValueError("Unknown native planning intent")
@@ -279,6 +280,7 @@ def init(root, policy, selected, restart, requested_mode="auto", intent="unspeci
             "native_planning": native_planning.decision(state, policy, harness),
             "evidence_rule": "initial file anchors + argument" if mode == "rework" else "structured design argument",
             "mode_confirmation": MODE_QUESTION | {"proposed": mode},
+            "facet_questions": workflow_facets.QUESTION,
             "excluded": catalogue.get("excluded", []),
             **({"carried_over": carried} if carried else {})}
 
@@ -313,6 +315,32 @@ def confirm_mode(root, state, answer):
     log_phase(state, "confirm-mode")
     write(root / STATE, state)
     return {"phase": state["phase"], "mode": answer, "mode_confirmation": state["mode_confirmation"]}
+
+
+def facet_answers(state):
+    return (state.get("facets") or {}).get("answers")
+
+
+def confirm_facets(root, state, answers):
+    """Record the human's native facet answers and let the controller rule out the options they exclude."""
+    if state["phase"] != "DISCOVERY":
+        raise ValueError("Facets can be confirmed only during DISCOVERY")
+    transaction = state.get(RepairJournal.FIELD)
+    if isinstance(transaction, dict) and transaction.get("stage") in RepairJournal.PENDING:
+        raise ValueError("A repair is pending; finish it before confirming facets")
+    parsed = {**(state.get("facets") or {}).get("answers", {}), **workflow_facets.parse(answers)}
+    rows = read_evaluation(root / DRAFT)
+    if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+        raise ValueError("The draft is not a list of candidate objects; repair it first")
+    matched, changed = workflow_facets.resolve(rows, parsed)
+    if changed:
+        write(root / DRAFT, rows)
+    state["facets"] = {"answers": parsed, "source": "native_human_question"}
+    log_phase(state, "confirm-facets")
+    write(root / STATE, state)
+    return {"phase": state["phase"], "facets": parsed, "resolved": matched, "written_now": changed,
+            "unanswered": [f for f in workflow_facets.FACETS if f not in parsed],
+            "next": "Decide the remaining candidates (the ruled-out ones are already filled), then run plan."}
 
 
 def validate_plan(plan, policy):
@@ -639,7 +667,7 @@ def planning_inputs(root, state, policy, source):
 
 def review_preview(root, state, policy, source, harness="generic"):
     _, evaluations, plan = planning_inputs(root, state, policy, source)
-    review = autonomy.build(plan, evaluations, policy)
+    review = autonomy.build(plan, evaluations, policy, facet_answers(state))
     if review is None:
         return {"mode": "legacy", "notice": "No autonomy configuration; full sealed human approval remains mandatory."}
     write(root / REVIEW, review)
@@ -654,7 +682,7 @@ def review_preview(root, state, policy, source, harness="generic"):
 
 def seal(root, state, policy, source):
     catalogue, evaluations, plan = planning_inputs(root, state, policy, source)
-    review = autonomy.build(plan, evaluations, policy)
+    review = autonomy.build(plan, evaluations, policy, facet_answers(state))
     bundle = {"task": state["task"], "catalogue": catalogue, "evaluation": evaluations, "mode": state["mode"],
               "plan": plan, "before": state["before"], "initial": state["initial"],
               "governance": governance(root)}
@@ -705,7 +733,8 @@ def approved_bundle(root, state, decision):
     validate_plan(bundle["plan"], policy)
     design_contract.validate(bundle["plan"], bundle["evaluation"])
     design_contract.validate_checks(bundle["plan"], policy)
-    autonomy.verify(bundle.get("decision_review"), bundle["plan"], bundle["evaluation"], policy, decision)
+    autonomy.verify(bundle.get("decision_review"), bundle["plan"], bundle["evaluation"], policy, decision,
+                    facet_answers(state))
     return bundle
 
 
@@ -1132,7 +1161,7 @@ def _status(root, state, policy, decision, harness):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract", "repair", "confirm-mode"))
+    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract", "repair", "confirm-mode", "confirm-facets"))
     parser.add_argument("step", nargs="?")
     parser.add_argument("--profile", action="append", default=[])
     parser.add_argument("--restart", action="store_true")
@@ -1149,6 +1178,8 @@ def main():
     parser.add_argument("--syntax", metavar="SHA256", help="Recover unambiguous JSON syntax against this draft hash")
     parser.add_argument("--summary", action="store_true",
                         help="With status: compact presentation-ready JSON derived from the full status")
+    parser.add_argument("--facet", action="append", default=[], metavar="NAME=yes|no",
+                        help="With confirm-facets: the human's answer for one project facet")
     parser.add_argument("--group", default="tools")
     parser.add_argument("--name")
     parser.add_argument("--reference")
@@ -1188,6 +1219,8 @@ def main():
                     result = review_preview(root, load(root), policy, args.plan or root / PLAN, args.harness)
                 elif args.action == "confirm-mode":
                     result = confirm_mode(root, load(root), args.step)
+                elif args.action == "confirm-facets":
+                    result = confirm_facets(root, load(root), args.facet)
                 elif args.action == "configure-tools":
                     result = configure_tools(root, load(root), policy)
                 elif args.action == "add-option":

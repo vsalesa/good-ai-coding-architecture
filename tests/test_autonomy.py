@@ -13,6 +13,31 @@ class AutonomyTests(unittest.TestCase):
     def config(self, mode, overrides=None):
         return autonomy.configuration({"autonomy": {"mode": mode, "overrides": overrides or {}}})
 
+    SMALL = {"ui": "no", "persistence": "no", "network_api": "no", "async_events": "no", "multi_service": "no"}
+
+    def adaptive(self, facets):
+        return autonomy.configuration({"autonomy": {"mode": "adaptive", "overrides": {}}}, facets)
+
+    def test_adaptive_mode_scales_review_to_the_declared_size_of_the_project(self):
+        small = self.adaptive(self.SMALL)
+        self.assertEqual(("automatic", "adaptive"), (small["mode"], small["configured_mode"]))
+        self.assertEqual("delegate", small["effective"]["architecture"])
+        for facets in (None, {}, {**self.SMALL, "ui": "yes"}, {k: v for k, v in self.SMALL.items() if k != "ui"}):
+            config = self.adaptive(facets)
+            self.assertEqual("critical", config["mode"], facets)
+            self.assertEqual("ask", config["effective"]["architecture"], facets)
+
+    def test_adaptive_mode_never_delegates_hard_categories_or_the_final_approval(self):
+        small = self.adaptive(self.SMALL)
+        for key in autonomy.HARD:
+            self.assertEqual("ask", small["effective"][key], key)
+        self.assertTrue(small["final_sealed_approval_required"])
+
+    def test_fixed_modes_ignore_facets_and_keep_their_shape(self):
+        config = autonomy.configuration({"autonomy": {"mode": "critical", "overrides": {}}}, self.SMALL)
+        self.assertEqual("critical", config["mode"])
+        self.assertNotIn("configured_mode", config)
+
     def test_modes_and_non_delegable_categories(self):
         auto, critical, all_ = (self.config(mode) for mode in autonomy.MODES)
         self.assertEqual(auto["effective"]["architecture"], "delegate")
