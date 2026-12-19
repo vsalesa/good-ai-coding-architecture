@@ -26,6 +26,15 @@ class InstallerUpgradeTests(unittest.TestCase):
         self.assertEqual(result.returncode == 0, ok, result.stdout + result.stderr)
         return result.stdout + result.stderr
 
+    def test_manifest_records_the_source_commit_when_known_and_says_unknown_otherwise(self):
+        import os
+        env = {**os.environ, 'GAICA_SOURCE_COMMIT': '0123456789abcdef0123456789abcdef01234567'}
+        subprocess.run([sys.executable, str(KIT/'install.py'), '--target', str(self.root),
+                        '--harness', 'claude', '--enable-hooks'], check=True, capture_output=True, env=env)
+        self.assertEqual(json.loads(self.manifest.read_text())['source_commit'],
+                         '0123456789abcdef0123456789abcdef01234567')
+        self.assertEqual(upgrades.source_commit(Path('/nonexistent-gaica-source'), {}), 'unknown')
+
     def test_upgrade_preserves_project_owned_data_and_refreshes_managed_code(self):
         self.cli('--harness','claude','--enable-hooks')
         policy = self.core/'policy.json'

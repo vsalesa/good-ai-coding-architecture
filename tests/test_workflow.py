@@ -1098,6 +1098,22 @@ sys.exit(workflow.main())
         self.assertNotIn("percent", json.dumps(compact).lower())
         return full, compact
 
+    def test_status_summary_shows_the_installed_version_and_commit(self):
+        self.cli("init", "--profile", "Python")
+        manifest = self.root / ".hms-state/installer/manifest.json"
+        manifest.unlink(missing_ok=True)
+        manifest.parent.mkdir(parents=True, exist_ok=True)
+        _, compact = self.summary()
+        self.assertEqual(compact["installed"], {"version": None, "commit": None})
+        self.assertNotIn("installed", [r["id"] for r in compact["rows"]])
+        manifest.write_text(json.dumps({"schema": 1, "version": "0.8.1", "source_commit": "abc1234def"}))
+        _, compact = self.summary()
+        self.assertEqual(compact["installed"], {"version": "0.8.1", "commit": "abc1234def"})
+        self.assertIn(("installed", "0.8.1 (abc1234)"), [(r["id"], r["value"]) for r in compact["rows"]])
+        manifest.write_text("not json")
+        _, compact = self.summary()
+        self.assertEqual(compact["installed"], {"version": None, "commit": None})
+
     def test_status_summary_tracks_every_phase_without_inventing_data(self):
         self.cli("status", "--summary", ok=False)  # uninitialized: same failure as status
         self.cli("init", "--profile", "Python")

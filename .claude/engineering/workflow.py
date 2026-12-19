@@ -1042,7 +1042,19 @@ def status_summary(root, state, policy, decision, harness="generic"):
     awaiting = state["phase"] == "APPROVAL" and (
         not quality.approved(decision) or decision.get("workflow_task_id") != state["task"])
     total = len(bundle["plan"]["changes"]) if bundle else None
-    return workflow_summary.summarize(full, state, total_slices=total, awaiting_approval=awaiting)
+    return workflow_summary.summarize(full, state, total_slices=total, awaiting_approval=awaiting,
+                                      installed=_installed(root))
+
+
+def _installed(root):
+    """Version and source commit recorded by the installer; None when unknown (never guessed)."""
+    try:
+        manifest = json.loads((root / ".hms-state/installer/manifest.json").read_text(encoding="utf-8"))
+        version, commit = manifest.get("version"), manifest.get("source_commit")
+    except (OSError, ValueError, AttributeError):
+        return {"version": None, "commit": None}
+    return {"version": version if isinstance(version, str) else None,
+            "commit": commit if isinstance(commit, str) and commit != "unknown" else None}
 
 
 def _status(root, state, policy, decision, harness):

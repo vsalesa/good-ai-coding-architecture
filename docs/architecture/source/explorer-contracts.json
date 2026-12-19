@@ -64,7 +64,7 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "main",
-          "line": 1120
+          "line": 1132
         },
         {
           "path": "tests/test_workflow.py",
@@ -777,7 +777,7 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "main",
-          "line": 1120
+          "line": 1132
         },
         {
           "path": "tests/test_workflow.py",

@@ -22,6 +22,12 @@
 - **Process notes:** this session's helper script for the owner (`/mnt/project-files/p4/p4_metrics.py`) is read-only and reads `phase_log` and `evaluation.json`; the owner's local folder is `gaica_test_2`, and Claude wrongly wrote `gaica_test2` in earlier commands (retracted). CI of the pushed head is green (exact-head CI for this documentation-only chain not separately gated).
 - **Next executable task:** wait for the owner's P4 evidence upload; compute rows N/A/HUMAN_REVIEW, tokens and manual-step count against `/mnt/project-files/p3/gaica-001-baseline.md`; then propose the ordered improvement plan for owner approval. Reverse handover to ChatGPT due 2026-12-23.
 
+## 2026-12-19 patch 3 (P4 finding F5): installed source commit recorded and shown
+
+- `install.py` now writes `source_commit` in `.hms-state/installer/manifest.json` (schema stays 1, additive): `GAICA_SOURCE_COMMIT` env, else `git rev-parse HEAD` of the installer's own folder, else `unknown` (never guessed). `status --summary` gains `installed {version, commit}` and an `installed` row ("0.8.1 (abc1234)", or "commit unknown"), derived from the manifest by the controller.
+- Limit: an npx install from a tarball without `.git` records `unknown`; the npx launcher should pass `GAICA_SOURCE_COMMIT` (not done, needs the release flow).
+- Red tests first (`test_manifest_records_the_source_commit...`, `test_status_summary_shows_the_installed_version_and_commit`). Full suite 337/337 after re-anchoring. CI of the exact head pending. Implemented, not accepted.
+
 ## 2026-12-19 patch 2 (P4 finding F3): immutable-field error says what to fix
 
 - `immutable_field` diagnostics now name the expected value and point to `catalogue.queue` in `.claude/engineering/workflow/state.json`, and say to use `repair`, never rewrite the draft. Red test first (`test_identity_change_names_expected_value_and_where_to_find_it`). Full suite 335/335 locally; CI of the exact head pending. Implemented, not accepted.

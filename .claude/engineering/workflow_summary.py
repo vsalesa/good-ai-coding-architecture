@@ -18,7 +18,7 @@ def _count(done, total):
             "display": f"{done}/{total}" if total is not None else f"{done}/?"}
 
 
-def summarize(full, state, *, total_slices=None, awaiting_approval=False):
+def summarize(full, state, *, total_slices=None, awaiting_approval=False, installed=None):
     """Derive the compact summary; ``full`` is the unmodified status() output."""
     phase = full["phase"]
     stage = STAGE.get(phase, phase)
@@ -60,7 +60,11 @@ def summarize(full, state, *, total_slices=None, awaiting_approval=False):
     if next_action:
         rows.append({"id": "next", "label": "Next", "value": next_action})
 
-    return {"summary_version": VERSION, "task": full["task"], "phase": phase, "stage": stage,
+    installed = installed or {"version": None, "commit": None}
+    if installed["version"]:
+        rows.append({"id": "installed", "label": "GAICA", "value": installed["version"]
+                     + (f" ({installed['commit'][:7]})" if installed["commit"] else " (commit unknown)")})
+    return {"summary_version": VERSION, "installed": installed, "task": full["task"], "phase": phase, "stage": stage,
             "status": status, "phases": phases, "counts": counts, "active_slice": active,
             "completed_slices": list(full.get("completed", [])), "blocker": blocker,
             "next": next_action, "rows": rows}

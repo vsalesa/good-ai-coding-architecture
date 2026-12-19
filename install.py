@@ -164,7 +164,7 @@ def plan(target, profiles, enable_hooks, github_ci=False, manifest=None):
     entries = [".hms-state/", ".claude/engineering/__pycache__/"]
     missing = [line for line in entries if line not in old.splitlines()]
     writes[ignore] = (old.rstrip() + "\n" + "\n".join(missing) + "\n" if missing else old).encode("utf-8")
-    metadata = {"schema": 1, "version": VERSION, "profiles": selected, "files": managed, "instructions": fingerprints}
+    metadata = {"schema": 1, "version": VERSION, "source_commit": upgrades.source_commit(HERE), "profiles": selected, "files": managed, "instructions": fingerprints}
     writes[target / upgrades.MANIFEST] = (json.dumps(metadata, indent=2, sort_keys=True) + "\n").encode()
     for path in writes:
         upgrades.safe(target, path)
