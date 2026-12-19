@@ -1,0 +1,28 @@
+{
+  "phase": "APPROVAL",
+  "plan_card": "Plan: wordcount CLI\n\n1. C1 - Nucleo count_words  (risk: low)\n   Touches: wc.py, tests/\n   Needs first: nothing\n   Tests: tests/test_wc.py::test_nominal; test_wc.T.test_missing; test_wc.T.test_empty  (run by: test)\n2. C2 - CLI argparse  (risk: low)\n   Touches: wc.py, tests/\n   Needs first: C1\n   Tests: tests/test_wc.py::test_nominal; test_wc.T.test_missing; test_wc.T.test_empty  (run by: test)",
+  "show_card": "Show plan_card to the person exactly as written, then run approve (never your own summary).",
+  "report_pages": 20,
+  "candidate_pages": 9,
+  "decision_review_counts": {
+    "AGENT_DELEGATED": 58,
+    "HUMAN_REVIEW": 1
+  },
+  "required_decision_ids": [
+    "commands:test"
+  ],
+  "notice": "Human reviewer must inspect required choices and approve exact decision IDs; never self-approve.",
+  "human_decision_fields": {
+    "status": "approved",
+    "mode": "greenfield",
+    "architecture": "Layered / N-Tier",
+    "scaffold": "No scaffold; stdlib only",
+    "approved_by": "HUMAN REVIEWER",
+    "workflow_task_id": "c158ed6416a4435f820da37ff07c1c2a",
+    "workflow_sha256": "6a3b83e464ec09741802e8f89fe99a79a01f8921951a665896caf7854e0a6009",
+    "report_path": ".claude/engineering/workflow/tasks/c158ed6416a4435f820da37ff07c1c2a/report.md",
+    "report_sha256": "450c343e1767040df469370f85b692e10c643992022fd9e504b5b1e08677dbaf",
+    "decision_review_sha256": "de16910954554d57a1fae436e5ef5d24a8418ad9f68c97fc83d443bfcb5781d1",
+    "reviewed_decision_ids": []
+  }
+}

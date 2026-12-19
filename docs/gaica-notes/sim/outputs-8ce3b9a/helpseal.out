@@ -1,0 +1,16 @@
+{
+  "command": "seal",
+  "what": "Freeze the plan for the person's approval (reads .hms-state/audit/plan.json unless --plan).",
+  "arguments": "--plan FILE (optional)",
+  "example": "python3 .claude/engineering/workflow.py seal",
+  "typical_errors": [
+    {
+      "error": "Missing/non-text field",
+      "fix": "fill that field; `contract` lists the allowed values"
+    },
+    {
+      "error": "runs check",
+      "fix": "the controller adds the tests' path to the earlier step on its own; if it cannot, create the tests earlier"
+    }
+  ]
+}

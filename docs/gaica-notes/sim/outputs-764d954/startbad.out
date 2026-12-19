@@ -1,0 +1,1 @@
+{"phase": "BLOCKED", "reason": "Start only the next planned step", "fix_command": "python3 .claude/engineering/workflow.py doctor"}

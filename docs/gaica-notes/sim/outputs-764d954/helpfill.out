@@ -1,0 +1,12 @@
+{
+  "command": "fill",
+  "what": "Decide rows with one line each: ref|DECISION|BASIS|source|reason (REJECT or NOT_APPLICABLE only).",
+  "arguments": "--lines FILE or - for stdin",
+  "example": "python3 .claude/engineering/workflow.py fill --lines -",
+  "typical_errors": [
+    {
+      "error": "Missing/non-text field",
+      "fix": "every line needs all five parts separated by |"
+    }
+  ]
+}

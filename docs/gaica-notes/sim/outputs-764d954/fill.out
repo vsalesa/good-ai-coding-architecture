@@ -1,0 +1,5 @@
+{
+  "phase": "DISCOVERY",
+  "filled": 31,
+  "next": "Run: python3 .claude/engineering/workflow.py query remaining (what is left). Decide REJECT/NOT_APPLICABLE rows with fill; edit only the mutable fields of APPLY, EVALUATE and DEFER rows in the draft; then run: python3 .claude/engineering/workflow.py plan"
+}

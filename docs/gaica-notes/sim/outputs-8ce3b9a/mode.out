@@ -1,0 +1,8 @@
+{
+  "phase": "DISCOVERY",
+  "mode": "greenfield",
+  "mode_confirmation": {
+    "mode": "greenfield",
+    "source": "native_human_question"
+  }
+}

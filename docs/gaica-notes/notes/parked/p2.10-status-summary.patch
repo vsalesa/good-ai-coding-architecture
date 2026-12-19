@@ -1,0 +1,282 @@
+From bc400e25cd556df5f469d9120eb9702c284b498f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 17:20:27 +0000
+Subject: [PATCH] wip(P2.10): status --summary (parked)
+
+---
+ .../references/executable-workflow.md         |  2 +-
+ .claude/engineering/workflow.py               | 25 +++++-
+ .claude/engineering/workflow_summary.py       | 66 +++++++++++++++
+ CLAUDE.integration.md                         |  2 +
+ tests/test_workflow.py                        | 81 +++++++++++++++++++
+ 5 files changed, 172 insertions(+), 4 deletions(-)
+ create mode 100644 .claude/engineering/workflow_summary.py
+
+diff --git a/.claude/engineering/references/executable-workflow.md b/.claude/engineering/references/executable-workflow.md
+index 1d2330d..0b819a1 100644
+--- a/.claude/engineering/references/executable-workflow.md
++++ b/.claude/engineering/references/executable-workflow.md
+@@ -7,7 +7,7 @@ The agent researches; the controller validates completeness and execution order.
+ 3. Consume `plan_contract` (or `workflow.py contract` while in PLANNING), then complete `.hms-state/audit/plan.json`, generated automatically by plan. Human-reviewed tools/commands found later may be refreshed using configure-tools before sealing. Include diagrams, actual discovery evidence, contracts, path scopes (exact file or directory ending in /), executable `check_ids` from policy and `operation_ids` for every nonmanual slice.
+ 4. `workflow.py seal` emits the fields for a human to approve in decision.json: exact task ID, bundle hash, report hash/path, architecture, scaffold and mode. Never self-approve. The paginated dossier and bundle include candidate decisions, baseline, plan, pinned governance and hashes of every page. Review the full dossier.
+ 5. After approval, prefer `workflow.py run` for all deterministic slices (including managed provisioning); it pauses for manual work. Or use `workflow.py start C1`, `workflow.py apply C1` (if operation IDs exist), `workflow.py verify C1`; repeat in order. Repair failures only within approved scope and retry limits; a scope/architecture/policy change needs human-approved replanning. `workflow.py finish` runs the final independent gate.
+-6. Resume with `workflow.py status`. A new task or human-reviewed `init --restart` requires fresh approval. Persist reviewed workflow state and sealed artifacts for CI. Do not record secrets in research or command output.
++6. Resume with `workflow.py status`. For user-facing progress, run `workflow.py status --summary` and present its `rows` (label/value) verbatim; do not recompute counts, infer state or add percentages/ETAs. Its `phases`, `counts`, `blocker` and `next` are derived from the same full status, which remains the default output for diagnostics. A new task or human-reviewed `init --restart` requires fresh approval. Persist reviewed workflow state and sealed artifacts for CI. Do not record secrets in research or command output.
+ 
+ Each command above runs as `python3 .claude/engineering/<command>`. For detailed examples and diagrams see the repository's `docs/guide/06-executable-workflow.md`. This is a structural completeness check, not a truth verifier. Local shell/API tools can bypass hooks; protect governance independently and use required CI. Existing installations must review/merge the upgrade; their policy is intentionally preserved.
+ 
+diff --git a/.claude/engineering/workflow.py b/.claude/engineering/workflow.py
+index df41bab..9a1f0a8 100644
+--- a/.claude/engineering/workflow.py
++++ b/.claude/engineering/workflow.py
+@@ -20,6 +20,7 @@ import autonomy
+ import dossier_report
+ import workflow_draft
+ import native_planning
++import workflow_summary
+ from harness_capabilities import preference, reminder
+ import workflow_repair
+ from workflow_repair_journal import RepairJournal, bytes_digest, json_bytes, repair_key, patch_intent
+@@ -858,6 +859,20 @@ def run_approved(root, policy, decision):
+ 
+ 
+ def status(root, state, policy, decision, harness="generic"):
++    return _status(root, state, policy, decision, harness)[0]
++
++
++def status_summary(root, state, policy, decision, harness="generic"):
++    """Compact presentation projection derived only from canonical status()."""
++    full, bundle = _status(root, state, policy, decision, harness)
++    awaiting = state["phase"] == "APPROVAL" and (
++        not quality.approved(decision) or decision.get("workflow_task_id") != state["task"])
++    total = len(bundle["plan"]["changes"]) if bundle else None
++    return workflow_summary.summarize(full, state, total_slices=total, awaiting_approval=awaiting)
++
++
++def _status(root, state, policy, decision, harness):
++    bundle = None
+     result = {"task": state["task"], "phase": state["phase"], "profiles": state["catalogue"]["profiles"],
+               "completed": [r["id"] for r in state["completed"]], "active": state["active"],
+               "mode": state.get("mode"), "native_planning": native_planning.decision(state, policy, harness)}
+@@ -876,7 +891,7 @@ def status(root, state, policy, decision, harness="generic"):
+                           next="For fenced JSON or a trailing comma, run repair --syntax with the draft SHA; otherwise correct only the reported syntax.")
+             if isinstance(transaction, dict) and transaction.get("stage") in RepairJournal.PENDING:
+                 result["next"] = "Reinvoke the exact original GDC repair request to reconcile pending work; do not start a new repair."
+-            return result
++            return result, bundle
+         # Check each row's full evidence, not merely whether a decision was entered.
+         by_id = {}
+         for row in rows if isinstance(rows, list) else []:
+@@ -919,7 +934,7 @@ def status(root, state, policy, decision, harness="generic"):
+                 result["next"] = "start " + step["id"] if step else "finish" if state["phase"] != "COMPLETE" else "complete"
+         except (OSError, ValueError, KeyError, TypeError) as exc:
+             result["blocked"] = str(exc)
+-    return result
++    return result, bundle
+ 
+ 
+ def main():
+@@ -940,12 +955,16 @@ def main():
+     parser.add_argument("--idempotent-repair", action="store_true", help="Journal the exact GDC repair intent; never replay uncertain effects")
+     parser.add_argument("--repair-key", help="Canonical repair intent digest supplied by GDC")
+     parser.add_argument("--syntax", metavar="SHA256", help="Recover unambiguous JSON syntax against this draft hash")
++    parser.add_argument("--summary", action="store_true",
++                        help="With status: compact presentation-ready JSON derived from the full status")
+     parser.add_argument("--group", default="tools")
+     parser.add_argument("--name")
+     parser.add_argument("--reference")
+     args = parser.parse_args()
+     root = args.root.resolve()
+     try:
++        if args.summary and args.action != "status":
++            raise ValueError("--summary applies only to status")
+         if args.idempotent_repair != (args.repair_key is not None) or (args.idempotent_repair and args.action != "repair"):
+             raise ValueError("Idempotent repair requires its canonical key and repair action")
+         policy = read_json(root / CONFIG / "policy.json")
+@@ -960,7 +979,7 @@ def main():
+             result = {"operations": {identity: tool_operations.preview(row)
+                                      for identity, row in commands(policy, "operations").items()}}
+         elif args.action == "status":
+-            result = status(root, load(root), policy, decision, args.harness)
++            result = (status_summary if args.summary else status)(root, load(root), policy, decision, args.harness)
+         else:
+             intent = repair_request(root, args.patch, args.syntax) if args.idempotent_repair else None
+             key = repair_key(intent) if intent is not None else None
+diff --git a/.claude/engineering/workflow_summary.py b/.claude/engineering/workflow_summary.py
+new file mode 100644
+index 0000000..f36fc27
+--- /dev/null
++++ b/.claude/engineering/workflow_summary.py
+@@ -0,0 +1,66 @@
++"""Compact, presentation-ready projection of the canonical workflow status.
++
++Pure function over the existing ``workflow.status()`` result and controller
++state. It owns no state, runs no validation and never estimates progress: every
++value is copied or counted from canonical data, and unknown values stay null.
++"""
++
++VERSION = 1
++PHASE_ORDER = ("DISCOVERY", "PLANNING", "APPROVAL", "EXECUTION", "VALIDATION", "COMPLETE")
++PHASE_LABELS = {"DISCOVERY": "Discovery", "PLANNING": "Planning", "APPROVAL": "Human approval",
++                "EXECUTION": "Execution", "VALIDATION": "Final validation", "COMPLETE": "Complete"}
++# READY and EXECUTING are both the execution stage of the ordered slices.
++STAGE = {"READY": "EXECUTION", "EXECUTING": "EXECUTION"}
++
++
++def _count(done, total):
++    return {"completed": done, "total": total,
++            "display": f"{done}/{total}" if total is not None else f"{done}/?"}
++
++
++def summarize(full, state, *, total_slices=None, awaiting_approval=False):
++    """Derive the compact summary; ``full`` is the unmodified status() output."""
++    phase = full["phase"]
++    stage = STAGE.get(phase, phase)
++    current = PHASE_ORDER.index(stage)
++    phases = [{"id": name, "label": PHASE_LABELS[name],
++               "state": ("done" if index < current or stage == "COMPLETE"
++                         else "current" if index == current else "pending")}
++              for index, name in enumerate(PHASE_ORDER)]
++
++    counts = {"candidates": None, "slices": None}
++    blocker = full.get("blocked")
++    if phase == "DISCOVERY":
++        progress = full.get("progress")
++        if progress is None:  # the draft could not be parsed at all
++            blocker = full.get("validation_error")
++        else:
++            counts["candidates"] = _count(progress["validated_individually"], progress["total"])
++            counts["candidates"]["with_errors"] = len(full.get("evidence_errors", {}))
++    elif stage in {"EXECUTION", "VALIDATION", "COMPLETE"} or total_slices is not None:
++        counts["slices"] = _count(len(state["completed"]), total_slices)
++
++    status = ("COMPLETE" if phase == "COMPLETE"
++              else "AWAITING_APPROVAL" if awaiting_approval
++              else "BLOCKED" if blocker else "IN_PROGRESS")
++    next_action = full.get("next")
++    if status == "AWAITING_APPROVAL":
++        blocker, next_action = None, "Human reviews the sealed report and records approval in decision.json."
++
++    active = (state.get("active") or {}).get("id")
++    rows = [{"id": "phase", "label": "Phase", "value": PHASE_LABELS[stage]},
++            {"id": "status", "label": "Status", "value": status}]
++    for key, label in (("candidates", "Candidates validated"), ("slices", "Slices verified")):
++        if counts[key] is not None:
++            rows.append({"id": key, "label": label, "value": counts[key]["display"]})
++    if active:
++        rows.append({"id": "active", "label": "Active slice", "value": active})
++    if blocker:
++        rows.append({"id": "blocker", "label": "Blocker", "value": blocker})
++    if next_action:
++        rows.append({"id": "next", "label": "Next", "value": next_action})
++
++    return {"summary_version": VERSION, "task": full["task"], "phase": phase, "stage": stage,
++            "status": status, "phases": phases, "counts": counts, "active_slice": active,
++            "completed_slices": list(full.get("completed", [])), "blocker": blocker,
++            "next": next_action, "rows": rows}
+diff --git a/CLAUDE.integration.md b/CLAUDE.integration.md
+index 1791294..2e1aaf0 100644
+--- a/CLAUDE.integration.md
++++ b/CLAUDE.integration.md
+@@ -22,4 +22,6 @@ For optional native planning, classify the actual task at `workflow.py init --in
+ 
+ At the actual review checkpoint run `workflow.py review --harness HOST` and consume the returned native_selection guidance. In Claude Code ask from the main interactive session using the current AskUserQuestion schema with simple options and descriptions (avoid optional preview fields). If an input-schema error occurs, retry once with a basic question. An unavailable, failed, empty, timed-out or interrupted result is not a selection; disclose the fallback and wait for required user input. Do not change host permissions.
+ 
++To report workflow progress, use `workflow.py status --summary` and show its precomputed `rows` as-is (a native task/progress tool may mirror them; no generic table tool is assumed). Use full `status` only for diagnostics.
++
+ In strict workflows, the GDC exact dispatch guard prefers reviewed deterministic operations. If a recognized shell call is redirected, inspect `workflow.py status` and use the approved slice's `apply` route; do not disguise or reissue the operation to bypass the guard. Unknown calls are not automatically authorized: preserve phase, approved scope, host permissions and verification. Use exploratory tools and non-deterministic design when no proven deterministic equivalent exists.
+diff --git a/tests/test_workflow.py b/tests/test_workflow.py
+index 46f03dd..e0ce564 100644
+--- a/tests/test_workflow.py
++++ b/tests/test_workflow.py
+@@ -707,6 +707,87 @@ sys.exit(workflow.main())
+             self.assertFalse((self.root / workflow.WORK / "lock").exists())
+             self.assertEqual(draft.read_bytes(), b"[{")
+ 
++    def summary(self):
++        """status --summary must be deterministic, read-only and derived from full status."""
++        state_file = self.root / workflow.STATE
++        before = state_file.read_bytes()
++        full = self.cli("status")
++        compact = self.cli("status", "--summary")
++        self.assertEqual(compact, self.cli("status", "--summary"))
++        self.assertEqual(state_file.read_bytes(), before)
++        self.assertNotIn("summary_version", full)
++        self.assertEqual((compact["task"], compact["phase"]), (full["task"], full["phase"]))
++        self.assertEqual(compact["completed_slices"], full["completed"])
++        self.assertEqual([r["id"] for r in compact["rows"]][:2], ["phase", "status"])
++        self.assertEqual(sum(p["state"] == "current" for p in compact["phases"]),
++                         0 if compact["status"] == "COMPLETE" else 1)
++        self.assertNotIn("percent", json.dumps(compact).lower())
++        return full, compact
++
++    def test_status_summary_tracks_every_phase_without_inventing_data(self):
++        self.cli("status", "--summary", ok=False)  # uninitialized: same failure as status
++        self.cli("init", "--profile", "Python")
++        full, compact = self.summary()
++        self.assertEqual(compact["status"], "IN_PROGRESS")
++        self.assertEqual(compact["stage"], "DISCOVERY")
++        self.assertEqual(compact["counts"]["candidates"]["completed"], full["progress"]["validated_individually"])
++        self.assertEqual(compact["counts"]["candidates"]["total"], full["progress"]["total"])
++        self.assertEqual(compact["counts"]["candidates"]["with_errors"], len(full["evidence_errors"]))
++        self.assertIsNone(compact["counts"]["slices"])
++        self.assertEqual(compact["next"], full["next"])
++        draft = self.root / workflow.DRAFT
++        original = draft.read_bytes()
++        draft.write_text("[{", encoding="utf-8")
++        full, compact = self.summary()
++        self.assertEqual(compact["status"], "BLOCKED")
++        self.assertEqual(compact["blocker"], full["validation_error"])
++        self.assertIsNone(compact["counts"]["candidates"])
++        draft.write_bytes(original)
++        self.fill()
++        full, compact = self.summary()
++        self.assertEqual(compact["counts"]["candidates"]["display"],
++                         f"{full['progress']['total']}/{full['progress']['total']}")
++        self.cli("plan")
++        _, compact = self.summary()
++        self.assertEqual((compact["stage"], compact["status"]), ("PLANNING", "IN_PROGRESS"))
++        self.assertEqual([p["state"] for p in compact["phases"]][:3], ["done", "current", "pending"])
++        workflow.write(self.root / workflow.PLAN, self.plan)
++        sealed = self.cli("seal")
++        decision = sealed["human_decision_fields"]
++        decision["reviewed_decision_ids"] = sealed["required_decision_ids"]
++        decision["approved_by"] = "fixture human"
++        _, compact = self.summary()
++        self.assertEqual(compact["status"], "AWAITING_APPROVAL")
++        self.assertIsNone(compact["blocker"])
++        self.approve({**decision, "workflow_sha256": "0" * 64})
++        full, compact = self.summary()
++        self.assertEqual(compact["status"], "BLOCKED")
++        self.assertEqual(compact["blocker"], full["blocked"])
++        self.approve(decision)
++        _, compact = self.summary()
++        self.assertEqual(compact["status"], "IN_PROGRESS")
++        self.assertEqual(compact["counts"]["slices"]["display"], "0/2")
++        self.assertEqual(compact["next"], "start C1")
++        self.cli("start", "C1")
++        _, compact = self.summary()
++        self.assertEqual((compact["stage"], compact["active_slice"]), ("EXECUTION", "C1"))
++        (self.root / "page.html").write_text("ok")
++        self.cli("verify", "C1")
++        _, compact = self.summary()
++        self.assertEqual((compact["phase"], compact["counts"]["slices"]["display"]), ("READY", "1/2"))
++        self.assertIsNone(compact["active_slice"])
++        self.cli("start", "C2")
++        self.cli("apply", "C2")
++        self.cli("verify", "C2")
++        _, compact = self.summary()
++        self.assertEqual((compact["stage"], compact["next"]), ("VALIDATION", "finish"))
++        self.cli("finish")
++        _, compact = self.summary()
++        self.assertEqual(compact["status"], "COMPLETE")
++        self.assertEqual(compact["counts"]["slices"]["display"], "2/2")
++        self.assertTrue(all(p["state"] == "done" for p in compact["phases"]))
++        self.assertEqual(self.cli("plan", "--summary", ok=False)["reason"], "--summary applies only to status")
++
+     def test_unknown_legacy_lock_is_not_removed(self):
+         lock = self.root / workflow.WORK / "lock"
+         lock.mkdir(parents=True)
+-- 
+2.43.0
+

@@ -1,0 +1,132 @@
+{
+  "phase": "PLANNING",
+  "evaluated": 45,
+  "mode": "greenfield",
+  "plan_contract": {
+    "mode": "greenfield",
+    "draft": ".hms-state/audit/plan.json",
+    "example": "Use the installed templates/preimplementation-plan.json for structure only.",
+    "skill_discovery_status": [
+      "PARTIAL",
+      "SEARCHED",
+      "UNAVAILABLE"
+    ],
+    "skill_decision": [
+      "defer",
+      "recommend install",
+      "reject",
+      "use installed"
+    ],
+    "risk": [
+      "high",
+      "low",
+      "medium"
+    ],
+    "method": [
+      "codemod",
+      "contract generation",
+      "formatter",
+      "generator",
+      "manual",
+      "migration",
+      "provision",
+      "tool check"
+    ],
+    "impacts": [
+      "breaking_contract",
+      "compliance",
+      "cost",
+      "credentials",
+      "data_loss",
+      "external_publish",
+      "privacy",
+      "production",
+      "security",
+      "unknown"
+    ],
+    "check_ids": [
+      "test"
+    ],
+    "operation_ids": [],
+    "testing": {
+      "required": true,
+      "core_kinds": [
+        "boundary",
+        "negative",
+        "nominal"
+      ],
+      "allowed_kinds": [
+        "accessibility",
+        "boundary",
+        "compatibility",
+        "concurrency",
+        "contract",
+        "e2e",
+        "fuzz",
+        "integration",
+        "mutation",
+        "negative",
+        "nominal",
+        "performance",
+        "property",
+        "recovery",
+        "regression",
+        "security",
+        "state"
+      ],
+      "framework_fields": [
+        "name",
+        "reason",
+        "evidence",
+        "check_ids"
+      ],
+      "case_fields": [
+        "id",
+        "contract_id",
+        "kind",
+        "scenario",
+        "expected",
+        "test_ref",
+        "check_id"
+      ],
+      "not_applicable": "Object keyed by contract ID (B1, B2...), each value an object {technique: specific reason}, e.g. {\"B1\": {\"property\": \"no generated inputs here\"}}. Techniques are the kinds in allowed_kinds; never use technique names as top-level keys.",
+      "skill_candidate_fields": [
+        "name",
+        "source",
+        "revision",
+        "decision",
+        "reason",
+        "evidence",
+        "installation"
+      ],
+      "guidance": "Reuse existing or native frameworks; only add specialist tools for evidenced risks. Every contract needs concrete cases and a case or justified omission for each core kind. Add risk-specific cases only when applicable; map them to approved checks in the relevant slices. Use references/testing-enforcement.md; do not evaluate the whole framework catalogue."
+    },
+    "instructions": [
+      "Fill generated plan fields, including title, unique record IDs and actual evidence.",
+      "Every change requires at least one approved check ID; nonmanual changes require approved operation IDs.",
+      "Do not invent checks or impact tags; use unknown for uncertain impacts.",
+      "A step's checks run when the step is verified: put the tests in the same step as the code they test (or in an earlier one). A check scheduled before its tests exist can never pass, and seal rejects it.",
+      "Review before seal; independent human approval remains mandatory."
+    ]
+  },
+  "native_planning": {
+    "policy": "selective",
+    "intent": "small_feature",
+    "harness": "generic",
+    "action": "continue_gaica",
+    "reason": "No declared substantial design work; avoid redundant host planning.",
+    "host": {
+      "mechanism": "unknown",
+      "note": "Inspect the actual host surface; never guess a tool or command."
+    },
+    "trigger": false,
+    "changes_host_mode": false,
+    "final_sealed_approval_required": true,
+    "guidance": "Do not enter or re-enter native planning based on status alone. Respect the active host mode; do not write while it prohibits writes. Follow GAICA's structured plan and sealed approval."
+  },
+  "evidence": ".hms-state/audit/candidate-evidence.json",
+  "anchors": 0,
+  "plan": ".hms-state/audit/plan.json",
+  "automation_backlog": ".hms-state/audit/automation-backlog.json",
+  "persistence_proposals": 0
+}
