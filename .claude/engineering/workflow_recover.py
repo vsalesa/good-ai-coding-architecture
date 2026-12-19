@@ -46,6 +46,72 @@ def points(root, state):
     return result
 
 
+# The person's project files are kept as git commits under refs/gaica/<task>/..., built with a private index so the
+# person's branch, staged changes and history are never touched. Control folders are handled by the copies above.
+EXCLUDE = (".hms-state", ".claude")
+
+
+def _git(root, *args, index=None, check=True):
+    import subprocess
+    env = {**os.environ, "GIT_AUTHOR_NAME": "GAICA", "GIT_AUTHOR_EMAIL": "gaica@localhost",
+           "GIT_COMMITTER_NAME": "GAICA", "GIT_COMMITTER_EMAIL": "gaica@localhost"}
+    if index:
+        env["GIT_INDEX_FILE"] = str(index)
+    done = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, env=env)
+    if check and done.returncode:
+        raise ValueError("git: " + (done.stderr or done.stdout).strip()[:200])
+    return done.stdout.strip()
+
+
+def has_git(root):
+    try:
+        return _git(root, "rev-parse", "--is-inside-work-tree", check=False) == "true"
+    except OSError:
+        return False
+
+
+def snapshot_tree(root):
+    """Tree id of the project files as they are now (ignored files excluded), without touching the real index."""
+    fd, index = tempfile.mkstemp(prefix="gaica-index-")
+    os.close(fd)
+    os.unlink(index)
+    try:
+        _git(root, "add", "-A", "--ignore-errors", index=index, check=False)
+        _git(root, "rm", "-r", "--cached", "-q", "--ignore-unmatch", "--", *EXCLUDE, index=index)
+        return _git(root, "write-tree", index=index)
+    finally:
+        if os.path.exists(index):
+            os.unlink(index)
+
+
+def snapshot_commit(root, task, name):
+    tree = snapshot_tree(root)
+    commit = _git(root, "commit-tree", tree, "-m", f"GAICA restore point {task} {name}")
+    _git(root, "update-ref", f"refs/gaica/{task}/{name}", commit)
+    return commit
+
+
+def restore_files(root, commit):
+    """Make the project files equal to the snapshot: rewrite changed ones and delete those created since."""
+    wanted = set(_git(root, "ls-tree", "-r", "--name-only", commit).split("\n")) - {""}
+    current = set(_git(root, "ls-tree", "-r", "--name-only", snapshot_tree(root)).split("\n")) - {""}
+    for rel in sorted(current - wanted):
+        try:
+            (root / rel).unlink()
+        except FileNotFoundError:
+            pass
+    fd, index = tempfile.mkstemp(prefix="gaica-index-")
+    os.close(fd)
+    os.unlink(index)
+    try:
+        _git(root, "read-tree", commit, index=index)
+        _git(root, "checkout-index", "-a", "-f", index=index)
+    finally:
+        if os.path.exists(index):
+            os.unlink(index)
+    return sorted(current - wanted), len(wanted)
+
+
 def checkpoint(root, state, label, workflow):
     folder = _folder(root, state["task"])
     number = max([int(p["dir"].split("-", 1)[0]) for p in points(root, state)] + [0]) + 1
@@ -59,6 +125,12 @@ def checkpoint(root, state, label, workflow):
     meta = {"label": label, "utc": datetime.now(timezone.utc).isoformat(), "phase": state["phase"],
             "completed": [r["id"] for r in state["completed"]], "bundle_sha256": state.get("bundle_sha256"),
             "files": files}
+    if has_git(root):
+        try:
+            meta["git"] = snapshot_commit(root, state["task"], target.name)
+        except (ValueError, OSError) as exc:
+            meta["git"] = None  # no commit identity/permission: control files are still restorable
+            meta["git_error"] = str(exc)
     (target / "meta.json").write_text(json.dumps(meta, indent=2, sort_keys=True), encoding="utf-8")
     for old in points(root, state)[:-MAX_POINTS]:
         shutil.rmtree(folder / old["dir"], ignore_errors=True)
@@ -66,7 +138,8 @@ def checkpoint(root, state, label, workflow):
 
 
 def listing(root, state):
-    return [{k: p[k] for k in ("label", "utc", "phase", "completed", "bundle_sha256")} for p in points(root, state)]
+    return [{k: p.get(k) for k in ("label", "utc", "phase", "completed", "bundle_sha256")} | {"project_files": bool(p.get("git"))}
+            for p in points(root, state)]
 
 
 def _atomic_copy(src, dst):
@@ -87,22 +160,31 @@ def _limit(state):
 
 
 def previous_point(root, state):
+    """The milestone a rollback returns to: the last one when work has moved on since it, else the one before it."""
     found = points(root, state)
-    seal = next((i for i, p in enumerate(found) if p["label"] == "seal"), None)
-    if seal is None or len(found) < 2 or found[-1]["label"] == "seal" or state["phase"] in {"DISCOVERY", "PLANNING", "COMPLETE"}:
-        raise ValueError("Nothing older than the sealed plan to go back to: changing the plan is a restart "
-                         "(init --restart, which the human must confirm), not a back")
+    if state["phase"] == "COMPLETE":
+        raise ValueError("The task is complete; start a new task instead")
+    if not found:
+        raise ValueError("No restore point exists yet; the only way back is to start over (init --restart, which the human confirms)")
+    last = found[-1]
+    unchanged = (last["phase"] == state["phase"] and last["completed"] == [r["id"] for r in state["completed"]]
+                 and last.get("bundle_sha256") == state.get("bundle_sha256") and not state.get("active"))
+    if not unchanged:
+        return last
+    if len(found) < 2:
+        raise ValueError("This is the first milestone, so there is nothing older to go back to; "
+                         "only a restart (init --restart, which the human confirms) goes further")
     return found[-2]
 
 
-def back(root, state, workflow):
+def back(root, state, workflow, current=None):
     _limit(state)
     target = previous_point(root, state)
     folder = _folder(root, state["task"])
     base = folder / target["dir"] / "files"
     for rel, digest in target["files"].items():
         if not (base / rel).is_file() or _sha(base / rel) != digest:
-            raise ValueError(f"Restore point {target['label']} is damaged ({rel}); use reopen or restart")
+            raise ValueError(f"Restore point {target['label']} is damaged ({rel}); use reopen, amend or restart")
     previous = json.loads((base / workflow.STATE).read_text(encoding="utf-8"))
     for rel in target["files"]:
         _atomic_copy(base / rel, root / rel)
@@ -110,10 +192,19 @@ def back(root, state, workflow):
         if newer["dir"] > target["dir"]:
             shutil.rmtree(folder / newer["dir"], ignore_errors=True)
     state = {**previous, "recoveries": list(state.get("recoveries", []))}
+    restored_files = None
+    if target.get("git") and has_git(root):
+        restored_files = restore_files(root, target["git"])  # project files go back too, exactly as they were
+    elif current is not None and current != workflow.base_inventory(state):
+        state["baseline"] = current  # files written since stay on disk; they are the new starting point
     _record(state, "back", to=target["label"])
     workflow.log_phase(state, "back")
     workflow.write(root / workflow.STATE, state)
-    return {"phase": state["phase"], "restored": target["label"], "completed": [r["id"] for r in state["completed"]]}
+    result = {"phase": state["phase"], "restored": target["label"], "completed": [r["id"] for r in state["completed"]],
+              "project_files": "restored from the snapshot" if restored_files is not None else "left as they are (no git snapshot)"}
+    if restored_files:
+        result["removed_files"] = restored_files[0]
+    return result
 
 
 def reopen(root, state, slice_id, workflow):
@@ -180,7 +271,8 @@ def gate_text(root, state, action, step, workflow):
                 "The approved plan and your approval stay as they are, and no project file is touched. Press Yes only if you want that.")
     target = previous_point(root, state)
     return (f"Go back one step to the milestone '{target['label']}'? Newer progress is forgotten and the work continues from there. "
-            "The approved plan stays, and no project file is touched. Press Yes only if you want that.")
+            "The approved plan stays." + (" Your project files return to how they were then; files created since are removed."
+            if target.get("git") else " Your project files stay as they are.") + " Press Yes only if you want that.")
 
 
 # Every persistent way the controller can refuse to go on, by the wording of its reason. tests/test_workflow.py reads the
@@ -260,5 +352,12 @@ def doctor(root, state, blocked, workflow, messages):
         actions[0]["recommended"] = True
     text = messages.render(full={}, stage="EXECUTION", status="BLOCKED" if blocked else "IN_PROGRESS", blocker=blocked,
                            counts={}, active=None, awaiting_approval=False, total_slices=None)
-    return {"blocked": bool(blocked), "kind": kind, "message": text, "actions": actions, "restore_points": len(found),
+    asked = [a for a in actions if a["action"] != "manual"] or actions
+    question = {"title": "GAICA is stuck" if blocked else "Go back?",
+                "question": ("GAICA cannot continue as things are. Which way forward do you want?" if blocked else
+                             "Nothing is blocked. These are the ways to go back if you want one."),
+                "options": [{"label": a["label"], "command": a["command"], "recommended": a["recommended"]} for a in asked],
+                "how_to_ask": "Show this to the person with the native question tool exactly as written, then run the command of the "
+                              "option they pick (rollback and amend ask for their Yes themselves). Never pick for them."}
+    return {"blocked": bool(blocked), "kind": kind, "message": text, "question": question, "actions": actions, "restore_points": len(found),
             "recoveries_used": len(state.get("recoveries", []))}

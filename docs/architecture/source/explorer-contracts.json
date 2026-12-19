@@ -64,7 +64,7 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "main",
-          "line": 1345
+          "line": 1351
         },
         {
           "path": "tests/test_workflow.py",
@@ -204,12 +204,12 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "plan_phase",
-          "line": 702
+          "line": 703
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "checked_discovery",
-          "line": 467
+          "line": 468
         },
         {
           "path": "tests/test_workflow.py",
@@ -260,12 +260,12 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "validate_plan",
-          "line": 409
+          "line": 410
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "planning_inputs",
-          "line": 759
+          "line": 760
         },
         {
           "path": "examples/preimplementation-plan.json",
@@ -335,12 +335,12 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "seal",
-          "line": 793
+          "line": 794
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "planning_inputs",
-          "line": 759
+          "line": 760
         },
         {
           "path": "tests/test_workflow.py",
@@ -390,7 +390,7 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "approved_bundle",
-          "line": 883
+          "line": 885
         },
         {
           "path": ".claude/engineering/autonomy.py",
@@ -462,17 +462,17 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "execute",
-          "line": 1131
+          "line": 1133
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "run_approved",
-          "line": 1213
+          "line": 1215
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "boundary",
-          "line": 950
+          "line": 952
         },
         {
           "path": "tests/test_workflow.py",
@@ -624,12 +624,12 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "execute",
-          "line": 1131
+          "line": 1133
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "next_step",
-          "line": 932
+          "line": 934
         },
         {
           "path": ".claude/engineering/tool_operations.py",
@@ -699,12 +699,12 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "execute",
-          "line": 1131
+          "line": 1133
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "completion_problem",
-          "line": 1066
+          "line": 1068
         },
         {
           "path": ".claude/engineering/quality.py",
@@ -772,12 +772,12 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "status",
-          "line": 1237
+          "line": 1239
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "main",
-          "line": 1345
+          "line": 1351
         },
         {
           "path": "tests/test_workflow.py",
@@ -879,22 +879,22 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "status",
-          "line": 1237
+          "line": 1239
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "next_step",
-          "line": 932
+          "line": 934
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "run_approved",
-          "line": 1213
+          "line": 1215
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "execute",
-          "line": 1131
+          "line": 1133
         },
         {
           "path": "tests/test_hooks_and_routes.py",
@@ -1005,7 +1005,7 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "approved_bundle",
-          "line": 883
+          "line": 885
         }
       ],
       "examples": []

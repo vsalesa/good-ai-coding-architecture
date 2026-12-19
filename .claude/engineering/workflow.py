@@ -282,6 +282,7 @@ def init(root, policy, selected, restart, requested_mode="auto", intent="unspeci
     write(root / DRAFT, [draft_row(row) for row in catalogue["queue"]])
     write(root / EVIDENCE, {"task": state["task"], "mode": mode, "status": "PENDING"})
     write(root / BACKLOG, {"task": state["task"], "status": "PENDING", "proposals": []})
+    keep_restore_point(root, state, "discovery")
     return {"task": state["task"], "phase": state["phase"], "candidates": len(catalogue["queue"]),
             "profiles": catalogue["profiles"], "mode": mode, "autonomy": config, "evaluation": DRAFT.as_posix(), "plan": PLAN.as_posix(),
             "contract": evaluation_contract(mode),
@@ -853,6 +854,7 @@ def approve(root, state):
     write(root / CONFIG / "decision.json", fields)
     log_phase(state, "approve")
     write(root / STATE, state)
+    keep_restore_point(root, state, "approved")
     return {"phase": state["phase"], "approved": True, "approved_by": fields["approved_by"],
             "next": "Run: python3 .claude/engineering/workflow.py start " + bundle["plan"]["changes"][0]["id"]
                     + " (the step id is a positional argument, not --name)."}
@@ -877,7 +879,7 @@ def recover(root, state, action, step, policy=None):
     if action == "amend":
         return workflow_recover.amend(root, state, module, inventory(root, policy))
     return (workflow_recover.reopen(root, state, step, module) if action == "reopen"
-            else workflow_recover.back(root, state, module))
+            else workflow_recover.back(root, state, module, inventory(root, policy)))
 
 
 def approved_bundle(root, state, decision):
@@ -1337,6 +1339,10 @@ def _status(root, state, policy, decision, harness):
                 result["next"] = "start " + step["id"] if step else "finish" if state["phase"] != "COMPLETE" else "complete"
         except (OSError, ValueError, KeyError, TypeError) as exc:
             result["blocked"] = str(exc)
+            try:
+                result["recovery"] = workflow_recover.doctor(root, state, result["blocked"], sys.modules[__name__], workflow_messages)["question"]
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
     result["milestones"] = milestones(state, bundle)
     result["next_command"] = next_command(result.get("next"), state)
     return result, bundle

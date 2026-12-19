@@ -1731,7 +1731,7 @@ sys.exit(workflow.main())
         (self.root / "page.html").write_text("ok")
         self.cli("verify", "C1")
         points = self.cli("restore-points")["points"]
-        self.assertEqual(["plan", "seal", "verified:C1"], [p["label"] for p in points])
+        self.assertEqual(["discovery", "plan", "seal", "verified:C1"], [p["label"] for p in points])
         self.assertTrue(all(p["utc"] and p["phase"] for p in points))
         self.assertEqual(["C1"], points[-1]["completed"])
 
@@ -1746,6 +1746,10 @@ sys.exit(workflow.main())
         self.assertTrue(all(a["command"] for a in report["actions"]))
         self.assertTrue(report["actions"][0]["recommended"])
         self.assertEqual("READY", self.cli("status")["phase"])  # doctor never changes anything
+        ask = self.cli("status")["recovery"]  # the controller itself puts the plain question in front of the person
+        self.assertTrue(ask["options"][0]["recommended"])
+        self.assertTrue(all(o["label"] and o["command"] for o in ask["options"]))
+        self.assertIn("native question", ask["how_to_ask"])
 
     def test_reopen_needs_the_human_click_and_lets_the_work_continue(self):
         self.reach_the_p4_block()
@@ -1857,12 +1861,41 @@ sys.exit(workflow.main())
         self.assertEqual("seal", result["restored"])
         state = workflow.load(self.root)
         self.assertEqual(("APPROVAL", []), (state["phase"], state["completed"]))
-        self.assertEqual(["plan", "seal"], [p["label"] for p in self.cli("restore-points")["points"]])
+        self.assertEqual(["discovery", "plan", "seal"], [p["label"] for p in self.cli("restore-points")["points"]])
+        for label, phase in (("plan", "PLANNING"), ("discovery", "DISCOVERY")):  # real rollback, all the way to the start
+            self.click("back")
+            result = self.cli("back")
+            self.assertEqual((label, phase), (result["restored"], result["phase"]))
         out = self.approve_hook(command="python3 .claude/engineering/workflow.py back")
-        hook = json.loads(out.stdout)["hookSpecificOutput"]  # nothing older than the sealed plan
+        hook = json.loads(out.stdout)["hookSpecificOutput"]  # nothing older than the first milestone
         self.assertEqual("deny", hook["permissionDecision"])
         self.assertIn("restart", hook["permissionDecisionReason"].lower())
         self.assertIn("restart", self.cli("back", ok=False)["reason"].lower())
+
+    def git(self, *args):
+        return subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True, text=True).stdout.strip()
+
+    def test_back_also_returns_the_project_files_using_git_snapshots_without_touching_the_branch(self):
+        self.git("init", "-q")
+        self.git("config", "user.email", "t@example.com")
+        self.git("config", "user.name", "T")
+        self.git("commit", "-q", "--allow-empty", "-m", "base")
+        head = self.git("rev-parse", "HEAD")
+        self.accepting_policy()
+        self.approve(self.seal())
+        self.cli("start", "C1")
+        (self.root / "page.html").write_text("ok")
+        self.cli("verify", "C1")
+        self.assertTrue(all(p["project_files"] for p in self.cli("restore-points")["points"]), [(p["label"], p["project_files"]) for p in self.cli("restore-points")["points"]])
+        self.click("back")
+        result = self.cli("back")
+        self.assertEqual("seal", result["restored"])
+        self.assertFalse((self.root / "page.html").exists())  # created since: removed
+        self.assertEqual(head, self.git("rev-parse", "HEAD"))  # their branch is untouched
+        self.assertIn("gaica", self.git("for-each-ref", "refs/gaica").lower())
+        self.cli("start", "C1")  # and the work can simply be redone from there
+        (self.root / "page.html").write_text("ok")
+        self.assertEqual("READY", self.cli("verify", "C1")["phase"])
 
     def test_every_blocked_state_offers_a_way_forward(self):
         for build in (self.reach_the_p4_block,):
