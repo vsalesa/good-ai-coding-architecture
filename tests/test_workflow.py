@@ -24,6 +24,7 @@ import workflow_reference
 import workflow_rules
 import workflow_messages
 import workflow_recover
+import workflow_plan_lines
 
 
 def workflow_facets_names():
@@ -897,7 +898,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("already decided", self.cli("fill", "--lines", str(path), ok=False)["reason"])
         self.fill()
         self.cli("plan")
-        self.assertIn("DISCOVERY", self.cli("fill", "--lines", str(path), ok=False)["reason"])
+        self.assertIn("unknown record", self.cli("fill", "--lines", str(path), ok=False)["reason"])
 
     def test_confirm_facets_pre_resolves_not_applicable_rows_the_human_ruled_out(self):
         started = self.cli("init", "--profile", "Python")
@@ -2085,6 +2086,10 @@ sys.exit(workflow.main())
         self.assertTrue(rows, list(rows)[:5])
         resolved = [r for r in rows.values() if r["source"] == workflow_facets.SIZE_SOURCE]
         self.assertEqual(done["resolved_by_task_size"], len(resolved))
+        for name in ("Hexagonal / Clean Architecture", "DTO", "semgrep", "cookiecutter", "Existing reference implementation"):
+            self.assertEqual(workflow_facets.SIZE_SOURCE, rows[name]["source"], name)
+        self.assertLessEqual(sum(not r["decision"] for r in rows.values()), 20)  # 45 candidates -> at most 20 left to the model
+        self.assertEqual("", rows["Layered / N-Tier"]["decision"])  # the one real structure choice stays with the model
         self.assertEqual("", rows["SOLID"]["decision"])  # principles still need the model's judgment
         self.assertEqual(0, workflow_facets.resolve_light(list(rows.values()), "standard", "greenfield"))  # only light tasks
 
@@ -2107,6 +2112,43 @@ sys.exit(workflow.main())
             self.assertIn(f"step C1 {field}", card)
         state = workflow.load(self.root)
         self.assertFalse({"filled_by_gaica", "steps_reordered", "check_order_fixed"} & set(state))  # consumed at seal
+
+    def test_plan_lines_fill_the_blank_records_and_leave_controller_parts_alone(self):
+        self.cli("init", "--profile", "Python")
+        self.fill()
+        self.cli("plan")
+        before = quality.read_json(self.root / workflow.PLAN)
+        lines = "\n".join([
+            "# comment",
+            "plan|My title|My goal|Layered|None",
+            "skill|UNAVAILABLE|Searched nothing|python;unittest",
+            "brainstorm|not available|no skill installed",
+            "contract|K1|It adds|NE: none|test_add",
+            "change|S1|Add code|src/a.py;tests/test_a.py|manual|Needed|K1|none|unit|",
+            "change|S2|More|src/b.py|manual|Needed too|K1||unit|",
+            "target|speed|fast|check unit",
+        ])
+        result = workflow.fill_lines(self.root, workflow.load(self.root), lines)
+        self.assertEqual(7, result["filled"])
+        plan = quality.read_json(self.root / workflow.PLAN)
+        self.assertEqual(("My title", "Layered"), (plan["title"], plan["architecture"]))
+        self.assertEqual(["K1"], [c["id"] for c in plan["contracts"]])  # placeholder B1 replaced, not duplicated
+        self.assertEqual(["S1", "S2"], [c["id"] for c in plan["changes"]])
+        self.assertEqual(["src/a.py", "tests/test_a.py"], plan["changes"][0]["paths"])
+        self.assertEqual(["unknown"], plan["changes"][0]["impacts"])  # untouched defaults survive
+        self.assertEqual((before["mode"], before["options"], before["tools"]), (plan["mode"], plan["options"], plan["tools"]))
+        workflow.fill_lines(self.root, workflow.load(self.root), "change|S2|Renamed|src/b.py|manual|Needed too|K1||unit|")
+        self.assertEqual("Renamed", quality.read_json(self.root / workflow.PLAN)["changes"][1]["title"])  # same id: update
+
+    def test_plan_lines_are_all_or_nothing_and_say_what_is_wrong(self):
+        plan = {"title": "t", "changes": [], "contracts": [], "targets": [], "skill_discovery": {}, "superpowers": [],
+                "current": {"nodes": []}, "target": {"nodes": []}}
+        with self.assertRaises(ValueError) as caught:
+            workflow_plan_lines.apply(plan, "plan|a|b|c|d\nmode|greenfield\nchange|S1|too|few\nnode|sideways|n|l|e")
+        message = str(caught.exception)
+        for part in ("unknown record 'mode'", "change expects 9 parts", "node side must be"):
+            self.assertIn(part, message)
+        self.assertEqual("t", plan["title"])  # nothing was applied
 
     def test_every_command_has_a_usage_reference_and_its_example_parses(self):
         import shlex

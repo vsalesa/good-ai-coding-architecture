@@ -24,7 +24,7 @@ REFERENCE = {
                        "greenfield | rework", [("evidence cannot support", "the files on disk decide: answer `rework` for an existing project")]),
     "confirm-facets": _r("Record the person's yes/no project facets.", "confirm-facets --facet ui=no --facet persistence=no",
                          "--facet NAME=yes|no (repeatable)"),
-    "fill": _r("Decide rows with one line each: ref|DECISION|BASIS|source|reason (REJECT or NOT_APPLICABLE only).",
+    "fill": _r("DISCOVERY: decide rows, one line each (ref|DECISION|BASIS|source|reason). PLANNING: fill plan records, one line each (change|C1|title|paths|...; see `contract` plan_lines).",
                "fill --lines -", "--lines FILE or - for stdin",
                [("Missing/non-text field", "every line needs all five parts separated by |")]),
     "repair": _r("Fix only the diagnosed fields of the draft.", "repair --patch FIX.json", "--patch FILE | --syntax SHA256"),

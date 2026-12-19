@@ -89,7 +89,12 @@ def resolve(rows, answers):
 # Visible (source/reason say so) and never overwriting a decision the model already made.
 SIZE_SOURCE = "Task size: light task (decided by the controller)"
 LIGHT_NOT_NEEDED = ("Factory Method", "Builder", "Singleton", "Adapter", "Decorator", "Facade", "Strategy", "Observer", "Command",
-                    "Cookiecutter", "Copier", "GitHub template repositories")
+                    "Cookiecutter", "Copier", "GitHub template repositories",
+                    # heavier structures, extra tooling and migration/reference work that a light greenfield task does not use
+                    "Hexagonal / Clean Architecture", "Hexagonal if domain complexity warrants", "Vertical Slice Architecture",
+                    "Modular monolith", "DTO", "Dependency injection", "ast-grep", "semgrep",
+                    "AST codemods and migrations", "Existing reference implementation", "Reviewed reference template")
+_LIGHT = {name.lower() for name in LIGHT_NOT_NEEDED}
 
 
 def resolve_light(rows, tier, mode):
@@ -98,7 +103,7 @@ def resolve_light(rows, tier, mode):
         return 0
     changed = 0
     for row in rows:
-        if row.get("decision") or row.get("candidate") not in LIGHT_NOT_NEEDED or str(row.get("group", "")).startswith("discovered/"):
+        if row.get("decision") or str(row.get("candidate", "")).lower() not in _LIGHT or str(row.get("group", "")).startswith("discovered/"):
             continue
         row.update(decision="NOT_APPLICABLE", source=SIZE_SOURCE,
                    reason=f"{row['candidate']} is not needed: this is a light task and it adds structure a change this small does not use.",

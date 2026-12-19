@@ -27,6 +27,7 @@ import native_planning
 import workflow_summary
 import workflow_facets
 import workflow_fill
+import workflow_plan_lines
 import workflow_approval
 import workflow_messages
 import workflow_query
@@ -344,9 +345,11 @@ def confirm_mode(root, state, answer):
 
 
 def fill_lines(root, state, source):
-    """Expand the model's one-line REJECT/NOT_APPLICABLE decisions into full draft rows."""
+    """Expand the model's one-line decisions into full draft rows (DISCOVERY) or plan records (PLANNING)."""
+    if state["phase"] == "PLANNING":
+        return fill_plan_lines(root, state, source)
     if state["phase"] != "DISCOVERY":
-        raise ValueError("Rows can be filled only during DISCOVERY")
+        raise ValueError("Lines can be filled only during DISCOVERY (rows) or PLANNING (plan records)")
     transaction = state.get(RepairJournal.FIELD)
     if isinstance(transaction, dict) and transaction.get("stage") in RepairJournal.PENDING:
         raise ValueError("A repair is pending; finish it before filling rows")
@@ -359,6 +362,16 @@ def fill_lines(root, state, source):
     write(root / STATE, state)
     return {"phase": state["phase"], "filled": filled,
             "next": "Run: python3 .claude/engineering/workflow.py query remaining (what is left). Decide REJECT/NOT_APPLICABLE rows with fill; edit only the mutable fields of APPLY, EVALUATE and DEFER rows in the draft; then run: python3 .claude/engineering/workflow.py plan"}
+
+
+def fill_plan_lines(root, state, source):
+    plan = read_evaluation(root / PLAN)
+    count = workflow_plan_lines.apply(plan, source)
+    write(root / PLAN, plan)
+    log_phase(state, "fill-plan")
+    write(root / STATE, state)
+    return {"phase": "PLANNING", "filled": count,
+            "next": "Run: python3 .claude/engineering/workflow.py review (GAICA fills what it can derive and says what is still blank), then seal"}
 
 
 def query(root, state, what, name):
@@ -761,6 +774,8 @@ def planning_contract(state, policy):
                             "Add risk-specific cases only when applicable; map them to approved checks in the relevant slices. "
                             "Use references/testing-enforcement.md; do not evaluate the whole framework catalogue."
             },
+            "plan_lines": {"how": "Preferred over editing JSON: python3 .claude/engineering/workflow.py fill --lines - (stdin); ';' separates list items",
+                           "formats": {k: "|".join((k,) + f) for k, f in workflow_plan_lines.SPEC.items()}},
             "instructions": ["Fill generated plan fields, including title, unique record IDs and actual evidence.",
                              "Every change requires at least one approved check ID; nonmanual changes require approved operation IDs.",
                              "Do not invent checks or impact tags; use unknown for uncertain impacts.",
