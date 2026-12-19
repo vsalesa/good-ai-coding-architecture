@@ -15,7 +15,9 @@ ALL = [
     _d("Roll back, reopen or amend without the person's Yes click", "hook", "GATED"),
     _d("Edit policy.json, the controller or hooks by hand", "hook", "protected"),
     _d("Ask your own approval or confirmation question with technical words", "advisory", "SPEAKING in workflow_help.py"),
-    _d("Bypass a block with inline code that writes controlled paths", "advisory", "not detected yet (P5 F6)"),
+    _d("Read or change GAICA's own files with inline code (python -c, heredoc)", "hook", "reads_controller_state_with_code"),
+    _d("Treat a test run by hand as evidence (only `verify` counts); the hook reminds", "hook", "runs_tests_by_hand"),
+    _d("Write controlled files through some other tool (not detected: boundary check catches it later)", "advisory", "boundary after the fact"),
 ]
 BY_STAGE = {
     "DISCOVERY": [

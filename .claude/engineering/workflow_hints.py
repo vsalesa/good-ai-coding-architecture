@@ -20,6 +20,9 @@ SPECIFIC = (
     (r"Choose automation status and persistence disposition",
      "status one of " + ", ".join(sorted(automation_assessment.STATUSES)) + " and a decision from the contract", CONTRACT),
     (r"Do not claim an existing deterministic tool", "leave existing_tool empty when status is NONE or NOT_APPLICABLE", CONTRACT),
+    (r"Existing inventoried project artifacts require rework mode",
+     "--mode rework when the listed files belong to the project; otherwise move them out of the project and run init again",
+     RUN + "init --mode rework --profile NAME"),
     (r"needs at least one approved executable check", "check_ids with at least one id of an approved check (see the contract)", CONTRACT),
 )
 BY_KIND = {

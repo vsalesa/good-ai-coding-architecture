@@ -405,12 +405,15 @@ def confirm_facets(root, state, answers):
     if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
         raise ValueError("The draft is not a list of candidate objects; repair it first")
     matched, changed = workflow_facets.resolve(rows, parsed)
+    tier = workflow_complexity.assess(state.get("intent"), parsed)["tier"]
+    by_size = workflow_facets.resolve_light(rows, tier, state.get("mode"))
+    changed += by_size
     if changed:
         write(root / DRAFT, rows)
     state["facets"] = {"answers": parsed, "source": "native_human_question"}
     log_phase(state, "confirm-facets")
     write(root / STATE, state)
-    return {"phase": state["phase"], "facets": parsed, "complexity": complexity(state), "resolved": matched, "written_now": changed,
+    return {"phase": state["phase"], "facets": parsed, "complexity": complexity(state), "resolved": matched, "written_now": changed, "resolved_by_task_size": by_size,
             "unanswered": [f for f in workflow_facets.FACETS if f not in parsed],
             "next": "Decide the remaining candidates (the ruled-out ones are already filled): run python3 .claude/engineering/workflow.py query next, then run: python3 .claude/engineering/workflow.py plan"}
 

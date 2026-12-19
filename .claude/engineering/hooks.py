@@ -114,6 +114,26 @@ def pipes_output_into_code(payload):
             and re.search(r"workflow\.py[^|;\n]*\|\s*(?:python[0-9.]*|jq|node|ruby|perl)\b", command) is not None)
 
 
+CODE_RUN = r"(?:python[0-9.]*|node|ruby|perl)\s+(?:-[ce]\b|-\s*<<|<<)"
+CONTROLLED = r"(?:\.hms-state|\.claude/engineering|workflow/state|policy\.json|decision\.json)"
+TEST_RUN = r"(?:\bpytest\b|-m\s+unittest|\bnpm\s+(?:run\s+)?test\b|\bgo\s+test\b|\bcargo\s+test\b|\bjest\b|\bvitest\b)"
+
+
+def reads_controller_state_with_code(payload):
+    """True when inline code (python -c, heredoc, node -e ...) touches the controller's own files: use `query` instead."""
+    import re
+    command = payload.get("command", payload.get("cmd")) if isinstance(payload, dict) else None
+    return (isinstance(command, str) and not workflow_commands(payload)
+            and re.search(CODE_RUN, command) is not None and re.search(CONTROLLED, command) is not None)
+
+
+def runs_tests_by_hand(payload):
+    """True for a direct test-runner command: the sealed check run by `workflow.py verify` is what counts as evidence."""
+    import re
+    command = payload.get("command", payload.get("cmd")) if isinstance(payload, dict) else None
+    return isinstance(command, str) and not workflow_commands(payload) and re.search(TEST_RUN, command) is not None
+
+
 def approves_workflow(payload):
     return gated_action(payload) is not None
 
@@ -198,6 +218,21 @@ def handle(data):
                 "progress, or `workflow.py query remaining|next|row --name X|get --name a.b|files|paths` for one fact. How to ask: "
                 ".claude/engineering/references/executable-workflow.md, section 'Asking the controller for information'."}}))
             return 0
+        if strict and tool in gdc.SHELL_TOOLS and reads_controller_state_with_code(payload):
+            print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "permissionDecision": "deny",
+                "permissionDecisionReason": "Do not read or change GAICA's own files with inline code. Use `workflow.py status --summary "
+                "--text` for progress, `workflow.py query get --name a.b` for one fact, `workflow.py doctor` when stuck. How to ask: "
+                ".claude/engineering/references/executable-workflow.md, section 'Asking the controller for information'."}}))
+            return 0
+        if strict and tool in gdc.SHELL_TOOLS and runs_tests_by_hand(payload):
+            try:
+                executing = workflow.load(ROOT)["phase"] in {"READY", "EXECUTING"}
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                executing = False
+            if executing:
+                emit(event, "Reminder: the evidence GAICA accepts comes from `workflow.py verify <step>` running the approved check, "
+                            "not from a test run by hand. Run `workflow.py verify <step>` when the step is ready.")
+                return 0
         if strict and tool in gdc.SHELL_TOOLS and approves_workflow(payload):
             # One-click approval: only a native prompt in a mode that really asks a person may arm it.
             def reply(decision, why):

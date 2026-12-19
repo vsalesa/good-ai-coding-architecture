@@ -38,7 +38,11 @@ def project_mode(initial, requested="auto"):
     if requested == "auto":
         return "rework" if classifying(initial) else "greenfield"
     if requested == "greenfield" and classifying(initial):
-        raise ValueError("Existing inventoried project artifacts require rework mode; cannot bypass file evidence")
+        left = ", ".join(classifying(initial)[:8])
+        raise ValueError(f"Existing inventoried project artifacts require rework mode; cannot bypass file evidence. "
+                         f"Files found: {left}. Either they are part of the project: run init with --mode rework; "
+                         "or they are left over from an aborted run: move them out of the project (for example into /tmp) "
+                         "and run init again")
     if requested == "rework" and not substantive:
         raise ValueError("Rework requires existing project evidence; no substantive baseline files")
     if requested not in {"greenfield", "rework"}:

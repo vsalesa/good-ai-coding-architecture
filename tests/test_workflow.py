@@ -18,6 +18,7 @@ import quality
 import workflow
 import workflow_catalog
 import workflow_query
+import workflow_facets
 import workflow_hints
 import workflow_reference
 import workflow_rules
@@ -858,7 +859,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("confirm-facets", started["facet_questions"]["record"])
         result = self.cli("confirm-facets", *self.facet_args(*self.FACETS))
         draft = {r["candidate"]: r for r in quality.read_json(self.root / workflow.DRAFT)}
-        resolved = [name for name, r in draft.items() if r["decision"] == "NOT_APPLICABLE"]
+        resolved = [name for name, r in draft.items() if r["decision"] == "NOT_APPLICABLE" and r["source"] == workflow_facets.SOURCE]
         for name in ("MVC", "MVVM", "REST", "GraphQL", "gRPC", "Repository", "CQRS",
                      "Event-driven architecture", "Microservices"):
             row = draft[name]
@@ -870,7 +871,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertGreaterEqual(result["resolved"], 9)
         self.assertEqual("", draft["SOLID"]["decision"])  # judgment rows stay with the model
         status = self.cli("status")
-        self.assertEqual(result["resolved"], status["progress"]["validated_individually"])
+        self.assertEqual(result["resolved"] + result["resolved_by_task_size"], status["progress"]["validated_individually"])
         resolved_ids = {r["id"] for r in draft.values() if r["decision"] == "NOT_APPLICABLE"}
         self.assertFalse(resolved_ids & set(status["evidence_errors"]))  # controller-written rows validate
 
@@ -1983,6 +1984,64 @@ sys.exit(workflow.main())
         reason = workflow.write_problem(self.root, self.policy, {}, "scratch.json")
         self.assertIn("fill --lines -", reason)
         self.assertIn("/tmp", reason)
+
+    def test_leftover_files_block_greenfield_with_a_way_out_naming_them(self):
+        (self.root / "leftover.py").write_text("print('from an aborted run')\n")
+        refused = self.cli("init", "--mode", "greenfield", "--profile", "Python", ok=False)
+        self.assertIn("leftover.py", refused["reason"])
+        self.assertIn("--mode rework", refused["reason"])
+        self.assertIn("move them out", refused["reason"])
+        self.assertIn("--mode rework", refused["fix_command"])
+        (self.root / "leftover.py").unlink()
+        self.assertEqual("greenfield", self.cli("init", "--mode", "greenfield", "--profile", "Python")["mode"])
+
+    def test_hook_message_for_a_project_write_in_discovery_says_where_to_write(self):
+        self.cli("init", "--profile", "Python")
+        payload = json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Write", "permission_mode": "default",
+                              "tool_input": {"file_path": str(self.root / "scratch.json"), "content": "{}"}})
+        done = subprocess.run([sys.executable, str(self.root / ".claude/engineering/hooks.py")], cwd=self.root, input=payload,
+                              capture_output=True, text=True, env={**os.environ, "CLAUDE_PROJECT_DIR": str(self.root)})
+        self.assertEqual(2, done.returncode, done.stdout + done.stderr)
+        self.assertIn("fill --lines -", done.stderr)
+
+    def run_hook(self, command):
+        payload = json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Bash", "permission_mode": "default",
+                              "tool_input": {"command": command}})
+        done = subprocess.run([sys.executable, str(self.root / ".claude/engineering/hooks.py")], cwd=self.root, input=payload,
+                              capture_output=True, text=True, env={**os.environ, "CLAUDE_PROJECT_DIR": str(self.root)})
+        return json.loads(done.stdout) if done.stdout.strip().startswith("{") else {}
+
+    def test_inline_code_that_reads_or_changes_gaica_files_is_denied_with_the_way_to_ask(self):
+        self.cli("init", "--profile", "Python")
+        for command in ("python3 -c \"import json;print(json.load(open('.claude/engineering/policy.json')))\"",
+                        "python3 - <<'EOF'\nopen('.hms-state/workflow/state.json').read()\nEOF",
+                        "node -e \"require('fs').readFileSync('.claude/engineering/workflow/state.json')\""):
+            hook = self.run_hook(command)["hookSpecificOutput"]
+            self.assertEqual("deny", hook["permissionDecision"], command)
+            self.assertIn("workflow.py query get", hook["permissionDecisionReason"])
+        self.assertNotEqual("deny", self.run_hook("python3 -c \"print(1)\"").get("hookSpecificOutput", {}).get("permissionDecision"))
+
+    def test_a_test_run_by_hand_while_executing_gets_a_reminder_that_only_verify_counts(self):
+        self.accepting_policy()
+        self.approve(self.seal())
+        self.cli("start", "C1")
+        reminder = self.run_hook("python3 -m unittest discover")["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("workflow.py verify", reminder)
+        self.cli("verify", "C1", ok=False)  # still blocked by the sealed check, but the reminder did not stop the work
+        self.assertNotIn("workflow.py verify", self.run_hook("echo hi")["hookSpecificOutput"]["additionalContext"])
+
+    def test_a_light_greenfield_task_has_pattern_and_template_rows_resolved_by_size(self):
+        self.cli("init", "--profile", "Python", "--intent", "local_fix")
+        answers = [x for f in workflow_facets.FACETS for x in ("--facet", f + "=no")]
+        done = self.cli("confirm-facets", *answers)
+        self.assertEqual("light", done["complexity"]["tier"])
+        self.assertGreater(done["resolved_by_task_size"], 0)
+        rows = {r["candidate"]: r for r in quality.read_json(self.root / workflow.DRAFT)}
+        self.assertTrue(rows, list(rows)[:5])
+        resolved = [r for r in rows.values() if r["source"] == workflow_facets.SIZE_SOURCE]
+        self.assertEqual(done["resolved_by_task_size"], len(resolved))
+        self.assertEqual("", rows["SOLID"]["decision"])  # principles still need the model's judgment
+        self.assertEqual(0, workflow_facets.resolve_light(list(rows.values()), "standard", "greenfield"))  # only light tasks
 
     def test_every_command_has_a_usage_reference_and_its_example_parses(self):
         import shlex

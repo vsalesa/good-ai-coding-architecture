@@ -83,3 +83,25 @@ def resolve(rows, answers):
                    next_action="", argument={"basis": "REQUIREMENT"}, evidence=[], automation=dict(AUTOMATION))
         changed += 1
     return matched, changed
+
+
+# Light, greenfield tasks only: classic structure patterns and template tools that a change this small does not need.
+# Visible (source/reason say so) and never overwriting a decision the model already made.
+SIZE_SOURCE = "Task size: light task (decided by the controller)"
+LIGHT_NOT_NEEDED = ("Factory Method", "Builder", "Singleton", "Adapter", "Decorator", "Facade", "Strategy", "Observer", "Command",
+                    "Cookiecutter", "Copier", "GitHub template repositories")
+
+
+def resolve_light(rows, tier, mode):
+    """Fill still-blank pattern/template rows for a light greenfield task; return how many were written."""
+    if tier != "light" or mode != "greenfield":
+        return 0
+    changed = 0
+    for row in rows:
+        if row.get("decision") or row.get("candidate") not in LIGHT_NOT_NEEDED or str(row.get("group", "")).startswith("discovered/"):
+            continue
+        row.update(decision="NOT_APPLICABLE", source=SIZE_SOURCE,
+                   reason=f"{row['candidate']} is not needed: this is a light task and it adds structure a change this small does not use.",
+                   next_action="", argument={"basis": "DESIGN_ASSUMPTION"}, evidence=[], automation=dict(AUTOMATION))
+        changed += 1
+    return changed
