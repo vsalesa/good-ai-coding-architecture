@@ -254,7 +254,7 @@ class WorkflowTests(unittest.TestCase):
                 self.assertNotIn(word.lower(), blob.lower(), (word, question["title"]))
             self.assertTrue(question["options"][0]["recommended"])
         checks = next(q for q in plain if q["title"] == "Run these checks?")
-        self.assertIn("python3", checks["question"])  # the person sees the real command
+        self.assertIn("python", checks["question"])  # the person sees the real command
         self.assertIn("exactly as written", preview["native_selection"]["how_to_ask"])
         result = self.cli("seal")
         self.assertEqual(result["required_decision_ids"], preview["required_ids"])

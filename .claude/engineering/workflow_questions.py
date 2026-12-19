@@ -31,7 +31,10 @@ DEFAULT = ("A choice for you", "Please review this. Is it OK?\n{items}")
 
 def _command(evidence):
     argv = evidence.get("argv") if isinstance(evidence, dict) else None
-    return " ".join(argv) if isinstance(argv, list) and all(isinstance(a, str) for a in argv) else None
+    if not (isinstance(argv, list) and all(isinstance(a, str) for a in argv)):
+        return None
+    text = " ".join(argv)
+    return text if len(text) <= 110 else text[:107] + "..."  # a long inline script is not readable by a person
 
 
 def _item(row):
