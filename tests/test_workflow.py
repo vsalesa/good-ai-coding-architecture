@@ -1455,7 +1455,7 @@ sys.exit(workflow.main())
 
     def test_phase_reading_pointers_name_real_sections_and_reach_the_agent(self):
         import re, workflow_help
-        for phase, pointers in workflow_help.GUIDANCE.items():
+        for phase, pointers in {**workflow_help.GUIDANCE, "always": workflow_help.ALWAYS_READ}.items():
             for path, heading in pointers:
                 text = (self.core / path).read_text(encoding="utf-8")
                 self.assertTrue(re.search(r"^#+ " + re.escape(heading) + r"\s*$", text, re.M), (path, heading))
@@ -1602,6 +1602,18 @@ sys.exit(workflow.main())
 
     def restart_hook(self, command):
         return self.hook("PreToolUse", tool_name="Bash", tool_input={"command": command}, cwd=str(self.root))
+
+    def test_hook_refuses_to_pipe_controller_output_into_code_and_points_to_query(self):
+        self.cli("init", "--profile", "Python")
+        bad = "python3 .claude/engineering/workflow.py status 2>&1 | python3 -c \"import json,sys; print(json.load(sys.stdin)['phase'])\""
+        hook = json.loads(self.restart_hook(bad).stdout)["hookSpecificOutput"]
+        self.assertEqual("deny", hook["permissionDecision"])
+        self.assertIn("query", hook["permissionDecisionReason"])
+        self.assertIn("Asking the controller for information", hook["permissionDecisionReason"])
+        for fine in ("python3 .claude/engineering/workflow.py status --summary --text",
+                     "python3 .claude/engineering/workflow.py query remaining | head -5",
+                     "printf 'x' | python3 .claude/engineering/workflow.py fill --lines -"):
+            self.assertNotIn("deny", self.restart_hook(fine).stdout, fine)
 
     def test_hook_asks_the_human_before_restarting_a_sealed_workflow(self):
         self.seal()

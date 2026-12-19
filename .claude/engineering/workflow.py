@@ -845,7 +845,8 @@ def approve(root, state):
     log_phase(state, "approve")
     write(root / STATE, state)
     return {"phase": state["phase"], "approved": True, "approved_by": fields["approved_by"],
-            "next": "Run start for the first slice."}
+            "next": "Run: python3 .claude/engineering/workflow.py start " + bundle["plan"]["changes"][0]["id"]
+                    + " (the step id is a positional argument, not --name)."}
 
 
 def recovery_request(root, state, action, step):

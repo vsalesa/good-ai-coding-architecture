@@ -86,9 +86,13 @@ GUIDANCE = {
 }
 
 
+ALWAYS_READ = [("references/executable-workflow.md", "Asking the controller for information")]
+
+
 def reading(phase):
     """Short pointers (file and section) for the phase; the agent reads only these, not the whole references."""
-    return [f".claude/engineering/{path} -> {heading}" for path, heading in GUIDANCE.get(STAGE.get(phase, phase), [])]
+    pointers = [*GUIDANCE.get(STAGE.get(phase, phase), []), *ALWAYS_READ]
+    return [f".claude/engineering/{path} -> {heading}" for path, heading in pointers]
 
 
 # How to talk to the person. The controller already wrote the plain texts; the agent must reuse them, not rephrase.

@@ -103,6 +103,14 @@ def gated_action(payload):
     return None
 
 
+def pipes_output_into_code(payload):
+    """True when a workflow.py command's output is piped into an interpreter: the agent is programming to read state."""
+    import re
+    command = payload.get("command", payload.get("cmd")) if isinstance(payload, dict) else None
+    return (isinstance(command, str) and bool(workflow_commands(payload))
+            and re.search(r"workflow\.py[^|;\n]*\|\s*(?:python[0-9.]*|jq|node|ruby|perl)\b", command) is not None)
+
+
 def approves_workflow(payload):
     return gated_action(payload) is not None
 
@@ -181,6 +189,12 @@ def handle(data):
     if event == "PreToolUse":
         tool = data.get("tool_name","")
         payload = data.get("tool_input",{})
+        if strict and tool in gdc.SHELL_TOOLS and pipes_output_into_code(payload):
+            print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "permissionDecision": "deny",
+                "permissionDecisionReason": "Do not process GAICA output with code. Use `workflow.py status --summary --text` for "
+                "progress, or `workflow.py query remaining|next|row --name X|get --name a.b|files|paths` for one fact. How to ask: "
+                ".claude/engineering/references/executable-workflow.md, section 'Asking the controller for information'."}}))
+            return 0
         if strict and tool in gdc.SHELL_TOOLS and approves_workflow(payload):
             # One-click approval: only a native prompt in a mode that really asks a person may arm it.
             def reply(decision, why):

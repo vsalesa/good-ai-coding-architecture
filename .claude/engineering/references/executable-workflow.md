@@ -15,3 +15,12 @@ Each command above runs as `python3 .claude/engineering/<command>`. For detailed
 ### Optional host plan mode
 
 Classify scope at init with `--intent` and actual `--harness`. Narrow intents (`small_feature`, `local_fix`, `review`) skip the GoF design-pattern group; init and the sealed index list it under `excluded` with the reason, and `add-option` can still add a needed pattern. Then pass the actual host on `plan`. Consume its `native_planning` response once. A selected transition prefers the native planner for read-only exploration only, using an advertised permitted entry tool or the existing client mode. Client-only switches are not automated. Never write GAICA drafts while prohibited by host mode; leave via host controls first, then validate the same structured plan. Status/resume do not trigger it. Unavailable native planning does not block the GAICA workflow. Policy `native_planning: "off"` disables the preference. Native exit approval never authorizes source writes or replaces seal approval.
+
+### Asking the controller for information
+
+Never write code, pipe controller output into `python3 -c`/`jq`, or open state files to find out where things are. Ask:
+
+- Progress for the person: `workflow.py status --summary --text`; for yourself: `workflow.py status --summary`.
+- Where every file lives: `workflow.py query paths`. Rows still undecided: `query remaining`; the next ones one by one: `query next [--name N]`.
+- One row: `query row --name ID_OR_NAME`. Any field of the state: `query get --name dotted.path`. Project files: `query files --name PATTERN`.
+- Stuck? `workflow.py doctor` explains the block in plain words and lists the ways forward.
