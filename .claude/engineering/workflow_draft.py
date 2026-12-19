@@ -22,7 +22,7 @@ def generate(mode, evaluations):
     options = [r for r in evaluations if r["group"] == "architecture"
                or (r["group"].endswith("/scaffolds") and r["decision"] in {"APPLY", "EVALUATE"})]
     plan["options"] = [{"name": r["candidate"], "evidence": r["source"],
-                        "tradeoff": r["argument"]["tradeoff"], "decision": r["decision"]}
+                        "tradeoff": r["argument"].get("tradeoff") or r["reason"], "decision": r["decision"]}
                        for r in options]
     plan["patterns"] = [{"name": r["candidate"], "source": r["source"],
                          "reason": r["reason"], "decision": r["decision"]}

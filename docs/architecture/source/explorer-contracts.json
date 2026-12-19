@@ -59,7 +59,7 @@
         {
           "path": ".claude/engineering/workflow_evidence.py",
           "symbol": "project_mode",
-          "line": 35
+          "line": 36
         },
         {
           "path": ".claude/engineering/workflow.py",
@@ -126,17 +126,17 @@
         {
           "path": ".claude/engineering/workflow_catalog.py",
           "symbol": "validate",
-          "line": 233
+          "line": 240
         },
         {
           "path": ".claude/engineering/workflow_evidence.py",
           "symbol": "anchor_receipt",
-          "line": 115
+          "line": 118
         },
         {
           "path": ".claude/engineering/workflow_evidence.py",
           "symbol": "argument",
-          "line": 54
+          "line": 55
         },
         {
           "path": "tests/test_workflow.py",

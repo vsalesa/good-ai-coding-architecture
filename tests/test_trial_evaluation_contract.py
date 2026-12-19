@@ -60,6 +60,40 @@ class TrialEvaluationTests(unittest.TestCase):
         self.assertIn("catalogue.queue", item["message"])
         self.assertIn("repair", item["message"])
 
+    def short_row(self, identity, decision, **extra):
+        row = draft_row(candidate(identity))
+        row.update(decision=decision, source="Task spec", reason="No UI in this CLI")
+        row["argument"] = {"basis": "REQUIREMENT"}
+        row["automation"].update(status="NOT_APPLICABLE", decision="NOT_APPLICABLE",
+                                 reason="Candidate not applicable; no automation assessment needed.")
+        row.update(extra)
+        return row
+
+    def test_reject_and_not_applicable_accept_the_short_argument(self):
+        for decision in ("REJECT", "NOT_APPLICABLE"):
+            rows = self.validate_rows([self.short_row("a", decision), valid_row("b")])
+            self.assertEqual({"basis": "REQUIREMENT"}, rows[0]["argument"])
+
+    def test_blank_leftover_argument_fields_count_as_short_form(self):
+        row = self.short_row("a", "REJECT")
+        row["argument"] = {"basis": "REQUIREMENT", "premise": "", "analysis": "", "tradeoff": "", "conclusion": ""}
+        rows = self.validate_rows([row, valid_row("b")])
+        self.assertEqual({"basis": "REQUIREMENT"}, rows[0]["argument"])
+
+    def test_apply_evaluate_and_defer_still_need_the_full_argument(self):
+        for decision in ("APPLY", "EVALUATE", "DEFER"):
+            row = self.short_row("a", decision, next_action="Do it")
+            with self.assertRaises(EvaluationValidationError) as caught:
+                self.validate_rows([row, valid_row("b")])
+            paths = {d["path"] for d in caught.exception.diagnostics}
+            self.assertTrue(any(p.startswith("/0/argument") for p in paths), (decision, paths))
+
+    def test_partial_argument_on_a_short_form_decision_is_rejected(self):
+        row = self.short_row("a", "REJECT")
+        row["argument"] = {"basis": "REQUIREMENT", "premise": "Only one field filled"}
+        with self.assertRaises(EvaluationValidationError):
+            self.validate_rows([row, valid_row("b")])
+
     def test_structured_field_errors(self):
         row = draft_row(candidate("a"))
         with self.assertRaises(EvaluationValidationError) as caught:
@@ -80,12 +114,17 @@ class TrialEvaluationTests(unittest.TestCase):
 
     def test_nested_argument_errors(self):
         row = valid_row("a")
+        row.update(decision="APPLY", next_action="Use it")  # APPLY keeps the full 4-part argument
         row["argument"] = {}
         with self.assertRaises(EvaluationValidationError) as caught:
             self.validate_rows([row, valid_row("b")])
         paths = {item["path"] for item in caught.exception.diagnostics}
         for field in ("basis", "premise", "analysis", "tradeoff", "conclusion"):
             self.assertIn("/0/argument/" + field, paths)
+        row["decision"] = "REJECT"  # short form still requires the basis
+        with self.assertRaises(EvaluationValidationError) as caught:
+            self.validate_rows([row, valid_row("b")])
+        self.assertIn("/0/argument/basis", {item["path"] for item in caught.exception.diagnostics})
 
     def test_evidence_anchor_fields(self):
         row = valid_row("a")

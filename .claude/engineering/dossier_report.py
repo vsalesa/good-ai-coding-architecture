@@ -110,7 +110,7 @@ def candidate_body(rows, ownership=None):
                       "### Structured argument", "",
                       f"- **Basis:** {cell(row['argument']['basis'])}",
                       *[f"- **{key.replace('_', ' ').capitalize()}:** {cell(row['argument'][key])}"
-                        for key in ARGUMENT_FIELDS], "", "### Verified initial evidence", ""])
+                        for key in ARGUMENT_FIELDS if key in row["argument"]], "", "### Verified initial evidence", ""])
         if not row["evidence"]:
             lines.extend(["No original file anchor required for this greenfield decision. Review the argument above.", ""])
         for anchor in row["evidence"]:

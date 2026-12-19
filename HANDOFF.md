@@ -22,6 +22,14 @@
 - **Process notes:** this session's helper script for the owner (`/mnt/project-files/p4/p4_metrics.py`) is read-only and reads `phase_log` and `evaluation.json`; the owner's local folder is `gaica_test_2`, and Claude wrongly wrote `gaica_test2` in earlier commands (retracted). CI of the pushed head is green (exact-head CI for this documentation-only chain not separately gated).
 - **Next executable task:** wait for the owner's P4 evidence upload; compute rows N/A/HUMAN_REVIEW, tokens and manual-step count against `/mnt/project-files/p3/gaica-001-baseline.md`; then propose the ordered improvement plan for owner approval. Reverse handover to ChatGPT due 2026-12-23.
 
+## 2026-12-19 efficiency E1: short argument for REJECT / NOT_APPLICABLE (owner decision, card)
+
+- Victor chose "1 field for REJECT and N/A" (2026-12-19). Those rows now carry only `argument.basis`; `reason` is the motive. APPLY/EVALUATE/DEFER keep the four-part argument and the duplicate-argument check. Blank leftover fields count as short form; a partially filled argument is still validated in full. Stored row shape: `argument = {"basis": ...}`; dossier and plan `options` read it tolerantly (tradeoff falls back to the row reason).
+- Expected effect on the P4 sample: the argument was 46% of row text; 34 of 45 rows were REJECT/N-A. Not yet measured on a real run.
+- Decided this session (owner, cards/messages): facet questions pre-resolve N/A rows; compact one-line LLM format (not TOON: stdlib-only, no new parser surface); autonomy mode scaled to task size; efficiency first, then a Recovery PLAN (design only).
+- New requirement: GAICA's own user-facing messages must be written for someone who does not know GAICA: what is happening, what the person should do, recommended option, buttons instead of files; phase/state/hash detail goes to an agent-side log. Not implemented.
+- Standing rule: non-critical decisions take the recommended option without a card.
+
 ## 2026-12-19 analysis: where discovery/plan bytes go in the P4 run (proposal, not approved)
 
 Measured on `evaluation.json` of run b22cb3 (45 rows, 40,248 B compact; bytes are a proxy, tokens not recorded):

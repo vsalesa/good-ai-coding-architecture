@@ -6,11 +6,12 @@ import json
 from pathlib import Path
 
 from configure import collect
-from workflow_evidence import evaluate, ARGUMENT_FIELDS, BASIS, PLACEHOLDERS, text, initial_hash, anchor_required, span_bounds
+from workflow_evidence import evaluate, ARGUMENT_FIELDS, SHORT_ARGUMENT, BASIS, PLACEHOLDERS, text, initial_hash, anchor_required, span_bounds
 from automation_assessment import assess, blank, STATUSES, DECISIONS, ARTIFACTS, FIELDS
 
 CORE = Path(__file__).parent
 AGENT = "AI agents / RAG"
+FULL_ARGUMENT = {"APPLY", "EVALUATE", "DEFER"}  # decisions that must carry the 4-part argument
 GENERAL = {
     "architecture": ["MVC", "MVVM", "Layered / N-Tier", "Hexagonal / Clean Architecture",
                      "Vertical Slice Architecture", "Event-driven architecture", "Modular monolith", "Microservices"],
@@ -135,12 +136,16 @@ def evaluation_schema(mode):
                "decision": enum(OUTCOMES), "source": substantive, "reason": substantive,
                "next_action": string,
                "argument": obj({"basis": enum(BASIS - ({"OBSERVED_PROJECT"} if mode == "greenfield" else set())),
-                                **{key: substantive for key in ARGUMENT_FIELDS}}),
+                                **{key: string for key in ARGUMENT_FIELDS}}, ["basis"]),
                "evidence": {"type": "array", "items": anchor,
                             "minItems": 0},
                "automation": automation})
     row["allOf"] = [{"if": {"properties": {"decision": {"enum": ["APPLY", "EVALUATE"]}}},
-                     "then": {"properties": {"next_action": substantive}}}]
+                     "then": {"properties": {"next_action": substantive}}},
+                    # Only REJECT and NOT_APPLICABLE may use the short form (basis alone; the row reason is the motive).
+                    {"if": {"properties": {"decision": {"enum": sorted(FULL_ARGUMENT)}}, "required": ["decision"]},
+                     "then": {"properties": {"argument": {"required": list(ARGUMENT_FIELDS), "properties": {
+                         key: substantive for key in ARGUMENT_FIELDS}}}}}]
     if mode == "rework":
         # Rework rows cite a project file unless NOT_APPLICABLE on a non-project basis.
         row["allOf"].append({"if": {"properties": {"decision": {"const": "NOT_APPLICABLE"},
@@ -165,6 +170,8 @@ def evaluation_contract(mode):
         "argument": {
             "basis": sorted(BASIS - ({"OBSERVED_PROJECT"} if mode == "greenfield" else set())),
             "required": list(ARGUMENT_FIELDS),
+            "required_for": sorted(FULL_ARGUMENT),
+            "short_form": "REJECT and NOT_APPLICABLE rows may carry only argument.basis; the row reason is the motive.",
         },
         "forbidden_placeholders": sorted(PLACEHOLDERS),
         "automation": {
@@ -277,7 +284,8 @@ def validate(queue, evaluations, *, mode, initial, root=None, evidence_cache=Non
             basis = arg.get("basis")
             if not isinstance(basis, str) or basis not in BASIS or (mode == "greenfield" and basis == "OBSERVED_PROJECT"):
                 report(path + "/argument/basis", "invalid_enum", "Invalid argument basis for project mode")
-            for key in ARGUMENT_FIELDS:
+            short = decision in SHORT_ARGUMENT and all(arg.get(key) in (None, "") for key in ARGUMENT_FIELDS)
+            for key in () if short else ARGUMENT_FIELDS:
                 try:
                     text(arg.get(key), "argument." + key)
                 except ValueError as exc:
@@ -346,11 +354,12 @@ def validate(queue, evaluations, *, mode, initial, root=None, evidence_cache=Non
             report(path + "/automation", "invalid_automation", exc)
         if len(errors) != before:
             continue
-        signature = tuple(" ".join(argument[k].casefold().split()) for k in ARGUMENT_FIELDS)
-        if signature in arguments:
+        signature = tuple(" ".join(argument[k].casefold().split()) for k in ARGUMENT_FIELDS) if "premise" in argument else None
+        if signature is not None and signature in arguments:
             report(path + "/argument", "duplicate_argument", f"Copied argument; give a candidate-specific argument: {identity}")
             continue
-        arguments.add(signature)
+        if signature is not None:
+            arguments.add(signature)
         actual[identity] = {**row, "argument": argument, "evidence": evidence, "automation": automation,
                             "next_action": row.get("next_action", "")}
     if missing := expected.keys() - seen:

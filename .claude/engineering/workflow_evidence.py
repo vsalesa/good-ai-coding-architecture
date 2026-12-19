@@ -15,6 +15,7 @@ BRIEF_ONLY = BOOTSTRAP | {"readme.md", "license", "license.md", "notice", "brief
 # derived artifacts that do not by themselves indicate an existing project.
 DERIVED_DIRECTORIES = {"graphify-out"}
 ARGUMENT_FIELDS = ("premise", "analysis", "tradeoff", "conclusion")
+SHORT_ARGUMENT = {"REJECT", "NOT_APPLICABLE"}  # basis alone is enough; the row reason carries the motive
 BASIS = {"OBSERVED_PROJECT", "REQUIREMENT", "DESIGN_ASSUMPTION", "CONSTRAINT"}
 PLACEHOLDERS = {"todo", "tbd", "n/a", "na", "none", "-", "not applicable", "unknown", "placeholder"}
 HEX = re.compile(r"[0-9a-f]{64}")
@@ -51,12 +52,14 @@ def text(value, label):
     return value.strip()
 
 
-def argument(value, mode):
+def argument(value, mode, short_ok=False):
     if not isinstance(value, dict):
         raise ValueError("Each candidate requires a structured argument")
     basis = value.get("basis")
     if basis not in BASIS or (mode == "greenfield" and basis == "OBSERVED_PROJECT"):
         raise ValueError("Invalid argument basis for project mode; identify requirements, constraints or assumptions")
+    if short_ok and all(value.get(key) in (None, "") for key in ARGUMENT_FIELDS):
+        return {"basis": basis}
     fields = {key: text(value.get(key), f"argument.{key}") for key in ARGUMENT_FIELDS}
     if len({" ".join(v.casefold().split()) for v in fields.values()}) != len(fields):
         raise ValueError("Argument sections must be distinct, not repeated filler")
@@ -170,7 +173,7 @@ def anchor_required(row, mode):
 def evaluate(row, mode, initial, root=None, cache=None):
     if mode not in {"greenfield", "rework"}:
         raise ValueError("Evidence mode missing; restart with the current workflow")
-    value = argument(row.get("argument"), mode)
+    value = argument(row.get("argument"), mode, short_ok=row.get("decision") in SHORT_ARGUMENT)
     anchors = row.get("evidence")
     if not isinstance(anchors, list):
         raise ValueError("Evidence must be an array (empty only for greenfield)")
