@@ -32,6 +32,7 @@ import workflow_help
 import workflow_recover
 import workflow_hints
 import workflow_reference
+import workflow_rules
 import workflow_complexity
 import workflow_questions
 from harness_capabilities import preference, reminder
@@ -287,8 +288,8 @@ def init(root, policy, selected, restart, requested_mode="auto", intent="unspeci
     write(root / BACKLOG, {"task": state["task"], "status": "PENDING", "proposals": []})
     keep_restore_point(root, state, "discovery")
     return {"task": state["task"], "phase": state["phase"], "candidates": len(catalogue["queue"]), "git": git_state,
-            "profiles": catalogue["profiles"], "mode": mode, "autonomy": config, "evaluation": DRAFT.as_posix(), "plan": PLAN.as_posix(),
-            "contract": evaluation_contract(mode),
+            "profiles": catalogue["profiles"], "mode": mode, "autonomy": {"mode": (config or {}).get("mode", "legacy"), "details": "run: workflow.py autonomy"}, "evaluation": DRAFT.as_posix(), "plan": PLAN.as_posix(),
+            "contract": {"by_reference": RUN_PREFIX + "contract", "note": "Field names and allowed values; read it only when you write JSON rows."},
             "native_planning": native_planning.decision(state, policy, harness),
             "evidence_rule": "initial file anchors + argument" if mode == "rework" else "structured design argument",
             "mode_confirmation": MODE_QUESTION | {"proposed": mode},
@@ -297,6 +298,8 @@ def init(root, policy, selected, restart, requested_mode="auto", intent="unspeci
             "excluded": catalogue.get("excluded", []),
             **({"carried_over": carried} if carried else {})}
 
+
+RUN_PREFIX = "python3 .claude/engineering/workflow.py "
 
 NO_PROFILE = "none"
 
@@ -1353,6 +1356,7 @@ def _status(root, state, policy, decision, harness):
             except (OSError, ValueError, KeyError, TypeError):
                 pass
     result["milestones"] = milestones(state, bundle)
+    result["dont"] = [r["dont"] for r in workflow_rules.dont(state["phase"])]
     result["next_command"] = next_command(result.get("next"), state)
     return result, bundle
 

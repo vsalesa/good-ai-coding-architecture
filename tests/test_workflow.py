@@ -18,6 +18,7 @@ import workflow_catalog
 import workflow_query
 import workflow_hints
 import workflow_reference
+import workflow_rules
 import workflow_messages
 import workflow_recover
 
@@ -1862,6 +1863,23 @@ sys.exit(workflow.main())
         self.assertIn("module.Class.method", workflow_hints.hint("Planned test cases without passing evidence in C1: x")["expected"])
         blocked = self.cli("seal", ok=False)  # nothing to seal yet: the failure itself carries both answers
         self.assertTrue(blocked["expected"] and blocked["fix_command"])
+
+    def test_init_output_stays_small_because_schemas_are_by_reference(self):
+        started = self.cli("init", "--profile", "Python")
+        self.assertIn("by_reference", started["contract"])
+        self.assertLess(len(json.dumps(started)), 9000)  # was 14 KB compact / 24 KB pretty-printed (#33)
+
+    def test_every_dont_names_an_enforcer_that_exists_and_advisory_ones_are_listed(self):
+        sources = {"hook": (KIT / ".claude/engineering/hooks.py").read_text(encoding="utf-8"),
+                   "controller": "".join(p.read_text(encoding="utf-8") for p in (KIT / ".claude/engineering").glob("*.py"))}
+        for phase in ("DISCOVERY", "PLANNING", "APPROVAL", "EXECUTING", "COMPLETE"):
+            for rule in workflow_rules.dont(phase):
+                self.assertIn(rule["enforced_by"], {"hook", "controller", "advisory"}, rule)
+                if rule["enforced_by"] != "advisory":
+                    self.assertIn(rule["where"], sources[rule["enforced_by"]], rule)
+        self.assertTrue(workflow_rules.unenforced())  # what is only said, not enforced, is shown openly
+        self.cli("init", "--profile", "Python")
+        self.assertTrue(self.cli("status")["dont"])
 
     def test_every_command_has_a_usage_reference_and_its_example_parses(self):
         import shlex
