@@ -11,6 +11,7 @@ import unittest
 KIT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KIT / ".claude/engineering"))
 import autonomy
+import plan_order
 import plan_report
 import quality
 import workflow
@@ -1902,6 +1903,34 @@ sys.exit(workflow.main())
         self.assertIn("expected BASIS one of", message)
         self.assertIn("got NOPE", message)
         self.assertIn("expected 5 fields", message)
+
+    def test_the_controller_orders_steps_by_dependencies_and_rejects_circles(self):
+        plan = {"changes": [{"id": "C2", "depends_on": ["C1"]}, {"id": "C3", "depends_on": ["C1", "C2"]}, {"id": "C1", "depends_on": []}]}
+        self.assertEqual(["C1", "C2", "C3"], [s["id"] for s in (plan_order.order_steps(plan) and plan["changes"])])
+        stable = {"changes": [{"id": "B", "depends_on": []}, {"id": "A", "depends_on": []}]}
+        self.assertEqual([], plan_order.order_steps(stable))  # nothing moves when nothing needs to
+        for bad, word in (([{"id": "A", "depends_on": ["B"]}, {"id": "B", "depends_on": ["A"]}], "circle"),
+                          ([{"id": "A", "depends_on": ["Z"]}], "not a step"), ([{"id": "A", "depends_on": ["A"]}], "itself"),
+                          ([{"id": "A", "depends_on": []}, {"id": "A", "depends_on": []}], "unique")):
+            with self.assertRaises(ValueError) as caught:
+                plan_order.order_steps({"changes": bad})
+            self.assertIn(word, str(caught.exception))
+
+    def test_seal_reorders_steps_and_returns_a_plain_plan_card(self):
+        self.plan["changes"][1]["depends_on"] = []
+        self.plan["changes"][0]["depends_on"] = ["C2"]  # the model wrote them in a clumsy order
+        self.cli("init", "--profile", "Python")
+        self.fill()
+        self.cli("plan")
+        workflow.write(self.root / workflow.PLAN, self.plan)
+        result = self.cli("seal")
+        self.assertEqual(["C2", "C1"], [s["id"] for s in quality.read_json(self.root / workflow.PLAN)["changes"]])
+        self.assertTrue(result["steps_reordered"])
+        card = result["plan_card"]
+        self.assertLess(card.index("C2"), card.index("C1"))
+        self.assertIn("Needs first: C2", card)
+        self.assertIn("Show plan_card", result["show_card"])
+        self.assertIn("plan_card", self.cli("status"))
 
     def test_every_command_has_a_usage_reference_and_its_example_parses(self):
         import shlex

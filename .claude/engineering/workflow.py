@@ -15,6 +15,7 @@ import sys
 import tempfile
 import uuid
 
+import plan_order
 import plan_report
 import design_contract
 import visual_evidence
@@ -770,10 +771,13 @@ def planning_inputs(root, state, policy, source):
     if state["evaluation_sha256"] != digest(evaluations):
         raise ValueError("Candidate decisions changed after discovery; restart for review")
     plan = read_evaluation(source)
+    reordered = plan_order.order_steps(plan)  # the controller, not the model, decides the order
     moved = plan_report.normalise_check_order(plan)
-    if moved:
+    if moved or reordered:
         write(source, plan)  # the file the person approves is the corrected one
         state["check_order_fixed"] = moved
+    if reordered:
+        state["steps_reordered"] = reordered
     validate_plan(plan, policy)
     design_contract.validate(plan, evaluations)
     design_contract.validate_checks(plan, policy)
@@ -820,7 +824,10 @@ def seal(root, state, policy, source):
     log_phase(state, "seal")
     write(root / STATE, state)
     keep_restore_point(root, state, "seal")
-    return {"phase": "APPROVAL", **({"check_order_fixed": state.pop("check_order_fixed")} if state.get("check_order_fixed") else {}),
+    return {"phase": "APPROVAL", "plan_card": plan_order.card(plan),
+            "show_card": "Show plan_card to the person exactly as written, then run approve (never your own summary).",
+            **({"steps_reordered": state.pop("steps_reordered")} if state.get("steps_reordered") else {}),
+            **({"check_order_fixed": state.pop("check_order_fixed")} if state.get("check_order_fixed") else {}),
             "report_pages": 1 + len(bundle["dossier"]["pages"]),
             "candidate_pages": sum(p["kind"] == "candidates" for p in bundle["dossier"]["pages"]),
             "decision_review_counts": review["counts"] if review is not None else {},
@@ -1359,6 +1366,12 @@ def _status(root, state, policy, decision, harness):
             except (OSError, ValueError, KeyError, TypeError):
                 pass
     result["milestones"] = milestones(state, bundle)
+    if state["phase"] == "APPROVAL":
+        try:
+            result["plan_card"] = plan_order.card((bundle or read_json(paths(root, state)[0]))["plan"])
+            result["show_card"] = "Show plan_card to the person exactly as written before they answer the approval prompt."
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
     result["dont"] = [r["dont"] for r in workflow_rules.dont(state["phase"])]
     result["next_command"] = next_command(result.get("next"), state)
     return result, bundle
