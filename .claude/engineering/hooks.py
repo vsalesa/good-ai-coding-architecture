@@ -90,8 +90,21 @@ def workflow_commands(payload):
     return found
 
 
+GATED = ("approve", "reopen", "back")
+
+
+def gated_action(payload):
+    """(action, step) of the first human-gated workflow command in the shell command, or None."""
+    for rest in workflow_commands(payload):
+        for index, word in enumerate(rest):
+            if word in GATED:
+                step = rest[index + 1] if index + 1 < len(rest) and not rest[index + 1].startswith("-") else None
+                return word, step
+    return None
+
+
 def approves_workflow(payload):
-    return any("approve" in rest for rest in workflow_commands(payload))
+    return gated_action(payload) is not None
 
 
 def restarts_sealed_workflow(payload):
@@ -174,9 +187,15 @@ def handle(data):
             if data.get("permission_mode", "default") not in workflow_approval.PROMPTING_MODES:
                 return reply("deny", "Approval needs a person to answer the prompt. Switch Claude Code to the normal "
                                      "(ask) permission mode and run the command again.")
+            action, step = gated_action(payload)
             try:
-                text = workflow.approval_request(ROOT, workflow.load(ROOT))
-            except (OSError, ValueError, KeyError, TypeError):
+                if action == "approve":
+                    text = workflow.approval_request(ROOT, workflow.load(ROOT))
+                else:
+                    text = workflow.recovery_request(ROOT, workflow.load(ROOT), action, step)
+            except ValueError as exc:
+                return reply("deny", str(exc) if action != "approve" else "Nothing awaits approval: the plan must be sealed first.")
+            except (OSError, KeyError, TypeError):
                 text = None
             if text is None:
                 return reply("deny", "Nothing awaits approval: the plan must be sealed first.")

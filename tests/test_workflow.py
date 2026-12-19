@@ -1590,6 +1590,98 @@ sys.exit(workflow.main())
         out = self.approve_hook()  # nothing to approve yet: no prompt, no token
         self.assertEqual("deny", json.loads(out.stdout)["hookSpecificOutput"]["permissionDecision"])
 
+    def accepting_policy(self):
+        argv = self.policy["commands"][0]["argv"]
+        argv[2] = argv[2].replace("('ok', 'ok-unlisted')", "('ok', 'ok2', 'ok-unlisted')")
+        workflow.write(self.core / "policy.json", self.policy)
+
+    def reach_the_p4_block(self):
+        """C1 verified, then C1's file is corrected after the fact: the boundary blocks (the P4 failure shape)."""
+        self.accepting_policy()
+        decision = self.seal()
+        self.approve(decision)
+        self.cli("start", "C1")
+        (self.root / "page.html").write_text("ok")
+        self.cli("verify", "C1")
+        (self.root / "page.html").write_text("ok2")  # a legitimate fix to C1's file, made too late
+
+    def click(self, *words):
+        """What the human's Yes does: the hook arms the one-time token, then the command runs."""
+        out = self.approve_hook(command="python3 .claude/engineering/workflow.py " + " ".join(words))
+        self.assertEqual("ask", json.loads(out.stdout)["hookSpecificOutput"]["permissionDecision"], out.stdout)
+
+    def test_restore_points_are_kept_at_the_milestones_and_listed(self):
+        self.accepting_policy()
+        self.approve(self.seal())
+        self.cli("start", "C1")
+        (self.root / "page.html").write_text("ok")
+        self.cli("verify", "C1")
+        points = self.cli("restore-points")["points"]
+        self.assertEqual(["plan", "seal", "verified:C1"], [p["label"] for p in points])
+        self.assertTrue(all(p["utc"] and p["phase"] for p in points))
+        self.assertEqual(["C1"], points[-1]["completed"])
+
+    def test_doctor_explains_the_p4_block_in_plain_words_and_offers_a_way_forward(self):
+        self.reach_the_p4_block()
+        self.assertIn("Out-of-scope", self.cli("status")["blocked"])
+        report = self.cli("doctor")
+        self.assertTrue(report["blocked"])
+        self.assertIn("page.html", report["message"]["text"])
+        actions = {a["action"] for a in report["actions"]}
+        self.assertIn("reopen", actions)
+        self.assertTrue(all(a["command"] for a in report["actions"]))
+        self.assertTrue(report["actions"][0]["recommended"])
+        self.assertEqual("READY", self.cli("status")["phase"])  # doctor never changes anything
+
+    def test_reopen_needs_the_human_click_and_lets_the_work_continue(self):
+        self.reach_the_p4_block()
+        self.assertIn("human", self.cli("reopen", "C1", ok=False)["reason"].lower())
+        self.click("reopen", "C1")
+        result = self.cli("reopen", "C1")
+        self.assertEqual([], result["completed"])
+        state = workflow.load(self.root)
+        self.assertEqual(("EXECUTING", "C1", []), (state["phase"], state["active"]["id"], state["completed"]))
+        self.assertEqual("approved", quality.read_json(self.core / "decision.json")["status"])  # approval untouched
+        self.assertEqual("READY", self.cli("verify", "C1")["phase"])  # the corrected file verifies again
+        self.cli("start", "C2")
+        self.cli("apply", "C2")
+        self.assertEqual("VALIDATION", self.cli("verify", "C2")["phase"])
+
+    def test_reopen_refuses_unknown_or_unverified_slices_and_wrong_phases(self):
+        self.reach_the_p4_block()
+        out = self.approve_hook(command="python3 .claude/engineering/workflow.py reopen C2")
+        hook = json.loads(out.stdout)["hookSpecificOutput"]  # the human is never asked about something impossible
+        self.assertEqual("deny", hook["permissionDecision"])
+        self.assertIn("verified", hook["permissionDecisionReason"])
+        self.assertIn("verified", self.cli("reopen", "C2", ok=False)["reason"])  # C2 was never verified
+        self.assertIn("C9", self.cli("reopen", "C9", ok=False)["reason"])
+        self.assertFalse((self.root / self.TOKEN).exists())
+
+    def test_back_returns_to_the_previous_milestone_after_a_click_and_forgets_the_newer_ones(self):
+        self.accepting_policy()
+        self.approve(self.seal())
+        self.cli("start", "C1")
+        (self.root / "page.html").write_text("ok")
+        self.cli("verify", "C1")
+        self.assertIn("human", self.cli("back", ok=False)["reason"].lower())
+        self.click("back")
+        result = self.cli("back")
+        self.assertEqual("seal", result["restored"])
+        state = workflow.load(self.root)
+        self.assertEqual(("APPROVAL", []), (state["phase"], state["completed"]))
+        self.assertEqual(["plan", "seal"], [p["label"] for p in self.cli("restore-points")["points"]])
+        out = self.approve_hook(command="python3 .claude/engineering/workflow.py back")
+        hook = json.loads(out.stdout)["hookSpecificOutput"]  # nothing older than the sealed plan
+        self.assertEqual("deny", hook["permissionDecision"])
+        self.assertIn("restart", hook["permissionDecisionReason"].lower())
+        self.assertIn("restart", self.cli("back", ok=False)["reason"].lower())
+
+    def test_every_blocked_state_offers_a_way_forward(self):
+        for build in (self.reach_the_p4_block,):
+            build()
+            report = self.cli("doctor")
+            self.assertTrue(report["actions"], "a blocked workflow must always have at least one action")
+
     def test_hook_asks_before_discarding_frozen_planning_research(self):
         self.cli("init", "--profile", "Python")
         self.fill()

@@ -1,0 +1,191 @@
+"""Recovery: restore points at milestones, one-step back, reopen a verified slice, and a plain-language doctor.
+
+Restore points hold only the workflow's own control files (state, draft, plan, evidence, review, backlog and the
+sealed task folder), never the person's project files and never decision.json: recovery changes what the controller
+believes is done, not what the human approved. Each mutation is a human click (hook) and is recorded in the state.
+"""
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import tempfile
+
+RESTORE = Path(".hms-state/restore")
+MAX_POINTS = 30
+MAX_RECOVERIES = 5
+
+
+def _sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _control_files(root, state, workflow):
+    names = [workflow.STATE, workflow.DRAFT, workflow.PLAN, workflow.EVIDENCE, workflow.REVIEW, workflow.BACKLOG]
+    task_dir = root / workflow.WORK / "tasks" / state["task"]
+    found = [Path(n) for n in names if (root / n).is_file()]
+    if task_dir.is_dir():
+        found += sorted(p.relative_to(root) for p in task_dir.rglob("*") if p.is_file() and not p.is_symlink())
+    return found
+
+
+def _folder(root, task):
+    return root / RESTORE / task
+
+
+def points(root, state):
+    folder = _folder(root, state["task"])
+    result = []
+    if folder.is_dir():
+        for meta in sorted(folder.glob("*/meta.json")):
+            try:
+                result.append({**json.loads(meta.read_text(encoding="utf-8")), "dir": meta.parent.name})
+            except (OSError, ValueError):
+                continue
+    return result
+
+
+def checkpoint(root, state, label, workflow):
+    folder = _folder(root, state["task"])
+    number = max([int(p["dir"].split("-", 1)[0]) for p in points(root, state)] + [0]) + 1
+    target = folder / f"{number:03d}-{label.replace(':', '_')}"
+    files = {}
+    for rel in _control_files(root, state, workflow):
+        dst = target / "files" / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(root / rel, dst)
+        files[rel.as_posix()] = _sha(dst)
+    meta = {"label": label, "utc": datetime.now(timezone.utc).isoformat(), "phase": state["phase"],
+            "completed": [r["id"] for r in state["completed"]], "bundle_sha256": state.get("bundle_sha256"),
+            "files": files}
+    (target / "meta.json").write_text(json.dumps(meta, indent=2, sort_keys=True), encoding="utf-8")
+    for old in points(root, state)[:-MAX_POINTS]:
+        shutil.rmtree(folder / old["dir"], ignore_errors=True)
+    return meta
+
+
+def listing(root, state):
+    return [{k: p[k] for k in ("label", "utc", "phase", "completed", "bundle_sha256")} for p in points(root, state)]
+
+
+def _atomic_copy(src, dst):
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=dst.parent)
+    os.close(fd)
+    shutil.copyfile(src, tmp)
+    os.replace(tmp, dst)
+
+
+def _record(state, kind, **details):
+    state.setdefault("recoveries", []).append({"action": kind, "utc": datetime.now(timezone.utc).isoformat(), **details})
+
+
+def _limit(state):
+    if len(state.get("recoveries", [])) >= MAX_RECOVERIES:
+        raise ValueError(f"Recovery limit ({MAX_RECOVERIES}) reached for this task; restart with the human's confirmation")
+
+
+def previous_point(root, state):
+    found = points(root, state)
+    seal = next((i for i, p in enumerate(found) if p["label"] == "seal"), None)
+    if seal is None or len(found) < 2 or found[-1]["label"] == "seal" or state["phase"] in {"DISCOVERY", "PLANNING", "COMPLETE"}:
+        raise ValueError("Nothing older than the sealed plan to go back to: changing the plan is a restart "
+                         "(init --restart, which the human must confirm), not a back")
+    return found[-2]
+
+
+def back(root, state, workflow):
+    _limit(state)
+    target = previous_point(root, state)
+    folder = _folder(root, state["task"])
+    base = folder / target["dir"] / "files"
+    for rel, digest in target["files"].items():
+        if not (base / rel).is_file() or _sha(base / rel) != digest:
+            raise ValueError(f"Restore point {target['label']} is damaged ({rel}); use reopen or restart")
+    previous = json.loads((base / workflow.STATE).read_text(encoding="utf-8"))
+    for rel in target["files"]:
+        _atomic_copy(base / rel, root / rel)
+    for newer in points(root, state):
+        if newer["dir"] > target["dir"]:
+            shutil.rmtree(folder / newer["dir"], ignore_errors=True)
+    state = {**previous, "recoveries": list(state.get("recoveries", []))}
+    _record(state, "back", to=target["label"])
+    workflow.log_phase(state, "back")
+    workflow.write(root / workflow.STATE, state)
+    return {"phase": state["phase"], "restored": target["label"], "completed": [r["id"] for r in state["completed"]]}
+
+
+def reopen(root, state, slice_id, workflow):
+    done = [r["id"] for r in state["completed"]]
+    if slice_id not in done:
+        raise ValueError(f"{slice_id} has not been verified (verified: {', '.join(done) or 'none'}), so there is nothing to reopen")
+    if state["phase"] == "COMPLETE":
+        raise ValueError("The task is complete; start a new task instead")
+    _limit(state)
+    keep = state["completed"][:done.index(slice_id)]
+    dropped = done[done.index(slice_id):]
+    # The slice becomes the active one again: its files may be corrected inside its approved paths and its
+    # operation receipts stay (they were checked when first applied), so nothing is run twice.
+    first = state["completed"][len(keep)]
+    state.update(completed=keep, active={"id": slice_id, "attempts": 0, "operations": first["operations"]}, phase="EXECUTING")
+    for stale in ("final", "visual_receipts"):
+        state.pop(stale, None)
+    _record(state, "reopen", slice=slice_id, dropped=dropped)
+    workflow.log_phase(state, "reopen", slice_id)
+    workflow.write(root / workflow.STATE, state)
+    return {"phase": state["phase"], "completed": [r["id"] for r in keep], "reopened": dropped,
+            "next": f"Fix the files inside the approved scope of {slice_id}, then verify {slice_id} and the later steps again in order."}
+
+
+def gate_text(root, state, action, step, workflow):
+    """Validate a mutating recovery and return the plain-language prompt for the human (raises when impossible)."""
+    if action == "reopen":
+        done = [r["id"] for r in state["completed"]]
+        if step not in done:
+            raise ValueError(f"{step} has not been verified (verified: {', '.join(done) or 'none'}), so there is nothing to reopen")
+        dropped = ", ".join(done[done.index(step):])
+        return (f"Reopen step {step}? The verified result of {dropped} is forgotten and they must be verified again in order. "
+                "The approved plan and your approval stay as they are, and no project file is touched. Press Yes only if you want that.")
+    target = previous_point(root, state)
+    return (f"Go back one step to the milestone '{target['label']}'? Newer progress is forgotten and the work continues from there. "
+            "The approved plan stays, and no project file is touched. Press Yes only if you want that.")
+
+
+def doctor(root, state, blocked, workflow, messages):
+    """Plain-language diagnosis plus at least one safe way forward for any blocked state."""
+    found = points(root, state)
+    done = [r["id"] for r in state["completed"]]
+    actions = []
+    files = []
+    if blocked and blocked.startswith("Out-of-scope or unapproved changes:"):
+        files = [n.strip() for n in blocked.split(":", 1)[1].split(",") if n.strip()]
+    bundle = None
+    try:
+        bundle_path, _ = workflow.paths(root, state)
+        bundle = workflow.read_json(bundle_path) if bundle_path.is_file() else None
+    except (OSError, ValueError):
+        bundle = None
+    if files and bundle:
+        for change in bundle["plan"]["changes"]:
+            if change["id"] in done and any(workflow.covers(name, change.get("paths", [])) for name in files):
+                actions.append({"action": "reopen", "slice": change["id"], "command": f"workflow.py reopen {change['id']}",
+                                "label": f"Reopen step {change['id']} so its corrected files can be verified again",
+                                "recommended": False})
+                break
+    if files:
+        actions.append({"action": "manual", "command": "undo the listed changes yourself, then run workflow.py status",
+                        "label": "Undo the changes in " + ", ".join(files), "recommended": False})
+    try:
+        target = previous_point(root, state)
+        actions.append({"action": "back", "command": "workflow.py back", "label": f"Go back to '{target['label']}'", "recommended": False})
+    except ValueError:
+        pass
+    if not actions:
+        actions.append({"action": "restart", "command": "workflow.py init --restart (the human must confirm)",
+                        "label": "Start the task again (the approved plan and progress are discarded)", "recommended": False})
+    actions[0]["recommended"] = True
+    text = messages.render(full={}, stage="EXECUTION", status="BLOCKED" if blocked else "IN_PROGRESS", blocker=blocked,
+                           counts={}, active=None, awaiting_approval=False, total_slices=None)
+    return {"blocked": bool(blocked), "message": text, "actions": actions, "restore_points": len(found),
+            "recoveries_used": len(state.get("recoveries", []))}

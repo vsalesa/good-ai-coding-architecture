@@ -29,6 +29,7 @@ import workflow_approval
 import workflow_messages
 import workflow_query
 import workflow_help
+import workflow_recover
 from harness_capabilities import preference, reminder
 import workflow_repair
 from workflow_repair_journal import RepairJournal, bytes_digest, json_bytes, repair_key, patch_intent
@@ -669,6 +670,15 @@ def repair_evaluation(root, state, policy, patch_file, syntax_sha=None, *, inten
     return transaction.complete(actual) if transaction is not None else result
 
 
+def keep_restore_point(root, state, label):
+    """Best effort: a failed restore point must never block the work itself."""
+    try:
+        workflow_recover.checkpoint(root, state, label, sys.modules[__name__])
+        return None
+    except (OSError, ValueError, KeyError) as exc:
+        return f"Restore point '{label}' was not saved: {exc}"
+
+
 def plan_phase(root, state, policy, harness="generic"):
     if state["phase"] != "DISCOVERY":
         raise ValueError("Only DISCOVERY can enter PLANNING")
@@ -686,6 +696,7 @@ def plan_phase(root, state, policy, harness="generic"):
     state.update(phase="PLANNING", evaluation_sha256=digest(evaluations))
     log_phase(state, "plan")
     write(root / STATE, state)
+    keep_restore_point(root, state, "plan")
     return {"phase": "PLANNING", "evaluated": len(evaluations), "mode": state["mode"],
             "plan_contract": planning_contract(state, policy), "native_planning": native,
             "evidence": EVIDENCE.as_posix(), "anchors": sum(len(r["evidence"]) for r in evaluations),
@@ -766,6 +777,7 @@ def seal(root, state, policy, source):
     state["bundle_sha256"] = sha(bundle_path)
     log_phase(state, "seal")
     write(root / STATE, state)
+    keep_restore_point(root, state, "seal")
     return {"phase": "APPROVAL", "report_pages": 1 + len(bundle["dossier"]["pages"]),
             "candidate_pages": sum(p["kind"] == "candidates" for p in bundle["dossier"]["pages"]),
             "decision_review_counts": review["counts"] if review is not None else {},
@@ -812,6 +824,26 @@ def approve(root, state):
     write(root / STATE, state)
     return {"phase": state["phase"], "approved": True, "approved_by": fields["approved_by"],
             "next": "Run start for the first slice."}
+
+
+def recovery_request(root, state, action, step):
+    """Validate a mutating recovery, arm its action-bound token and return the plain prompt for the hook."""
+    text = workflow_recover.gate_text(root, state, action, step, sys.modules[__name__])
+    bundle_path, _ = paths(root, state)
+    workflow_approval.arm(root, state["task"], sha(bundle_path), action + (":" + step if step else ""))
+    return text
+
+
+def recover(root, state, action, step):
+    """reopen/back: validate first, then require the human's click for exactly this action."""
+    workflow_recover.gate_text(root, state, action, step, sys.modules[__name__])
+    bundle_path, _ = paths(root, state)
+    if not workflow_approval.consume(root, state["task"], sha(bundle_path), action + (":" + step if step else "")):
+        raise ValueError("A human confirmation is required: the native Yes prompt has not been answered "
+                         "for this recovery (or it expired). Run the command again and wait for the human.")
+    module = sys.modules[__name__]
+    return (workflow_recover.reopen(root, state, step, module) if action == "reopen"
+            else workflow_recover.back(root, state, module))
 
 
 def approved_bundle(root, state, decision):
@@ -1139,6 +1171,8 @@ def execute(root, state, policy, decision, action, step_id):
         state.update(phase="COMPLETE", final=digest(current))
     log_phase(state, action, None if action == "finish" else step_id)
     write(root / STATE, state)
+    if action == "verify" and state["active"] is None:
+        keep_restore_point(root, state, "verified:" + step_id)
     return {"phase": state["phase"], "task": state["task"], "completed": [x["id"] for x in state["completed"]]}
 
 
@@ -1266,7 +1300,7 @@ def _status(root, state, policy, decision, harness):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract", "repair", "confirm-mode", "confirm-facets", "fill", "add-test-check", "approve", "query"))
+    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract", "repair", "confirm-mode", "confirm-facets", "fill", "add-test-check", "approve", "query", "restore-points", "doctor", "reopen", "back"))
     parser.add_argument("step", nargs="?")
     parser.add_argument("--profile", action="append", default=[])
     parser.add_argument("--restart", action="store_true")
@@ -1310,6 +1344,11 @@ def main():
             result = query(root, load(root), args.step, args.name)
         elif args.action == "autonomy":
             result = autonomy.configuration(policy) or {"mode": "legacy", "final_sealed_approval_required": True}
+        elif args.action == "restore-points":
+            result = {"points": workflow_recover.listing(root, load(root))}
+        elif args.action == "doctor":
+            state = load(root)
+            result = workflow_recover.doctor(root, state, status(root, state, policy, decision, args.harness).get("blocked"), sys.modules[__name__], workflow_messages)
         elif args.action == "tools":
             result = {"operations": {identity: tool_operations.preview(row)
                                      for identity, row in commands(policy, "operations").items()}}
@@ -1340,6 +1379,8 @@ def main():
                     result = confirm_facets(root, load(root), args.facet)
                 elif args.action == "approve":
                     result = approve(root, load(root))
+                elif args.action in {"reopen", "back"}:
+                    result = recover(root, load(root), args.action, args.step)
                 elif args.action == "add-test-check":
                     result = add_test_check(root, load(root), policy, args.name)
                 elif args.action == "configure-tools":

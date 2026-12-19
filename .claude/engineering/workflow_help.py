@@ -11,6 +11,10 @@ def _c(action, example, why):
 
 ALWAYS = [
     _c("status", "status --summary --text", "Plain-language progress for the person; plain `status` is the full diagnostic."),
+    _c("doctor", "doctor", "When blocked: plain-language diagnosis and at least one safe way forward."),
+    _c("restore-points", "restore-points", "List the milestones recovery can return to."),
+    _c("reopen", "reopen C1", "After the human's Yes: forget a verified step and later ones so they can be verified again."),
+    _c("back", "back", "After the human's Yes: return to the previous milestone."),
     _c("query", "query remaining | next [--name N] | row --name X | files --name PATTERN | paths | get --name a.b",
        "Look things up read-only instead of writing code or exploring."),
 ]

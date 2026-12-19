@@ -18,20 +18,20 @@ def now():
     return datetime.now(timezone.utc)
 
 
-def arm(root, task, bundle_sha):
+def arm(root, task, bundle_sha, action="approve"):
     path = root / TOKEN
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"task": task, "workflow_sha256": bundle_sha, "nonce": secrets.token_hex(8),
+    path.write_text(json.dumps({"task": task, "action": action, "workflow_sha256": bundle_sha, "nonce": secrets.token_hex(8),
                                 "expires_utc": (now() + TTL).isoformat()}), encoding="utf-8")
 
 
-def consume(root, task, bundle_sha):
+def consume(root, task, bundle_sha, action="approve"):
     """Return True once for a fresh token bound to this task and bundle; always removes the token."""
     path = root / TOKEN
     try:
         token = json.loads(path.read_text(encoding="utf-8"))
         path.unlink()
-        return (token["task"] == task and token["workflow_sha256"] == bundle_sha
+        return (token["task"] == task and token.get("action", "approve") == action and token["workflow_sha256"] == bundle_sha
                 and now() < datetime.fromisoformat(token["expires_utc"]))
     except (OSError, ValueError, KeyError, TypeError):
         return False
