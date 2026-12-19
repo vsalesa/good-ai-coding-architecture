@@ -231,6 +231,19 @@ def log_phase(state, action, slice_id=None):
 def init(root, policy, selected, restart, requested_mode="auto", intent="unspecified", harness="generic"):
     if (root / STATE).exists() and load(root)["phase"] != "COMPLETE" and not restart:
         raise ValueError("Active task exists. Resume it; --restart invalidates its approval.")
+    carried = {}
+    if restart and (root / STATE).exists():
+        # A restart that omits a declaration keeps the previous task's: omitting --profile once cost a
+        # whole task (33 candidates instead of 45). Explicit flags always win; the mode is re-proposed.
+        try:
+            previous = load(root)
+            old_profiles, old_intent = list(previous["catalogue"]["profiles"]), previous.get("intent", "unspecified")
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            old_profiles, old_intent = [], "unspecified"
+        if not selected and old_profiles:
+            selected, carried["profile"] = list(old_profiles), list(old_profiles)
+        if intent == "unspecified" and old_intent != "unspecified":
+            intent, carried["intent"] = old_intent, old_intent
     config = autonomy.configuration(policy)
     native_planning.configuration(policy)
     if intent not in native_planning.INTENTS:
@@ -266,7 +279,8 @@ def init(root, policy, selected, restart, requested_mode="auto", intent="unspeci
             "native_planning": native_planning.decision(state, policy, harness),
             "evidence_rule": "initial file anchors + argument" if mode == "rework" else "structured design argument",
             "mode_confirmation": MODE_QUESTION | {"proposed": mode},
-            "excluded": catalogue.get("excluded", [])}
+            "excluded": catalogue.get("excluded", []),
+            **({"carried_over": carried} if carried else {})}
 
 
 NO_PROFILE = "none"

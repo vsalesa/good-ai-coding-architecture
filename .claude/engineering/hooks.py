@@ -60,6 +60,37 @@ def prospective_text(tool, payload, old):
         return None
     return old.replace(before, after, -1 if payload.get("replace_all", False) else 1)
 
+def restarts_sealed_workflow(payload):
+    """True for an agent-run `workflow.py ... init ... --restart` while a plan is sealed or executing."""
+    import shlex
+    command = payload.get("command", payload.get("cmd")) if isinstance(payload, dict) else None
+    if not isinstance(command, str):
+        return False
+    try:
+        lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
+        lexer.whitespace_split = True
+        words = list(lexer)
+    except ValueError:
+        return False
+    segment, segments = [], []
+    for word in words:
+        if word and set(word) <= set(";&|()<>"):
+            segments.append(segment)
+            segment = []
+        else:
+            segment.append(word)
+    segments.append(segment)
+    for part in segments:
+        scripts = [i for i, w in enumerate(part) if Path(w).name == "workflow.py"]
+        rest = part[scripts[0] + 1:] if scripts else []
+        if "init" in rest and "--restart" in rest:
+            try:
+                import workflow
+                return workflow.load(ROOT)["phase"] not in {"DISCOVERY", "COMPLETE"}
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                return False
+    return False
+
 def unresolved_sessions(statefile):
     for candidate in sorted(STATE.glob("*.json")):
         if candidate != statefile:
@@ -109,6 +140,12 @@ def handle(data):
     if event == "PreToolUse":
         tool = data.get("tool_name","")
         payload = data.get("tool_input",{})
+        if strict and tool in gdc.SHELL_TOOLS and restarts_sealed_workflow(payload):
+            # A restart discards the sealed approval and all progress: only the human may decide it.
+            print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "permissionDecision": "ask",
+                "permissionDecisionReason": "workflow.py init --restart would discard the current sealed plan, "
+                                            "its approval and any verified slices. Confirm only if you want to start over."}}))
+            return 0
         if strict and tool in gdc.SHELL_TOOLS:
             dispatch = gdc.resolve(ROOT, policy, data)
             counters = state.setdefault("deterministic_dispatch", {})

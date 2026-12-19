@@ -1168,6 +1168,56 @@ sys.exit(workflow.main())
         self.cli("init", ok=False)
         self.assertTrue(lock.is_dir())
 
+    def test_restart_carries_over_declared_profile_and_intent(self):
+        first = self.cli("init", "--profile", "Python", "--intent", "small_feature", "--mode", "greenfield")
+        restarted = self.cli("init", "--restart", declare_profile=False)
+        state = workflow.load(self.root)
+        self.assertEqual((state["catalogue"]["profiles"], state["intent"]), (["Python"], "small_feature"))
+        self.assertEqual(restarted["candidates"], first["candidates"])
+        self.assertEqual(restarted["carried_over"], {"profile": ["Python"], "intent": "small_feature"})
+        self.assertNotEqual(restarted["task"], first["task"])
+
+    def test_restart_explicit_flags_override_the_previous_task(self):
+        self.cli("init", "--profile", "Python", "--intent", "small_feature", "--mode", "greenfield")
+        restarted = self.cli("init", "--restart", "--profile", "none")
+        state = workflow.load(self.root)
+        self.assertEqual((state["catalogue"]["profiles"], state["intent"]), ([], "small_feature"))
+        self.assertEqual(restarted["carried_over"], {"intent": "small_feature"})
+        fresh = self.cli("init", "--restart", "--profile", "none", "--intent", "review")
+        self.assertEqual(workflow.load(self.root)["intent"], "review")
+        self.assertNotIn("carried_over", fresh)
+
+    def restart_hook(self, command):
+        return self.hook("PreToolUse", tool_name="Bash", tool_input={"command": command}, cwd=str(self.root))
+
+    def test_hook_asks_the_human_before_restarting_a_sealed_workflow(self):
+        self.seal()
+        for command in ("python3 .claude/engineering/workflow.py init --restart --profile Python",
+                        "cd . && python3 .claude/engineering/workflow.py --root . init --profile Python --restart"):
+            out = self.restart_hook(command)
+            self.assertEqual(out.returncode, 0, out.stderr)
+            decision = json.loads(out.stdout)["hookSpecificOutput"]
+            self.assertEqual((decision["hookEventName"], decision["permissionDecision"]), ("PreToolUse", "ask"))
+            self.assertIn("approval", decision["permissionDecisionReason"])
+        self.assertEqual(self.cli("status")["phase"], "APPROVAL")  # asking never changes state
+
+    def test_hook_asks_before_discarding_frozen_planning_research(self):
+        self.cli("init", "--profile", "Python")
+        self.fill()
+        self.cli("plan")
+        self.assertEqual(self.cli("status")["phase"], "PLANNING")
+        out = self.restart_hook("python3 .claude/engineering/workflow.py init --restart --profile Python")
+        self.assertEqual(json.loads(out.stdout)["hookSpecificOutput"]["permissionDecision"], "ask")
+
+    def test_hook_does_not_ask_for_a_restart_during_discovery_or_other_commands(self):
+        self.cli("init", "--profile", "Python")
+        self.assertNotIn("permissionDecision", self.restart_hook(
+            "python3 .claude/engineering/workflow.py init --restart --profile Python").stdout)
+        for command in ("python3 .claude/engineering/workflow.py status",
+                        "python3 .claude/engineering/workflow.py init",
+                        "echo --restart"):
+            self.assertNotIn("permissionDecision", self.restart_hook(command).stdout, command)
+
 class TestCountEvidenceTests(unittest.TestCase):
     def test_shared_runner_enforces_fresh_metrics(self):
         import tool_operations
