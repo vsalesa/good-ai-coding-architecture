@@ -66,7 +66,9 @@ class WorkflowTests(unittest.TestCase):
         self.fill()
         planned = self.cli("plan")
         self.assertTrue(planned["plan_contract"].get("testing", {}).get("required"))
-        self.assertEqual(quality.read_json(self.root / workflow.PLAN)["testing"]["cases"], [])
+        blank = quality.read_json(self.root / workflow.PLAN)["testing"]["cases"]
+        self.assertEqual(1, len(blank))
+        self.assertEqual({""}, set(blank[0].values()))  # a blank row with the exact field names, never a finished case
         self.plan.pop("testing", None)
         workflow.write(self.root / workflow.PLAN, self.plan)
         self.assertIn("testing", self.cli("seal", ok=False)["reason"].lower())
