@@ -69,3 +69,23 @@ def for_phase(phase):
 
 def lines(phase):
     return [f"{c['example']}: {c['why']}" for c in for_phase(phase)]
+
+
+# Phase -> the reference sections worth reading now. Curated, not retrieved: the phase is known, so the controller
+# can name the guidance without a search (GCR remains available for open questions). A test checks every pointer.
+GUIDANCE = {
+    "DISCOVERY": [("references/candidate-evidence.md", "Write the generated matrix"),
+                  ("references/decision-autonomy.md", "Choose the policy before initialization")],
+    "PLANNING": [("references/testing-enforcement.md", "Planning and enforcement"),
+                 ("references/testing-enforcement.md", "Per-case evidence"),
+                 ("references/executable-workflow.md", "Executable workflow (strict policy)")],
+    "APPROVAL": [("references/decision-autonomy.md", "Planning and interaction")],
+    "EXECUTION": [("references/testing-enforcement.md", "Per-case evidence"),
+                  ("references/deterministic-apply.md", "Deterministic apply and progressive persistence")],
+    "COMPLETE": [],
+}
+
+
+def reading(phase):
+    """Short pointers (file and section) for the phase; the agent reads only these, not the whole references."""
+    return [f".claude/engineering/{path} -> {heading}" for path, heading in GUIDANCE.get(STAGE.get(phase, phase), [])]

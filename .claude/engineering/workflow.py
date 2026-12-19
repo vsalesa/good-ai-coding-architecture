@@ -288,7 +288,7 @@ def init(root, policy, selected, restart, requested_mode="auto", intent="unspeci
             "evidence_rule": "initial file anchors + argument" if mode == "rework" else "structured design argument",
             "mode_confirmation": MODE_QUESTION | {"proposed": mode},
             "facet_questions": workflow_facets.QUESTION,
-            "commands": workflow_help.lines("DISCOVERY"),
+            "commands": workflow_help.lines("DISCOVERY"), "read_now": workflow_help.reading("DISCOVERY"),
             "excluded": catalogue.get("excluded", []),
             **({"carried_over": carried} if carried else {})}
 
@@ -1235,7 +1235,7 @@ def _status(root, state, policy, decision, harness):
     result = {"complexity": complexity(state), "task": state["task"], "phase": state["phase"], "profiles": state["catalogue"]["profiles"],
               "completed": [r["id"] for r in state["completed"]], "active": state["active"],
               "mode": state.get("mode"), "native_planning": native_planning.decision(state, policy, harness),
-              "phase_log": state.get("phase_log", []), "commands": workflow_help.lines(state["phase"])}
+              "phase_log": state.get("phase_log", []), "commands": workflow_help.lines(state["phase"]), "read_now": workflow_help.reading(state["phase"])}
     if state["phase"] == "DISCOVERY":
         result["repair_attempts_remaining"] = max(0, 3 - state.get("evaluation_repair_attempts", 0))
         transaction = state.get(RepairJournal.FIELD)

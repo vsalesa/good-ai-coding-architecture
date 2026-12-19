@@ -1401,6 +1401,18 @@ sys.exit(workflow.main())
         self.assertNotIn("approve", discovery)
         self.assertIn("approve", {c["action"] for c in workflow_help.for_phase("APPROVAL")})
 
+    def test_phase_reading_pointers_name_real_sections_and_reach_the_agent(self):
+        import re, workflow_help
+        for phase, pointers in workflow_help.GUIDANCE.items():
+            for path, heading in pointers:
+                text = (self.core / path).read_text(encoding="utf-8")
+                self.assertTrue(re.search(r"^#+ " + re.escape(heading) + r"\s*$", text, re.M), (path, heading))
+        started = self.cli("init", "--profile", "Python")
+        self.assertTrue(started["read_now"])
+        self.assertEqual(started["read_now"], self.cli("status")["read_now"])
+        out = self.hook("UserPromptSubmit", prompt="hello")
+        self.assertIn("Read now", json.loads(out.stdout)["hookSpecificOutput"]["additionalContext"])
+
     def test_commands_reach_the_agent_through_init_status_and_the_session_hook(self):
         started = self.cli("init", "--profile", "Python")
         self.assertIn("query", " ".join(started["commands"]))
