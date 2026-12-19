@@ -1,0 +1,20 @@
+{
+  "phase": "DISCOVERY",
+  "facets": {
+    "ui": "no",
+    "persistence": "no",
+    "network_api": "no",
+    "async_events": "no",
+    "multi_service": "no"
+  },
+  "complexity": {
+    "tier": "light",
+    "reasons": [
+      "small declared task and none of the five project facets applies"
+    ]
+  },
+  "resolved": 11,
+  "written_now": 11,
+  "unanswered": [],
+  "next": "Decide the remaining candidates (the ruled-out ones are already filled): run python3 .claude/engineering/workflow.py query next, then run: python3 .claude/engineering/workflow.py plan"
+}

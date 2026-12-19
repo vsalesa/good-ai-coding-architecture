@@ -1,0 +1,11 @@
+{
+  "left": 34,
+  "rows": [
+    {
+      "id": "a87e50649db7e40d",
+      "group": "architecture",
+      "candidate": "Layered / N-Tier",
+      "reference": "references/patterns.md"
+    }
+  ]
+}

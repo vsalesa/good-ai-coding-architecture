@@ -1,0 +1,28 @@
+{
+  "phase": "APPROVAL",
+  "report_pages": 20,
+  "candidate_pages": 9,
+  "decision_review_counts": {
+    "AGENT_DELEGATED": 56,
+    "HUMAN_REVIEW": 3
+  },
+  "required_decision_ids": [
+    "slice:C1",
+    "slice:C2",
+    "commands:test"
+  ],
+  "notice": "Human reviewer must inspect required choices and approve exact decision IDs; never self-approve.",
+  "human_decision_fields": {
+    "status": "approved",
+    "mode": "greenfield",
+    "architecture": "Layered / N-Tier",
+    "scaffold": "No scaffold; stdlib only",
+    "approved_by": "HUMAN REVIEWER",
+    "workflow_task_id": "a3773c86187e46c19228c9dcac4d5a08",
+    "workflow_sha256": "b8fbcc5a25022bf1e4563368cfa7ffd1372405cc2f166b79a583b29cac89857c",
+    "report_path": ".claude/engineering/workflow/tasks/a3773c86187e46c19228c9dcac4d5a08/report.md",
+    "report_sha256": "e77a791f8527ad26f4882e72ae8c6490d4680a42cdfad1711b66a9053ca119ce",
+    "decision_review_sha256": "f066ad0986827980a23267b0f26a68f9c4ed37659a49b9278f6034411ec3811f",
+    "reviewed_decision_ids": []
+  }
+}

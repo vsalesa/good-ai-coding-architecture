@@ -1,0 +1,54 @@
+{
+  "blocked": false,
+  "kind": null,
+  "message": {
+    "title": "Ready to build",
+    "text": "The plan is approved. I'll start with the first step.",
+    "options": [],
+    "detail": ""
+  },
+  "question": {
+    "title": "Go back?",
+    "question": "Nothing is blocked. These are the ways to go back if you want one.",
+    "options": [
+      {
+        "label": "Correct the plan (nothing is verified yet; the old approval is cancelled)",
+        "command": "workflow.py amend",
+        "recommended": true
+      },
+      {
+        "label": "Go back to 'approved'",
+        "command": "workflow.py back",
+        "recommended": false
+      },
+      {
+        "label": "Start the task again (the approved plan and progress are discarded)",
+        "command": "workflow.py init --restart (the human must confirm)",
+        "recommended": false
+      }
+    ],
+    "how_to_ask": "Show this to the person with the native question tool exactly as written, then run the command of the option they pick (rollback and amend ask for their Yes themselves). Never pick for them."
+  },
+  "actions": [
+    {
+      "action": "amend",
+      "command": "workflow.py amend",
+      "label": "Correct the plan (nothing is verified yet; the old approval is cancelled)",
+      "recommended": true
+    },
+    {
+      "action": "back",
+      "command": "workflow.py back",
+      "label": "Go back to 'approved'",
+      "recommended": false
+    },
+    {
+      "action": "restart",
+      "command": "workflow.py init --restart (the human must confirm)",
+      "label": "Start the task again (the approved plan and progress are discarded)",
+      "recommended": false
+    }
+  ],
+  "restore_points": 4,
+  "recoveries_used": 0
+}
