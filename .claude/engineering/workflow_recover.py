@@ -70,6 +70,17 @@ def has_git(root):
         return False
 
 
+def ensure_git(root):
+    """Rollback of the person's files needs git: start a repository when there is none (history is never touched)."""
+    if has_git(root):
+        return "present"
+    try:
+        _git(root, "init", "-q")
+        return "initialised"
+    except (ValueError, OSError):
+        return "unavailable"
+
+
 def snapshot_tree(root):
     """Tree id of the project files as they are now (ignored files excluded), without touching the real index."""
     fd, index = tempfile.mkstemp(prefix="gaica-index-")

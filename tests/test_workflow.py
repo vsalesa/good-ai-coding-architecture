@@ -11,6 +11,7 @@ import unittest
 KIT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KIT / ".claude/engineering"))
 import autonomy
+import plan_report
 import quality
 import workflow
 import workflow_catalog
@@ -90,6 +91,11 @@ class WorkflowTests(unittest.TestCase):
         plan["changes"][0].update(paths=["hello_sum.py"], check_ids=["test"])
         plan["changes"][1].update(paths=["tests/"], check_ids=["test"], operation_ids=["generate"])
         plan["testing"]["cases"][0]["test_ref"] = "tests.test_hello_sum.SumTests.test_adds"
+        moved = plan_report.normalise_check_order(plan)  # GAICA fixes the order itself where it can
+        self.assertEqual([{"check": "test", "step": "C1", "tests": "tests/test_hello_sum.py", "created_in": "C2"}], moved)
+        self.assertIn("tests/test_hello_sum.py", plan["changes"][0]["paths"])  # C1 now creates its tests too
+        workflow.validate_plan(plan, self.policy)
+        plan["changes"][0]["paths"] = ["hello_sum.py"]  # the validator remains as the backstop
         with self.assertRaises(ValueError) as caught:
             workflow.validate_plan(plan, self.policy)
         message = str(caught.exception)
@@ -103,6 +109,19 @@ class WorkflowTests(unittest.TestCase):
         plan["changes"][1]["paths"] = ["tests/"]
         plan["testing"]["cases"][0]["test_ref"] = "approved test command assertion"  # free text cannot be resolved: not judged
         workflow.validate_plan(plan, self.policy)
+
+    def test_seal_moves_a_check_to_the_step_that_creates_its_tests_and_says_so(self):
+        self.policy["require_test_design"] = True
+        self.plan["changes"][1].update(paths=["tests/"])
+        self.plan["testing"]["cases"][0]["test_ref"] = "tests.test_page.PageTests.test_ok"
+        self.cli("init", "--profile", "Python")
+        self.fill()
+        self.cli("plan")
+        workflow.write(self.root / workflow.PLAN, self.plan)
+        result = self.cli("seal")
+        self.assertEqual("C1", result["check_order_fixed"][0]["step"])
+        on_disk = quality.read_json(self.root / workflow.PLAN)
+        self.assertIn("tests/test_page.py", on_disk["changes"][0]["paths"])
 
     def test_testing_enforcement_validates_required_cases_and_frameworks(self):
         self.policy["require_test_design"] = True
@@ -1874,6 +1893,13 @@ sys.exit(workflow.main())
 
     def git(self, *args):
         return subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True, text=True).stdout.strip()
+
+    def test_init_starts_a_git_repository_when_there_is_none_so_back_can_restore_files(self):
+        self.assertFalse((self.root / ".git").exists())
+        self.assertEqual("initialised", self.cli("init", "--profile", "Python")["git"])
+        self.assertTrue((self.root / ".git").exists())
+        self.assertTrue(all(p["project_files"] for p in self.cli("restore-points")["points"]))
+        self.assertEqual("present", self.cli("init", "--restart", "--profile", "Python")["git"])
 
     def test_back_also_returns_the_project_files_using_git_snapshots_without_touching_the_branch(self):
         self.git("init", "-q")

@@ -203,6 +203,27 @@ def test_files(test_ref):
     return []
 
 
+def normalise_check_order(plan):
+    """Let the earlier step also create the tests its check needs (deterministic fix instead of a refusal)."""
+    from workflow_scope import covers
+    steps = plan["changes"]
+    moved = []
+    for case in (plan.get("testing") or {}).get("cases", []):
+        created = found = None
+        for candidate in test_files(case["test_ref"]):
+            created = next((i for i, step in enumerate(steps) if covers(candidate, step["paths"])), None)
+            if created is not None:
+                found = candidate
+                break
+        if created is None:
+            continue
+        for step in steps[:created]:
+            if case["check_id"] in step["check_ids"] and not covers(found, step["paths"]):
+                step["paths"] = [*step["paths"], found]
+                moved.append({"check": case["check_id"], "step": step["id"], "tests": found, "created_in": steps[created]["id"]})
+    return moved
+
+
 def validate_check_order(plan):
     """A step that runs a check must not precede the step that creates the tests the check runs."""
     from workflow_scope import covers

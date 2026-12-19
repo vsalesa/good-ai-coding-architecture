@@ -261,6 +261,7 @@ def init(root, policy, selected, restart, requested_mode="auto", intent="unspeci
     selected = [name for name in selected if name != NO_PROFILE]
     if declared_none and selected:
         raise ValueError(f"--profile {NO_PROFILE} cannot be combined with other profiles")
+    git_state = workflow_recover.ensure_git(root)
     catalogue = build(root, selected, intent)
     initial = inventory(root, policy)
     mode = project_mode(initial, requested_mode)
@@ -283,7 +284,7 @@ def init(root, policy, selected, restart, requested_mode="auto", intent="unspeci
     write(root / EVIDENCE, {"task": state["task"], "mode": mode, "status": "PENDING"})
     write(root / BACKLOG, {"task": state["task"], "status": "PENDING", "proposals": []})
     keep_restore_point(root, state, "discovery")
-    return {"task": state["task"], "phase": state["phase"], "candidates": len(catalogue["queue"]),
+    return {"task": state["task"], "phase": state["phase"], "candidates": len(catalogue["queue"]), "git": git_state,
             "profiles": catalogue["profiles"], "mode": mode, "autonomy": config, "evaluation": DRAFT.as_posix(), "plan": PLAN.as_posix(),
             "contract": evaluation_contract(mode),
             "native_planning": native_planning.decision(state, policy, harness),
@@ -764,6 +765,10 @@ def planning_inputs(root, state, policy, source):
     if state["evaluation_sha256"] != digest(evaluations):
         raise ValueError("Candidate decisions changed after discovery; restart for review")
     plan = read_evaluation(source)
+    moved = plan_report.normalise_check_order(plan)
+    if moved:
+        write(source, plan)  # the file the person approves is the corrected one
+        state["check_order_fixed"] = moved
     validate_plan(plan, policy)
     design_contract.validate(plan, evaluations)
     design_contract.validate_checks(plan, policy)
@@ -810,7 +815,8 @@ def seal(root, state, policy, source):
     log_phase(state, "seal")
     write(root / STATE, state)
     keep_restore_point(root, state, "seal")
-    return {"phase": "APPROVAL", "report_pages": 1 + len(bundle["dossier"]["pages"]),
+    return {"phase": "APPROVAL", **({"check_order_fixed": state.pop("check_order_fixed")} if state.get("check_order_fixed") else {}),
+            "report_pages": 1 + len(bundle["dossier"]["pages"]),
             "candidate_pages": sum(p["kind"] == "candidates" for p in bundle["dossier"]["pages"]),
             "decision_review_counts": review["counts"] if review is not None else {},
             "required_decision_ids": review["required_ids"] if review is not None else [],
