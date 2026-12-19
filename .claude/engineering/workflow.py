@@ -15,6 +15,7 @@ import sys
 import tempfile
 import uuid
 
+import plan_derive
 import plan_order
 import plan_report
 import design_contract
@@ -772,12 +773,15 @@ def planning_inputs(root, state, policy, source):
         raise ValueError("Candidate decisions changed after discovery; restart for review")
     plan = read_evaluation(source)
     reordered = plan_order.order_steps(plan)  # the controller, not the model, decides the order
+    derived = plan_derive.derive(plan, sorted(commands(policy, "commands")), facet_answers(state))
     moved = plan_report.normalise_check_order(plan)
-    if moved or reordered:
+    if moved or reordered or derived:
         write(source, plan)  # the file the person approves is the corrected one
         state["check_order_fixed"] = moved
     if reordered:
         state["steps_reordered"] = reordered
+    if derived:
+        state["filled_by_gaica"] = derived
     validate_plan(plan, policy)
     design_contract.validate(plan, evaluations)
     design_contract.validate_checks(plan, policy)
@@ -824,7 +828,8 @@ def seal(root, state, policy, source):
     log_phase(state, "seal")
     write(root / STATE, state)
     keep_restore_point(root, state, "seal")
-    return {"phase": "APPROVAL", "plan_card": plan_order.card(plan),
+    filled = state.pop("filled_by_gaica", [])
+    return {"phase": "APPROVAL", "plan_card": plan_order.card(plan, filled),
             "show_card": "Show plan_card to the person exactly as written, then run approve (never your own summary).",
             **({"steps_reordered": state.pop("steps_reordered")} if state.get("steps_reordered") else {}),
             **({"check_order_fixed": state.pop("check_order_fixed")} if state.get("check_order_fixed") else {}),

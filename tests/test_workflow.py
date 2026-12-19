@@ -11,6 +11,7 @@ import unittest
 KIT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KIT / ".claude/engineering"))
 import autonomy
+import plan_derive
 import plan_order
 import plan_report
 import quality
@@ -548,8 +549,12 @@ class WorkflowTests(unittest.TestCase):
         (self.root / "premature.md").unlink()
         self.cli("plan")
         self.plan["changes"][0]["check_ids"] = []
+        with self.assertRaises(ValueError) as caught:  # the rule itself still stands
+            workflow.validate_plan(copy.deepcopy(self.plan), self.policy)
+        self.assertIn("executable check", str(caught.exception))
         workflow.write(self.root / workflow.PLAN, self.plan)
-        self.assertIn("executable check", self.cli("seal", ok=False)["reason"])
+        sealed = self.cli("seal")  # with exactly one approved check GAICA fills it in and says so
+        self.assertIn("step C1 checks", sealed["plan_card"])
 
     def test_existing_option_evidence_is_mandatory_and_verified(self):
         import hashlib
@@ -1931,6 +1936,29 @@ sys.exit(workflow.main())
         self.assertIn("Needs first: C2", card)
         self.assertIn("Show plan_card", result["show_card"])
         self.assertIn("plan_card", self.cli("status"))
+
+    def test_the_controller_fills_only_blank_derivable_plan_fields_and_lists_them(self):
+        plan = {"changes": [
+            {"id": "C1", "paths": ["a.py"], "risk": "", "check_ids": [], "verification": "", "rollback": "", "impacts": ["unknown"]},
+            {"id": "C2", "paths": ["migrations/001.sql"], "risk": "high", "check_ids": ["unit"], "verification": "mine",
+             "rollback": "mine", "impacts": ["unknown"]}],
+            "testing": {"cases": [{"id": "T1", "check_id": ""}]}, "targets": [dict(plan_derive.BLANK_TARGET)]}
+        done = plan_derive.derive(plan, ["unit"], {"ui": "no", "persistence": "no"})
+        first, second = plan["changes"]
+        self.assertEqual((["unit"], "low", []), (first["check_ids"], first["risk"], first["impacts"]))
+        self.assertIn("unit", first["verification"])
+        self.assertEqual(("high", "mine", "mine", ["unknown"]), (second["risk"], second["verification"], second["rollback"], second["impacts"]))
+        self.assertEqual("unit", plan["testing"]["cases"][0]["check_id"])
+        self.assertEqual("all pass", plan["targets"][0]["target"])
+        self.assertTrue(all(d["where"] and d["why"] for d in done))
+        self.assertNotIn("C2 risk", " ".join(d["where"] for d in done))  # the model's own values are never touched
+        ambiguous = {"changes": [{"id": "C1", "paths": ["a.py"], "check_ids": []}]}
+        plan_derive.derive(ambiguous, ["unit", "lint"], {})
+        self.assertEqual([], ambiguous["changes"][0]["check_ids"])  # two checks: the model must choose
+        some_yes = {"changes": [{"id": "C1", "paths": ["a.py"], "impacts": ["unknown"]}]}
+        plan_derive.derive(some_yes, ["unit"], {"ui": "yes", "persistence": "no"})
+        self.assertEqual(["unknown"], some_yes["changes"][0]["impacts"])  # unclear effects still reach the human
+        self.assertIn("Filled in by GAICA", plan_order.card({"changes": [], "title": "t"}, done))
 
     def test_every_command_has_a_usage_reference_and_its_example_parses(self):
         import shlex

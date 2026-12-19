@@ -28,7 +28,7 @@ def order_steps(plan):
     return [s["id"] for s, old in zip(ordered, steps) if s is not old]
 
 
-def card(plan):
+def card(plan, filled=()):
     """Plain text the person can read: steps in the computed order, what each touches, what it depends on, its tests."""
     cases = (plan.get("testing") or {}).get("cases", [])
     lines = [f"Plan: {plan.get('title') or plan.get('goal') or 'the requested change'}", ""]
@@ -39,4 +39,7 @@ def card(plan):
         mine = [c for c in cases if c["contract_id"] in step["contracts"]]
         tests = [c["test_ref"] for c in mine] or ["no planned test case"]
         lines.append("   Tests: " + "; ".join(tests) + (f"  (run by: {', '.join(step['check_ids'])})" if step["check_ids"] else ""))
+    if filled:
+        lines += ["", "Filled in by GAICA (not by the assistant; check them):",
+                  *[f"- {f['where']}: {f['value']}  ({f['why']})" for f in filled]]
     return "\n".join(lines)
