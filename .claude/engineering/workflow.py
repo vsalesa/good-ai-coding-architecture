@@ -31,6 +31,7 @@ import workflow_query
 import workflow_help
 import workflow_recover
 import workflow_complexity
+import workflow_questions
 from harness_capabilities import preference, reminder
 import workflow_repair
 from workflow_repair_journal import RepairJournal, bytes_digest, json_bytes, repair_key, patch_intent
@@ -288,7 +289,7 @@ def init(root, policy, selected, restart, requested_mode="auto", intent="unspeci
             "evidence_rule": "initial file anchors + argument" if mode == "rework" else "structured design argument",
             "mode_confirmation": MODE_QUESTION | {"proposed": mode},
             "facet_questions": workflow_facets.QUESTION,
-            "commands": workflow_help.lines("DISCOVERY"), "read_now": workflow_help.reading("DISCOVERY"),
+            "commands": workflow_help.lines("DISCOVERY"), "read_now": workflow_help.reading("DISCOVERY"), "speaking": workflow_help.SPEAKING,
             "excluded": catalogue.get("excluded", []),
             **({"carried_over": carried} if carried else {})}
 
@@ -302,6 +303,14 @@ def available_profiles():
 
 MODE_QUESTION = {
     "required": True,
+    "native_question": {
+        "question": "Is this a brand-new project, or do you want to change code that already exists here?",
+        "header": "Project type", "multiSelect": False,
+        "options": [
+            {"label": "New project", "description": "The folder has nothing of yours yet; I start from scratch.", "mode": "greenfield"},
+            {"label": "Existing project", "description": "There is code here that I must respect and change carefully.", "mode": "rework"}]},
+    "how_to_ask": "Show native_question exactly as written; put the proposed mode's option first and mark it (Recommended). "
+                  "Map the answer through each option's `mode` to confirm-mode.",
     "ask": "Ask the human with the native question tool (AskUserQuestion in Claude) whether this is a "
            "new project (greenfield) or changes an existing one (rework), showing the proposed mode and the "
            "technology profiles in use; never answer for them. A different stack also requires init --restart.",
@@ -766,6 +775,10 @@ def review_preview(root, state, policy, source, harness="generic"):
             "required_ids": review["required_ids"],
             "native_selection": {"required_choice_count": len(review["required_ids"]),
                                  "groups": autonomy.question_groups(review),
+                                 "plain_questions": workflow_questions.plain_questions(review, autonomy.question_groups(review)),
+                                 "how_to_ask": "Show each plain_questions entry to the human exactly as written (title, question, "
+                                               "options) with the native question tool; never reword it or add technical terms. "
+                                               "Then acknowledge the ids it covers.",
                                  "tools": preference(harness)["selection"], "guidance": reminder(harness)},
             "notice": "Present required choices to the human; no approval or execution occurs."}
 
@@ -1239,7 +1252,7 @@ def _status(root, state, policy, decision, harness):
     result = {"facets_answered": bool(facet_answers(state)), "complexity": complexity(state), "task": state["task"], "phase": state["phase"], "profiles": state["catalogue"]["profiles"],
               "completed": [r["id"] for r in state["completed"]], "active": state["active"],
               "mode": state.get("mode"), "native_planning": native_planning.decision(state, policy, harness),
-              "phase_log": state.get("phase_log", []), "commands": workflow_help.lines(state["phase"]), "read_now": workflow_help.reading(state["phase"])}
+              "phase_log": state.get("phase_log", []), "commands": workflow_help.lines(state["phase"]), "read_now": workflow_help.reading(state["phase"]), "speaking": workflow_help.SPEAKING}
     if state["phase"] == "DISCOVERY":
         result["repair_attempts_remaining"] = max(0, 3 - state.get("evaluation_repair_attempts", 0))
         transaction = state.get(RepairJournal.FIELD)

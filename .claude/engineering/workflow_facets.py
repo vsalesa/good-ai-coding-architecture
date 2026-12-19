@@ -21,11 +21,29 @@ RULES = {
 SOURCE = "Human answer to the project facet question"
 AUTOMATION = {"status": "NOT_APPLICABLE", "existing_tool": "", "decision": "NOT_APPLICABLE",
               "reason": "Candidate not applicable; no automation assessment needed.", "proposal": {}}
+# Ready-to-show native questions (AskUserQuestion allows 4 options and several questions per call, so 5 facets = 2 questions).
+# An option that is not ticked means "no" for that facet; the "None" option ticks nothing.
+NATIVE_QUESTIONS = [
+    {"question": "Which of these will the project need?", "header": "Project needs", "multiSelect": True,
+     "options": [
+         {"label": "None of these (Recommended)", "description": "No screen, no database, no web service: for example a small script.", "facets": []},
+         {"label": "A screen or user interface", "description": "People will click or tap things.", "facets": ["ui"]},
+         {"label": "A database or saved data", "description": "It must keep information between runs.", "facets": ["persistence"]},
+         {"label": "A web or network service", "description": "It offers or calls an online service.", "facets": ["network_api"]}]},
+    {"question": "And will it need either of these?", "header": "More needs", "multiSelect": True,
+     "options": [
+         {"label": "Neither (Recommended)", "description": "Everything runs in one place, one step after another.", "facets": []},
+         {"label": "Background or event processing", "description": "Work that happens later or reacts to events.", "facets": ["async_events"]},
+         {"label": "Several separate services", "description": "Parts that run apart and talk to each other.", "facets": ["multi_service"]}]},
+]
 QUESTION = {
     "optional": True,
     "ask": "Ask the human with the native question tool (AskUserQuestion in Claude), in as many calls as it allows, "
            "whether the project will have each of: " + "; ".join(f"{k} = {v}" for k, v in FACETS.items()) +
            ". Never answer for them. Record the answers; options they rule out are resolved by the controller.",
+    "native_questions": NATIVE_QUESTIONS,
+    "how_to_ask": "Show native_questions exactly as written in ONE native question call (each option's `facets` list says which "
+                  "facet it answers yes to). Facets whose option was not ticked are \"no\"; record all five with confirm-facets.",
     "record": "workflow.py confirm-facets --facet ui=no --facet persistence=yes ... (yes|no per facet)",
 }
 

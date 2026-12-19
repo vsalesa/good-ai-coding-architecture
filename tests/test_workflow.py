@@ -17,6 +17,11 @@ import workflow_catalog
 import workflow_query
 
 
+def workflow_facets_names():
+    import workflow_facets
+    return list(workflow_facets.FACETS)
+
+
 class WorkflowTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -239,6 +244,18 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(len(grouped), len(set(grouped)))
         order = [autonomy.QUESTION_ORDER.index(g["category"]) for g in groups if g["category"] in autonomy.QUESTION_ORDER]
         self.assertEqual(order, sorted(order))
+        plain = preview["native_selection"]["plain_questions"]
+        self.assertEqual([g["ids"] for g in groups], [q["ids"] for q in plain])  # same groups, same exact ids
+        jargon = ("non-delegable", "execution_definition", "commands:", "operations:", "slice:", "plan:", "HUMAN_REVIEW",
+                  "category", "sha", "workflow.py")
+        for question in plain:
+            blob = question["title"] + " " + question["question"] + " " + " ".join(o["label"] for o in question["options"])
+            for word in jargon:
+                self.assertNotIn(word.lower(), blob.lower(), (word, question["title"]))
+            self.assertTrue(question["options"][0]["recommended"])
+        checks = next(q for q in plain if q["title"] == "Run these checks?")
+        self.assertIn("python3", checks["question"])  # the person sees the real command
+        self.assertIn("exactly as written", preview["native_selection"]["how_to_ask"])
         result = self.cli("seal")
         self.assertEqual(result["required_decision_ids"], preview["required_ids"])
         decision = result["human_decision_fields"]
@@ -815,6 +832,19 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual("light", summary["complexity"]["tier"])
         self.assertIn(("Task size", "light"), [(r["label"], r["value"]) for r in summary["rows"]])
         self.assertEqual("standard", self.cli("confirm-facets", "--facet", "ui=yes")["complexity"]["tier"])
+
+    def test_the_controller_supplies_plain_native_questions_for_mode_and_facets(self):
+        started = self.cli("init", "--profile", "Python")
+        jargon = ("greenfield", "rework", "facet", "ui", "persistence", "network_api", "async_events", "multi_service", "workflow.py")
+        questions = [started["mode_confirmation"]["native_question"], *started["facet_questions"]["native_questions"]]
+        for q in questions:
+            blob = " ".join([q["question"], q["header"], *(o["label"] + " " + o["description"] for o in q["options"])]).lower()
+            for word in jargon:
+                self.assertNotRegex(blob, r"\b" + word + r"\b", (word, q["header"]))
+            self.assertLessEqual(len(q["options"]), 4)  # the native tool's limit
+        answered = {f for q in started["facet_questions"]["native_questions"] for o in q["options"] for f in o["facets"]}
+        self.assertEqual(set(workflow_facets_names()), answered)  # all five facets are reachable
+        self.assertEqual({"greenfield", "rework"}, {o["mode"] for o in started["mode_confirmation"]["native_question"]["options"]})
 
     def test_the_plan_draft_shows_the_exact_shapes_the_agent_must_fill(self):
         """P5 trial: 6 failed reviews came from guessed shapes (string candidates, technique-keyed exclusions)."""
@@ -1442,6 +1472,8 @@ sys.exit(workflow.main())
         self.assertEqual(started["commands"], status["commands"])
         out = self.hook("UserPromptSubmit", prompt="hello")
         self.assertIn("query remaining", json.loads(out.stdout)["hookSpecificOutput"]["additionalContext"])
+        self.assertIn("How to talk to the person", json.loads(out.stdout)["hookSpecificOutput"]["additionalContext"])
+        self.assertEqual(started["speaking"], self.cli("status")["speaking"])
 
     def test_status_text_prints_the_plain_message_for_any_harness(self):
         self.cli("init", "--profile", "Python")
@@ -1601,6 +1633,8 @@ sys.exit(workflow.main())
         reason = hook["permissionDecisionReason"]
         self.assertIn("Approve", reason)
         self.assertIn(self.plan["architecture"], reason)
+        for jargon in ("AGENT_DELEGATED", "HUMAN_REVIEW"):
+            self.assertNotIn(jargon, reason)  # the person never sees internal owner names
         self.assertTrue((self.root / self.TOKEN).is_file())
         self.assertEqual("APPROVAL", self.cli("status")["phase"])  # asking never approves
         result = self.cli("approve")  # what runs only after the human pressed Yes

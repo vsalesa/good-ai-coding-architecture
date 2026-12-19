@@ -92,6 +92,17 @@ class HarnessTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIsInstance(json.loads(result.stdout), dict)
 
+    def test_claude_install_allows_routine_controller_commands_but_never_the_human_only_ones(self):
+        import install
+        self.install("--harness", "claude", "--enable-hooks")
+        self.install("--harness", "claude", "--enable-hooks")  # idempotent
+        allow = json.loads((self.root / ".claude/settings.json").read_text())["permissions"]["allow"]
+        self.assertEqual(len(allow), len(set(allow)))
+        self.assertIn("Bash(python3 .claude/engineering/workflow.py status:*)", allow)
+        for action in install.HUMAN_ONLY:
+            self.assertFalse([r for r in allow if f"workflow.py {action}" in r], action)
+        self.assertEqual(set(), set(install.HUMAN_ONLY) & set(install.CONTROLLER_ALLOW))
+
     def test_claude_selection_probe_is_content_free_and_idempotent(self):
         self.install("--harness", "all", "--enable-hooks")
         self.install("--harness", "claude", "--enable-hooks")

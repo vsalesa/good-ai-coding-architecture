@@ -45,7 +45,7 @@ BY_PHASE = {
         _c("contract", "contract", "Show the controller-owned evaluation contract."),
     ],
     "APPROVAL": [
-        _c("approve", "approve", "The human answers a native Yes prompt; never write decision.json yourself."),
+        _c("approve", "approve", "Run it directly: the system itself shows the human the plain Yes prompt. Do NOT ask your own approval question and never write decision.json."),
         _c("tools", "tools", "Preview approved operations."),
     ],
     "EXECUTION": [
@@ -89,3 +89,12 @@ GUIDANCE = {
 def reading(phase):
     """Short pointers (file and section) for the phase; the agent reads only these, not the whole references."""
     return [f".claude/engineering/{path} -> {heading}" for path, heading in GUIDANCE.get(STAGE.get(phase, phase), [])]
+
+
+# How to talk to the person. The controller already wrote the plain texts; the agent must reuse them, not rephrase.
+SPEAKING = [
+    "Speak to the person in plain language, as to someone who has never heard of GAICA: say what is happening, what you need, and the recommended option.",
+    "Never show them phase names, hashes, ids, file or command names, or words like greenfield, rework, slice, candidate, sealed. Keep that in your own notes.",
+    "Ask questions with the native question tool using the exact texts the controller supplies (mode_confirmation.question, facet_questions, plain_questions); do not reword them.",
+    "For progress use `status --summary --text` and relay it as is. Do not ask for approval yourself: run `approve` and let the system prompt the person.",
+]

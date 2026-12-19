@@ -166,6 +166,7 @@ def handle(data):
                 summary += f" Workflow phase: {progress['phase']}. Next: {progress.get('next', progress.get('blocked', 'inspect status'))}."
                 import workflow_help
                 summary += " Commands for this phase: " + " | ".join(workflow_help.lines(progress["phase"])) + "."
+                summary += " How to talk to the person: " + " ".join(workflow_help.SPEAKING)
                 reads = workflow_help.reading(progress["phase"])
                 if reads:
                     summary += " Read now (only these sections): " + "; ".join(reads) + "."

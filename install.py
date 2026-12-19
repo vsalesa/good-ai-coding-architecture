@@ -26,6 +26,12 @@ EVENTS = {
     "Stop": None, "TaskCompleted": None, "ConfigChange": "*",
 }
 
+CONTROLLER_ALLOW = ("status", "query", "contract", "doctor", "restore-points", "review", "tools", "autonomy",
+                    "fill", "confirm-mode", "confirm-facets", "add-test-check", "configure-tools", "add-option",
+                    "plan", "seal", "repair", "start", "apply", "verify", "finish", "run")
+HUMAN_ONLY = ("approve", "reopen", "back", "init")
+
+
 def hook_groups(profile):
     events = EVENTS.copy()
     command = CLAUDE_COMMAND
@@ -53,7 +59,14 @@ def settings_with_hooks(target, profile="claude"):
         if entry not in groups:
             groups.append(entry)
     if profile == "claude":
-        # Separate informational hooks; do not alter existing permission or write gates.
+        # Routine controller commands run without a permission click (the controller itself gates them). The human-only
+        # actions (approve, reopen, back, init) are never listed: their hook asks the person, and a rule must not bypass it.
+        allow = settings.setdefault("permissions", {}).setdefault("allow", [])
+        for action in CONTROLLER_ALLOW:
+            rule = f"Bash(python3 .claude/engineering/workflow.py {action}:*)"
+            if rule not in allow:
+                allow.append(rule)
+        # Separate informational hooks; do not alter existing write gates.
         probe = {"matcher": "AskUserQuestion", "hooks": [{"type": "command",
                  "command": 'python3 "$CLAUDE_PROJECT_DIR/.claude/engineering/selection_probe.py"', "timeout": 10}]}
         for event in ("PreToolUse", "PostToolUse", "PostToolUseFailure"):

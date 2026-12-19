@@ -46,6 +46,7 @@ def summary(bundle, review_counts):
              f"Steps: {len(changes)}. Files it may touch: {', '.join(files[:8])}{' ...' if len(files) > 8 else ''}.",
              f"Test cases planned: {cases}."]
     if review_counts:
-        lines.append("Choices you are approving: " + ", ".join(f"{k} {v}" for k, v in sorted(review_counts.items())) + ".")
+        mine, yours = review_counts.get("AGENT_DELEGATED", 0), review_counts.get("HUMAN_REVIEW", 0)
+        lines.append(f"Of the choices in this plan, you already reviewed {yours} and the assistant made {mine} low-risk ones on its own.")
     lines.append("Press Yes only if you reviewed the plan. If anything differs, work stops and you are asked again.")
     return " ".join(lines)
