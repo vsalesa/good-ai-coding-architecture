@@ -785,6 +785,51 @@ class WorkflowTests(unittest.TestCase):
         self.fill()
         self.assertEqual("PLANNING", self.cli("plan")["phase"])  # state stays consistent for the next steps
 
+    def test_a_registered_test_check_runs_real_unittests_from_seal_to_a_verified_step(self):
+        """P5 chain end to end: add-test-check, plan with code and tests in one step, one-click approval, verify with a real runner."""
+        self.cli("init", "--profile", "Python")
+        self.cli("add-test-check", "--name", "unit")
+        self.fill()
+        self.cli("plan")
+        ref = "tests.test_hello_sum.SumTests.test_adds"
+        self.plan["testing"]["frameworks"][0]["check_ids"] = ["unit"]
+        self.plan["testing"]["cases"][0].update(check_id="unit", test_ref=ref)
+        self.plan["changes"][0].update(paths=["hello_sum.py", "tests/"], check_ids=["unit"])
+        self.plan["changes"][1].update(paths=["result.txt"], check_ids=["unit"], operation_ids=["generate"])
+        workflow.write(self.root / workflow.PLAN, self.plan)
+        sealed = self.cli("seal")
+        decision = sealed["human_decision_fields"]
+        decision["reviewed_decision_ids"] = sealed["required_decision_ids"]
+        decision["approved_by"] = "fixture human"
+        self.approve(decision)
+        self.cli("start", "C1")
+        (self.root / "hello_sum.py").write_text("def add(a, b):\n    return a + b\n")
+        (self.root / "tests").mkdir()
+        (self.root / "tests/__init__.py").write_text("")
+        (self.root / "tests/test_hello_sum.py").write_text(
+            "import unittest\nfrom hello_sum import add\n\nclass SumTests(unittest.TestCase):\n"
+            "    def test_adds(self):\n        self.assertEqual(3, add(1, 2))\n")
+        done = self.cli("verify", "C1")
+        self.assertEqual("READY", done["phase"])
+        receipt = workflow.load(self.root)["completed"][0]["checks"][0]
+        self.assertEqual("unit", receipt["id"])
+        self.assertIn(ref, receipt["cases"]["passed"])  # the evidence names the exact planned case
+
+    def test_shipped_adapter_finds_code_next_to_tests_with_and_without_a_tests_package(self):
+        adapter = KIT / ".claude/engineering/templates/python_unittest_adapter.py"
+        for package, expected in ((True, "tests.test_m.T.test_a"), (False, "test_m.T.test_a")):
+            with tempfile.TemporaryDirectory() as temp:
+                project = Path(temp)
+                (project / "m.py").write_text("VALUE = 1\n")
+                (project / "tests").mkdir()
+                if package:
+                    (project / "tests/__init__.py").write_text("")
+                (project / "tests/test_m.py").write_text(
+                    "import unittest\nimport m\n\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertEqual(1, m.VALUE)\n")
+                done = subprocess.run([sys.executable, str(adapter)], cwd=project, capture_output=True, text=True)
+                self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+                self.assertIn(expected, done.stdout)
+
     def test_add_test_check_is_refused_once_the_plan_is_sealed(self):
         self.seal()
         self.assertIn("sealing", self.cli("add-test-check", "--name", "late", ok=False)["reason"].lower())
