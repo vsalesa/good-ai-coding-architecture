@@ -8,6 +8,7 @@ import hashlib
 import json
 
 MODES = ("automatic", "critical", "all")
+ADAPTIVE = "adaptive"  # automatic for a project the human declared small, critical otherwise
 HARD = {
     "execution_definition": "Exact executable commands/checks must be human-reviewed.",
     "external_install": "New provisioning or external skill installation needs human review.",
@@ -34,17 +35,24 @@ def fingerprint(value):
                                      separators=(",", ":")).encode()).hexdigest()
 
 
-def configuration(policy):
-    """Missing config preserves the existing strict human-approval workflow."""
+def configuration(policy, facets=None, intent=None):
+    """Missing config preserves the existing strict human-approval workflow.
+
+    ``adaptive`` resolves to ``automatic`` only when the human answered every project facet "no"
+    (see workflow_complexity: small intent, no facet applies); anything else, including no answers, stays ``critical``.
+    """
     if "autonomy" not in policy:
         return None
     raw = policy["autonomy"]
     if not isinstance(raw, dict) or set(raw) - {"mode", "overrides"}:
         raise ValueError("Invalid autonomy configuration; use mode and overrides")
-    mode = raw.get("mode")
+    mode = configured = raw.get("mode")
     overrides = raw.get("overrides", {})
-    if mode not in MODES or not isinstance(overrides, dict):
-        raise ValueError("Select autonomy mode automatic, critical or all")
+    if (mode not in MODES and mode != ADAPTIVE) or not isinstance(overrides, dict):
+        raise ValueError("Select autonomy mode automatic, critical, all or adaptive")
+    if mode == ADAPTIVE:
+        import workflow_complexity
+        mode = "automatic" if workflow_complexity.assess(intent, facets)["tier"] == "light" and facets else "critical"
     if set(overrides) - CATEGORIES or any(v not in ("ask", "delegate") for v in overrides.values()):
         raise ValueError("Unknown autonomy category or disposition")
     if any(overrides.get(k) == "delegate" for k in HARD):
@@ -54,7 +62,8 @@ def configuration(policy):
                  for k in sorted(CATEGORIES)}
     effective.update(overrides)
     return {"mode": mode, "overrides": overrides, "effective": effective,
-            "non_delegable": HARD, "final_sealed_approval_required": True}
+            "non_delegable": HARD, "final_sealed_approval_required": True,
+            **({"configured_mode": ADAPTIVE} if configured == ADAPTIVE else {})}
 
 
 def change_category(step):
@@ -87,8 +96,16 @@ def candidate_category(row):
     return "candidate"
 
 
-def build(plan, evaluations, policy):
-    config = configuration(policy)
+NOT_SELECTED = {"REJECT", "NOT_APPLICABLE", "DEFER"}
+
+
+def option_category(option):
+    """A rejected, N/A or deferred alternative changes nothing sealed; free text stays reviewed."""
+    return "candidate" if option.get("decision") in NOT_SELECTED else "architecture"
+
+
+def build(plan, evaluations, policy, facets=None, intent=None):
+    config = configuration(policy, facets, intent)
     if config is None:
         return None
     rows = []
@@ -98,15 +115,45 @@ def build(plan, evaluations, policy):
         rows.append({"id": identity, "category": category, "owner": owner, "label": label,
                      "choice": choice, "evidence": evidence})
 
+    def owner(category):
+        return "HUMAN_REVIEW" if config["effective"][category] == "ask" else "AGENT_DELEGATED"
+
+    by_label = {}
     for row in evaluations:
         add("candidate:" + row["id"], candidate_category(row), row["candidate"],
             row["decision"], {"group": row["group"], "source": row["source"],
                               "reason": row["reason"], "argument": row["argument"],
                               "automation": row["automation"]["decision"]})
+        by_label.setdefault(row["candidate"], []).append(rows[-1])
+
+    def fold(identity, category, label, choice=None, selected=False):
+        """Reuse the candidate's stable identity for an exact duplicate of the same choice.
+
+        Only a unique label match with the same decision and the same review owner
+        is folded, so the set of human-reviewed choices never shrinks.
+        """
+        matches = by_label.get(label, [])
+        if (len(matches) != 1 or (choice is not None and matches[0]["choice"] != choice)
+                or (selected and matches[0]["choice"] in NOT_SELECTED)
+                or matches[0]["owner"] != owner(category)):
+            return None
+        matches[0].setdefault("covers", []).append(identity)
+        return matches[0]
+
     for key, category in (("architecture", "architecture"), ("scaffold", "scaffold"),
                           ("goal", "scope"), ("constraints", "constraints"), ("unknowns", "unknowns")):
-        add("plan:" + key, category, key.capitalize(), plan[key], {"source": "sealed structured plan"})
-    for field, category in (("options", "architecture"), ("patterns", "pattern"),
+        label = plan[key].split(":", 1)[0].strip() if key in ("architecture", "scaffold") and ":" in plan[key] else None
+        # A plan field states what is chosen; it cannot hide behind a REJECT/N/A/DEFER candidate.
+        target = label and fold("plan:" + key, category, label, selected=True)
+        if target:
+            target["evidence"]["plan_" + key] = plan[key]
+        else:
+            add("plan:" + key, category, key.capitalize(), plan[key], {"source": "sealed structured plan"})
+    for index, row in enumerate(plan.get("options", []), 1):
+        category = option_category(row)
+        if not fold(f"options:{index}", category, row["name"], row["decision"]):
+            add(f"options:{index}", category, row["name"], row["decision"], row)
+    for field, category in (("patterns", "pattern"),
                             ("tools", "tool_selection"), ("contracts", "contract"),
                             ("targets", "target"), ("agent_research", "research"), ("superpowers", "research")):
         for index, row in enumerate(plan.get(field, []), 1):
@@ -128,6 +175,27 @@ def build(plan, evaluations, policy):
             "counts": dict(Counter(row["owner"] for row in rows))}
 
 
+QUESTION_ORDER = ("scope", "constraints", "unknowns", "architecture", "critical_candidate",
+                  "security_candidate", "scaffold", "persistence", "contract", "tool_selection",
+                  "execution_definition", "external_install", "migration", "high_risk", "medium_risk",
+                  "sensitive_impact", "unknown_impact")
+
+
+def question_groups(review):
+    """Presentation only: required choices grouped in a fixed category order.
+
+    One native question per group; acceptance still compares exact IDs.
+    """
+    rank = {category: index for index, category in enumerate(QUESTION_ORDER)}
+    groups = {}
+    for row in review["decisions"]:
+        if row["owner"] == "HUMAN_REVIEW":
+            groups.setdefault(row["category"], []).append(
+                {"id": row["id"], "label": row["label"], "choice": row["choice"], "covers": row.get("covers", [])})
+    return [{"category": category, "ids": [c["id"] for c in choices], "choices": choices}
+            for category, choices in sorted(groups.items(), key=lambda item: (rank.get(item[0], len(rank)), item[0]))]
+
+
 def approval_fields(review):
     if review is None:
         return {}
@@ -135,8 +203,8 @@ def approval_fields(review):
             "reviewed_decision_ids": []}
 
 
-def verify(review, plan, evaluations, policy, decision):
-    expected = build(plan, evaluations, policy)
+def verify(review, plan, evaluations, policy, decision, facets=None, intent=None):
+    expected = build(plan, evaluations, policy, facets, intent)
     if review != expected:
         raise ValueError("Decision ownership ledger changed; reseal the full workflow")
     if review is None:

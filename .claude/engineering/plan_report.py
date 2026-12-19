@@ -131,6 +131,134 @@ def validate(plan):
         require_text(target, ["metric", "target", "verification"])
 
 
+CORE_TEST_KINDS = {"nominal", "negative", "boundary"}
+TEST_KINDS = CORE_TEST_KINDS | {
+    "regression", "property", "integration", "contract", "state", "recovery",
+    "concurrency", "security", "performance", "accessibility", "compatibility",
+    "e2e", "fuzz", "mutation"
+}
+
+
+def validate_testing(plan, approved_checks, required):
+    """Check traceability, not the truth or semantic adequacy of the proposed cases."""
+    if "testing" not in plan and not required:
+        return
+    design = plan.get("testing")
+    if not isinstance(design, dict):
+        raise ValueError("Missing testing design: select frameworks and contract cases before seal")
+    frameworks = design.get("frameworks")
+    if not isinstance(frameworks, list) or not frameworks:
+        raise ValueError("Testing requires at least one selected native or approved framework/check")
+    mapped = set()
+    for framework in frameworks:
+        require_text(framework, ["name", "reason", "evidence"])
+        ids = framework.get("check_ids")
+        text_list(ids, "testing framework check_ids")
+        if not ids or len(ids) != len(set(ids)) or not set(ids) <= approved_checks.keys():
+            raise ValueError("Testing framework must map to existing approved executable checks")
+        if required and any(not approved_checks[identity].get("require_test_counts")
+                            or not approved_checks[identity].get("capture_metrics")
+                            for identity in ids):
+            raise ValueError("Required testing checks must enable capture_metrics and require_test_counts")
+        mapped.update(ids)
+
+    contracts = index(plan["contracts"])
+    cases = index(design.get("cases"))
+    exclusions = design.get("not_applicable")
+    if not cases or not isinstance(exclusions, dict) or not exclusions.keys() <= contracts.keys():
+        raise ValueError("Testing needs cases and contract-specific exclusions")
+    covered = {key: set() for key in contracts}
+    scheduled = {key: {check for step in plan["changes"] if key in step["contracts"]
+                       for check in step["check_ids"]} for key in contracts}
+    used = set()
+    for case in cases.values():
+        require_text(case, ["contract_id", "kind", "scenario", "expected", "test_ref", "check_id"])
+        contract, kind, check = case["contract_id"], case["kind"], case["check_id"]
+        if contract not in contracts or kind not in TEST_KINDS:
+            raise ValueError(f"Unknown testing contract or technique in {case['id']}")
+        if check not in mapped or check not in scheduled[contract]:
+            raise ValueError(f"Testing case {case['id']} needs a selected, approved check scheduled for {contract}")
+        covered[contract].add(kind)
+        used.add(check)
+    if mapped != used:
+        raise ValueError("Testing framework checks must be used by at least one concrete test case")
+    for contract, kinds in covered.items():
+        omitted = exclusions.get(contract, {})
+        if not isinstance(omitted, dict) or not omitted.keys() <= TEST_KINDS or omitted.keys() & kinds:
+            raise ValueError(f"Invalid or contradictory testing exclusions for {contract}")
+        require_text(omitted, omitted.keys())
+        if not kinds or not CORE_TEST_KINDS <= kinds | omitted.keys():
+            raise ValueError(f"Testing {contract}: cover nominal, negative and boundary or justify each omission")
+    validate_check_order(plan)
+
+
+def test_files(test_ref):
+    """Candidate test files named by a case reference; empty when it is free text we cannot resolve."""
+    ref = str(test_ref).strip()
+    if re.fullmatch(r"[\w./-]+\.py(::\S+)?", ref):
+        return [ref.split("::", 1)[0]]
+    if re.fullmatch(r"[A-Za-z_]\w*(\.[A-Za-z_]\w*)+", ref):
+        parts = ref.split(".")
+        return ["/".join(parts[:k]) + ".py" for k in range(1, len(parts))]
+    return []
+
+
+def normalise_check_order(plan):
+    """Let the earlier step also create the tests its check needs (deterministic fix instead of a refusal)."""
+    from workflow_scope import covers
+    steps = plan["changes"]
+    moved = []
+    for case in (plan.get("testing") or {}).get("cases", []):
+        created = found = None
+        for candidate in test_files(case["test_ref"]):
+            created = next((i for i, step in enumerate(steps) if covers(candidate, step["paths"])), None)
+            if created is not None:
+                found = candidate
+                break
+        if created is None:
+            continue
+        for step in steps[:created]:
+            if case["check_id"] in step["check_ids"] and not covers(found, step["paths"]):
+                step["paths"] = [*step["paths"], found]
+                moved.append({"check": case["check_id"], "step": step["id"], "tests": found, "created_in": steps[created]["id"]})
+    return moved
+
+
+def validate_check_order(plan):
+    """A step that runs a check must not precede the step that creates the tests the check runs."""
+    from workflow_scope import covers
+    steps = plan["changes"]
+    for case in (plan.get("testing") or {}).get("cases", []):
+        created = found = None
+        for candidate in test_files(case["test_ref"]):
+            created = next((i for i, step in enumerate(steps) if covers(candidate, step["paths"])), None)
+            if created is not None:
+                found = candidate
+                break
+        if created is None:
+            continue
+        for index, step in enumerate(steps[:created]):
+            if case["check_id"] in step["check_ids"]:
+                raise ValueError(
+                    f"Step {step['id']} runs check '{case['check_id']}' but the tests it needs ({found}) are only created in "
+                    f"step {steps[created]['id']}, so {step['id']} could never pass. Create the tests in {step['id']} too "
+                    f"(add their path to it) or run the check from {steps[created]['id']} on.")
+
+
+def testing_section(design):
+    return ["## Testing design (planned, not executed)", "",
+            "Structural traceability only; the human reviews adequacy and executable checks provide runtime evidence.", "",
+            *table(["Framework / native check", "Reason", "Evidence", "Approved checks"],
+                   [(f["name"], f["reason"], f["evidence"], ", ".join(f["check_ids"]))
+                    for f in design["frameworks"]]),
+            *table(["Case", "Contract", "Technique", "Scenario", "Expected", "Test reference", "Check"],
+                   [[c[k] for k in ("id", "contract_id", "kind", "scenario", "expected", "test_ref", "check_id")]
+                    for c in design["cases"]]),
+            *table(["Contract", "Omitted technique", "Reason"],
+                   [(contract, kind, reason) for contract, kinds in design["not_applicable"].items()
+                    for kind, reason in kinds.items()])]
+
+
 def cell(value):
     # Prevent table, raw HTML and code-fence injection from evidence values.
     return html.escape(str(value).replace("\n", " ").replace("\r", " "), quote=False).replace("|", "&#124;").replace("`", "&#96;")
@@ -210,6 +338,7 @@ def render(plan, before):
                   [(c["id"], c["title"], ", ".join(c["paths"]), c["risk"], ", ".join(c["depends_on"]) or "—", c["method"] + ": " + ", ".join(c["tools"]), c["reason"], ", ".join(c["contracts"]), c["verification"], c["rollback"]) for c in plan["changes"]]),
            "## Behavior preservation", "",
            *table(["ID", "Expected behavior", "Baseline evidence", "Required test"], [[c[k] for k in ("id", "expected", "baseline", "test")] for c in plan["contracts"]]),
+           *(testing_section(plan["testing"]) if "testing" in plan else []),
            "## Targets (proposed, unmeasured until after implementation)", "",
            *table(["Metric", "Target", "Verification"], [[t[k] for k in ("metric", "target", "verification")] for t in plan["targets"]]),
            "## Human review", "",

@@ -14,6 +14,8 @@ CORE = Path(".claude/engineering")
 VERSION = json.loads((HERE / "package.json").read_text(encoding="utf-8"))["version"]
 LEGACY = json.loads((HERE / "installer-legacy.json").read_text(encoding="utf-8"))
 MUTABLE = {"policy.json", "decision.json", "baseline.json"}
+# Maintainer-only validation tooling kept in this repository, never projected into user projects.
+OWNER_ONLY_SKILLS = {"gaica-telemetry-upload"}
 CLAUDE_COMMAND = 'python3 "$CLAUDE_PROJECT_DIR/.claude/engineering/hooks.py"'
 CODEX_COMMAND = 'GAICA_HARNESS=codex python3 "$(git rev-parse --show-toplevel)/.claude/engineering/hooks.py"'
 EVENTS = {
@@ -23,6 +25,12 @@ EVENTS = {
     "PreCompact": "*", "SubagentStart": "*", "SubagentStop": "*",
     "Stop": None, "TaskCompleted": None, "ConfigChange": "*",
 }
+
+CONTROLLER_ALLOW = ("status", "help", "query", "contract", "doctor", "restore-points", "review", "tools", "autonomy",
+                    "fill", "confirm-mode", "confirm-facets", "add-test-check", "configure-tools", "add-option",
+                    "plan", "seal", "repair", "start", "apply", "verify", "finish", "run")
+HUMAN_ONLY = ("approve", "reopen", "back", "amend", "init")
+
 
 def hook_groups(profile):
     events = EVENTS.copy()
@@ -51,7 +59,14 @@ def settings_with_hooks(target, profile="claude"):
         if entry not in groups:
             groups.append(entry)
     if profile == "claude":
-        # Separate informational hooks; do not alter existing permission or write gates.
+        # Routine controller commands run without a permission click (the controller itself gates them). The human-only
+        # actions (approve, reopen, back, init) are never listed: their hook asks the person, and a rule must not bypass it.
+        allow = settings.setdefault("permissions", {}).setdefault("allow", [])
+        for action in CONTROLLER_ALLOW:
+            rule = f"Bash(python3 .claude/engineering/workflow.py {action}:*)"
+            if rule not in allow:
+                allow.append(rule)
+        # Separate informational hooks; do not alter existing write gates.
         probe = {"matcher": "AskUserQuestion", "hooks": [{"type": "command",
                  "command": 'python3 "$CLAUDE_PROJECT_DIR/.claude/engineering/selection_probe.py"', "timeout": 10}]}
         for event in ("PreToolUse", "PostToolUse", "PostToolUseFailure"):
@@ -66,6 +81,8 @@ def skill_files(target, source_dir, destination):
         if not src.is_file() or "__pycache__" in src.parts:
             continue
         rel = src.relative_to(source_dir)
+        if rel.parts[0] in OWNER_ONLY_SKILLS:
+            continue
         dst = target / destination / rel
         data = src.read_bytes()
         if src.suffix == ".md":
@@ -160,7 +177,7 @@ def plan(target, profiles, enable_hooks, github_ci=False, manifest=None):
     entries = [".hms-state/", ".claude/engineering/__pycache__/"]
     missing = [line for line in entries if line not in old.splitlines()]
     writes[ignore] = (old.rstrip() + "\n" + "\n".join(missing) + "\n" if missing else old).encode("utf-8")
-    metadata = {"schema": 1, "version": VERSION, "profiles": selected, "files": managed, "instructions": fingerprints}
+    metadata = {"schema": 1, "version": VERSION, "source_commit": upgrades.source_commit(HERE), "profiles": selected, "files": managed, "instructions": fingerprints}
     writes[target / upgrades.MANIFEST] = (json.dumps(metadata, indent=2, sort_keys=True) + "\n").encode()
     for path in writes:
         upgrades.safe(target, path)

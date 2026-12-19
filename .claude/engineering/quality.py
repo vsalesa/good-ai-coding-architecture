@@ -215,6 +215,12 @@ def assess(root, action="check", *, workflow_final=True):
             except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
                 status = "VALIDATOR_ERROR"
                 report["commands"].append({"id": command["id"], "error": str(exc)})
+        if status == "PASS" and policy.get("require_workflow", False):
+            from workflow import final_case_problem
+            case_problem = final_case_problem(root, decision, report["commands"])
+            if case_problem:
+                status = "FAIL"
+                report["reason"] = case_problem
         if policy.get("require_workflow", False) and snapshot(root, policy) != report["snapshot"]:
             status = "VALIDATOR_ERROR"
             report["reason"] = "Validation modified the inventoried project or workflow; restore and repeat."

@@ -47,6 +47,18 @@ def literal_argv(value):
     return parts
 
 
+def gcr_context_action(rest):
+    """True for `context`, optionally preceded by the documented project-local global options."""
+    while len(rest) >= 2 and rest[0] in ("--root", "--skills-root"):
+        value = rest[1]
+        local = (value in (".", "./") if rest[0] == "--root" else
+                 not value.startswith(("-", "/")) and ".." not in Path(value).parts and ":" not in value)
+        if not local:
+            return False
+        rest = rest[2:]
+    return bool(rest) and rest[0] == "context"
+
+
 def resolve(root, policy, event):
     """Classify a recognized shell invocation without attempting execution."""
     mode = configuration(policy)
@@ -109,7 +121,7 @@ def resolve(root, policy, event):
     # Do not redirect arbitrary GCR flags, alternative roots or shell syntax.
     if (len(argv) >= 3 and argv[0] in ("python", "python3")
             and argv[1] in (".claude/engineering/gcr.py", "./.claude/engineering/gcr.py")
-            and argv[2] == "context"):
+            and gcr_context_action(argv[2:])):
         selected = capability_mode(policy, "gcr.context")
         mandatory = policy.get("deterministic_capabilities", {}).get("gcr.context") == "enforce"
         return {**result, "classification": "DIRECT_GCR_CONTEXT",

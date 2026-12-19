@@ -10,7 +10,8 @@ def generate(mode, evaluations):
     template = Path(__file__).with_name("templates") / "preimplementation-plan.json"
     plan = json.loads(template.read_text(encoding="utf-8"))
     plan.update(title="", goal="", architecture="", scaffold="", mode=mode, constraints=[], unknowns=[])
-    plan["skill_discovery"].update(status="", summary="", queries=[], candidates=[])
+    plan["skill_discovery"].update(status="", summary="", queries=[], candidates=[
+        dict.fromkeys(("name", "source", "revision", "decision", "reason", "evidence", "installation"), "")])
     plan["superpowers"] = [{"skill": "brainstorming", "status": "", "evidence": ""}]
     for key in ("current", "target"):
         plan[key] = {"nodes": [{"id": "app", "label": "", "evidence": ""}], "edges": []}
@@ -22,7 +23,7 @@ def generate(mode, evaluations):
     options = [r for r in evaluations if r["group"] == "architecture"
                or (r["group"].endswith("/scaffolds") and r["decision"] in {"APPLY", "EVALUATE"})]
     plan["options"] = [{"name": r["candidate"], "evidence": r["source"],
-                        "tradeoff": r["argument"]["tradeoff"], "decision": r["decision"]}
+                        "tradeoff": r["argument"].get("tradeoff") or r["reason"], "decision": r["decision"]}
                        for r in options]
     plan["patterns"] = [{"name": r["candidate"], "source": r["source"],
                          "reason": r["reason"], "decision": r["decision"]}
