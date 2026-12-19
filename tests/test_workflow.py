@@ -1856,13 +1856,14 @@ sys.exit(workflow.main())
     def test_every_block_says_what_was_expected_and_the_exact_command_to_get_out(self):
         for reason in self.blocking_reasons() + ["something nobody has seen before"]:
             help_ = workflow_hints.hint(reason)
-            self.assertTrue(help_["expected"], reason)
+            self.assertNotIn("no specific value", help_.get("expected", ""), reason)
             self.assertTrue(help_["fix_command"].startswith("python3 .claude/engineering/workflow.py "), reason)
         self.assertIn("contract", workflow_hints.hint("Missing/non-text field: status")["fix_command"])
         self.assertIn("'status'", workflow_hints.hint("Missing/non-text field: status")["expected"])
         self.assertIn("module.Class.method", workflow_hints.hint("Planned test cases without passing evidence in C1: x")["expected"])
         blocked = self.cli("seal", ok=False)  # nothing to seal yet: the failure itself carries both answers
-        self.assertTrue(blocked["expected"] and blocked["fix_command"])
+        self.assertTrue(blocked["fix_command"])
+        self.assertNotIn("if_stuck", blocked)
 
     def test_init_output_stays_small_because_schemas_are_by_reference(self):
         started = self.cli("init", "--profile", "Python")
@@ -1880,6 +1881,27 @@ sys.exit(workflow.main())
         self.assertTrue(workflow_rules.unenforced())  # what is only said, not enforced, is shown openly
         self.cli("init", "--profile", "Python")
         self.assertTrue(self.cli("status")["dont"])
+
+    def test_a_failed_check_shows_the_tail_of_its_own_output(self):
+        self.accepting_policy()
+        self.approve(self.seal())
+        self.cli("start", "C1")  # page.html was never written: the sealed check fails on it
+        reason = self.cli("verify", "C1", ok=False)["reason"]
+        self.assertIn("Command failed: check test", reason)
+        self.assertIn("page.html", reason)  # from the runner's own traceback
+
+    def test_fill_rejection_names_the_expected_value_for_each_bad_line(self):
+        self.cli("init", "--profile", "Python")
+        rows = quality.read_json(self.root / workflow.DRAFT)
+        bad = f"{rows[0]['id']}|APPLY|REQUIREMENT|src|why\n{rows[1]['id']}|REJECT|NOPE|src|why\nnot|enough"
+        refused = subprocess.run([sys.executable, str(self.root / ".claude/engineering/workflow.py"), "fill", "--lines", "-"],
+                                 cwd=self.root, input=bad, capture_output=True, text=True)
+        self.assertNotEqual(0, refused.returncode)
+        message = json.loads(refused.stderr)["reason"]
+        self.assertIn("expected DECISION REJECT or NOT_APPLICABLE; got APPLY", message)
+        self.assertIn("expected BASIS one of", message)
+        self.assertIn("got NOPE", message)
+        self.assertIn("expected 5 fields", message)
 
     def test_every_command_has_a_usage_reference_and_its_example_parses(self):
         import shlex

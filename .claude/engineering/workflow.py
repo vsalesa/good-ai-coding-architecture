@@ -1177,7 +1177,10 @@ def execute(root, state, policy, decision, action, step_id):
         if any(r.get("exit_code") != 0 for r in receipts):
             if action == "apply":
                 raise ValueError("Uncertain operation outcome; inspect last_attempt and external effects before replanning")
-            raise ValueError("Command failed; inspect last_attempt, rework and retry within budget")
+            failed = next(r for r in receipts if r.get("exit_code") != 0)
+            tail = str(failed.get("output", failed.get("error", "")))[-600:].strip()
+            raise ValueError(f"Command failed: check {failed['id']} exit {failed.get('exit_code')}. Last output:\n{tail}\n"
+                             "Rework the files inside this step's paths and verify again within budget")
         if action == "apply":
             for receipt in receipts:
                 tool_operations.check_receipt(root, commands(policy, "operations")[receipt["id"]], receipt)
@@ -1474,8 +1477,7 @@ def main():
         # A bare KeyError/AttributeError means malformed state, not a user-facing validation message.
         reason = (f"Corrupt workflow state or unexpected structure ({type(exc).__name__}: {exc}); "
                   "inspect .hms-state/workflow/state.json or restart") if isinstance(exc, (KeyError, AttributeError)) else str(exc)
-        error = {"phase": "BLOCKED", "reason": reason, **workflow_hints.hint(reason),
-                 "if_stuck": "python3 .claude/engineering/workflow.py doctor lists the safe ways forward and never changes anything"}
+        error = {"phase": "BLOCKED", "reason": reason, **workflow_hints.hint(reason)}
         if isinstance(exc, EvaluationValidationError):
             error["diagnostics"] = exc.diagnostics
         print(json.dumps(error), file=sys.stderr)

@@ -26,14 +26,14 @@ BY_KIND = {
     "unapproved": ("the sealed plan approved by the person with one Yes click", RUN + "approve"),
     "out-of-scope": ("only files inside the active step's paths; undo or reopen the step", DOCTOR),
 }
-FALLBACK = ("no specific value: the doctor lists every safe way forward and the recommended one", DOCTOR)
+FALLBACK = (None, DOCTOR)  # nothing useful to add: only the command that lists every safe way forward
 
 
 def hint(reason):
-    """{'expected': ..., 'fix_command': ...} for any block reason; never empty."""
+    """{'fix_command': ..., plus 'expected' only when there is a real value or format to state}."""
     for pattern, expected, command in SPECIFIC:
         found = re.search(pattern, reason or "")
         if found:
             return {"expected": expected.replace("{1}", found.group(1) if found.groups() else ""), "fix_command": command}
     expected, command = BY_KIND.get(workflow_recover.classify(reason), FALLBACK)
-    return {"expected": expected, "fix_command": command}
+    return {"expected": expected, "fix_command": command} if expected else {"fix_command": command}

@@ -25,7 +25,7 @@ def apply(rows, source, mode):
             continue
         parts = [p.strip() for p in line.split("|", LINE_FIELDS - 1)]
         if len(parts) != LINE_FIELDS:
-            errors.append(f"line {number}: expected ref|DECISION|BASIS|source|reason")
+            errors.append(f"line {number}: expected 5 fields ref|DECISION|BASIS|source|reason with DECISION REJECT or NOT_APPLICABLE; got {len(parts)}")
             continue
         ref, decision, basis, origin, reason = parts
         row = by_id.get(ref)
@@ -33,7 +33,7 @@ def apply(rows, source, mode):
             matches = by_name.get(ref, [])
             row = matches[0] if len(matches) == 1 else None
             if row is None:
-                errors.append(f"line {number}: {'ambiguous' if matches else 'unknown'} candidate {ref!r}; use its id")
+                errors.append(f"line {number}: {'ambiguous' if matches else 'unknown'} candidate {ref!r}; expected a row id or exact candidate name (see: workflow.py query next)")
                 continue
         if row["id"] in seen:
             errors.append(f"line {number}: {row['candidate']} appears twice")
@@ -43,10 +43,10 @@ def apply(rows, source, mode):
             errors.append(f"line {number}: {row['candidate']} is already decided; edit it with repair")
             continue
         if decision not in SHORT_ARGUMENT:
-            errors.append(f"line {number}: only REJECT or NOT_APPLICABLE fit a line; write {decision or 'this row'} in the JSON draft")
+            errors.append(f"line {number}: expected DECISION REJECT or NOT_APPLICABLE; got {decision or 'nothing'} (APPLY, EVALUATE and DEFER go in the JSON draft)")
             continue
         if basis not in allowed:
-            errors.append(f"line {number}: basis must be one of {', '.join(sorted(allowed))}")
+            errors.append(f"line {number}: expected BASIS one of {', '.join(sorted(allowed))}; got {basis or 'nothing'}")
             continue
         if mode == "rework" and (decision != "NOT_APPLICABLE" or basis == "OBSERVED_PROJECT"):
             errors.append(f"line {number}: in rework only NOT_APPLICABLE with a non-project basis fits a line; "

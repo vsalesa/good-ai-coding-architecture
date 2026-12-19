@@ -4,6 +4,7 @@
 - **#37 part 1:** `workflow.py help <command>` (`workflow_reference.py`): what/arguments/example/typical errors for every command; tests assert every parser command has an entry and its example parses with the real parser. `amend` is human-only in the installer allow-list policy; `help` is allowed.
 - **#33 part 1:** `init` now returns the contract and autonomy details by reference (about 14 KB to under 9 KB compact); skill text says to read `contract` only when writing JSON rows. Test: init output under 9000 bytes.
 - **#37 part 2:** `workflow_rules.py` per-stage DON'Ts each with a declared enforcer (hook / controller / advisory); `status.dont` lists the ones valid now; test checks every enforcer exists in the source and the advisory ones (not enforced yet: interpreter bypass, jargon in free text) are listed openly via `unenforced()`.
+- **Follow-up adjustments (coordinator, from the diagram thread):** blocks no longer print `if_stuck` (merged into `fix_command`) nor a stub `expected`; `verify` failure shows check id, exit code and the last 600 characters of the failing check's own output; `fill` rejections state `expected X; got Y` per line.
 - Suite 395/395. Next: measure and trim `init` output (#33), per-phase DO/DON'T table (#37).
 
 ## 2026-12-19 P5 blocker: check-order validator, `amend`, block inventory (implemented, NOT accepted)
