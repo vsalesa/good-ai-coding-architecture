@@ -444,6 +444,28 @@ def configure_tools(root, state, policy):
             "notice": "No tools installed; exact definitions still require human approval of sealed dossier."}
 
 
+TEST_ADAPTER = ".claude/engineering/templates/python_unittest_adapter.py"
+
+
+def add_test_check(root, state, policy, name):
+    """Register the shipped unittest adapter as a required check; the sealed dossier still shows the exact command."""
+    if state["phase"] not in {"DISCOVERY", "PLANNING"}:
+        raise ValueError("Tool definitions cannot change after sealing; restart and obtain approval")
+    if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", name):
+        raise ValueError("Check name must be 1-32 letters, digits, - or _ (use --name)")
+    if not (root / TEST_ADAPTER).is_file():
+        raise ValueError("The shipped test adapter is missing; reinstall GAICA")
+    existing = [c for c in policy.get("commands", []) if isinstance(c, dict)]
+    if any(c.get("id") == name for c in existing):
+        raise ValueError(f"A check named {name!r} already exists")
+    updated = {**policy, "commands": [*policy.get("commands", []),
+               {"id": name, "argv": ["python3", TEST_ADAPTER], "capture_metrics": True, "require_test_counts": True}]}
+    write(root / CONFIG / "policy.json", updated)
+    result = configure_tools(root, state, updated)
+    return {**result, "checks": sorted(c["id"] for c in updated["commands"]), "added": name,
+            "next": f"Use check id {name!r} in the plan's testing cases (check_id) and slices (check_ids)."}
+
+
 def add_option(root, state, group, name, reference):
     if state["phase"] != "DISCOVERY":
         raise ValueError("Newly found options must be registered before planning")
@@ -1180,7 +1202,7 @@ def _status(root, state, policy, decision, harness):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract", "repair", "confirm-mode", "confirm-facets", "fill"))
+    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract", "repair", "confirm-mode", "confirm-facets", "fill", "add-test-check"))
     parser.add_argument("step", nargs="?")
     parser.add_argument("--profile", action="append", default=[])
     parser.add_argument("--restart", action="store_true")
@@ -1246,6 +1268,8 @@ def main():
                     result = fill_lines(root, load(root), source)
                 elif args.action == "confirm-facets":
                     result = confirm_facets(root, load(root), args.facet)
+                elif args.action == "add-test-check":
+                    result = add_test_check(root, load(root), policy, args.name)
                 elif args.action == "configure-tools":
                     result = configure_tools(root, load(root), policy)
                 elif args.action == "add-option":

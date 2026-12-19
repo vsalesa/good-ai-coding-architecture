@@ -697,6 +697,26 @@ class WorkflowTests(unittest.TestCase):
     def facet_args(self, *answers):
         return [a for answer in answers for a in ("--facet", answer)]
 
+    def test_add_test_check_registers_the_shipped_adapter_without_hand_editing_policy(self):
+        self.cli("init", "--profile", "Python")
+        before = {c["id"] for c in quality.read_json(self.core / "policy.json").get("commands", [])}
+        result = self.cli("add-test-check", "--name", "unit")
+        policy = quality.read_json(self.core / "policy.json")
+        entry = next(c for c in policy["commands"] if c["id"] == "unit")
+        self.assertEqual(["python3", ".claude/engineering/templates/python_unittest_adapter.py"], entry["argv"])
+        self.assertTrue(entry["capture_metrics"] and entry["require_test_counts"])
+        self.assertEqual(before | {"unit"}, {c["id"] for c in policy["commands"]})
+        self.assertIn("unit", result["checks"])
+        self.assertTrue((self.root / entry["argv"][1]).is_file())
+        self.assertIn("already", self.cli("add-test-check", "--name", "unit", ok=False)["reason"])
+        self.cli("add-test-check", "--name", "bad id!", ok=False)
+        self.fill()
+        self.assertEqual("PLANNING", self.cli("plan")["phase"])  # state stays consistent for the next steps
+
+    def test_add_test_check_is_refused_once_the_plan_is_sealed(self):
+        self.seal()
+        self.assertIn("sealing", self.cli("add-test-check", "--name", "late", ok=False)["reason"].lower())
+
     def write_lines(self, *lines):
         outside = tempfile.TemporaryDirectory()  # the project tree must stay untouched before approval
         self.addCleanup(outside.cleanup)
