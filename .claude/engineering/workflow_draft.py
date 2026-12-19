@@ -10,7 +10,8 @@ def generate(mode, evaluations):
     template = Path(__file__).with_name("templates") / "preimplementation-plan.json"
     plan = json.loads(template.read_text(encoding="utf-8"))
     plan.update(title="", goal="", architecture="", scaffold="", mode=mode, constraints=[], unknowns=[])
-    plan["skill_discovery"].update(status="", summary="", queries=[], candidates=[])
+    plan["skill_discovery"].update(status="", summary="", queries=[], candidates=[
+        dict.fromkeys(("name", "source", "revision", "decision", "reason", "evidence", "installation"), "")])
     plan["superpowers"] = [{"skill": "brainstorming", "status": "", "evidence": ""}]
     for key in ("current", "target"):
         plan[key] = {"nodes": [{"id": "app", "label": "", "evidence": ""}], "edges": []}

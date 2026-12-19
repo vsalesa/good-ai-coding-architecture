@@ -814,6 +814,22 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn(("Task size", "light"), [(r["label"], r["value"]) for r in summary["rows"]])
         self.assertEqual("standard", self.cli("confirm-facets", "--facet", "ui=yes")["complexity"]["tier"])
 
+    def test_the_plan_draft_shows_the_exact_shapes_the_agent_must_fill(self):
+        """P5 trial: 6 failed reviews came from guessed shapes (string candidates, technique-keyed exclusions)."""
+        self.cli("init", "--profile", "Python")
+        self.fill()
+        self.cli("plan")
+        draft = quality.read_json(self.root / workflow.PLAN)
+        self.assertEqual({"name", "source", "revision", "decision", "reason", "evidence", "installation"},
+                         set(draft["skill_discovery"]["candidates"][0]))
+        if "testing" in draft:
+            testing = draft["testing"]
+            self.assertEqual({"B1": {}}, testing["not_applicable"])
+            self.assertEqual({"id", "contract_id", "kind", "scenario", "expected", "test_ref", "check_id"}, set(testing["cases"][0]))
+            self.assertEqual({"name", "reason", "evidence", "check_ids"}, set(testing["frameworks"][0]))
+        text = json.dumps(self.cli("contract")["contract"])
+        self.assertIn("keyed by contract ID", text)
+
     def test_confirm_facets_leaves_yes_and_unanswered_facets_to_the_model(self):
         self.cli("init", "--profile", "Python")
         result = self.cli("confirm-facets", *self.facet_args("ui=yes", "network_api=no"))

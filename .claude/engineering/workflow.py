@@ -695,7 +695,10 @@ def plan_phase(root, state, policy, harness="generic"):
                             "evaluation_sha256": digest(evaluations), "evaluation": evaluations})
     draft = workflow_draft.generate(state["mode"], evaluations)
     if policy.get("require_test_design", False):
-        draft["testing"] = {"frameworks": [], "cases": [], "not_applicable": {}}
+        # Blank rows with the exact field names: fill them in or delete what you do not need (never change the shapes).
+        draft["testing"] = {"frameworks": [{"name": "", "reason": "", "evidence": "", "check_ids": []}],
+                            "cases": [dict.fromkeys(("id", "contract_id", "kind", "scenario", "expected", "test_ref", "check_id"), "")],
+                            "not_applicable": {"B1": {}}}
     write(root / PLAN, draft)
     write(root / BACKLOG, {"task": state["task"], "status": "PROPOSED", "proposals": backlog(evaluations)})
     state.update(phase="PLANNING", evaluation_sha256=digest(evaluations))
@@ -724,7 +727,8 @@ def planning_contract(state, policy):
                 "allowed_kinds": sorted(plan_report.TEST_KINDS),
                 "framework_fields": ["name", "reason", "evidence", "check_ids"],
                 "case_fields": ["id", "contract_id", "kind", "scenario", "expected", "test_ref", "check_id"],
-                "not_applicable": "Map contract ID to omitted technique and specific reason.",
+                "not_applicable": "Object keyed by contract ID (B1, B2...), each value an object {technique: specific reason}, e.g. {\"B1\": {\"property\": \"no generated inputs here\"}}. Techniques are the kinds in allowed_kinds; never use technique names as top-level keys.",
+                "skill_candidate_fields": ["name", "source", "revision", "decision", "reason", "evidence", "installation"],
                 "guidance": "Reuse existing or native frameworks; only add specialist tools for evidenced risks. "
                             "Every contract needs concrete cases and a case or justified omission for each core kind. "
                             "Add risk-specific cases only when applicable; map them to approved checks in the relevant slices. "
