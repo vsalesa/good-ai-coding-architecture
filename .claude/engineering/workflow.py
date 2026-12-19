@@ -25,6 +25,7 @@ import native_planning
 import workflow_summary
 import workflow_facets
 import workflow_fill
+import workflow_approval
 from harness_capabilities import preference, reminder
 import workflow_repair
 from workflow_repair_journal import RepairJournal, bytes_digest, json_bytes, repair_key, patch_intent
@@ -742,12 +743,47 @@ def seal(root, state, policy, source):
             "decision_review_counts": review["counts"] if review is not None else {},
             "required_decision_ids": review["required_ids"] if review is not None else [],
             "notice": "Human reviewer must inspect required choices and approve exact decision IDs; never self-approve.",
-            "human_decision_fields": {
-        "status": "approved", "mode": plan["mode"], "architecture": plan["architecture"],
-        "scaffold": plan["scaffold"], "approved_by": "HUMAN REVIEWER",
-        "workflow_task_id": state["task"], "workflow_sha256": sha(bundle_path),
-        "report_path": report.relative_to(root).as_posix(), "report_sha256": sha(report),
-        **autonomy.approval_fields(review)}}
+            "human_decision_fields": human_fields(root, state, plan, review, bundle_path, report)}
+
+
+def human_fields(root, state, plan, review, bundle_path, report, approved_by="HUMAN REVIEWER"):
+    return {"status": "approved", "mode": plan["mode"], "architecture": plan["architecture"],
+            "scaffold": plan["scaffold"], "approved_by": approved_by,
+            "workflow_task_id": state["task"], "workflow_sha256": sha(bundle_path),
+            "report_path": report.relative_to(root).as_posix(), "report_sha256": sha(report),
+            **autonomy.approval_fields(review)}
+
+
+def approval_request(root, state):
+    """Plain-language prompt text and token arming for the hook; None when nothing awaits approval."""
+    if state["phase"] != "APPROVAL":
+        return None
+    bundle_path, _ = paths(root, state)
+    bundle = read_json(bundle_path)
+    review = bundle.get("decision_review")
+    workflow_approval.arm(root, state["task"], sha(bundle_path))
+    return workflow_approval.summary(bundle, review["counts"] if review else {})
+
+
+def approve(root, state):
+    """Write the decision only after the human's native confirmation armed a fresh token."""
+    if state["phase"] != "APPROVAL":
+        raise ValueError("Nothing awaits approval: the plan must be sealed first (phase APPROVAL)")
+    bundle_path, report = paths(root, state)
+    if not workflow_approval.consume(root, state["task"], sha(bundle_path)):
+        raise ValueError("A human confirmation is required: the native Yes prompt has not been answered "
+                         "for this exact plan (or it expired). Run the command again and wait for the human.")
+    bundle = read_json(bundle_path)
+    fields = human_fields(root, state, bundle["plan"], bundle.get("decision_review"), bundle_path, report,
+                          approved_by="Human (native confirmation prompt)")
+    if bundle.get("decision_review"):  # the prompt listed the choices; the click acknowledges exactly the required ones
+        fields["reviewed_decision_ids"] = list(bundle["decision_review"]["required_ids"])
+    fields["approval_reference"] = "native-confirmation " + workflow_approval.now().isoformat()
+    write(root / CONFIG / "decision.json", fields)
+    log_phase(state, "approve")
+    write(root / STATE, state)
+    return {"phase": state["phase"], "approved": True, "approved_by": fields["approved_by"],
+            "next": "Run start for the first slice."}
 
 
 def approved_bundle(root, state, decision):
@@ -1202,7 +1238,7 @@ def _status(root, state, policy, decision, harness):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract", "repair", "confirm-mode", "confirm-facets", "fill", "add-test-check"))
+    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract", "repair", "confirm-mode", "confirm-facets", "fill", "add-test-check", "approve"))
     parser.add_argument("step", nargs="?")
     parser.add_argument("--profile", action="append", default=[])
     parser.add_argument("--restart", action="store_true")
@@ -1268,6 +1304,8 @@ def main():
                     result = fill_lines(root, load(root), source)
                 elif args.action == "confirm-facets":
                     result = confirm_facets(root, load(root), args.facet)
+                elif args.action == "approve":
+                    result = approve(root, load(root))
                 elif args.action == "add-test-check":
                     result = add_test_check(root, load(root), policy, args.name)
                 elif args.action == "configure-tools":

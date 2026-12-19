@@ -45,7 +45,7 @@ def summarize(full, state, *, total_slices=None, awaiting_approval=False, instal
               else "BLOCKED" if blocker else "IN_PROGRESS")
     next_action = full.get("next")
     if status == "AWAITING_APPROVAL":
-        blocker, next_action = None, "Human reviews the sealed report and records approval in decision.json."
+        blocker, next_action = None, "Waiting for the human: run workflow.py approve; the native Yes prompt shows the plan and approves it with one click."
 
     active = (state.get("active") or {}).get("id")
     rows = [{"id": "phase", "label": "Phase", "value": PHASE_LABELS[stage]},

@@ -1382,6 +1382,58 @@ sys.exit(workflow.main())
             self.assertIn("approval", decision["permissionDecisionReason"])
         self.assertEqual(self.cli("status")["phase"], "APPROVAL")  # asking never changes state
 
+    APPROVE = "python3 .claude/engineering/workflow.py approve"
+    TOKEN = ".hms-state/workflow/approval-token.json"
+
+    def approve_hook(self, mode="default", command=None):
+        return self.hook("PreToolUse", tool_name="Bash", tool_input={"command": command or self.APPROVE},
+                         cwd=str(self.root), permission_mode=mode)
+
+    def test_approve_needs_the_human_click_and_then_writes_the_decision(self):
+        self.seal()
+        refused = self.cli("approve", ok=False)["reason"]
+        self.assertIn("human", refused.lower())
+        self.assertEqual("pending", quality.read_json(self.core / "decision.json")["status"])
+        out = self.approve_hook()
+        self.assertEqual(0, out.returncode, out.stderr)
+        hook = json.loads(out.stdout)["hookSpecificOutput"]
+        self.assertEqual("ask", hook["permissionDecision"])
+        reason = hook["permissionDecisionReason"]
+        self.assertIn("Approve", reason)
+        self.assertIn(self.plan["architecture"], reason)
+        self.assertTrue((self.root / self.TOKEN).is_file())
+        self.assertEqual("APPROVAL", self.cli("status")["phase"])  # asking never approves
+        result = self.cli("approve")  # what runs only after the human pressed Yes
+        self.assertEqual("approved", quality.read_json(self.core / "decision.json")["status"])
+        self.assertIn("native", quality.read_json(self.core / "decision.json")["approved_by"].lower())
+        self.assertFalse((self.root / self.TOKEN).exists())
+        self.assertIn("approved", json.dumps(result).lower())
+        self.assertIn("human", self.cli("approve", ok=False)["reason"].lower())  # the click is single use
+        self.assertEqual("EXECUTING", self.cli("start", "C1")["phase"])
+
+    def test_hook_will_not_arm_approval_outside_a_prompting_permission_mode(self):
+        self.seal()
+        for mode in ("bypassPermissions", "dontAsk", "auto"):
+            out = self.approve_hook(mode)
+            hook = json.loads(out.stdout)["hookSpecificOutput"]
+            self.assertEqual("deny", hook["permissionDecision"], mode)
+            self.assertFalse((self.root / self.TOKEN).exists(), mode)
+
+    def test_a_stale_or_foreign_click_is_refused(self):
+        self.seal()
+        self.approve_hook()
+        token = quality.read_json(self.root / self.TOKEN)
+        for change in ({"expires_utc": "2000-01-01T00:00:00+00:00"}, {"task": "someone-else"}, {"workflow_sha256": "0" * 64}):
+            workflow.write(self.root / self.TOKEN, {**token, **change})
+            self.assertIn("human", self.cli("approve", ok=False)["reason"].lower(), change)
+            self.assertEqual("pending", quality.read_json(self.core / "decision.json")["status"])
+
+    def test_approve_is_only_possible_while_awaiting_approval(self):
+        self.cli("init", "--profile", "Python")
+        self.assertIn("APPROVAL", self.cli("approve", ok=False)["reason"])
+        out = self.approve_hook()  # nothing to approve yet: no prompt, no token
+        self.assertEqual("deny", json.loads(out.stdout)["hookSpecificOutput"]["permissionDecision"])
+
     def test_hook_asks_before_discarding_frozen_planning_research(self):
         self.cli("init", "--profile", "Python")
         self.fill()

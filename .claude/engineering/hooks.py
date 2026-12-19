@@ -60,18 +60,18 @@ def prospective_text(tool, payload, old):
         return None
     return old.replace(before, after, -1 if payload.get("replace_all", False) else 1)
 
-def restarts_sealed_workflow(payload):
-    """True for an agent-run `workflow.py ... init ... --restart` while a plan is sealed or executing."""
+def workflow_commands(payload):
+    """Words after workflow.py for every shell segment that runs it."""
     import shlex
     command = payload.get("command", payload.get("cmd")) if isinstance(payload, dict) else None
     if not isinstance(command, str):
-        return False
+        return []
     try:
         lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
         lexer.whitespace_split = True
         words = list(lexer)
     except ValueError:
-        return False
+        return []
     segment, segments = [], []
     for word in words:
         if word and set(word) <= set(";&|()<>"):
@@ -80,9 +80,21 @@ def restarts_sealed_workflow(payload):
         else:
             segment.append(word)
     segments.append(segment)
+    found = []
     for part in segments:
         scripts = [i for i, w in enumerate(part) if Path(w).name == "workflow.py"]
-        rest = part[scripts[0] + 1:] if scripts else []
+        if scripts:
+            found.append(part[scripts[0] + 1:])
+    return found
+
+
+def approves_workflow(payload):
+    return any("approve" in rest for rest in workflow_commands(payload))
+
+
+def restarts_sealed_workflow(payload):
+    """True for an agent-run `workflow.py ... init ... --restart` while a plan is sealed or executing."""
+    for rest in workflow_commands(payload):
         if "init" in rest and "--restart" in rest:
             try:
                 import workflow
@@ -140,6 +152,23 @@ def handle(data):
     if event == "PreToolUse":
         tool = data.get("tool_name","")
         payload = data.get("tool_input",{})
+        if strict and tool in gdc.SHELL_TOOLS and approves_workflow(payload):
+            # One-click approval: only a native prompt in a mode that really asks a person may arm it.
+            def reply(decision, why):
+                print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "permissionDecision": decision,
+                                                         "permissionDecisionReason": why}}))
+                return 0
+            import workflow_approval
+            if data.get("permission_mode", "default") not in workflow_approval.PROMPTING_MODES:
+                return reply("deny", "Approval needs a person to answer the prompt. Switch Claude Code to the normal "
+                                     "(ask) permission mode and run the command again.")
+            try:
+                text = workflow.approval_request(ROOT, workflow.load(ROOT))
+            except (OSError, ValueError, KeyError, TypeError):
+                text = None
+            if text is None:
+                return reply("deny", "Nothing awaits approval: the plan must be sealed first.")
+            return reply("ask", text)
         if strict and tool in gdc.SHELL_TOOLS and restarts_sealed_workflow(payload):
             # A restart discards the sealed approval and all progress: only the human may decide it.
             print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "permissionDecision": "ask",
