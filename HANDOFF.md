@@ -22,6 +22,17 @@
 - **Process notes:** this session's helper script for the owner (`/mnt/project-files/p4/p4_metrics.py`) is read-only and reads `phase_log` and `evaluation.json`; the owner's local folder is `gaica_test_2`, and Claude wrongly wrote `gaica_test2` in earlier commands (retracted). CI of the pushed head is green (exact-head CI for this documentation-only chain not separately gated).
 - **Next executable task:** wait for the owner's P4 evidence upload; compute rows N/A/HUMAN_REVIEW, tokens and manual-step count against `/mnt/project-files/p3/gaica-001-baseline.md`; then propose the ordered improvement plan for owner approval. Reverse handover to ChatGPT due 2026-12-23.
 
+## 2026-12-19 analysis: where discovery/plan bytes go in the P4 run (proposal, not approved)
+
+Measured on `evaluation.json` of run b22cb3 (45 rows, 40,248 B compact; bytes are a proxy, tokens not recorded):
+- 13% controller-owned echo (`id`, `group`, `candidate`, `reference`: immutable, the model re-emits them).
+- 15% automation boilerplate (38 of 45 rows carry the identical NOT_APPLICABLE block).
+- 25% prose of the 19 NOT_APPLICABLE rows (MVC, MVVM, event-driven, microservices, repository, DTO, CQRS, REST, GraphQL, gRPC, Django, FastAPI, cookiecutter...), each justified by "no UI / no DB / no network / single process".
+- 47% rows needing judgment (APPLY/REJECT with real argument).
+- `plan.json` `options` (1.7 KB) restates the evaluation; `skill_discovery` candidates come from `routes.json always_for_code`; `testing.cases` (5.9 KB, 35% of the plan) follows contract/test_ref naming. All derivable.
+- Other log findings: GCR 0 context calls; GDC 143 attempts all UNCLASSIFIED; 9 human selection calls and 18 HUMAN_REVIEW because autonomy mode is `critical`; `notas.md` kept inside the project tree broke the C2 boundary ("Out-of-scope: notas.md, run_tests.py") together with `run_tests.py`: keep notes outside the project.
+- Proposed design (needs approval): (1) one native facet question (UI? persistence? network API? async? multi-service?) + size tier lets the controller pre-resolve N/A rows with a templated REQUIREMENT argument; (2) the model returns compact lines `id|DECISION|reason` and the controller expands the full row (identity, automation block, argument skeleton; full argument only for APPLY/EVALUATE); (3) derive plan `options`, `skill_discovery` and test-case skeletons; (4) tool presence (`which`) fills "existing tool" rows. Estimated model output 40 KB -> about 8-10 KB: an estimate, to be measured.
+
 ## 2026-12-19 patch 4 (P4 findings F3/F4): shipped test adapter + "never rewrite the draft" rule
 
 - New `.claude/engineering/templates/python_unittest_adapter.py` (installed with the controller) prints `GAICA_METRICS`/`GAICA_CASES` from the real result object; `testing-enforcement.md` now points to it instead of an inline snippet and says not to write or edit one. `executable-workflow.md`: never rewrite `evaluation.json` wholesale; edit mutable fields only, fix diagnosed fields with `repair`.
