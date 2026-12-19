@@ -1904,7 +1904,7 @@ sys.exit(workflow.main())
                                  cwd=self.root, input=bad, capture_output=True, text=True)
         self.assertNotEqual(0, refused.returncode)
         message = json.loads(refused.stderr)["reason"]
-        self.assertIn("expected DECISION REJECT or NOT_APPLICABLE; got APPLY", message)
+        self.assertIn("expected 10 fields ref|DECISION|BASIS|source|reason|premise", message)  # APPLY needs the whole argument
         self.assertIn("expected BASIS one of", message)
         self.assertIn("got NOPE", message)
         self.assertIn("expected 5 fields", message)
@@ -1959,6 +1959,30 @@ sys.exit(workflow.main())
         plan_derive.derive(some_yes, ["unit"], {"ui": "yes", "persistence": "no"})
         self.assertEqual(["unknown"], some_yes["changes"][0]["impacts"])  # unclear effects still reach the human
         self.assertIn("Filled in by GAICA", plan_order.card({"changes": [], "title": "t"}, done))
+
+    def test_fill_accepts_apply_evaluate_and_defer_lines_with_the_whole_argument(self):
+        self.cli("init", "--profile", "Python")
+        rows = quality.read_json(self.root / workflow.DRAFT)
+        plain = [r for r in rows if not r["group"].endswith(("/tools", "/scaffolds"))][:2]
+        good = (f"{plain[0]['id']}|APPLY|REQUIREMENT|src|why|premise one|analysis two|tradeoff three|conclusion four|run the generator\n"
+                f"{plain[1]['id']}|DEFER|REQUIREMENT|src|later|p|a|t|c|")
+        done = subprocess.run([sys.executable, str(self.root / ".claude/engineering/workflow.py"), "fill", "--lines", "-"],
+                              cwd=self.root, input=good, capture_output=True, text=True)
+        self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+        saved = {r["id"]: r for r in quality.read_json(self.root / workflow.DRAFT)}
+        self.assertEqual("run the generator", saved[plain[0]["id"]]["next_action"])
+        self.assertEqual("conclusion four", saved[plain[0]["id"]]["argument"]["conclusion"])
+        self.assertEqual("NOT_APPLICABLE", saved[plain[0]["id"]]["automation"]["decision"])  # coherent, controller-written
+        bad = f"{plain[0]['id']}|APPLY|REQUIREMENT|src|why|same|same|same|same|go"
+        again = subprocess.run([sys.executable, str(self.root / ".claude/engineering/workflow.py"), "fill", "--lines", "-"],
+                               cwd=self.root, input=bad, capture_output=True, text=True)
+        self.assertNotEqual(0, again.returncode)
+
+    def test_writing_a_project_file_during_discovery_says_where_to_write_instead(self):
+        self.cli("init", "--profile", "Python")
+        reason = workflow.write_problem(self.root, self.policy, {}, "scratch.json")
+        self.assertIn("fill --lines -", reason)
+        self.assertIn("/tmp", reason)
 
     def test_every_command_has_a_usage_reference_and_its_example_parses(self):
         import shlex

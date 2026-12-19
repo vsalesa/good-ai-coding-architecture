@@ -1002,6 +1002,10 @@ def write_problem(root, policy, decision, relative):
         if relative in DRAFTS:
             expected = "DISCOVERY" if relative == DRAFT.as_posix() else "PLANNING"
             return None if state["phase"] == expected else f"Draft is writable only in {expected}"
+        if state["phase"] in {"DISCOVERY", "PLANNING"}:
+            return ("Project files cannot be written until the plan is approved. To decide rows use `workflow.py fill --lines -` "
+                    "(send the lines on stdin, no file needed); for a scratch file use a path outside the project, such as /tmp. "
+                    "Only the evaluation draft and the plan draft can be edited now.")
         bundle = approved_bundle(root, state, decision)
         step, _ = boundary(root, state, bundle, policy)
         if state["phase"] != "EXECUTING" or not step or not covers(relative, step["paths"]):

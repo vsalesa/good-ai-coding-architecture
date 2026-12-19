@@ -2,13 +2,17 @@
 
 Line format (split on the first four ``|`` only, so the reason may contain ``|``):
     <id or exact candidate name>|REJECT or NOT_APPLICABLE|BASIS|source|reason
-Identity and the standard automation block are controller-owned. Decisions that need a full argument,
-next action or a real automation assessment (APPLY, EVALUATE, DEFER) stay in the JSON draft.
+For APPLY, EVALUATE and DEFER (greenfield, not tool/scaffold rows) the line carries the whole argument:
+    <id>|APPLY|BASIS|source|reason|premise|analysis|tradeoff|conclusion|next_action
+(next_action may be empty only for DEFER). Identity and the standard automation block are controller-owned.
+Rework rows (file anchors) and tool/scaffold rows (automation assessment) stay in the JSON draft.
 """
 from workflow_evidence import BASIS, SHORT_ARGUMENT, text
 from workflow_facets import AUTOMATION
 
 LINE_FIELDS = 5
+LONG_FIELDS = 10
+LONG_DECISIONS = {"APPLY", "EVALUATE", "DEFER"}
 
 
 def apply(rows, source, mode):
@@ -23,11 +27,18 @@ def apply(rows, source, mode):
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
-        parts = [p.strip() for p in line.split("|", LINE_FIELDS - 1)]
-        if len(parts) != LINE_FIELDS:
-            errors.append(f"line {number}: expected 5 fields ref|DECISION|BASIS|source|reason with DECISION REJECT or NOT_APPLICABLE; got {len(parts)}")
+        head = line.split("|", 2)
+        long_line = len(head) > 1 and head[1].strip() in LONG_DECISIONS
+        width = LONG_FIELDS if long_line else LINE_FIELDS
+        parts = [p.strip() for p in line.split("|", width - 1)]
+        if len(parts) != width:
+            errors.append(f"line {number}: expected {width} fields "
+                          + ("ref|DECISION|BASIS|source|reason|premise|analysis|tradeoff|conclusion|next_action" if long_line
+                             else "ref|DECISION|BASIS|source|reason with DECISION REJECT or NOT_APPLICABLE (or APPLY/EVALUATE/DEFER with 10 fields)")
+                          + f"; got {len(parts)}")
             continue
-        ref, decision, basis, origin, reason = parts
+        ref, decision, basis, origin, reason = parts[:5]
+        extra = parts[5:]
         row = by_id.get(ref)
         if row is None:
             matches = by_name.get(ref, [])
@@ -42,8 +53,12 @@ def apply(rows, source, mode):
         if row.get("decision"):
             errors.append(f"line {number}: {row['candidate']} is already decided; edit it with repair")
             continue
-        if decision not in SHORT_ARGUMENT:
-            errors.append(f"line {number}: expected DECISION REJECT or NOT_APPLICABLE; got {decision or 'nothing'} (APPLY, EVALUATE and DEFER go in the JSON draft)")
+        if decision not in SHORT_ARGUMENT | LONG_DECISIONS:
+            errors.append(f"line {number}: expected DECISION one of APPLY, EVALUATE, DEFER, REJECT, NOT_APPLICABLE; got {decision or 'nothing'}")
+            continue
+        if long_line and (mode != "greenfield" or row["group"].endswith(("/tools", "/scaffolds"))):
+            errors.append(f"line {number}: APPLY/EVALUATE/DEFER lines fit greenfield rows that are not tools or scaffolds; "
+                          "write this row in the JSON draft")
             continue
         if basis not in allowed:
             errors.append(f"line {number}: expected BASIS one of {', '.join(sorted(allowed))}; got {basis or 'nothing'}")
@@ -57,10 +72,23 @@ def apply(rows, source, mode):
         except ValueError as exc:
             errors.append(f"line {number}: {exc}")
             continue
-        planned.append((row, decision, basis, origin, reason))
+        argument = {"basis": basis}
+        next_action = ""
+        if long_line:
+            try:
+                fields = {k: text(v, k) for k, v in zip(("premise", "analysis", "tradeoff", "conclusion"), extra[:4])}
+                next_action = extra[4] if decision == "DEFER" else text(extra[4], "next_action")
+            except ValueError as exc:
+                errors.append(f"line {number}: {exc}")
+                continue
+            if len({" ".join(v.casefold().split()) for v in fields.values()}) != 4:
+                errors.append(f"line {number}: premise, analysis, tradeoff and conclusion must be four different texts")
+                continue
+            argument.update(fields)
+        planned.append((row, decision, argument, origin, reason, next_action))
     if errors:
         raise ValueError("Fill rejected, nothing written:\n" + "\n".join(errors))
-    for row, decision, basis, origin, reason in planned:
-        row.update(decision=decision, source=origin, reason=reason, next_action="",
-                   argument={"basis": basis}, evidence=[], automation=dict(AUTOMATION))
+    for row, decision, argument, origin, reason, next_action in planned:
+        row.update(decision=decision, source=origin, reason=reason, next_action=next_action,
+                   argument=argument, evidence=[], automation=dict(AUTOMATION))
     return len(planned)
