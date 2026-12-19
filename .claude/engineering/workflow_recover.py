@@ -257,7 +257,7 @@ def amend(root, state, workflow, current):
     plan_path.parent.mkdir(parents=True, exist_ok=True)
     plan_path.write_text(json.dumps(bundle["plan"], indent=2, sort_keys=True), encoding="utf-8")
     state["baseline"] = current
-    for stale in ("bundle_sha256", "final", "visual_receipts"):
+    for stale in ("bundle_sha256", "final", "visual_receipts", "filled_by_gaica", "steps_reordered", "check_order_fixed"):
         state.pop(stale, None)
     state.update(phase="PLANNING", active=None)
     _record(state, "amend")

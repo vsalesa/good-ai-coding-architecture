@@ -2043,6 +2043,26 @@ sys.exit(workflow.main())
         self.assertEqual("", rows["SOLID"]["decision"])  # principles still need the model's judgment
         self.assertEqual(0, workflow_facets.resolve_light(list(rows.values()), "standard", "greenfield"))  # only light tasks
 
+    def test_review_then_seal_still_reports_what_gaica_filled_in_and_reordered(self):
+        for step in self.plan["changes"]:
+            step.update(risk="", verification="", rollback="")
+        self.plan["changes"][1]["depends_on"] = []
+        self.plan["changes"][0]["depends_on"] = ["C2"]  # clumsy order written by the model
+        self.cli("init", "--profile", "Python")
+        self.fill()
+        self.cli("plan")
+        workflow.write(self.root / workflow.PLAN, self.plan)
+        self.cli("review")  # the first pass changes the plan file; the second pass (seal) finds nothing left to change
+        sealed = self.cli("seal")
+        self.assertEqual(["C2", "C1"], [s["id"] for s in quality.read_json(self.root / workflow.PLAN)["changes"]])
+        self.assertTrue(sealed["steps_reordered"])
+        card = sealed["plan_card"]
+        self.assertIn("Filled in by GAICA", card)
+        for field in ("risk", "verification", "rollback"):
+            self.assertIn(f"step C1 {field}", card)
+        state = workflow.load(self.root)
+        self.assertFalse({"filled_by_gaica", "steps_reordered", "check_order_fixed"} & set(state))  # consumed at seal
+
     def test_every_command_has_a_usage_reference_and_its_example_parses(self):
         import shlex
         parser = workflow.build_parser()

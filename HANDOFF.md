@@ -1,3 +1,5 @@
+- **Fix (coordinator finding on 764d954):** `review` filled derivable fields and reordered steps but did not remember it, so `seal` found nothing to change and the plan card omitted "Filled in by GAICA" and `steps_reordered`. `planning_inputs` now stores `filled_by_gaica`, `steps_reordered` and `check_order_fixed` in the state (deduplicated) and `seal` consumes them before writing the state; `amend` clears them. End-to-end test `test_review_then_seal_still_reports_what_gaica_filled_in_and_reordered` (verified to fail without the fix). Suite 410/410.
+
 ## Open-cases register (owner: "me da igual que esten abiertos mientras esten cubiertos en el plan"; head after this commit)
 
 | Case | Covered by (test) | Still open and why |

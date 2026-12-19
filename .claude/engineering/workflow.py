@@ -780,11 +780,11 @@ def planning_inputs(root, state, policy, source):
     moved = plan_report.normalise_check_order(plan)
     if moved or reordered or derived:
         write(source, plan)  # the file the person approves is the corrected one
-        state["check_order_fixed"] = moved
-    if reordered:
-        state["steps_reordered"] = reordered
-    if derived:
-        state["filled_by_gaica"] = derived
+        # Remember what was changed: review and seal both pass here, and the second pass finds nothing left to do.
+        for key, items in (("check_order_fixed", moved), ("steps_reordered", reordered), ("filled_by_gaica", derived)):
+            known = state.get(key, [])
+            state[key] = known + [i for i in items if i not in known]
+        write(root / STATE, state)
     validate_plan(plan, policy)
     design_contract.validate(plan, evaluations)
     design_contract.validate_checks(plan, policy)
@@ -826,16 +826,17 @@ def seal(root, state, policy, source):
     bundle["dossier"] = dossier_report.write_dossier(report, plan, bundle["before"], evaluations, policy, review,
                                                        catalogue.get("excluded", ()))
     write(bundle_path, bundle)
+    notes = {key: state.pop(key, []) for key in ("filled_by_gaica", "steps_reordered", "check_order_fixed")}
     state["phase"] = "APPROVAL"
     state["bundle_sha256"] = sha(bundle_path)
     log_phase(state, "seal")
     write(root / STATE, state)
     keep_restore_point(root, state, "seal")
-    filled = state.pop("filled_by_gaica", [])
+    filled = notes["filled_by_gaica"]
     return {"phase": "APPROVAL", "plan_card": plan_order.card(plan, filled),
             "show_card": "Show plan_card to the person exactly as written, then run approve (never your own summary).",
-            **({"steps_reordered": state.pop("steps_reordered")} if state.get("steps_reordered") else {}),
-            **({"check_order_fixed": state.pop("check_order_fixed")} if state.get("check_order_fixed") else {}),
+            **({"steps_reordered": notes["steps_reordered"]} if notes["steps_reordered"] else {}),
+            **({"check_order_fixed": notes["check_order_fixed"]} if notes["check_order_fixed"] else {}),
             "report_pages": 1 + len(bundle["dossier"]["pages"]),
             "candidate_pages": sum(p["kind"] == "candidates" for p in bundle["dossier"]["pages"]),
             "decision_review_counts": review["counts"] if review is not None else {},
