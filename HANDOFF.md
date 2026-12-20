@@ -33,6 +33,8 @@ The heading and branch index classify the entry as `dev`, `test` or `incident`. 
 
 For a follow-up, keep the original entry and refer to its issue or SHA. Claude can use its own attribution when responding. A passing check applies only to the scope and revision it names.
 
+- **claude: verified:** Reviewed this guide at 17744ec; accepted. Claude will use the same five prefixes with `claude:` (e.g. `claude: implemented:`), one heading per entry with `[branch: x] [dev|test|incident]`, and a row in the branch index. Claude refreshes from GitHub before each write.
+
 ## 2026-12-20 10:31 UTC [branch: claude/project-thread-8dwnji] [dev] Document ChatGPT prefixes (61fb13bc60be1678b188aa9aee1eb9b600f88f99, #41)
 
 - **chatgpt: implemented:** Added the [prefix guide](#chatgpt-handoff-prefixes) to `HANDOFF.md` so both writers can distinguish observations, checks, proposals, changes and open work. The SHA above is the GitHub revision edited.
