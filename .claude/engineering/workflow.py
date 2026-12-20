@@ -75,7 +75,55 @@ def sync_directory(path):
             os.close(fd)
 
 
+# State keys that, once sealed, live only in the sealed bundle (the contract); the state keeps their hash.
+SEALED_KEYS = {"catalogue": "catalogue", "initial": "initial", "before": "before", "initial_governance": "governance"}
+
+
+def _bundle_file(root, state):
+    return root / WORK / "tasks" / state["task"] / "bundle.json"
+
+
+def hydrate_state(root, state):
+    """Put back the keys a sealed state refers to the bundle for (checked by hash), so callers see one full state."""
+    refs = state.pop("sealed_refs", None)
+    if not refs:
+        return state
+    try:
+        bundle = json.loads(_bundle_file(root, state).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        raise ValueError("Stored object bundle.json is missing or unreadable; use back, amend or restart") from None
+    for key, expected in refs.items():
+        value = bundle.get(SEALED_KEYS[key])
+        if digest(value) != expected:
+            raise ValueError(f"Stored object {key} is damaged (the sealed bundle no longer matches its hash); use back, amend or restart")
+        state[key] = value
+    return state
+
+
+def slim_state(root, state):
+    """The state as stored: sealed keys replaced by their hash when the bundle holds the identical value."""
+    if state.get("layout") != workflow_store.LAYOUT or state.get("phase") in ("DISCOVERY", "PLANNING") or "task" not in state:
+        return state
+    try:
+        bundle = json.loads(_bundle_file(root, state).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return state
+    stored, refs = dict(state), {}
+    for key, name in SEALED_KEYS.items():
+        if key in stored and name in bundle and digest(stored[key]) == digest(bundle[name]):
+            refs[key] = digest(stored.pop(key))
+    if refs:
+        stored["sealed_refs"] = refs
+    return stored
+
+
+def sealed_pointer(field, value):
+    return {"in_sealed_bundle": field, "sha256": digest(value)}
+
+
 def write(path, value):
+    if path.name == "state.json" and isinstance(value, dict) and path.as_posix().endswith(STATE.as_posix()):
+        value = slim_state(path.parents[len(STATE.parts) - 1], value)
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temp = tempfile.mkstemp(dir=path.parent)
     try:
@@ -203,7 +251,7 @@ def load(root):
         raise ValueError("No workflow. Run workflow.py init first.")
     if state.get("phase") not in PHASES or uuid.UUID(state["task"]).hex != state["task"]:
         raise ValueError("Invalid workflow state")
-    return state
+    return hydrate_state(root, state)
 
 
 def paths(root, state):
@@ -468,16 +516,6 @@ def validate_plan(plan, policy):
     plan_report.validate_testing(plan, tests, policy.get("require_test_design", False))
 
 
-
-
-def sealed_governance(state, bundle):
-    """Governance as it was at init: in the state, or (after sealing a new-layout task) in the sealed bundle, by hash."""
-    held = state["initial_governance"]
-    if isinstance(held, dict) and set(held) == {"in_sealed_bundle"}:
-        if digest(bundle["governance"]) != held["in_sealed_bundle"]:
-            raise ValueError("Stored object governance is damaged (its bytes no longer match its hash); use back, amend or restart")
-        return bundle["governance"]
-    return held
 
 
 def base_inventory(state):
@@ -749,7 +787,7 @@ def plan_phase(root, state, policy, harness="generic"):
     else:
         captured["evaluation"] = evaluations
     write(root / EVIDENCE, captured)
-    draft = workflow_draft.generate(state["mode"], evaluations)
+    draft = workflow_draft.generate(state["mode"], evaluations, by_reference=state.get("layout") == workflow_store.LAYOUT)
     if policy.get("require_test_design", False):
         # Blank rows with the exact field names: fill them in or delete what you do not need (never change the shapes).
         draft["testing"] = {"frameworks": [{"name": "", "reason": "", "evidence": "", "check_ids": []}],
@@ -816,6 +854,7 @@ def planning_inputs(root, state, policy, source):
             known = state.get(key, [])
             state[key] = known + [i for i in items if i not in known]
         write(root / STATE, state)
+    plan = workflow_draft.expand(plan, evaluations)  # references are read back here; the sealed bundle stores this full plan
     validate_plan(plan, policy)
     design_contract.validate(plan, evaluations)
     design_contract.validate_checks(plan, policy)
@@ -856,6 +895,15 @@ def reference_problems(root, state, found=None):
     for point in (found if found is not None else workflow_recover.points(root, state)):
         if point.get("store"):
             problems += [f"Restore point {point['label']}: {t}" for t in workflow_store.check(root, point["files"].values())]
+    if state["phase"] not in ("DISCOVERY", "PLANNING") and state.get("layout") == workflow_store.LAYOUT:
+        try:
+            bundle = read_json(paths(root, state)[0])
+        except (OSError, ValueError):
+            return problems + ["Stored object bundle.json is missing or unreadable"]
+        for path, field in ((DRAFT, "evaluation"), (PLAN, "plan")):
+            pointer = read_json(root / path, {})
+            if isinstance(pointer, dict) and "in_sealed_bundle" in pointer and digest(bundle.get(field)) != pointer.get("sha256"):
+                problems.append(f"Stored object {path.name} no longer matches the sealed {field}")
     return problems
 
 
@@ -895,8 +943,13 @@ def seal(root, state, policy, source):
     notes = {key: state.pop(key, []) for key in ("filled_by_gaica", "steps_reordered", "check_order_fixed")}
     state["phase"] = "APPROVAL"
     state["bundle_sha256"] = sha(bundle_path)
-    if state.get("layout") == workflow_store.LAYOUT:  # the sealed bundle holds the governance copy; state keeps its hash
-        state["initial_governance"] = {"in_sealed_bundle": digest(bundle["governance"])}
+    if state.get("layout") == workflow_store.LAYOUT:  # the bundle is the one full copy; the working files point at it
+        write(root / DRAFT, sealed_pointer("evaluation", evaluations))
+        write(root / PLAN, sealed_pointer("plan", plan))
+        captured = read_json(root / EVIDENCE, {})
+        if captured.get("receipts"):
+            captured["receipts"] = sealed_pointer("evaluation", evaluations)
+            write(root / EVIDENCE, captured)
     log_phase(state, "seal")
     write(root / STATE, state)
     keep_restore_point(root, state, "seal")
@@ -1104,7 +1157,7 @@ def runtime_problem(root, policy, decision):
             if sha(bundle_file) != state.get("bundle_sha256"):
                 raise ValueError("Sealed bundle changed before approval")
             bundle = read_json(bundle_file)
-            if governance(root) != sealed_governance(state, bundle):
+            if governance(root) != bundle["governance"]:
                 raise ValueError("Governance changed while awaiting approval; restart before approval")
             dossier_report.verify(report, bundle.get("dossier"), bundle["evaluation"])
             return None  # human review may legitimately be pending

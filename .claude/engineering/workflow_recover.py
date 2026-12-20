@@ -220,6 +220,7 @@ def back(root, state, workflow, current=None):
     previous = json.loads(contents[Path(workflow.STATE).as_posix()].decode("utf-8"))
     for rel, data in contents.items():
         _atomic_write(root / rel, data)
+    previous = workflow.hydrate_state(root, previous)  # a sealed point holds hashes; its bundle was just restored
     for newer in points(root, state):
         if newer["dir"] > target["dir"]:
             shutil.rmtree(folder / newer["dir"], ignore_errors=True)
@@ -280,7 +281,7 @@ def amend(root, state, workflow, current):
     plan_path.parent.mkdir(parents=True, exist_ok=True)
     plan_path.write_text(json.dumps(bundle["plan"], indent=2, sort_keys=True), encoding="utf-8")
     state["baseline"] = current
-    state["initial_governance"] = bundle["governance"]  # planning checks drift against the full copy again
+    workflow.write(root / workflow.DRAFT, bundle["evaluation"])  # the sealed copy is the source for the editable ones again
     for stale in ("bundle_sha256", "final", "visual_receipts", "filled_by_gaica", "steps_reordered", "check_order_fixed"):
         state.pop(stale, None)
     state.update(phase="PLANNING", active=None)

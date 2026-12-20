@@ -26,6 +26,7 @@ import workflow_messages
 import workflow_recover
 import workflow_plan_lines
 import workflow_store
+import workflow_draft
 import hashlib
 
 
@@ -129,7 +130,7 @@ class WorkflowTests(unittest.TestCase):
         workflow.write(self.root / workflow.PLAN, self.plan)
         result = self.cli("seal")
         self.assertEqual("C1", result["check_order_fixed"][0]["step"])
-        on_disk = quality.read_json(self.root / workflow.PLAN)
+        on_disk = quality.read_json(workflow.paths(self.root, workflow.load(self.root))[0])["plan"]  # after sealing the corrected plan lives in the contract
         self.assertIn("tests/test_page.py", on_disk["changes"][0]["paths"])
 
     def test_testing_enforcement_validates_required_cases_and_frameworks(self):
@@ -952,8 +953,9 @@ class WorkflowTests(unittest.TestCase):
         self.fill()
         self.cli("plan")
         draft = quality.read_json(self.root / workflow.PLAN)
-        self.assertEqual({"name", "source", "revision", "decision", "reason", "evidence", "installation"},
-                         set(draft["skill_discovery"]["candidates"][0]))
+        self.assertEqual([], draft["skill_discovery"]["candidates"])  # nothing blank to delete; a `candidate|...` line adds one
+        self.assertEqual(set(workflow_plan_lines.SPEC["candidate"]),
+                         {"name", "source", "revision", "decision", "reason", "evidence", "installation"})
         if "testing" in draft:
             testing = draft["testing"]
             self.assertEqual({"B1": {}}, testing["not_applicable"])
@@ -1978,7 +1980,7 @@ sys.exit(workflow.main())
         self.cli("plan")
         workflow.write(self.root / workflow.PLAN, self.plan)
         result = self.cli("seal")
-        self.assertEqual(["C2", "C1"], [s["id"] for s in quality.read_json(self.root / workflow.PLAN)["changes"]])
+        self.assertEqual(["C2", "C1"], [s["id"] for s in quality.read_json(workflow.paths(self.root, workflow.load(self.root))[0])["plan"]["changes"]])
         self.assertTrue(result["steps_reordered"])
         card = result["plan_card"]
         self.assertLess(card.index("C2"), card.index("C1"))
@@ -2106,7 +2108,7 @@ sys.exit(workflow.main())
         workflow.write(self.root / workflow.PLAN, self.plan)
         self.cli("review")  # the first pass changes the plan file; the second pass (seal) finds nothing left to change
         sealed = self.cli("seal")
-        self.assertEqual(["C2", "C1"], [s["id"] for s in quality.read_json(self.root / workflow.PLAN)["changes"]])
+        self.assertEqual(["C2", "C1"], [s["id"] for s in quality.read_json(workflow.paths(self.root, workflow.load(self.root))[0])["plan"]["changes"]])
         self.assertTrue(sealed["steps_reordered"])
         card = sealed["plan_card"]
         self.assertIn("Filled in by GAICA", card)
@@ -2268,8 +2270,12 @@ sys.exit(workflow.main())
         self.assertEqual([{"id": r["id"], "evidence": r["evidence"]} for r in bundle["evaluation"] if r["evidence"]], evidence["receipts"])
         self.assertEqual((workflow.digest(bundle["evaluation"]), len(bundle["evaluation"])), (evidence["evaluation_sha256"], evidence["rows"]))
         self.assertFalse([d for d in review["decisions"] if d["category"] == "candidate"])
-        self.assertEqual({"in_sealed_bundle": workflow.digest(bundle["governance"])}, state["initial_governance"])
-        self.assertEqual(workflow.sealed_governance(state, bundle), bundle["governance"])
+        raw = quality.read_json(self.root / workflow.STATE)  # as stored: the sealed keys are only a hash of the contract's copy
+        self.assertFalse({"catalogue", "initial", "before", "initial_governance"} & set(raw))
+        self.assertEqual(workflow.digest(bundle["governance"]), raw["sealed_refs"]["initial_governance"])
+        self.assertEqual((bundle["governance"], bundle["initial"]), (state["initial_governance"], state["initial"]))  # load() reads them back
+        for name, field in ((workflow.DRAFT, "evaluation"), (workflow.PLAN, "plan")):  # working files point at the contract
+            self.assertEqual({"in_sealed_bundle": field, "sha256": workflow.digest(bundle[field])}, quality.read_json(self.root / name))
         # the expanded view is exactly what was sealed and approved
         policy = quality.read_json(self.root / ".claude/engineering/policy.json")
         expanded = workflow.expand_review(self.root, state, policy, self.root / workflow.PLAN)
@@ -2349,7 +2355,7 @@ sys.exit(workflow.main())
     def test_governance_drift_is_still_caught_while_awaiting_approval_when_state_holds_only_its_hash(self):
         self.accepting_policy()
         self.seal()
-        self.assertEqual({"in_sealed_bundle"}, set(workflow.load(self.root)["initial_governance"]))
+        self.assertIn("initial_governance", quality.read_json(self.root / workflow.STATE)["sealed_refs"])
         policy_path = self.core / "policy.json"
         policy = quality.read_json(policy_path)
         policy["max_rework"] = policy.get("max_rework", 3) + 1  # a governance file changed behind the controller's back
@@ -2365,11 +2371,80 @@ sys.exit(workflow.main())
         self.click("amend")
         self.cli("amend")
         state = workflow.load(self.root)
-        self.assertNotIn("in_sealed_bundle", state["initial_governance"])  # full copy again: planning compares it
+        self.assertNotIn("sealed_refs", quality.read_json(self.root / workflow.STATE))  # full copies again: planning compares them
         self.assertEqual("PLANNING", state["phase"])
+        self.assertIsInstance(quality.read_json(self.root / workflow.DRAFT), list)  # the editable evaluation is back
+        self.assertTrue(quality.read_json(self.root / workflow.PLAN)["title"])  # and the plan, in full
         sealed = self.cli("seal")
         self.assertEqual("APPROVAL", sealed["phase"])
-        self.assertEqual({"in_sealed_bundle"}, set(workflow.load(self.root)["initial_governance"]))
+        self.assertIn("initial_governance", quality.read_json(self.root / workflow.STATE)["sealed_refs"])
+
+    def test_plan_entries_copied_from_evaluation_rows_are_references_expanded_for_the_contract(self):
+        self.accepting_policy()
+        self.cli("init", "--profile", "Python")
+        self.fill()
+        self.cli("plan")
+        draft = quality.read_json(self.root / workflow.PLAN)
+        self.assertTrue(draft["options"] and all(set(o) == {"row"} for o in draft["options"]))
+        self.assertEqual([], draft["skill_discovery"]["candidates"])  # no blank placeholder row to delete
+        rows = {r["id"]: r for r in quality.read_json(self.root / workflow.DRAFT)}
+        full = workflow_draft.expand(draft, list(rows.values()))
+        first = rows[draft["options"][0]["row"]]
+        self.assertEqual((first["candidate"], first["decision"]), (full["options"][0]["name"], full["options"][0]["decision"]))
+        self.assertTrue(all("row" not in o for o in full["options"]))
+        draft["options"].append({"row": "missing"})
+        with self.assertRaises(ValueError):
+            workflow_draft.expand(draft, list(rows.values()))
+        workflow.write(self.root / workflow.PLAN, self.plan)  # a model-written full plan keeps working
+        self.cli("review")
+        self.cli("seal")
+        sealed_plan = quality.read_json(workflow.paths(self.root, workflow.load(self.root))[0])["plan"]
+        self.assertTrue(all("row" not in o and o["name"] for o in sealed_plan["options"]))  # the contract holds full values
+
+    def test_derive_records_that_every_pattern_and_tool_was_ruled_out_and_maps_a_lone_design_check(self):
+        import plan_derive
+        rows = [{"id": "a", "group": "python/patterns", "decision": "REJECT"}, {"id": "b", "group": "python/tools", "decision": "REJECT"},
+                {"id": "d", "group": "frontend/design_systems", "decision": "APPLY"}]
+        plan = {"patterns": [], "tools": [], "changes": [{"id": "C1", "check_ids": ["unit"], "paths": ["a.html"], "contracts": []}],
+                "design_contract": {"candidate_id": "", "verification_checks": {k: [] for k in ("design_tokens", "accessibility")}}}
+        done = {d["where"] for d in plan_derive.derive(plan, ["unit"], {}, rows)}
+        self.assertTrue({"patterns", "tools", "design contract system", "design contract checks"} <= done)
+        self.assertEqual("d", plan["design_contract"]["candidate_id"])
+        self.assertEqual({"design_tokens": ["unit"], "accessibility": ["unit"]}, plan["design_contract"]["verification_checks"])
+        self.assertEqual("NOT_APPLICABLE", plan["patterns"][0]["decision"])
+        chosen = [{"id": "p", "group": "python/patterns", "decision": "APPLY"}]
+        plan = {"patterns": [], "tools": [], "changes": []}
+        self.assertNotIn("patterns", {d["where"] for d in plan_derive.derive(plan, [], {}, chosen)})  # a chosen one is never invented
+
+    def test_design_and_candidate_lines_fill_the_contract_without_json(self):
+        plan = {"skill_discovery": {"candidates": []}, "tools": [], "contracts": [], "testing": {}}
+        workflow_plan_lines.apply(plan, "candidate|s|src|1|recommend|why|ev|none\n"
+                                  "design|D1|r1|why|tok|type|space|colors|comps|resp|interact|AA|verify|e1;e2\n"
+                                  "designcheck|accessibility|chk1;chk2")
+        self.assertEqual("s", plan["skill_discovery"]["candidates"][0]["name"])
+        self.assertEqual(("D1", ["e1", "e2"], ["chk1", "chk2"]), (plan["design_contract"]["candidate_id"],
+                         plan["design_contract"]["exceptions"], plan["design_contract"]["verification_checks"]["accessibility"]))
+        with self.assertRaises(ValueError):
+            workflow_plan_lines.apply(plan, "designcheck|color|x")
+
+    def test_a_sealed_task_keeps_only_the_contract_and_hashes_everything_else_points_to_it(self):
+        self.accepting_policy()
+        self.seal()
+        root = self.root
+        bundle = quality.read_json(workflow.paths(root, workflow.load(root))[0])
+        raw = quality.read_json(root / workflow.STATE)
+        sealed = len(json.dumps(bundle["evaluation"])) + len(json.dumps(bundle["plan"]))
+        working = len((root / workflow.DRAFT).read_bytes()) + len((root / workflow.PLAN).read_bytes()) + len(json.dumps(raw))
+        self.assertLess(working, len(json.dumps(raw["phase_log"])) + 6000, (working, sealed))  # nothing big is copied
+        self.assertEqual([], workflow.reference_problems(root, workflow.load(root)))
+        bundle_file = workflow.paths(root, workflow.load(root))[0]
+        tampered = quality.read_json(bundle_file)
+        tampered["governance"][next(iter(tampered["governance"]))] = "0" * 64  # the contract changed behind the controller's back
+        bundle_file.write_text(json.dumps(tampered))
+        with self.assertRaises(ValueError) as caught:
+            workflow.load(root)
+        self.assertIn("Stored object", str(caught.exception))
+        self.assertEqual("broken-reference", workflow_recover.classify(str(caught.exception)))
 
     def git(self, *args):
         return subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True, text=True).stdout.strip()

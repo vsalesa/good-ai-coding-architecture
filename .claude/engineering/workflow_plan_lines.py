@@ -11,6 +11,9 @@ Used by ``fill --lines -`` during PLANNING. Lines are ``kind|field|field...``; a
     framework|name|reason|evidence|check_ids
     target|metric|target|verification
     tool|id|name|version|source|operation|decision|reason
+    candidate|name|source|revision|decision|reason|evidence|installation   (a skill candidate, if there is one)
+    design|candidate_id|revision|rationale|token_source|typography|spacing|color_roles|components|responsive_strategy|interaction_patterns|accessibility_target|verification_strategy|exceptions
+    designcheck|category|check_ids          (visual category -> approved checks; GAICA fills it when one check exists)
     na|contract_id|technique|reason          (a core technique with no case, justified)
 Records with an id are updated in place or added; the placeholder rows are replaced. Controller-owned parts (mode,
 options, patterns, tools, risk/rollback/verification derived by GAICA, N/A rows) cannot be written here.
@@ -28,8 +31,12 @@ SPEC = {
     "target": ("metric", "target", "verification"),
     "tool": ("id", "name", "version", "source", "operation", "decision", "reason"),
     "na": ("contract_id", "technique", "reason"),
+    "candidate": ("name", "source", "revision", "decision", "reason", "evidence", "installation"),
+    "design": ("candidate_id", "revision", "rationale", "token_source", "typography", "spacing", "color_roles", "components",
+               "responsive_strategy", "interaction_patterns", "accessibility_target", "verification_strategy", "exceptions"),
+    "designcheck": ("category", "check_ids"),
 }
-LISTS = {"queries", "paths", "contracts", "tools", "check_ids", "operation_ids"}
+LISTS = {"queries", "paths", "contracts", "tools", "check_ids", "operation_ids", "exceptions"}
 
 
 def _items(text):
@@ -80,6 +87,10 @@ def parse(source):
         for name in ("id", "name", "metric") if kind.strip().lower() != "plan" else ():
             if name in values and not values[name]:
                 errors.append(f"line {number}: {kind} needs a non-empty {name}")
+        if kind.strip().lower() == "designcheck":
+            from design_contract import CHECK_CATEGORIES
+            if values["category"] not in CHECK_CATEGORIES:
+                errors.append(f"line {number}: designcheck category must be one of {', '.join(CHECK_CATEGORIES)}; got '{values['category']}'")
         if kind.strip().lower() == "na":
             from plan_report import TEST_KINDS
             if values["technique"] not in TEST_KINDS:
@@ -119,6 +130,16 @@ def apply(plan, source):
         elif kind == "framework":
             testing = plan.setdefault("testing", {"frameworks": [], "cases": [], "not_applicable": {}})
             _upsert(testing["frameworks"], ("name",), v)
+        elif kind == "candidate":
+            _upsert(plan["skill_discovery"]["candidates"], ("name",), v)
+        elif kind == "design":
+            from design_contract import CHECK_CATEGORIES
+            design = plan.setdefault("design_contract", {"verification_checks": {k: [] for k in CHECK_CATEGORIES}})
+            design.update(v)
+            design.setdefault("verification_checks", {k: [] for k in CHECK_CATEGORIES})
+        elif kind == "designcheck":
+            design = plan.setdefault("design_contract", {})
+            design.setdefault("verification_checks", {})[v["category"]] = v["check_ids"]
         elif kind == "tool":
             _upsert(plan["tools"], ("id",), v)
         elif kind == "na":
