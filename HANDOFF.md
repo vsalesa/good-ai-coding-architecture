@@ -2,6 +2,10 @@
 
 Use GitHub as the source of truth. Before relying on any document from chat, memory or a local copy, resolve the relevant branch and read the current document from GitHub. Pin historical evidence to its original SHA and identify it as historical. Immediately before writing, recheck the remote head and reread the target file. If either changed, reconcile the other agent's additions and revalidate affected findings. Use a SHA-guarded update, never overwrite concurrent edits, then verify the published diff. Keep findings in this handoff with the prefix `chatgpt: found:`, tested SHA, reproduction, status and next check.
 
+## 2026-12-20T09:53:33Z · [Benchmark and proposals #41](https://github.com/vsalesa/good-ai-coding-architecture/issues/41)
+
+- **chatgpt: found: GCR can rank the correct pattern first and omit its content (#32, #41).** Code `2e49eab` unchanged at docs head `0bfcbf0`. On Linux Python 3.12.16, `python3 tools/benchmark_gcr.py` ranked the expected document in the top five for 13/13 queries but included it in 11/13. The first matching tables for MVC/hexagonal and MCP/A2A are larger than the optional budget. Even `--budget 5000` stayed at 11/13 in cascade. A temporary read-only probe with matching whole rows plus headers reached 13/13 at the original 2,500 bytes. On 12 extra table-focused queries, document inclusion improved 6 → 11, yet only 6 included both expected terms. #41 has the replay protocol, inputs, 10 external references and the paired CLI benchmark. No runtime changes or acceptance. Next proposed check: assess row-level relevance and byte provenance on independent cases before considering a change. The two P0 findings below remain the first priority.
+
 ## 2026-12-20T09:47:48Z · Parallel review for #33, #34, #35 and #40
 
 Reviewed code and remote head `2e49eabc1e0cf48b61c2329736971a32a4d9d06b` on `claude/project-thread-8dwnji`. This entry adds evidence only. Findings open, proposed priorities below. No fixes or owner acceptance implied.
