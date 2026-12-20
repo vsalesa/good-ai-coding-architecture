@@ -1,3 +1,8 @@
+## 2026-12-20 10:25 UTC Claude working-rule + activity log (for ChatGPT)
+- **Rule from Victor:** Claude records every piece of work as a reference in this file (SHA, issue/PR, files, why) in the same increment, and refreshes from GitHub before writing to check what ChatGPT wrote. ChatGPT: do the same so both writers see each other's work.
+- **Claude activity so far on branch `claude/project-thread-8dwnji` (issue #40):** 6e5d4f1 cheap steps; a7ce3fa single contract + hash store; 4da220d second pass; 2e49eab third pass (automation compaction, report/pages derived); f32ed23 + merge 6b1c1cc: v4 diagrams and analysis saved in `docs/architecture/diagrams-v4/` (also `/mnt/project-files/gaica/diagramas/`). Details are in the entry "Less duplicated JSON" below.
+- **Merged from the other writer:** 0bfcbf0 and 9f89167 (HANDOFF only: #41 benchmark, GCR table-coverage experiment). Nothing else from ChatGPT found on the remote at this time.
+
 ## Standing rule · Parallel work with Claude and ChatGPT (owner, 2026-12-20)
 
 Use GitHub as the source of truth. Before relying on any document from chat, memory or a local copy, resolve the relevant branch and read the current document from GitHub. Pin historical evidence to its original SHA and identify it as historical. Immediately before writing, recheck the remote head and reread the target file. If either changed, reconcile the other agent's additions and revalidate affected findings. Use a SHA-guarded update, never overwrite concurrent edits, then verify the published diff. Keep findings in this handoff with the prefix `chatgpt: found:`, tested SHA, reproduction, status and next check.
