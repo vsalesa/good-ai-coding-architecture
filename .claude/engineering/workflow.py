@@ -27,7 +27,7 @@ import native_planning
 import workflow_summary
 import workflow_facets
 import workflow_fill
-import workflow_plan_lines
+import workflow_plan_lines, workflow_store  # one line: the explorer contracts pin line numbers below
 import workflow_approval
 import workflow_messages
 import workflow_query
@@ -278,7 +278,8 @@ def init(root, policy, selected, restart, requested_mode="auto", intent="unspeci
     state = {"task": uuid.uuid4().hex, "phase": "DISCOVERY", "catalogue": catalogue, "mode": mode, "intent": intent,
              "initial": initial, "before": scorecard.capture(root),
              "initial_governance": governance(root), "initial_policy": policy,
-             "extensions": [], "completed": [], "active": None, "mode_confirmation": None}
+             "extensions": [], "completed": [], "active": None, "mode_confirmation": None,
+             "layout": workflow_store.LAYOUT}
     if (root / STATE).exists():
         try:
             state["phase_log"] = list(load(root).get("phase_log", []))  # a restart continues the same timeline
@@ -467,6 +468,16 @@ def validate_plan(plan, policy):
     plan_report.validate_testing(plan, tests, policy.get("require_test_design", False))
 
 
+
+
+def sealed_governance(state, bundle):
+    """Governance as it was at init: in the state, or (after sealing a new-layout task) in the sealed bundle, by hash."""
+    held = state["initial_governance"]
+    if isinstance(held, dict) and set(held) == {"in_sealed_bundle"}:
+        if digest(bundle["governance"]) != held["in_sealed_bundle"]:
+            raise ValueError("Stored object governance is damaged (its bytes no longer match its hash); use back, amend or restart")
+        return bundle["governance"]
+    return held
 
 
 def base_inventory(state):
@@ -731,8 +742,13 @@ def plan_phase(root, state, policy, harness="generic"):
         raise ValueError("Confirm the project mode with the human first: ask natively, then run confirm-mode")
     catalogue, evaluations = checked_discovery(root, state, policy)
     native = native_planning.decision({**state, "phase": "PLANNING"}, policy, harness, transition=True)
-    write(root / EVIDENCE, {"task": state["task"], "mode": state["mode"], "status": "CAPTURED",
-                            "evaluation_sha256": digest(evaluations), "evaluation": evaluations})
+    captured = {"task": state["task"], "mode": state["mode"], "status": "CAPTURED", "evaluation_sha256": digest(evaluations)}
+    if state.get("layout") == workflow_store.LAYOUT:  # one copy of the rows: the evaluation file (sealed copy: the bundle)
+        captured.update(evaluation_ref=DRAFT.as_posix(), rows=len(evaluations),
+                        receipts=[{"id": r["id"], "evidence": r["evidence"]} for r in evaluations if r["evidence"]])
+    else:
+        captured["evaluation"] = evaluations
+    write(root / EVIDENCE, captured)
     draft = workflow_draft.generate(state["mode"], evaluations)
     if policy.get("require_test_design", False):
         # Blank rows with the exact field names: fill them in or delete what you do not need (never change the shapes).
@@ -808,12 +824,47 @@ def planning_inputs(root, state, policy, source):
     return catalogue, evaluations, plan
 
 
+def slim_review(state, review):
+    """The review file keeps what the human decides on; the per-candidate rows are rebuilt from the evaluation on demand."""
+    if state.get("layout") != workflow_store.LAYOUT:
+        return review
+    rows = [d for d in review["decisions"] if d["category"] == "candidate"]
+    return {"config": review["config"], "counts": review["counts"], "required_ids": review["required_ids"],
+            "review_sha256": autonomy.fingerprint(review),
+            "decisions": [d for d in review["decisions"] if d["category"] != "candidate"],
+            "candidate_decisions": {"rows_from": DRAFT.as_posix(), "count": len(rows),
+                                    "how": "rebuilt by the controller from the plan and the evaluation; checked against review_sha256"}}
+
+
+def expand_review(root, state, policy, source):
+    """The full review a slim review file stands for; refuses when it no longer matches its plan and evaluation."""
+    stored = read_json(root / REVIEW)
+    if state["phase"] == "PLANNING":
+        _, evaluations, plan = planning_inputs(root, state, policy, source)
+    else:  # sealed: the contract itself is the source
+        sealed = read_json(paths(root, state)[0])
+        evaluations, plan = sealed["evaluation"], sealed["plan"]
+    review = autonomy.build(plan, evaluations, policy, facet_answers(state), state.get("intent"))
+    if review is None or stored.get("review_sha256") != autonomy.fingerprint(review):
+        raise ValueError("Review file does not match the plan and evaluation it refers to; run review again")
+    return review
+
+
+def reference_problems(root, state, found=None):
+    """Plain texts for every reference that no longer resolves (missing/damaged stored object, stale review file)."""
+    problems = []
+    for point in (found if found is not None else workflow_recover.points(root, state)):
+        if point.get("store"):
+            problems += [f"Restore point {point['label']}: {t}" for t in workflow_store.check(root, point["files"].values())]
+    return problems
+
+
 def review_preview(root, state, policy, source, harness="generic"):
     _, evaluations, plan = planning_inputs(root, state, policy, source)
     review = autonomy.build(plan, evaluations, policy, facet_answers(state), state.get("intent"))
     if review is None:
         return {"mode": "legacy", "notice": "No autonomy configuration; full sealed human approval remains mandatory."}
-    write(root / REVIEW, review)
+    write(root / REVIEW, slim_review(state, review))
     return {"mode": review["config"]["mode"], "counts": review["counts"],
             "review_path": REVIEW.as_posix(), "review_sha256": autonomy.fingerprint(review),
             "required_ids": review["required_ids"],
@@ -844,6 +895,8 @@ def seal(root, state, policy, source):
     notes = {key: state.pop(key, []) for key in ("filled_by_gaica", "steps_reordered", "check_order_fixed")}
     state["phase"] = "APPROVAL"
     state["bundle_sha256"] = sha(bundle_path)
+    if state.get("layout") == workflow_store.LAYOUT:  # the sealed bundle holds the governance copy; state keeps its hash
+        state["initial_governance"] = {"in_sealed_bundle": digest(bundle["governance"])}
     log_phase(state, "seal")
     write(root / STATE, state)
     keep_restore_point(root, state, "seal")
@@ -1047,12 +1100,12 @@ def runtime_problem(root, policy, decision):
                 return "Files or governance changed during discovery; restore or restart before sealing."
             return None
         if state["phase"] == "APPROVAL" and inventory(root, policy) == base_inventory(state):
-            if governance(root) != state["initial_governance"]:
-                raise ValueError("Governance changed while awaiting approval; restart before approval")
             bundle_file, report = paths(root, state)
             if sha(bundle_file) != state.get("bundle_sha256"):
                 raise ValueError("Sealed bundle changed before approval")
             bundle = read_json(bundle_file)
+            if governance(root) != sealed_governance(state, bundle):
+                raise ValueError("Governance changed while awaiting approval; restart before approval")
             dossier_report.verify(report, bundle.get("dossier"), bundle["evaluation"])
             return None  # human review may legitimately be pending
         bundle = approved_bundle(root, state, decision)

@@ -25,6 +25,8 @@ import workflow_rules
 import workflow_messages
 import workflow_recover
 import workflow_plan_lines
+import workflow_store
+import hashlib
 
 
 def workflow_facets_names():
@@ -588,7 +590,7 @@ class WorkflowTests(unittest.TestCase):
         workflow.write(self.root / workflow.DRAFT, original)
         result = self.cli("plan")
         self.assertEqual(result["anchors"], len(original))
-        proof = quality.read_json(self.root / workflow.EVIDENCE)["evaluation"][0]["evidence"][0]["receipt"]
+        proof = quality.read_json(self.root / workflow.EVIDENCE)["receipts"][0]["evidence"][0]["receipt"]
         self.assertEqual(proof["file_sha256"], hashlib.sha256(artifact.read_bytes()).hexdigest())
         self.assertEqual(proof["span_sha256"], hashlib.sha256(b"old page\n").hexdigest())
         workflow.write(self.root / workflow.PLAN, self.plan)
@@ -648,7 +650,7 @@ class WorkflowTests(unittest.TestCase):
                                    "observation": "The original fixture is a binary artifact; content not interpreted."}
         workflow.write(self.root / workflow.DRAFT, rows)
         self.cli("plan")
-        evidence = quality.read_json(self.root / workflow.EVIDENCE)["evaluation"][0]["evidence"][0]
+        evidence = quality.read_json(self.root / workflow.EVIDENCE)["receipts"][0]["evidence"][0]
         self.assertIn(evidence["receipt"]["limitation"], {"BINARY", "NON_UTF8"})
         image.write_bytes(b"modified")
         self.assertIn("Files changed", self.cli("seal", ok=False)["reason"])
@@ -2244,6 +2246,130 @@ sys.exit(workflow.main())
         self.assertEqual("deny", hook["permissionDecision"])
         self.assertIn("restart", hook["permissionDecisionReason"].lower())
         self.assertIn("restart", self.cli("back", ok=False)["reason"].lower())
+
+    def store_sizes(self):
+        return sum(f.stat().st_size for f in (self.root / ".hms-state").rglob("*") if f.is_file()
+                   and f.relative_to(self.root / ".hms-state").parts[0] in {"restore", "objects", "audit"})
+
+    def test_working_files_refer_to_the_sealed_contract_instead_of_copying_it(self):
+        self.accepting_policy()
+        self.cli("init", "--profile", "Python")
+        self.fill()
+        self.cli("plan")
+        workflow.write(self.root / workflow.PLAN, self.plan)
+        self.cli("review")
+        result = self.cli("seal")
+        sealed = {**result["human_decision_fields"], "reviewed_decision_ids": result["required_decision_ids"], "approved_by": "fixture human"}
+        state = workflow.load(self.root)
+        bundle = quality.read_json(workflow.paths(self.root, state)[0])
+        evidence = quality.read_json(self.root / workflow.EVIDENCE)
+        review = quality.read_json(self.root / workflow.REVIEW)
+        self.assertNotIn("evaluation", evidence)  # the rows live in the evaluation file and, sealed, in the bundle
+        self.assertEqual([{"id": r["id"], "evidence": r["evidence"]} for r in bundle["evaluation"] if r["evidence"]], evidence["receipts"])
+        self.assertEqual((workflow.digest(bundle["evaluation"]), len(bundle["evaluation"])), (evidence["evaluation_sha256"], evidence["rows"]))
+        self.assertFalse([d for d in review["decisions"] if d["category"] == "candidate"])
+        self.assertEqual({"in_sealed_bundle": workflow.digest(bundle["governance"])}, state["initial_governance"])
+        self.assertEqual(workflow.sealed_governance(state, bundle), bundle["governance"])
+        # the expanded view is exactly what was sealed and approved
+        policy = quality.read_json(self.root / ".claude/engineering/policy.json")
+        expanded = workflow.expand_review(self.root, state, policy, self.root / workflow.PLAN)
+        self.assertEqual(bundle["decision_review"], expanded)
+        self.assertEqual(review["review_sha256"], workflow.autonomy.fingerprint(bundle["decision_review"]))
+        self.assertFalse(list((self.root / ".hms-state/restore").glob("*/*/files")))  # restore points hold hashes, not copies
+        self.assertTrue(list((self.root / ".hms-state/objects").rglob("*")))
+        self.approve(sealed)  # the approval binds the (unchanged-in-kind) bundle: still valid end to end
+        self.assertTrue(workflow.approval_problem(self.root, quality.read_json(self.root / ".claude/engineering/decision.json")) is None)
+
+    def test_restore_points_by_hash_restore_the_same_bytes_and_cost_less_than_copies(self):
+        self.accepting_policy()
+        self.seal()
+        task = workflow.load(self.root)["task"]
+        point = workflow_recover.points(self.root, workflow.load(self.root))[-1]
+        contents = workflow_recover.point_files(self.root, workflow.load(self.root), point)
+        for rel, data in contents.items():
+            self.assertEqual(hashlib.sha256(data).hexdigest(), point["files"][rel], rel)
+        copies = sum(len(data) for p in workflow_recover.points(self.root, workflow.load(self.root))
+                     for data in workflow_recover.point_files(self.root, workflow.load(self.root), p).values())
+        stored = sum(f.stat().st_size for f in (self.root / ".hms-state/objects").rglob("*") if f.is_file())
+        self.assertLess(stored, copies, (stored, copies))  # files unchanged between points are kept once
+        self.click("back")
+        self.assertEqual("plan", self.cli("back")["restored"])
+        self.assertEqual("PLANNING", workflow.load(self.root)["phase"])
+        self.assertEqual(task, workflow.load(self.root)["task"])
+
+    def test_a_task_started_before_references_keeps_working_with_full_copies(self):
+        self.cli("init", "--profile", "Python")
+        state = workflow.load(self.root)
+        state.pop("layout")  # as left by an older controller
+        workflow.write(self.root / workflow.STATE, state)
+        self.fill()
+        self.cli("plan")
+        evidence = quality.read_json(self.root / workflow.EVIDENCE)
+        self.assertIn("evaluation", evidence)
+        self.assertTrue(list((self.root / ".hms-state/restore").glob("*/*/files")))
+        self.assertNotIn("store", workflow_recover.points(self.root, workflow.load(self.root))[-1])  # latest point: copies
+        self.assertIsInstance(workflow.load(self.root)["initial_governance"], dict)
+        self.assertNotIn("in_sealed_bundle", workflow.load(self.root)["initial_governance"])
+
+    def test_a_missing_or_damaged_stored_object_is_a_block_with_a_way_out(self):
+        self.accepting_policy()
+        self.seal()
+        state = workflow.load(self.root)
+        point = workflow_recover.points(self.root, state)[0]
+        sha = next(iter(point["files"].values()))
+        target = workflow_store._path(self.root, sha)
+        target.write_bytes(b"tampered")
+        problems = workflow.reference_problems(self.root, state)
+        self.assertTrue(problems and "damaged" in problems[0], problems)
+        report = workflow_recover.doctor(self.root, state, None, workflow, workflow_messages)
+        self.assertEqual("broken-reference", report["kind"])
+        self.assertEqual("restart", report["actions"][-1]["action"])
+        self.assertTrue(any(a["action"] in {"back", "amend"} for a in report["actions"]))
+        target.unlink()
+        self.assertIn("missing", workflow.reference_problems(self.root, state)[0])
+        self.assertEqual("broken-reference", workflow_recover.classify("Stored object abc is missing; use back"))
+
+    def test_a_review_file_that_no_longer_matches_its_plan_is_refused_and_rebuilt(self):
+        self.accepting_policy()
+        self.cli("init", "--profile", "Python")
+        self.fill()
+        self.cli("plan")
+        workflow.write(self.root / workflow.PLAN, self.plan)
+        self.cli("review")
+        self.cli("seal")
+        state = workflow.load(self.root)
+        review = quality.read_json(self.root / workflow.REVIEW)
+        review["review_sha256"] = "0" * 64
+        workflow.write(self.root / workflow.REVIEW, review)
+        policy = quality.read_json(self.root / ".claude/engineering/policy.json")
+        with self.assertRaises(ValueError) as caught:
+            workflow.expand_review(self.root, state, policy, self.root / workflow.PLAN)
+        self.assertEqual("broken-reference", workflow_recover.classify(str(caught.exception)), str(caught.exception))
+
+    def test_governance_drift_is_still_caught_while_awaiting_approval_when_state_holds_only_its_hash(self):
+        self.accepting_policy()
+        self.seal()
+        self.assertEqual({"in_sealed_bundle"}, set(workflow.load(self.root)["initial_governance"]))
+        policy_path = self.core / "policy.json"
+        policy = quality.read_json(policy_path)
+        policy["max_rework"] = policy.get("max_rework", 3) + 1  # a governance file changed behind the controller's back
+        workflow.write(policy_path, policy)
+        problem = workflow.runtime_problem(self.root, policy, {})
+        self.assertIsNotNone(problem)
+        self.assertIn("overnance", problem)
+        self.assertEqual("governance", workflow_recover.classify(problem))
+
+    def test_amend_brings_the_full_governance_copy_back_into_the_state_and_the_plan_can_be_sealed_again(self):
+        self.accepting_policy()
+        self.approve(self.seal())
+        self.click("amend")
+        self.cli("amend")
+        state = workflow.load(self.root)
+        self.assertNotIn("in_sealed_bundle", state["initial_governance"])  # full copy again: planning compares it
+        self.assertEqual("PLANNING", state["phase"])
+        sealed = self.cli("seal")
+        self.assertEqual("APPROVAL", sealed["phase"])
+        self.assertEqual({"in_sealed_bundle"}, set(workflow.load(self.root)["initial_governance"]))
 
     def git(self, *args):
         return subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True, text=True).stdout.strip()

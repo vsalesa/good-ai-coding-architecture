@@ -12,6 +12,8 @@ from pathlib import Path
 import shutil
 import tempfile
 
+import workflow_store
+
 RESTORE = Path(".hms-state/restore")
 MAX_POINTS = 30
 MAX_RECOVERIES = 5
@@ -128,14 +130,19 @@ def checkpoint(root, state, label, workflow):
     number = max([int(p["dir"].split("-", 1)[0]) for p in points(root, state)] + [0]) + 1
     target = folder / f"{number:03d}-{label.replace(':', '_')}"
     files = {}
+    stored = state.get("layout") == workflow_store.LAYOUT  # new tasks keep each file once, by hash; older ones keep copies
     for rel in _control_files(root, state, workflow):
+        if stored:
+            files[rel.as_posix()] = workflow_store.put(root, (root / rel).read_bytes())
+            continue
         dst = target / "files" / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(root / rel, dst)
         files[rel.as_posix()] = _sha(dst)
+    target.mkdir(parents=True, exist_ok=True)
     meta = {"label": label, "utc": datetime.now(timezone.utc).isoformat(), "phase": state["phase"],
             "completed": [r["id"] for r in state["completed"]], "bundle_sha256": state.get("bundle_sha256"),
-            "files": files}
+            "files": files, **({"store": True} if stored else {})}
     if has_git(root):
         try:
             meta["git"] = snapshot_commit(root, state["task"], target.name)
@@ -145,6 +152,8 @@ def checkpoint(root, state, label, workflow):
     (target / "meta.json").write_text(json.dumps(meta, indent=2, sort_keys=True), encoding="utf-8")
     for old in points(root, state)[:-MAX_POINTS]:
         shutil.rmtree(folder / old["dir"], ignore_errors=True)
+    if stored:
+        workflow_store.collect(root, workflow_store.referenced(root))
     return meta
 
 
@@ -153,11 +162,26 @@ def listing(root, state):
             for p in points(root, state)]
 
 
-def _atomic_copy(src, dst):
+def point_files(root, state, point):
+    """Verified bytes of every control file of a restore point (stored by hash, or copied beside it by older tasks)."""
+    contents = {}
+    base = _folder(root, state["task"]) / point["dir"] / "files"
+    for rel, digest in point["files"].items():
+        try:
+            data = workflow_store.get(root, digest) if point.get("store") else (base / rel).read_bytes()
+        except (OSError, workflow_store.StoreError):
+            data = None
+        if data is None or hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError(f"Restore point {point['label']} is damaged ({rel}); use reopen, amend or restart")
+        contents[rel] = data
+    return contents
+
+
+def _atomic_write(dst, data):
     dst.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=dst.parent)
-    os.close(fd)
-    shutil.copyfile(src, tmp)
+    with os.fdopen(fd, "wb") as handle:
+        handle.write(data)
     os.replace(tmp, dst)
 
 
@@ -192,16 +216,15 @@ def back(root, state, workflow, current=None):
     _limit(state)
     target = previous_point(root, state)
     folder = _folder(root, state["task"])
-    base = folder / target["dir"] / "files"
-    for rel, digest in target["files"].items():
-        if not (base / rel).is_file() or _sha(base / rel) != digest:
-            raise ValueError(f"Restore point {target['label']} is damaged ({rel}); use reopen, amend or restart")
-    previous = json.loads((base / workflow.STATE).read_text(encoding="utf-8"))
-    for rel in target["files"]:
-        _atomic_copy(base / rel, root / rel)
+    contents = point_files(root, state, target)
+    previous = json.loads(contents[Path(workflow.STATE).as_posix()].decode("utf-8"))
+    for rel, data in contents.items():
+        _atomic_write(root / rel, data)
     for newer in points(root, state):
         if newer["dir"] > target["dir"]:
             shutil.rmtree(folder / newer["dir"], ignore_errors=True)
+    if target.get("store"):
+        workflow_store.collect(root, workflow_store.referenced(root))
     state = {**previous, "recoveries": list(state.get("recoveries", []))}
     restored_files = None
     if target.get("git") and has_git(root):
@@ -257,6 +280,7 @@ def amend(root, state, workflow, current):
     plan_path.parent.mkdir(parents=True, exist_ok=True)
     plan_path.write_text(json.dumps(bundle["plan"], indent=2, sort_keys=True), encoding="utf-8")
     state["baseline"] = current
+    state["initial_governance"] = bundle["governance"]  # planning checks drift against the full copy again
     for stale in ("bundle_sha256", "final", "visual_receipts", "filled_by_gaica", "steps_reordered", "check_order_fixed"):
         state.pop(stale, None)
     state.update(phase="PLANNING", active=None)
@@ -296,6 +320,7 @@ BLOCKS = (
     ("uncertain-operation", r"Uncertain operation outcome"),
     ("unverified-effects", r"Restore unverified side effects"),
     ("out-of-scope", r"Out-of-scope or unapproved changes"),
+    ("broken-reference", r"Stored object|Restore point .* is damaged|Review file does not match"),
     ("discovery-drift", r"Files or governance changed during discovery|Files changed before approval|Project files changed"),
 )
 
@@ -323,6 +348,12 @@ def doctor(root, state, blocked, workflow, messages):
         bundle = workflow.read_json(bundle_path) if bundle_path.is_file() else None
     except (OSError, ValueError, KeyError, TypeError):
         bundle = None
+    problems = workflow.reference_problems(root, state, found)
+    if problems and not blocked:
+        blocked, kind = problems[0], "broken-reference"
+    if kind == "broken-reference" and any("Review file" in t for t in (problems or [blocked or ""])) and state["phase"] in {"PLANNING", "APPROVAL"}:
+        actions.append({"action": "rebuild", "command": "workflow.py review",
+                        "label": "Rebuild the review file from the plan and evaluation (nothing is lost)", "recommended": False})
     if kind == "unapproved" and state["phase"] == "APPROVAL":
         actions.append({"action": "approve", "command": "workflow.py approve",
                         "label": "Ask the person to approve the sealed plan (one Yes click)", "recommended": False})
