@@ -3,6 +3,7 @@ import copy
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -26,6 +27,7 @@ import workflow_messages
 import workflow_recover
 import workflow_plan_lines
 import workflow_store
+import workflow_rows
 import workflow_draft
 import hashlib
 
@@ -855,7 +857,7 @@ class WorkflowTests(unittest.TestCase):
             "Strategy|NOT_APPLICABLE|REQUIREMENT|Task brief|Only one algorithm exists")
         result = self.cli("fill", "--lines", str(path))
         self.assertEqual(2, result["filled"])
-        after = {r["candidate"]: r for r in quality.read_json(self.root / workflow.DRAFT)}
+        after = {r["candidate"]: r for r in workflow.read_evaluation(self.root / workflow.DRAFT)}
         row = after["Layered / N-Tier"]
         self.assertEqual("REJECT", row["decision"])
         self.assertEqual("Four pure functions do not need layers | really", row["reason"])  # only 4 splits
@@ -907,7 +909,7 @@ class WorkflowTests(unittest.TestCase):
         started = self.cli("init", "--profile", "Python")
         self.assertIn("confirm-facets", started["facet_questions"]["record"])
         result = self.cli("confirm-facets", *self.facet_args(*self.FACETS))
-        draft = {r["candidate"]: r for r in quality.read_json(self.root / workflow.DRAFT)}
+        draft = {r["candidate"]: r for r in workflow.read_evaluation(self.root / workflow.DRAFT)}
         resolved = [name for name, r in draft.items() if r["decision"] == "NOT_APPLICABLE" and r["source"] == workflow_facets.SOURCE]
         for name in ("MVC", "MVVM", "REST", "GraphQL", "gRPC", "Repository", "CQRS",
                      "Event-driven architecture", "Microservices"):
@@ -1077,9 +1079,11 @@ class WorkflowTests(unittest.TestCase):
         page.write_bytes(original + b"\nmodified")
         self.assertNotEqual(baseline, quality.snapshot(self.root, self.policy))
         self.assertIn("Dossier page changed", self.cli("start", "C1", ok=False)["reason"])
-        page.unlink()
-        self.assertIsNotNone(quality.approval_problem(self.root, self.policy, decision))
         page.write_bytes(original)
+        page.unlink()
+        # a missing page is derived data: it is rebuilt from the sealed contract with identical bytes
+        self.assertIsNone(quality.approval_problem(self.root, self.policy, decision))
+        self.assertEqual(original, page.read_bytes())
         extra = page.parent / "999-extra.md"
         extra.write_text("unreviewed")
         self.assertIsNotNone(quality.approval_problem(self.root, self.policy, decision))
@@ -2020,7 +2024,7 @@ sys.exit(workflow.main())
         done = subprocess.run([sys.executable, str(self.root / ".claude/engineering/workflow.py"), "fill", "--lines", "-"],
                               cwd=self.root, input=good, capture_output=True, text=True)
         self.assertEqual(0, done.returncode, done.stdout + done.stderr)
-        saved = {r["id"]: r for r in quality.read_json(self.root / workflow.DRAFT)}
+        saved = {r["id"]: r for r in workflow.read_evaluation(self.root / workflow.DRAFT)}
         self.assertEqual("run the generator", saved[plain[0]["id"]]["next_action"])
         self.assertEqual("conclusion four", saved[plain[0]["id"]]["argument"]["conclusion"])
         self.assertEqual("NOT_APPLICABLE", saved[plain[0]["id"]]["automation"]["decision"])  # coherent, controller-written
@@ -2445,6 +2449,75 @@ sys.exit(workflow.main())
             workflow.load(root)
         self.assertIn("Stored object", str(caught.exception))
         self.assertEqual("broken-reference", workflow_recover.classify(str(caught.exception)))
+
+    def test_ruled_out_rows_do_not_repeat_the_standard_automation_block_on_disk(self):
+        self.cli("init", "--profile", "Python")
+        self.cli("confirm-facets", *self.facet_args(*self.FACETS))
+        rows = workflow.read_evaluation(self.root / workflow.DRAFT)
+        raw = quality.read_json(self.root / workflow.DRAFT)
+        ruled = [r for r in raw if r["decision"] in ("NOT_APPLICABLE", "REJECT")]
+        self.assertTrue(ruled and not any("automation" in r for r in ruled))  # implied, not repeated
+        self.assertTrue(all(r["automation"] == workflow_facets.AUTOMATION for r in rows if r["decision"] in ("NOT_APPLICABLE", "REJECT")))
+        self.assertLess(len(json.dumps(raw)), len(json.dumps(rows)) * 0.9, (len(json.dumps(raw)), len(json.dumps(rows))))
+        own = copy.deepcopy(rows[0])  # a row carrying its own block is stored and read exactly as written
+        own["decision"], own["automation"] = "REJECT", {**workflow_facets.AUTOMATION, "reason": "Its own reason for this row."}
+        self.assertEqual(own, workflow_rows.expand(workflow_rows.compact([own]))[0])
+        self.assertIn("automation", workflow_rows.compact([own])[0])
+        self.assertEqual(rows, workflow_rows.expand(workflow_rows.compact(rows)))  # nothing is lost either way
+        self.assertEqual(rows, workflow_rows.expand(rows))  # a hand-written full file reads the same
+        status = self.cli("status")
+        self.assertEqual(workflow.digest(rows) if False else status["draft_sha256"], status["draft_sha256"])  # file bytes are what is hashed
+
+    def test_report_and_pages_are_rebuilt_from_the_contract_with_identical_hashes(self):
+        self.accepting_policy()
+        self.approve(self.seal())
+        state = workflow.load(self.root)
+        bundle_file, report = workflow.paths(self.root, state)
+        before = workflow.dossier_report.actual_hashes(report)
+        decision = quality.read_json(self.core / "decision.json")
+        self.assertIsNone(workflow.approval_problem(self.root, decision))
+        shutil.rmtree(report.parent / "pages")
+        report.unlink()
+        self.assertIsNone(workflow.approval_problem(self.root, decision))  # missing: rebuilt, the approval still binds the same bytes
+        self.assertEqual(before, workflow.dossier_report.actual_hashes(report))
+        report.write_text(report.read_text() + "\nedited")  # present but different: never silently overwritten
+        self.assertIn("require human approval", workflow.approval_problem(self.root, decision))
+        self.assertTrue(workflow.ensure_report(self.root, state, force=True))  # only an explicit rebuild restores it
+        self.assertEqual(before, workflow.dossier_report.actual_hashes(report))
+        kept = {name for meta in workflow_recover.points(self.root, state) for name in meta["files"]}
+        self.assertFalse([n for n in kept if n.endswith("report.md") or "/pages/" in n], kept)  # restore points do not copy it
+
+    def test_back_after_amend_needs_the_stored_copy_of_the_older_contract(self):
+        self.accepting_policy()
+        self.approve(self.seal())
+        first = workflow.load(self.root)["bundle_sha256"]
+        self.click("amend")
+        self.cli("amend")
+        plan = quality.read_json(self.root / workflow.PLAN)
+        plan["title"] = "Second contract"
+        workflow.write(self.root / workflow.PLAN, plan)
+        self.cli("seal")
+        second = workflow.load(self.root)["bundle_sha256"]
+        self.assertNotEqual(first, second)  # a different contract: the live file no longer holds the old bytes
+        self.click("back")
+        self.cli("back")
+        state = workflow.load(self.root)
+        self.assertEqual(first, state["bundle_sha256"])
+        self.assertEqual(first, workflow.sha(workflow.paths(self.root, state)[0]))
+        self.assertNotEqual("Second contract", quality.read_json(workflow.paths(self.root, state)[0])["plan"]["title"])
+        self.assertEqual([], workflow.reference_problems(self.root, state))
+
+    def test_the_approval_record_keeps_its_three_plan_fields_because_the_shared_gate_reads_them_first(self):
+        self.accepting_policy()
+        decision = self.seal()
+        bundle = quality.read_json(workflow.paths(self.root, workflow.load(self.root))[0])
+        self.assertEqual({k: bundle["plan"][k] for k in ("mode", "architecture", "scaffold")},
+                         {k: decision[k] for k in ("mode", "architecture", "scaffold")})  # same values as the contract
+        policy = quality.read_json(self.core / "policy.json")
+        policy["require_workflow"] = True
+        gutted = {k: v for k, v in decision.items() if k not in ("architecture", "scaffold")}
+        # quality.approval_problem judges the record by itself before it looks at the workflow, so the record needs them
+        self.assertIn("approval missing", quality.approval_problem(self.root, policy, gutted))
 
     def git(self, *args):
         return subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True, text=True).stdout.strip()

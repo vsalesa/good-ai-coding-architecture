@@ -27,7 +27,7 @@ import native_planning
 import workflow_summary
 import workflow_facets
 import workflow_fill
-import workflow_plan_lines, workflow_store  # one line: the explorer contracts pin line numbers below
+import workflow_plan_lines, workflow_store, workflow_rows  # one line: the explorer contracts pin line numbers below
 import workflow_approval
 import workflow_messages
 import workflow_query
@@ -122,6 +122,8 @@ def sealed_pointer(field, value):
 
 
 def write(path, value):
+    if path.as_posix().endswith(DRAFT.as_posix()) and isinstance(value, list):
+        value = workflow_rows.compact(value)  # the evaluation file omits the implied automation block of ruled-out rows
     if path.name == "state.json" and isinstance(value, dict) and path.as_posix().endswith(STATE.as_posix()):
         value = slim_state(path.parents[len(STATE.parts) - 1], value)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -623,8 +625,7 @@ def parse_evaluation(source):
         raise EvaluationValidationError([{"path": "", "code": "invalid_constant",
                                           "message": "Nonstandard JSON constant: " + value}])
     try:
-        return json.loads(source, object_pairs_hook=unique_pairs,
-                          parse_constant=reject_constant)
+        return workflow_rows.expand(json.loads(source, object_pairs_hook=unique_pairs, parse_constant=reject_constant))
     except json.JSONDecodeError as exc:
         raise EvaluationValidationError([{"path": "", "code": "invalid_json",
                                           "message": exc.msg, "line": exc.lineno,
@@ -749,7 +750,7 @@ def repair_evaluation(root, state, policy, patch_file, syntax_sha=None, *, inten
     if sha(draft) != original_sha:
         raise ValueError("Evaluation changed during repair")
     discovery_catalogue(root, state, policy)
-    result = receipt(bytes_digest(json_bytes(rows)))
+    result = receipt(bytes_digest(json_bytes(workflow_rows.compact(rows))))
     if transaction is not None:
         transaction.prepare(result)
     if backup is not None:
@@ -966,6 +967,41 @@ def seal(root, state, policy, source):
             "human_decision_fields": human_fields(root, state, plan, review, bundle_path, report)}
 
 
+def ensure_report(root, state, *, force=False):
+    """The report and its pages are a rendering of the contract: rebuild them when missing (or always with force).
+
+    The contract holds the hash of every report byte (bundle["dossier"]), so a rebuilt file is accepted only when it
+    renders to exactly those hashes; otherwise the block says so. A report that exists but differs is never overwritten
+    here: that stays a tamper block.
+    """
+    if state.get("layout") != workflow_store.LAYOUT or state.get("phase") in ("DISCOVERY", "PLANNING"):
+        return False
+    bundle_path, report = paths(root, state)
+    if not bundle_path.is_file():
+        return False
+    bundle = read_json(bundle_path)
+    manifest = bundle.get("dossier") or {}
+    expected = [report] + [report.parent / page["path"] for page in manifest.get("pages", [])]
+    if not force and all(path.is_file() for path in expected):
+        return False
+    policy = read_json(root / CONFIG / "policy.json")
+    args = (bundle["plan"], bundle["before"], bundle["evaluation"], policy, bundle.get("decision_review"),
+            bundle["catalogue"].get("excluded", ()))
+    if dossier_report.render(*args)[1] != manifest:
+        raise ValueError("Stored object report cannot be rebuilt: the sealed contract no longer renders to its recorded hashes; "
+                         "use back, amend or restart")
+    dossier_report.write_dossier(report, *args)
+    return True
+
+
+def restore_missing_report(root):
+    """For the quality gate: rebuild a missing report before it is read (never raises)."""
+    try:
+        ensure_report(root, load(root))
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+
+
 def human_fields(root, state, plan, review, bundle_path, report, approved_by="HUMAN REVIEWER"):
     return {"status": "approved", "mode": plan["mode"], "architecture": plan["architecture"],
             "scaffold": plan["scaffold"], "approved_by": approved_by,
@@ -1034,6 +1070,7 @@ def approved_bundle(root, state, decision):
     if state["phase"] in {"DISCOVERY", "PLANNING"}:
         raise ValueError("Complete discovery and seal the plan first")
     bundle_path, report = paths(root, state)
+    ensure_report(root, state)
     actual = sha(bundle_path)
     if (not quality.approved(decision) or decision.get("workflow_task_id") != state["task"]
             or decision.get("workflow_sha256") != actual or state.get("bundle_sha256") != actual
@@ -1159,6 +1196,7 @@ def runtime_problem(root, policy, decision):
             bundle = read_json(bundle_file)
             if governance(root) != bundle["governance"]:
                 raise ValueError("Governance changed while awaiting approval; restart before approval")
+            ensure_report(root, state)
             dossier_report.verify(report, bundle.get("dossier"), bundle["evaluation"])
             return None  # human review may legitimately be pending
         bundle = approved_bundle(root, state, decision)

@@ -133,6 +133,9 @@ def approval_problem(root, policy, decision):
     if not approved(decision):
         return "Human architecture/scaffolding approval missing."
     if policy.get("require_preimplementation_report", False):
+        if policy.get("require_workflow", False):
+            from workflow import restore_missing_report
+            restore_missing_report(root)  # the report is a rendering of the sealed contract; rebuilt when missing
         actual = report_digest(root, decision)
         if not actual or actual != decision.get("report_sha256"):
             return "Approved preimplementation report missing, invalid or changed. Obtain human review of the exact report."

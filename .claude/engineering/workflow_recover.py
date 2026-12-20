@@ -28,7 +28,11 @@ def _control_files(root, state, workflow):
     task_dir = root / workflow.WORK / "tasks" / state["task"]
     found = [Path(n) for n in names if (root / n).is_file()]
     if task_dir.is_dir():
-        found += sorted(p.relative_to(root) for p in task_dir.rglob("*") if p.is_file() and not p.is_symlink())
+        # The report and its pages are rebuilt from the contract (their hashes are inside it), so a stored-layout
+        # restore point does not keep a second copy of them.
+        derived = state.get("layout") == workflow_store.LAYOUT and (task_dir / "bundle.json").is_file()
+        found += sorted(p.relative_to(root) for p in task_dir.rglob("*") if p.is_file() and not p.is_symlink()
+                        and not (derived and (p.name == "report.md" or p.parent.name == "pages")))
     return found
 
 
@@ -221,6 +225,7 @@ def back(root, state, workflow, current=None):
     for rel, data in contents.items():
         _atomic_write(root / rel, data)
     previous = workflow.hydrate_state(root, previous)  # a sealed point holds hashes; its bundle was just restored
+    workflow.ensure_report(root, previous, force=True)  # and its report is rebuilt from that contract (hash-checked)
     for newer in points(root, state):
         if newer["dir"] > target["dir"]:
             shutil.rmtree(folder / newer["dir"], ignore_errors=True)
