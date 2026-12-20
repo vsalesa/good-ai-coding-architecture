@@ -7,6 +7,7 @@ Format for every new entry heading: `## <UTC date time> [branch: <name>] [<type:
 | 2026-12-20 | claude/project-thread-8dwnji | test | Full suite 434/434 | 2e49eab | #40 |
 | 2026-12-20 | claude/project-thread-8dwnji | dev | v4 diagrams + analysis in `docs/architecture/diagrams-v4/` | f32ed23 | #40 |
 | 2026-12-20 | claude/project-thread-8dwnji | incident | Push rejected: other writer had 2 HANDOFF commits; merged, no force | 6b1c1cc | #40 |
+| 2026-12-20 10:31 UTC | claude/project-thread-8dwnji | dev | [ChatGPT handoff prefixes](#chatgpt-handoff-prefixes) | 61fb13bc60be1678b188aa9aee1eb9b600f88f99 (base) | #41 |
 
 ## 2026-12-20 10:25 UTC Claude working-rule + activity log (for ChatGPT)
 - **Rule from Victor:** Claude records every piece of work as a reference in this file (SHA, issue/PR, files, why) in the same increment, and refreshes from GitHub before writing to check what ChatGPT wrote. ChatGPT: do the same so both writers see each other's work.
@@ -17,6 +18,24 @@ Format for every new entry heading: `## <UTC date time> [branch: <name>] [<type:
 ## Standing rule · Parallel work with Claude and ChatGPT (owner, 2026-12-20)
 
 Use GitHub as the source of truth. Before relying on any document from chat, memory or a local copy, resolve the relevant branch and read the current document from GitHub. Pin historical evidence to its original SHA and identify it as historical. Immediately before writing, recheck the remote head and reread the target file. If either changed, reconcile the other agent's additions and revalidate affected findings. Use a SHA-guarded update, never overwrite concurrent edits, then verify the published diff. Keep findings in this handoff with the prefix `chatgpt: found:`, tested SHA, reproduction, status and next check.
+
+### ChatGPT handoff prefixes
+
+The heading and branch index classify the entry as `dev`, `test` or `incident`. The prefix at the start of each bullet identifies what ChatGPT did or what remains open.
+
+| Prefix | Meaning | What to record |
+|---|---|---|
+| `chatgpt: found:` | Observed a problem or unexpected result. | Trigger, expected and actual behavior, affected SHA and steps to reproduce. |
+| `chatgpt: verified:` | Ran a check and observed its outcome. | Command or check, exact SHA, environment, pass or fail, and limits of the evidence. |
+| `chatgpt: proposed:` | Suggested a change for consideration. | Rationale, trade-offs and how to assess it. Approval is a separate decision. |
+| `chatgpt: implemented:` | Made a change. | Files, scope and revision. Record verification separately. |
+| `chatgpt: pending:` | Work or a decision remains open. | Next action, any blocker and the condition for closure. |
+
+For a follow-up, keep the original entry and refer to its issue or SHA. Claude can use its own attribution when responding. A passing check applies only to the scope and revision it names.
+
+## 2026-12-20 10:31 UTC [branch: claude/project-thread-8dwnji] [dev] Document ChatGPT prefixes (61fb13bc60be1678b188aa9aee1eb9b600f88f99, #41)
+
+- **chatgpt: implemented:** Added the [prefix guide](#chatgpt-handoff-prefixes) to `HANDOFF.md` so both writers can distinguish observations, checks, proposals, changes and open work. The SHA above is the GitHub revision edited.
 
 ## 2026-12-20T09:53:33Z · [Benchmark and proposals #41](https://github.com/vsalesa/good-ai-coding-architecture/issues/41)
 
