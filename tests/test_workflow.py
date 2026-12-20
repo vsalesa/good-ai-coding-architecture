@@ -2140,6 +2140,46 @@ sys.exit(workflow.main())
         workflow.fill_lines(self.root, workflow.load(self.root), "change|S2|Renamed|src/b.py|manual|Needed too|K1||unit|")
         self.assertEqual("Renamed", quality.read_json(self.root / workflow.PLAN)["changes"][1]["title"])  # same id: update
 
+    def test_derived_values_do_not_make_placeholder_rows_look_filled(self):
+        # Regression: review (plan_derive) wrote check_id/rollback into blank placeholders; a later fill then appended
+        # instead of replacing them, leaving an empty case/step that fails validation.
+        import plan_derive
+        plan = {"changes": [{"id": "C1", "title": "", "paths": [], "risk": "", "depends_on": [], "method": "", "tools": [],
+                             "reason": "", "contracts": [], "impacts": ["unknown"], "verification": "", "rollback": "",
+                             "check_ids": [], "operation_ids": []}],
+                "testing": {"frameworks": [], "cases": [dict.fromkeys(("id", "contract_id", "kind", "scenario", "expected", "test_ref", "check_id"), "")],
+                            "not_applicable": {}}, "targets": []}
+        plan_derive.derive(plan, ["unit"], {})
+        self.assertEqual("unit", plan["testing"]["cases"][0]["check_id"])  # review derived it first
+        workflow_plan_lines.apply(plan, "case|T1|B1|nominal|s|e|t.T.a|unit\nchange|S1|Add|a.py|manual|r|B1||unit|")
+        self.assertEqual(["T1"], [c["id"] for c in plan["testing"]["cases"]])
+        self.assertEqual(["S1"], [c["id"] for c in plan["changes"]])
+
+    def test_plan_lines_write_tools_and_testing_exclusions(self):
+        plan = {"tools": [dict.fromkeys(("id", "name", "version", "source", "operation", "decision", "reason"), "")],
+                "contracts": [{"id": "K1", "expected": "e", "baseline": "b", "test": "t"}],
+                "testing": {"frameworks": [], "cases": [], "not_applicable": {"B1": {}}}}
+        workflow_plan_lines.apply(plan, "tool|T1|unittest|stdlib|python|run tests|APPLY|native\nna|K1|boundary|no limits in a sum")
+        self.assertEqual(("unittest", "native"), (plan["tools"][0]["name"], plan["tools"][0]["reason"]))
+        self.assertEqual({"K1": {"boundary": "no limits in a sum"}}, plan["testing"]["not_applicable"])  # stale B1 placeholder dropped
+        with self.assertRaises(ValueError) as caught:
+            workflow_plan_lines.apply(plan, "na|K1|speed|x")
+        self.assertIn("na technique must be one of", str(caught.exception))
+
+    def test_blank_scaffold_defaults_only_when_no_scaffold_was_chosen(self):
+        import plan_derive
+        rows = [{"group": "python/scaffolds", "decision": "REJECT", "candidate": "cookiecutter"}]
+        plan = {"scaffold": ""}
+        done = plan_derive.derive(plan, [], {}, rows)
+        self.assertTrue(plan["scaffold"].startswith("None"))
+        self.assertIn("scaffold", [d["where"] for d in done])
+        plan = {"scaffold": ""}
+        plan_derive.derive(plan, [], {}, rows + [{"group": "python/scaffolds", "decision": "APPLY", "candidate": "poetry"}])
+        self.assertEqual("", plan["scaffold"])  # a chosen scaffold must be described by the model
+        plan = {"scaffold": "mine"}
+        plan_derive.derive(plan, [], {}, rows)
+        self.assertEqual("mine", plan["scaffold"])
+
     def test_plan_lines_are_all_or_nothing_and_say_what_is_wrong(self):
         plan = {"title": "t", "changes": [], "contracts": [], "targets": [], "skill_discovery": {}, "superpowers": [],
                 "current": {"nodes": []}, "target": {"nodes": []}}

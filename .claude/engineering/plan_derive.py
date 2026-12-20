@@ -9,7 +9,7 @@ BLANK_TARGET = {"metric": "", "target": "", "verification": ""}
 SENSITIVE_PATH = re.compile(r"(^|/)(migrations?|\.github|secrets?|\.env|credentials?|infra|deploy)", re.I)
 
 
-def derive(plan, check_ids, facet_answers):
+def derive(plan, check_ids, facet_answers, evaluations=None):
     """Mutate ``plan``; return [{'where', 'value', 'why'}]. ``check_ids`` are the approved executable checks."""
     done = []
 
@@ -17,6 +17,10 @@ def derive(plan, check_ids, facet_answers):
         container[key] = value
         done.append({"where": where, "value": value, "why": why})
 
+    if evaluations is not None and not str(plan.get("scaffold", "")).strip() and not any(
+            r["group"].endswith("/scaffolds") and r["decision"] in ("APPLY", "EVALUATE") for r in evaluations):
+        put("scaffold", plan, "scaffold", "None: every scaffold candidate was ruled out in discovery",
+            "no scaffold row was chosen (a chosen one must be described by you)")
     only = check_ids[0] if len(check_ids) == 1 else None
     all_no = bool(facet_answers) and all(v is False or v == "no" for v in facet_answers.values())
     for step in plan.get("changes", []):

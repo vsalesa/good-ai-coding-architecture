@@ -10,6 +10,8 @@ Used by ``fill --lines -`` during PLANNING. Lines are ``kind|field|field...``; a
     case|id|contract_id|kind|scenario|expected|test_ref|check_id
     framework|name|reason|evidence|check_ids
     target|metric|target|verification
+    tool|id|name|version|source|operation|decision|reason
+    na|contract_id|technique|reason          (a core technique with no case, justified)
 Records with an id are updated in place or added; the placeholder rows are replaced. Controller-owned parts (mode,
 options, patterns, tools, risk/rollback/verification derived by GAICA, N/A rows) cannot be written here.
 """
@@ -24,6 +26,8 @@ SPEC = {
     "case": ("id", "contract_id", "kind", "scenario", "expected", "test_ref", "check_id"),
     "framework": ("name", "reason", "evidence", "check_ids"),
     "target": ("metric", "target", "verification"),
+    "tool": ("id", "name", "version", "source", "operation", "decision", "reason"),
+    "na": ("contract_id", "technique", "reason"),
 }
 LISTS = {"queries", "paths", "contracts", "tools", "check_ids", "operation_ids"}
 
@@ -32,9 +36,13 @@ def _items(text):
     return [part.strip() for part in text.split(";") if part.strip()]
 
 
+# Fields GAICA derives into an untouched placeholder at review; they must not make it look filled in.
+DERIVED = ("impacts", "id", "check_id", "check_ids", "verification", "rollback", "risk")
+
+
 def _blank(item):
     return all(v in ("", [], None, ["unknown"]) or (isinstance(v, dict) and not any(v.values()))
-               for k, v in item.items() if k not in ("impacts", "id")) if isinstance(item, dict) else False
+               for k, v in item.items() if k not in DERIVED) if isinstance(item, dict) else False
 
 
 def _upsert(items, key, record):
@@ -72,6 +80,12 @@ def parse(source):
         for name in ("id", "name", "metric") if kind.strip().lower() != "plan" else ():
             if name in values and not values[name]:
                 errors.append(f"line {number}: {kind} needs a non-empty {name}")
+        if kind.strip().lower() == "na":
+            from plan_report import TEST_KINDS
+            if values["technique"] not in TEST_KINDS:
+                errors.append(f"line {number}: na technique must be one of {', '.join(sorted(TEST_KINDS))}; got '{values['technique']}'")
+            if not values["contract_id"] or not values["reason"]:
+                errors.append(f"line {number}: na needs a contract id and a reason")
         if kind.strip().lower() == "node" and values["side"] not in ("current", "target"):
             errors.append(f"line {number}: node side must be 'current' or 'target'; got '{values['side']}'")
         records.append((kind.strip().lower(), values))
@@ -105,4 +119,14 @@ def apply(plan, source):
         elif kind == "framework":
             testing = plan.setdefault("testing", {"frameworks": [], "cases": [], "not_applicable": {}})
             _upsert(testing["frameworks"], ("name",), v)
+        elif kind == "tool":
+            _upsert(plan["tools"], ("id",), v)
+        elif kind == "na":
+            testing = plan.setdefault("testing", {"frameworks": [], "cases": [], "not_applicable": {}})
+            testing.setdefault("not_applicable", {}).setdefault(v["contract_id"], {})[v["technique"]] = v["reason"]
+    testing = plan.get("testing")
+    if testing and any(kind == "na" for kind, _ in records):
+        known = {c.get("id") for c in plan.get("contracts", [])}
+        # The draft's guessed placeholder (e.g. an empty B1) is dropped once the contracts have their real ids.
+        testing["not_applicable"] = {k: v for k, v in testing["not_applicable"].items() if v or k in known}
     return len(records)

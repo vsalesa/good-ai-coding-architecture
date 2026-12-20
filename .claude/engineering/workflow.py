@@ -791,7 +791,7 @@ def planning_inputs(root, state, policy, source):
         raise ValueError("Candidate decisions changed after discovery; restart for review")
     plan = read_evaluation(source)
     reordered = plan_order.order_steps(plan)  # the controller, not the model, decides the order
-    derived = plan_derive.derive(plan, sorted(commands(policy, "commands")), facet_answers(state))
+    derived = plan_derive.derive(plan, sorted(commands(policy, "commands")), facet_answers(state), evaluations)
     moved = plan_report.normalise_check_order(plan)
     if moved or reordered or derived:
         write(source, plan)  # the file the person approves is the corrected one
