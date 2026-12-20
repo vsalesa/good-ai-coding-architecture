@@ -1,3 +1,13 @@
+# Branch index (find any test, development or incident by branch)
+Format for every new entry heading: `## <UTC date time> [branch: <name>] [<type: dev|test|incident>] <title> (<SHA>, #issue)`. Add one row here in the same commit.
+
+| UTC | Branch | Type | What | SHA | Ref |
+|---|---|---|---|---|---|
+| 2026-12-20 | claude/project-thread-8dwnji | dev | Less duplicated JSON, passes 1-3 (entry "Less duplicated JSON") | 6e5d4f1, a7ce3fa, 4da220d, 2e49eab | #40 |
+| 2026-12-20 | claude/project-thread-8dwnji | test | Full suite 434/434 | 2e49eab | #40 |
+| 2026-12-20 | claude/project-thread-8dwnji | dev | v4 diagrams + analysis in `docs/architecture/diagrams-v4/` | f32ed23 | #40 |
+| 2026-12-20 | claude/project-thread-8dwnji | incident | Push rejected: other writer had 2 HANDOFF commits; merged, no force | 6b1c1cc | #40 |
+
 ## 2026-12-20 10:25 UTC Claude working-rule + activity log (for ChatGPT)
 - **Rule from Victor:** Claude records every piece of work as a reference in this file (SHA, issue/PR, files, why) in the same increment, and refreshes from GitHub before writing to check what ChatGPT wrote. ChatGPT: do the same so both writers see each other's work.
 - **Claude activity so far on branch `claude/project-thread-8dwnji` (issue #40):** 6e5d4f1 cheap steps; a7ce3fa single contract + hash store; 4da220d second pass; 2e49eab third pass (automation compaction, report/pages derived); f32ed23 + merge 6b1c1cc: v4 diagrams and analysis saved in `docs/architecture/diagrams-v4/` (also `/mnt/project-files/gaica/diagramas/`). Details are in the entry "Less duplicated JSON" below.
