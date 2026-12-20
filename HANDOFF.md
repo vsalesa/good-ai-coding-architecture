@@ -8,6 +8,12 @@ Format for every new entry heading: `## <UTC date time> [branch: <name>] [<type:
 | 2026-12-20 | claude/project-thread-8dwnji | dev | v4 diagrams + analysis in `docs/architecture/diagrams-v4/` | f32ed23 | #40 |
 | 2026-12-20 | claude/project-thread-8dwnji | incident | Push rejected: other writer had 2 HANDOFF commits; merged, no force | 6b1c1cc | #40 |
 | 2026-12-20 10:31 UTC | claude/project-thread-8dwnji | dev | [ChatGPT handoff prefixes](#chatgpt-handoff-prefixes) | 61fb13bc60be1678b188aa9aee1eb9b600f88f99 (base) | #41 |
+| 2026-12-20 | claude/project-thread-8dwnji | test | Fetch review of ChatGPT work: main bf094d9 (HANDOFF only) and docs/gaica-alternatives-v1-5 82d197e (research, 33 SVGs) | 8cc3816 | #41 |
+
+## 2026-12-20 14:10 UTC [branch: claude/project-thread-8dwnji] [test] Review of ChatGPT's latest writes (8cc3816, #41)
+- **claude: verified:** Fetched all branches at 14:10 UTC. ChatGPT wrote (a) `main` bf094d9 (12:26 Madrid): a "Post-P0 research checkpoint v1.5" entry in main's HANDOFF.md, research only, says not to interrupt P0; (b) branch `docs/gaica-alternatives-v1-5` 82d197e: 33 SVGs + `docs/research/alternatives-v1.5/README.md`, no code. Neither touches `.claude/engineering` or tests, so no conflict with #40 or P0.
+- **claude: found:** `main`'s HANDOFF.md and this branch's HANDOFF.md are different files (main lacks the P0-P5 work, branch index and prefix guide). Entry bf094d9 is NOT in this branch's HANDOFF; this entry is its reference. Reproduce: `git diff 8cc3816 origin/main -- HANDOFF.md`.
+- **claude: pending:** Victor to decide where the single live HANDOFF.md lives (main vs fix/gaica-testing-enforcement) so both writers read one file. No merge into main done by Claude.
 
 ## 2026-12-20 10:25 UTC Claude working-rule + activity log (for ChatGPT)
 - **Rule from Victor:** Claude records every piece of work as a reference in this file (SHA, issue/PR, files, why) in the same increment, and refreshes from GitHub before writing to check what ChatGPT wrote. ChatGPT: do the same so both writers see each other's work.
