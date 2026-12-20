@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="780" viewBox="0 0 1500 780" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#555"/></marker></defs>
+<rect width="1500" height="780" fill="#fff"/>
+<text x="30" y="40" font-size="26" font-weight="700" fill="#222">Sellado, hashes, restore points, back y doctor</text>
+<text x="30" y="64" font-size="14" fill="#666">Cómo encajan. Hashes reales de la corrida (primeros caracteres).</text>
+<rect x="30" y="100" width="420" height="110" rx="8" fill="#e3efff" stroke="#3b78c4" stroke-width="1.5"/>
+<text x="40" y="120" font-size="14" font-weight="700" fill="#222">1 seal</text>
+<text x="40" y="138" font-size="13" font-weight="400" fill="#222">Escribe bundle.json (contrato) y report.md.</text>
+<text x="40" y="156" font-size="13" font-weight="400" fill="#222">hash del contrato: 33f53d19141f…</text>
+<text x="40" y="174" font-size="13" font-weight="400" fill="#222">state guarda solo hashes de sus partes</text>
+<rect x="540" y="100" width="420" height="110" rx="8" fill="#e1f5e4" stroke="#3a9a4b" stroke-width="1.5"/>
+<text x="550" y="120" font-size="14" font-weight="700" fill="#222">2 approve · 1 clic</text>
+<text x="550" y="138" font-size="13" font-weight="400" fill="#222">decision.json liga el hash del contrato</text>
+<text x="550" y="156" font-size="13" font-weight="400" fill="#222">y el del informe. Sin ese clic no hay token:</text>
+<text x="550" y="174" font-size="13" font-weight="400" fill="#222">GAICA no ejecuta nada.</text>
+<rect x="1050" y="100" width="420" height="110" rx="8" fill="#e3efff" stroke="#3b78c4" stroke-width="1.5"/>
+<text x="1060" y="120" font-size="14" font-weight="700" fill="#222">3 start / verify / finish</text>
+<text x="1060" y="138" font-size="13" font-weight="400" fill="#222">Cada paso comprueba su aprobación, sus rutas</text>
+<text x="1060" y="156" font-size="13" font-weight="400" fill="#222">y los tests reales. Cada hito guarda un</text>
+<text x="1060" y="174" font-size="13" font-weight="400" fill="#222">restore point.</text>
+<line x1="450" y1="155" x2="540" y2="155" stroke="#555" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="960" y1="155" x2="1050" y2="155" stroke="#555" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="30" y="260" width="690" height="150" rx="8" fill="#efe6fb" stroke="#7b4fc2" stroke-width="1.5"/>
+<text x="40" y="280" font-size="14" font-weight="700" fill="#222">Almacén por hash  .hms-state/objects/&lt;sha&gt;</text>
+<text x="40" y="298" font-size="13" font-weight="400" fill="#222">Cada fichero de control se guarda una vez, con su SHA-256.</text>
+<text x="40" y="316" font-size="13" font-weight="400" fill="#222">Restore point = lista fichero → hash (29 ficheros, p. ej. d237ae3f8678…)</text>
+<text x="40" y="334" font-size="13" font-weight="400" fill="#222">+ commit git con tus ficheros del proyecto (refs/gaica/…).</text>
+<text x="40" y="352" font-size="13" font-weight="400" fill="#222">Al leer, se verifica el hash: faltante o cambiado = bloqueo con salida.</text>
+<rect x="780" y="260" width="690" height="150" rx="8" fill="#e3efff" stroke="#3b78c4" stroke-width="1.5"/>
+<text x="790" y="280" font-size="14" font-weight="700" fill="#222">back  (1 clic tuyo)</text>
+<text x="790" y="298" font-size="13" font-weight="400" fill="#222">Verifica TODOS los hashes antes de escribir nada,</text>
+<text x="790" y="316" font-size="13" font-weight="400" fill="#222">restaura control + tus ficheros desde el commit,</text>
+<text x="790" y="334" font-size="13" font-weight="400" fill="#222">reconstruye el state completo desde el contrato.</text>
+<text x="790" y="352" font-size="13" font-weight="400" fill="#222">Si un punto está dañado, lo dice y ofrece amend o reiniciar.</text>
+<line x1="720" y1="335" x2="780" y2="335" stroke="#555" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="30" y="460" width="690" height="150" rx="8" fill="#fde4e1" stroke="#c8473a" stroke-width="1.5"/>
+<text x="40" y="480" font-size="14" font-weight="700" fill="#222">Bloqueo nuevo: broken-reference</text>
+<text x="40" y="498" font-size="13" font-weight="400" fill="#222">«Stored object … is missing / damaged»</text>
+<text x="40" y="516" font-size="13" font-weight="400" fill="#222">«Review file does not match the plan and evaluation»</text>
+<text x="40" y="534" font-size="13" font-weight="400" fill="#222">«Restore point … is damaged»</text>
+<text x="40" y="552" font-size="13" font-weight="400" fill="#222">Cada uno clasificado y con salida; nunca un callejón sin salida.</text>
+<rect x="780" y="460" width="690" height="150" rx="8" fill="#e1f5e4" stroke="#3a9a4b" stroke-width="1.5"/>
+<text x="790" y="480" font-size="14" font-weight="700" fill="#222">doctor · siempre ofrece salida</text>
+<text x="790" y="498" font-size="13" font-weight="400" fill="#222">volver atrás (back)  ·  enmendar el plan (amend)</text>
+<text x="790" y="516" font-size="13" font-weight="400" fill="#222">reconstruir el review (review)  ·  reiniciar (último recurso)</text>
+<text x="790" y="534" font-size="13" font-weight="400" fill="#222">Mensaje en llano + opción recomendada.</text>
+<text x="790" y="552" font-size="13" font-weight="400" fill="#222">Cada acción que cambia algo pide tu clic.</text>
+<line x1="720" y1="535" x2="780" y2="535" stroke="#555" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="375" y1="410" x2="375" y2="460" stroke="#555" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<rect x="30" y="650" width="1440" height="100" rx="8" fill="#f5f5f5" stroke="#999" stroke-width="1.5"/>
+<text x="40" y="670" font-size="14" font-weight="700" fill="#222">Compatibilidad: una tarea sellada antes de este cambio sigue con copias completas (sin &#x27;layout&#x27;) y su aprobación sigue válida.</text>
+<text x="40" y="688" font-size="13" font-weight="400" fill="#222">Cambio de contrato = nueva versión: amend rehidrata evaluation.json y plan.json desde el contrato; al volver a sellar hay un contrato nuevo con su hash nuevo.</text>
+<text x="40" y="706" font-size="13" font-weight="400" fill="#222">Probado: vista expandida == lo aprobado; restore devuelve los mismos bytes; drift de governance sigue detectado; objeto alterado = bloqueo.</text>
+</svg>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="800" viewBox="0 0 1500 800" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#555"/></marker></defs>
+<rect width="1500" height="800" fill="#fff"/>
+<text x="30" y="40" font-size="26" font-weight="700" fill="#222">El archivo guardado frente a lo que se muestra</text>
+<text x="30" y="64" font-size="14" fill="#666">Ejemplos reales de la corrida. Izquierda: lo que hay en disco (referencias). Derecha: lo que ve el LLM o tú al leerlo (GAICA lo expande y comprueba el hash).</text>
+<text x="30" y="95" font-size="15" fill="#222" font-weight="700" text-anchor="start">1  plan.json antes de sellar: opciones por referencia (2.134 B en disco)</text>
+<rect x="30" y="105" width="640" height="110" rx="8" fill="#ffffff" stroke="#bbbbbb" stroke-width="1.5"/>
+<text x="40" y="125" font-size="13" font-weight="700" fill="#222">En disco</text>
+<text x="40" y="142" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">&quot;options&quot;: [</text>
+<text x="40" y="159" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">  {&quot;row&quot;: &quot;1ac347a7b2d5e3de&quot;},</text>
+<text x="40" y="176" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">  {&quot;row&quot;: &quot;70281eaa18255fb5&quot;}, … (8 filas, 232 B)]</text>
+<text x="40" y="193" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">&quot;patterns&quot;: [],  &quot;tools&quot;: []   ← los rellena GAICA</text>
+<line x1="680" y1="160.0" x2="740" y2="167.5" stroke="#555" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="745" y="105" width="725" height="125" rx="8" fill="#e3efff" stroke="#3b78c4" stroke-width="1.5"/>
+<text x="755" y="125" font-size="13" font-weight="700" fill="#222">Se muestra / se valida</text>
+<text x="755" y="142" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">options[0] = {&quot;name&quot;: &quot;MVC&quot;,</text>
+<text x="755" y="159" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">  &quot;evidence&quot;: &quot;Human answer to the project facet question&quot;,</text>
+<text x="755" y="176" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">  &quot;tradeoff&quot;: &quot;MVC does not apply: …no a user interface.&quot;,</text>
+<text x="755" y="193" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">  &quot;decision&quot;: &quot;NOT_APPLICABLE&quot;}   (8 filas = 1.796 B)</text>
+<text x="755" y="210" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">patterns/tools vacíos → GAICA anota &quot;ninguno elegido&quot;</text>
+<text x="30" y="255" font-size="15" fill="#222" font-weight="700" text-anchor="start">2  evaluation.json y plan.json tras sellar: puntero (119 B y 113 B)</text>
+<rect x="30" y="265" width="640" height="85" rx="8" fill="#ffffff" stroke="#bbbbbb" stroke-width="1.5"/>
+<text x="40" y="285" font-size="13" font-weight="700" fill="#222">En disco</text>
+<text x="40" y="302" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">{ &quot;in_sealed_bundle&quot;: &quot;evaluation&quot;,</text>
+<text x="40" y="319" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">  &quot;sha256&quot;: &quot;90ee38f08b6e01e7a64f4…&quot; }</text>
+<text x="40" y="336" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">(34.842 B antes)</text>
+<line x1="680" y1="307.5" x2="740" y2="307.5" stroke="#555" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="745" y="265" width="725" height="85" rx="8" fill="#e3efff" stroke="#3b78c4" stroke-width="1.5"/>
+<text x="755" y="285" font-size="13" font-weight="700" fill="#222">Se muestra / se valida</text>
+<text x="755" y="302" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">54 filas (id, candidato, decisión, razón, automation)</text>
+<text x="755" y="319" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">salen del contrato bundle.json; si el hash no coincide:</text>
+<text x="755" y="336" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">«Stored object … damaged; use back, amend or restart»</text>
+<text x="30" y="385" font-size="15" fill="#222" font-weight="700" text-anchor="start">3  state.json sellado: hashes en vez de copias (4.735 B; antes 28.573 B)</text>
+<rect x="30" y="395" width="640" height="110" rx="8" fill="#ffffff" stroke="#bbbbbb" stroke-width="1.5"/>
+<text x="40" y="415" font-size="13" font-weight="700" fill="#222">En disco</text>
+<text x="40" y="432" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">&quot;layout&quot;: 2,</text>
+<text x="40" y="449" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">&quot;sealed_refs&quot;: {&quot;catalogue&quot;: &quot;b94fd90e74…&quot;,</text>
+<text x="40" y="466" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">  &quot;initial&quot;: &quot;940dc777fd…&quot;, &quot;before&quot;: &quot;505824e319…&quot;,</text>
+<text x="40" y="483" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">  &quot;initial_governance&quot;: &quot;a7e35e21a3…&quot;}</text>
+<line x1="680" y1="450.0" x2="740" y2="442.5" stroke="#555" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="745" y="395" width="725" height="95" rx="8" fill="#e3efff" stroke="#3b78c4" stroke-width="1.5"/>
+<text x="755" y="415" font-size="13" font-weight="700" fill="#222">Se muestra / se valida</text>
+<text x="755" y="432" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">load() devuelve el estado completo: catálogo, inventario,</text>
+<text x="755" y="449" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">scorecard y governance leídos del contrato y comprobados</text>
+<text x="755" y="466" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">por hash. Para el código nada cambia; el disco guarda 1 copia.</text>
+<text x="30" y="530" font-size="15" fill="#222" font-weight="700" text-anchor="start">4  autonomy-review.json: solo tus decisiones (5.769 B; antes 33.512 B)</text>
+<rect x="30" y="540" width="640" height="95" rx="8" fill="#ffffff" stroke="#bbbbbb" stroke-width="1.5"/>
+<text x="40" y="560" font-size="13" font-weight="700" fill="#222">En disco</text>
+<text x="40" y="577" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">&quot;counts&quot;: {&quot;AGENT_DELEGATED&quot;: 65, &quot;HUMAN_REVIEW&quot;: 1},</text>
+<text x="40" y="594" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">&quot;required_ids&quot;: [&quot;commands:unittest&quot;],</text>
+<text x="40" y="611" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">&quot;candidate_decisions&quot;: {&quot;count&quot;: 54, &quot;rows_from&quot;: &quot;evaluation.json&quot;}</text>
+<line x1="680" y1="587.5" x2="740" y2="587.5" stroke="#555" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="745" y="540" width="725" height="95" rx="8" fill="#e3efff" stroke="#3b78c4" stroke-width="1.5"/>
+<text x="755" y="560" font-size="13" font-weight="700" fill="#222">Se muestra / se valida</text>
+<text x="755" y="577" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">expand_review() reconstruye las 54 filas por candidato</text>
+<text x="755" y="594" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">y exige que su huella == review_sha256.</text>
+<text x="755" y="611" font-size="12" font-weight="400" fill="#222" font-family="Menlo, Consolas, monospace">Test: la vista reconstruida == la decisión aprobada.</text>
+<rect x="30" y="690" width="1440" height="90" rx="8" fill="#f5f5f5" stroke="#999" stroke-width="1.5"/>
+<text x="40" y="710" font-size="14" font-weight="700" fill="#222">Para el LLM no cambia lo que lee en cada paso: la referencia se expande antes de validar.</text>
+<text x="40" y="728" font-size="13" font-weight="400" fill="#222">Por eso las referencias NO ahorran vueltas del LLM; ahorran disco y evitan copias que podrían desincronizarse (si una cambia, GAICA se para).</text>
+<text x="40" y="746" font-size="13" font-weight="400" fill="#222">Lo que sí quita vueltas es otra cosa: filas en blanco que ya no existen, valores por defecto honestos, líneas tool|/design| y test_ref tolerante.</text>
+</svg>

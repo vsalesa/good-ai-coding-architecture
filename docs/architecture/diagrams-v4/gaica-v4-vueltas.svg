@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="880" viewBox="0 0 1560 880" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#555"/></marker></defs>
+<rect width="1560" height="880" fill="#fff"/>
+<text x="30" y="40" font-size="26" font-weight="700" fill="#222">Cómo se evitan las vueltas (reintentos del LLM)</text>
+<text x="30" y="64" font-size="14" fill="#666">Eficiencia de proceso. Verde = medido (guion sin LLM o tests). Ámbar = esperado, falta la prueba comparable con LLM real. Rojo = sigue abierto.</text>
+<text x="30" y="90" font-size="13" fill="#555" font-weight="700" text-anchor="start">vuelta de antes</text>
+<text x="520" y="90" font-size="13" fill="#555" font-weight="700" text-anchor="start">qué hace GAICA ahora</text>
+<text x="1180" y="90" font-size="13" fill="#555" font-weight="700" text-anchor="start">estado</text>
+<rect x="30" y="100" width="1500" height="64" rx="6" fill="#e1f5e4" stroke="#ccc"/>
+<text x="42" y="126" font-size="13" fill="#222" font-weight="700" text-anchor="start">Pregunta de modo y facetas con jerga</text>
+<text x="532" y="126" font-size="13" fill="#333" font-weight="400" text-anchor="start">GAICA redacta la pregunta nativa en llano (1 + 2 clics)</text>
+<text x="1192" y="126" font-size="12" fill="#222" font-weight="700" text-anchor="start">medido: tests</text>
+<rect x="30" y="172" width="1500" height="64" rx="6" fill="#e1f5e4" stroke="#ccc"/>
+<text x="42" y="198" font-size="13" fill="#222" font-weight="700" text-anchor="start">54 filas de discovery: el LLM decidía todas</text>
+<text x="532" y="198" font-size="13" fill="#333" font-weight="400" text-anchor="start">GAICA resuelve 36 por tus 5 sí/no y el tamaño; el LLM escribe 18 líneas</text>
+<text x="1192" y="198" font-size="12" fill="#222" font-weight="700" text-anchor="start">medido: corrida real (antes 0 resueltas)</text>
+<rect x="30" y="244" width="1500" height="64" rx="6" fill="#fff3d6" stroke="#ccc"/>
+<text x="42" y="270" font-size="13" fill="#222" font-weight="700" text-anchor="start">Plan con formas equivocadas (6-7 reviews fallidos en P5)</text>
+<text x="532" y="270" font-size="13" fill="#333" font-weight="400" text-anchor="start">Borrador sin filas en blanco + líneas fill; error por línea, todo o nada</text>
+<text x="1192" y="270" font-size="12" fill="#222" font-weight="700" text-anchor="start">guion: 4 bloqueos → 0; con LLM real: esperado</text>
+<rect x="30" y="316" width="1500" height="64" rx="6" fill="#e1f5e4" stroke="#ccc"/>
+<text x="42" y="342" font-size="13" fill="#222" font-weight="700" text-anchor="start">JSON a mano: skills, patterns, tools</text>
+<text x="532" y="342" font-size="13" fill="#333" font-weight="400" text-anchor="start">Líneas candidate| tool| na| design|; GAICA anota «ninguno elegido» si todo se descartó</text>
+<text x="1192" y="342" font-size="12" fill="#222" font-weight="700" text-anchor="start">guion: 3 ediciones → 0</text>
+<rect x="30" y="388" width="1500" height="64" rx="6" fill="#e1f5e4" stroke="#ccc"/>
+<text x="42" y="414" font-size="13" fill="#222" font-weight="700" text-anchor="start">Campos derivables (riesgo, rollback, checks, scaffold…)</text>
+<text x="532" y="414" font-size="13" fill="#333" font-weight="400" text-anchor="start">GAICA los rellena y los lista en la tarjeta «Filled in by GAICA»</text>
+<text x="1192" y="414" font-size="12" fill="#222" font-weight="700" text-anchor="start">medido: tests y corrida</text>
+<rect x="30" y="460" width="1500" height="64" rx="6" fill="#e1f5e4" stroke="#ccc"/>
+<text x="42" y="486" font-size="13" fill="#222" font-weight="700" text-anchor="start">Orden de pasos y de tests/checks</text>
+<text x="532" y="486" font-size="13" fill="#333" font-weight="400" text-anchor="start">El controlador ordena y mueve el check; el LLM no reordena</text>
+<text x="1192" y="486" font-size="12" fill="#222" font-weight="700" text-anchor="start">medido: tests</text>
+<rect x="30" y="532" width="1500" height="64" rx="6" fill="#e1f5e4" stroke="#ccc"/>
+<text x="42" y="558" font-size="13" fill="#222" font-weight="700" text-anchor="start">test_ref con prefijo distinto (tests.x vs x) tras sellar</text>
+<text x="532" y="558" font-size="13" fill="#333" font-weight="400" text-anchor="start">Se acepta si hay una única coincidencia; si no, el error dice el id exacto</text>
+<text x="1192" y="558" font-size="12" fill="#222" font-weight="700" text-anchor="start">medido: corrida real (antes: amend + re-</text>
+<text x="1192" y="578" font-size="12" fill="#222" font-weight="700" text-anchor="start">aprobar)</text>
+<rect x="30" y="604" width="1500" height="64" rx="6" fill="#e1f5e4" stroke="#ccc"/>
+<text x="42" y="630" font-size="13" fill="#222" font-weight="700" text-anchor="start">Bloqueos sin salida; reinicio que pierde la aprobación</text>
+<text x="532" y="630" font-size="13" fill="#333" font-weight="400" text-anchor="start">expected + fix_command; doctor siempre ofrece back / amend / reiniciar</text>
+<text x="1192" y="630" font-size="12" fill="#222" font-weight="700" text-anchor="start">medido: tests de cada bloqueo</text>
+<rect x="30" y="676" width="1500" height="64" rx="6" fill="#f5f5f5" stroke="#ccc"/>
+<text x="42" y="702" font-size="13" fill="#222" font-weight="700" text-anchor="start">Referencias en vez de copias (esta tanda)</text>
+<text x="532" y="702" font-size="13" fill="#333" font-weight="400" text-anchor="start">No quita turnos del LLM: él no lee esos ficheros. Evita desincronización y baja disco</text>
+<text x="1192" y="702" font-size="12" fill="#222" font-weight="700" text-anchor="start">bytes medidos; turnos: sin efecto directo</text>
+<rect x="30" y="748" width="1500" height="64" rx="6" fill="#fde4e1" stroke="#ccc"/>
+<text x="42" y="774" font-size="13" fill="#222" font-weight="700" text-anchor="start">Texto libre del LLM al hablarte (F9) y #39 gateway</text>
+<text x="532" y="774" font-size="13" fill="#333" font-weight="400" text-anchor="start">Sin control determinista todavía; aparcado hasta que decidas</text>
+<text x="1192" y="774" font-size="12" fill="#222" font-weight="700" text-anchor="start">abierto</text>
+</svg>
