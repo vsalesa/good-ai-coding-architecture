@@ -3,12 +3,42 @@ Format for every new entry heading: `## <UTC date time> [branch: <name>] [<type:
 
 | UTC | Branch | Type | What | SHA | Ref |
 |---|---|---|---|---|---|
+| 2026-12-21 11:27 UTC | fix/gaica-plan-and-test-evidence | dev | Complete change records and one passing ID per distinct test reference | 59cafab6 | #35, #40 |
+| 2026-12-21 11:27 UTC | fix/gaica-plan-and-test-evidence | test | 445/445 local, installed CLI and unittest regressions | 59cafab6 | #35, #40 |
+| 2026-12-21 11:26 UTC | fix/gaica-testing-enforcement | dev | Complete change records and dependency edits | ad55c7fa | #35, #40 |
+| 2026-12-21 11:26 UTC | fix/gaica-testing-enforcement | test | 423/423 local, installed CLI and unittest regressions | ad55c7fa | #35, #40 |
 | 2026-12-20 | claude/project-thread-8dwnji | dev | Less duplicated JSON, passes 1-3 (entry "Less duplicated JSON") | 6e5d4f1, a7ce3fa, 4da220d, 2e49eab | #40 |
 | 2026-12-20 | claude/project-thread-8dwnji | test | Full suite 434/434 | 2e49eab | #40 |
 | 2026-12-20 | claude/project-thread-8dwnji | dev | v4 diagrams + analysis in `docs/architecture/diagrams-v4/` | f32ed23 | #40 |
 | 2026-12-20 | claude/project-thread-8dwnji | incident | Push rejected: other writer had 2 HANDOFF commits; merged, no force | 6b1c1cc | #40 |
 | 2026-12-20 10:31 UTC | claude/project-thread-8dwnji | dev | [ChatGPT handoff prefixes](#chatgpt-handoff-prefixes) | 61fb13bc60be1678b188aa9aee1eb9b600f88f99 (base) | #41 |
 | 2026-12-20 | claude/project-thread-8dwnji | test | Fetch review of ChatGPT work: main bf094d9 (HANDOFF only) and docs/gaica-alternatives-v1-5 82d197e (research, 33 SVGs) | 8cc3816 | #41 |
+
+## 2026-12-21 11:27 UTC [branch: fix/gaica-plan-and-test-evidence] [dev] P0 corrections for #35 and #40 (59cafab6cc8ec62f252513af817a50d0bda4f389)
+
+- **chatgpt: found:** The nine-field change format introduced at 2788438 omitted the dependency list on appended rows. The orderer treated a missing list as empty while the validator required one. Legacy input still works. Only the optional last column changes dependencies on edits. A blank last column clears them.
+- **chatgpt: implemented:** Use workflow_draft.new_change for both the placeholder and filled rows. Refill an older incomplete step by ID with prerequisites or an explicit empty list, then run review and seal. Existing risk and impact decisions survive. A malformed draft names the step to repair. Sealed data and approval requirements remain intact.
+- **chatgpt: found:** The suffix match added at 4da220d could use one native result for north and south modules. Both the step and final gate used the same comparison.
+- **chatgpt: implemented:** Reserve exact IDs first. Only a single literal tests package prefix can differ on a full dotted unittest path. Consume each matching ID once per check. The same validator protects verify and the final quality check. Keep Claude’s #40 storage changes and the shared PR #30 regression cases.
+- **chatgpt: verified:** Inspected all 32 original branch tips and four open PRs. Only fix/gaica-testing-enforcement at 2788438 and claude/project-thread-8dwnji at 7716859 had workflow_plan_lines. Only the latter had the unsafe suffix fallback. Carry PR #30 code ad55c7fa10c13c2063303b7f71fc836646aaa7eb into this correction. The two versions diverged in workflow_draft.py and workflow_plan_lines.py. Retain the by-reference layout, extra record kinds and derived placeholder rules here. PR #29 and PR #25 have independent conflicts against main in HANDOFF.md and CLAUDE.integration.md respectively. No changes to those PRs.
+
+## 2026-12-21 11:27 UTC [branch: fix/gaica-plan-and-test-evidence] [test] Installed regression tests (59cafab6cc8ec62f252513af817a50d0bda4f389, #35, #40)
+
+- **chatgpt: verified:** Linux, Python 3.12.16. python3 -m unittest discover -s tests -v passed 445/445 in 283.786s on the code tree of 59cafab6cc8ec62f252513af817a50d0bda4f389. The original eight independent probes passed. Earlier preflight caught an error message that counted the optional field as mandatory. Corrected the diagnostic and kept the existing assertion.
+- **chatgpt: verified:** Run python3 -m unittest discover -s tests -p test_plan_and_evidence.py -v. This covers legacy edits, dependency ordering, invalid graphs, an older broken draft and the shipped unittest adapter. One passing ID for two module paths stays EXECUTING. Two distinct matching results reach COMPLETE and quality PASS. Temporary projects used fixture approval. Additional local checks covered 24 orders of a four-step graph and 8,464 small reference/result sets. Explorer evidence, architecture generation, GDE generation and links passed.
+- **chatgpt: pending:** Check CI for the final branch tip and run the live Claude acceptance separately. This checkpoint does not close P0 or authorize a release.
+
+## 2026-12-21 11:26 UTC [branch: fix/gaica-testing-enforcement] [dev] P0 corrections for #35 and #40 (ad55c7fa10c13c2063303b7f71fc836646aaa7eb)
+
+- **chatgpt: found:** The nine-field change format introduced at 2788438 omitted the dependency list on appended rows. The orderer treated a missing list as empty while the validator required one. Legacy input still works. Only the optional last column changes dependencies on edits. A blank last column clears them.
+- **chatgpt: implemented:** Use workflow_draft.new_change for both the placeholder and filled rows. Refill an older incomplete step by ID with prerequisites or an explicit empty list, then run review and seal. Existing risk and impact decisions survive. A malformed draft names the step to repair. Sealed data and approval requirements remain intact.
+- **chatgpt: implemented:** Keep PR #30 on its strict exact-ID check. The new shared regression cases also guard against #40, which first appeared in 4da220d on the descendant Claude line. The paired correction is on fix/gaica-plan-and-test-evidence (code 59cafab6cc8ec62f252513af817a50d0bda4f389). Preserve the new regression file when bringing the two lines together.
+
+## 2026-12-21 11:26 UTC [branch: fix/gaica-testing-enforcement] [test] Installed regression tests (ad55c7fa10c13c2063303b7f71fc836646aaa7eb, #35, #40)
+
+- **chatgpt: verified:** Linux, Python 3.12.16. python3 -m unittest discover -s tests -v passed 423/423 in 260.247s on the code tree of ad55c7fa10c13c2063303b7f71fc836646aaa7eb. The original eight independent probes passed. Earlier preflight caught an error message that counted the optional field as mandatory. Corrected the diagnostic and kept the existing assertion.
+- **chatgpt: verified:** Run python3 -m unittest discover -s tests -p test_plan_and_evidence.py -v. This covers legacy edits, dependency ordering, invalid graphs, an older broken draft and the shipped unittest adapter. One passing ID for two module paths stays EXECUTING. Two distinct matching results reach COMPLETE and quality PASS. Temporary projects used fixture approval. Additional local checks covered 24 orders of a four-step graph and 8,464 small reference/result sets. Explorer evidence, architecture generation, GDE generation and links passed.
+- **chatgpt: pending:** Check CI for the final branch tip and run the live Claude acceptance separately. This checkpoint does not close P0 or authorize a release.
 
 ## 2026-12-20 14:10 UTC [branch: claude/project-thread-8dwnji] [test] Review of ChatGPT's latest writes (8cc3816, #41)
 - **claude: verified:** Fetched all branches at 14:10 UTC. ChatGPT wrote (a) `main` bf094d9 (12:26 Madrid): a "Post-P0 research checkpoint v1.5" entry in main's HANDOFF.md, research only, says not to interrupt P0; (b) branch `docs/gaica-alternatives-v1-5` 82d197e: 33 SVGs + `docs/research/alternatives-v1.5/README.md`, no code. Neither touches `.claude/engineering` or tests, so no conflict with #40 or P0.
