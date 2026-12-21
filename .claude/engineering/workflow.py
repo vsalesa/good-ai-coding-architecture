@@ -829,7 +829,7 @@ def planning_contract(state, policy):
                             "Add risk-specific cases only when applicable; map them to approved checks in the relevant slices. "
                             "Use references/testing-enforcement.md; do not evaluate the whole framework catalogue."
             },
-            "plan_lines": {"how": "Preferred over editing JSON: python3 .claude/engineering/workflow.py fill --lines - (stdin); ';' separates list items",
+            "plan_lines": {"how": "Use python3 .claude/engineering/workflow.py fill --lines - (stdin). Separate list items with ';'. Omit depends_on to keep dependencies (new steps default to none). An empty final column clears them.",
                            "formats": {k: "|".join((k,) + f) for k, f in workflow_plan_lines.SPEC.items()}},
             "instructions": ["Fill generated plan fields, including title, unique record IDs and actual evidence.",
                              "Every change requires at least one approved check ID; nonmanual changes require approved operation IDs.",
