@@ -1,3 +1,22 @@
+# Branch index
+
+| UTC | Branch | Type | What | SHA | Ref |
+|---|---|---|---|---|---|
+| 2026-12-21 11:26 UTC | fix/gaica-testing-enforcement | dev | Complete change records and dependency edits | ad55c7fa | #35, #40 |
+| 2026-12-21 11:26 UTC | fix/gaica-testing-enforcement | test | 423/423 local, installed CLI and unittest regressions | ad55c7fa | #35, #40 |
+
+## 2026-12-21 11:26 UTC [branch: fix/gaica-testing-enforcement] [dev] P0 corrections for #35 and #40 (ad55c7fa10c13c2063303b7f71fc836646aaa7eb)
+
+- **chatgpt: found:** The nine-field change format introduced at 2788438 omitted the dependency list on appended rows. The orderer treated a missing list as empty while the validator required one. Legacy input still works. Only the optional last column changes dependencies on edits. A blank last column clears them.
+- **chatgpt: implemented:** Use workflow_draft.new_change for both the placeholder and filled rows. Refill an older incomplete step by ID with prerequisites or an explicit empty list, then run review and seal. Existing risk and impact decisions survive. A malformed draft names the step to repair. Sealed data and approval requirements remain intact.
+- **chatgpt: implemented:** Keep PR #30 on its strict exact-ID check. The new shared regression cases also guard against #40, which first appeared in 4da220d on the descendant Claude line. The paired correction is on fix/gaica-plan-and-test-evidence (code 59cafab6cc8ec62f252513af817a50d0bda4f389). Preserve the new regression file when bringing the two lines together.
+
+## 2026-12-21 11:26 UTC [branch: fix/gaica-testing-enforcement] [test] Installed regression tests (ad55c7fa10c13c2063303b7f71fc836646aaa7eb, #35, #40)
+
+- **chatgpt: verified:** Linux, Python 3.12.16. python3 -m unittest discover -s tests -v passed 423/423 in 260.247s on the code tree of ad55c7fa10c13c2063303b7f71fc836646aaa7eb. The original eight independent probes passed. Earlier preflight caught an error message that counted the optional field as mandatory. Corrected the diagnostic and kept the existing assertion.
+- **chatgpt: verified:** Run python3 -m unittest discover -s tests -p test_plan_and_evidence.py -v. This covers legacy edits, dependency ordering, invalid graphs, an older broken draft and the shipped unittest adapter. One passing ID for two module paths stays EXECUTING. Two distinct matching results reach COMPLETE and quality PASS. Temporary projects used fixture approval. Additional local checks covered 24 orders of a four-step graph and 8,464 small reference/result sets. Explorer evidence, architecture generation, GDE generation and links passed.
+- **chatgpt: pending:** Check CI for the final branch tip and run the live Claude acceptance separately. This checkpoint does not close P0 or authorize a release.
+
 ## 2026-12-19 Plan as flat lines (#35) and a bigger discovery cut for light tasks (implemented, NOT accepted)
 
 - **Flat-line plan template:** during PLANNING `workflow.py fill --lines -` now fills plan records, one line each (`plan|title|goal|architecture|scaffold`, `skill|…`, `brainstorm|…`, `node|current/target|…`, `contract|…`, `change|id|title|paths|method|reason|contracts|tools|check_ids|operation_ids`, `case|…`, `framework|…`, `target|…`; `;` separates list items). `contract` lists the formats (`plan_lines`). Module `workflow_plan_lines.py`. Records with an id update in place or replace the blank placeholder; all-or-nothing with per-line errors. Locked/controller-owned parts cannot be written this way: `mode`, `options`, `patterns`, `tools`, risk/rollback/verification derived by GAICA, N/A rows (unknown record kinds are rejected). Tests: `test_plan_lines_fill_the_blank_records_and_leave_controller_parts_alone`, `test_plan_lines_are_all_or_nothing_and_say_what_is_wrong`.
