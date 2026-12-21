@@ -98,7 +98,9 @@ Aggregate counts do not prove that each planned selector executed. The same requ
 GAICA_CASES {"passed":["test_csv.CsvTests.test_valid","test_csv.CsvTests.test_bad_headers"]}
 ```
 
-At `verify`, every planned case whose `check_id` is the verified check and whose contract belongs to the slice must have its exact `test_ref` in `passed`; otherwise the slice stays EXECUTING with "Planned test cases without passing evidence". `passed` may not exceed `tests_run`. Use the runner's real IDs as `test_ref` (for unittest, `module.Class.method`). Matching is exact, not fuzzy. The controller cannot prove that a test's assertions are meaningful; human review of the sealed cases still does that.
+Use the runner's native IDs as `test_ref`. At `verify`, each distinct reference for the step's contracts and check needs a separate passing ID in that invocation. The final gate applies the same rule to every reference for the check. Exact matches take priority. For a full dotted unittest ID (`module.Class.method`), a single leading `tests.` may differ because the adapter includes that root only when `tests/__init__.py` exists. All other package segments must match. A passing ID can be used once per check, even when other unrelated tests passed.
+
+Missing evidence leaves the step in EXECUTING. The number of passed IDs cannot exceed `tests_run`. Review the assertions as well as the IDs when approving a plan.
 
 Ready-made unittest adapter (standard library only, derives both records from the actual result object): copy `.claude/engineering/templates/python_unittest_adapter.py` into the project (for example `run_tests.py`) and register it as the check command. For a Python unittest project you need not copy anything: run `workflow.py add-test-check --name NAME` (DISCOVERY or PLANNING) and the controller registers the shipped adapter as a required check, with the exact command shown in the sealed dossier for human approval; no hand editing of `policy.json`. Do not write your own adapter or edit the copy: agent-written adapters have broken on newer Python versions. Other runners must print the same two records.
 

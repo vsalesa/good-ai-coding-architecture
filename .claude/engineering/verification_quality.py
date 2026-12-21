@@ -108,15 +108,13 @@ def parse_cases(stdout):
     return values
 
 
-def _same_test(ref, passed):
-    """The runner prints a test with or without the folder prefix the plan used (tests.test_x.T.a vs test_x.T.a).
-
-    Accepted only when exactly one passed id is the same dotted path with a leading part added or dropped and at least two
-    parts remain in common, so a short or ambiguous reference still fails and names the exact id to write.
-    """
-    found = [i for i in passed
-             if (i.endswith("." + ref) and len(ref.split(".")) >= 2) or (ref.endswith("." + i) and len(i.split(".")) >= 2)]
-    return len(found) == 1
+def _unittest_alias(ref):
+    """The shipped adapter can include or omit the single tests package root."""
+    bare = ref.removeprefix("tests.")
+    parts = bare.split(".")
+    if len(parts) < 3 or parts[0] == "tests" or not all(part.isidentifier() for part in parts):
+        return None
+    return bare if ref != bare else "tests." + bare
 
 
 def validate_case_evidence(required, receipt):
@@ -127,7 +125,18 @@ def validate_case_evidence(required, receipt):
     passed = cases["passed"]
     if len(passed) > receipt["metrics"]["tests_run"]:
         raise ValueError("More passed cases than tests run for " + str(receipt.get("id")))
-    missing = sorted(ref for ref in set(required) if ref not in passed and not _same_test(ref, passed))
+    # Reserve exact matches before considering aliases. An unrelated extra pass
+    # must never let two different planned selectors claim the same native ID.
+    planned = set(required)
+    native = set(passed)
+    available = native - planned
+    missing = []
+    for ref in sorted(planned - native):
+        alias = _unittest_alias(ref)
+        if alias in available:
+            available.remove(alias)
+        else:
+            missing.append(ref)
     if missing:
         raise ValueError(f"Planned test cases without passing evidence in {receipt.get('id')}: "
                          + ", ".join(missing[:10]))

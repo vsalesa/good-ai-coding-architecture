@@ -238,3 +238,18 @@ class CaseReferenceTests(unittest.TestCase):
             with self.assertRaises(ValueError) as caught:
                 verification_quality.validate_case_evidence({ref}, self.receipt(passed))
             self.assertIn(ref, str(caught.exception))
+
+    def test_only_one_literal_tests_root_is_optional_on_a_full_unittest_id(self):
+        for planned, native in (
+            ("tests.T.test_x", "T.test_x"),
+            ("tests.tests.test_a.T.test_x", "tests.test_a.T.test_x"),
+            ("tests.test_a.T.test_x[param]", "test_a.T.test_x[param]"),
+            ("src.tests.test_a.T.test_x", "test_a.T.test_x"),
+        ):
+            with self.subTest(planned=planned), self.assertRaises(ValueError):
+                verification_quality.validate_case_evidence({planned}, self.receipt([native]))
+
+    def test_test_root_normalization_keeps_nested_packages_distinct(self):
+        verification_quality.validate_case_evidence(
+            {"tests.north.test_a.T.test_x", "south.test_a.T.test_x"},
+            self.receipt(["tests.south.test_a.T.test_x", "north.test_a.T.test_x"]))

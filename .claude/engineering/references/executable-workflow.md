@@ -12,6 +12,18 @@ The agent researches; the controller validates completeness and execution order.
 
 Each command above runs as `python3 .claude/engineering/<command>`. For detailed examples and diagrams see the repository's `docs/guide/06-executable-workflow.md`. This is a structural completeness check, not a truth verifier. Local shell/API tools can bypass hooks; protect governance independently and use required CI. Existing installations must review/merge the upgrade; their policy is intentionally preserved.
 
+### Change dependencies during planning
+
+Use the last column of a `change` line for the prerequisite step IDs. The controller orders the steps at `review` and checks them again at `seal`.
+
+```text
+change|C1|Add parser|parser.py|manual|Parse input|B1||unit|
+change|C2|Add CLI|cli.py|manual|Expose parser|B1||unit||C1
+change|C3|Add example|example.py|manual|Show both paths|B1||unit||C1;C2
+```
+
+The example assumes the contract `B1` and the approved check `unit` exist. Omitting the dependency column preserves existing dependencies on edits and gives a new step no prerequisites. Supply an empty last column to clear the list. To repair an older incomplete draft, refill the affected step by ID with its dependencies and repeat `review`. Unknown steps, self-dependencies and cycles block approval.
+
 ### Optional host plan mode
 
 Classify scope at init with `--intent` and actual `--harness`. Narrow intents (`small_feature`, `local_fix`, `review`) skip the GoF design-pattern group; init and the sealed index list it under `excluded` with the reason, and `add-option` can still add a needed pattern. Then pass the actual host on `plan`. Consume its `native_planning` response once. A selected transition prefers the native planner for read-only exploration only, using an advertised permitted entry tool or the existing client mode. Client-only switches are not automated. Never write GAICA drafts while prohibited by host mode; leave via host controls first, then validate the same structured plan. Status/resume do not trigger it. Unavailable native planning does not block the GAICA workflow. Policy `native_planning: "off"` disables the preference. Native exit approval never authorizes source writes or replaces seal approval.
