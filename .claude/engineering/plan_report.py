@@ -110,6 +110,9 @@ def validate(plan):
     seen = set()
     for change in changes.values():
         require_text(change, ["title", "risk", "method", "reason", "verification", "rollback"])
+        if "depends_on" not in change:
+            raise ValueError(f"Step {change['id']} needs depends_on. Refill this change with prerequisite IDs "
+                             "or set depends_on to [] in the draft for an independent step.")
         for field in ("paths", "depends_on", "tools", "contracts"):
             text_list(change[field], field)
         if change["risk"] not in RISKS:

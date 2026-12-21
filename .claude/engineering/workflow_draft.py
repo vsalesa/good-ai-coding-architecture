@@ -6,6 +6,13 @@ from design_contract import FIELDS, CHECK_CATEGORIES
 from pathlib import Path
 
 
+def new_change(identity):
+    """Use one shape for the draft placeholder and every step added during planning."""
+    return {"id": identity, "title": "", "paths": [], "risk": "", "depends_on": [],
+            "method": "", "tools": [], "reason": "", "contracts": [], "impacts": ["unknown"],
+            "verification": "", "rollback": "", "check_ids": [], "operation_ids": []}
+
+
 def generate(mode, evaluations):
     template = Path(__file__).with_name("templates") / "preimplementation-plan.json"
     plan = json.loads(template.read_text(encoding="utf-8"))
@@ -40,9 +47,7 @@ def generate(mode, evaluations):
         plan["tools"] = [{"id": "T1", "name": "", "version": "", "source": "", "operation": "",
                           "decision": "", "reason": ""}]
     plan["contracts"] = [{"id": "B1", "expected": "", "baseline": "", "test": ""}]
-    plan["changes"] = [{"id": "C1", "title": "", "paths": [], "risk": "", "depends_on": [],
-                        "method": "", "tools": [], "reason": "", "contracts": [], "impacts": ["unknown"],
-                        "verification": "", "rollback": "", "check_ids": [], "operation_ids": []}]
+    plan["changes"] = [new_change("C1")]
     plan["targets"] = [{"metric": "", "target": "", "verification": ""}]
     if any(r["group"] in {"frontend/design_systems", "discovered/design_systems"} for r in evaluations):
         plan["design_contract"] = {"candidate_id": "", **dict.fromkeys(FIELDS, ""), "exceptions": [],
