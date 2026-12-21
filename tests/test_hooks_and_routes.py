@@ -37,6 +37,9 @@ class IntegrationTests(unittest.TestCase):
         for flow in registry["flows"].values():
             routed.update(flow)
         self.assertEqual(names,routed)
+        # Maintainer-only validation tooling stays in the kit and is never installed.
+        self.assertTrue((Path(__file__).resolve().parents[1]/".claude/skills/gaica-telemetry-upload/SKILL.md").is_file())
+        self.assertNotIn("gaica-telemetry-upload",names)
         for file in (self.root/".claude/skills").glob("*/SKILL.md"):
             text=file.read_text()
             self.assertEqual(re.search(r"^name: (.*)$",text,re.M).group(1),file.parent.name)
@@ -148,7 +151,9 @@ class IntegrationTests(unittest.TestCase):
         settings.write_text(json.dumps(data))
         command=[sys.executable,str(KIT/"install.py"),"--target",str(self.root),"--enable-hooks"]
         subprocess.run(command,check=True,capture_output=True)
-        self.assertEqual(json.loads(settings.read_text())["permissions"],{"allow":["Read"]})
+        allow = json.loads(settings.read_text())["permissions"]["allow"]
+        self.assertEqual("Read", allow[0])  # the project's own rule is kept, first and untouched
+        self.assertTrue(all(r.startswith("Bash(python3 .claude/engineering/workflow.py ") for r in allow[1:]))  # only controller rules are added
         self.assertEqual((self.root/"CLAUDE.md").read_text().count("<!-- good-ai-coding-architecture -->"),1)
 
 if __name__ == "__main__":

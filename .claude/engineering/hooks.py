@@ -17,9 +17,11 @@ ROOT = Path(os.environ.get("GAICA_PROJECT_DIR") or
             (os.environ.get("CLAUDE_PROJECT_DIR") if HARNESS == "claude" else None) or DEFAULT_ROOT).resolve()
 STATE = ROOT / ".hms-state"
 
-def emit(event, message):
+def emit(event, message, notice=None):
+    """``notice`` is shown to the person by the harness itself (systemMessage), without the model."""
     if event in {"SessionStart", "UserPromptSubmit", "SubagentStart", "PostToolUse", "PreToolUse"}:
-        print(json.dumps({"hookSpecificOutput":{"hookEventName":event,"additionalContext":message}}))
+        print(json.dumps({**({"systemMessage": notice} if notice else {}),
+                          "hookSpecificOutput":{"hookEventName":event,"additionalContext":message}}))
     elif os.environ.get("GAICA_HARNESS") == "codex":
         print(json.dumps({"systemMessage": message}))
     else:
@@ -41,10 +43,13 @@ def route(prompt):
     matches = [name for name, terms in registry["triggers"].items() if any(term in prompt.lower() for term in terms)]
     return "Read the installed good-ai-coding-architecture/SKILL.md and .claude/engineering/routes.json. Candidate routes: " + ", ".join(matches or ["classify task first"]) + "." + " Use GDC gdc.py --describe and --invoke with gcr.context after classifying the actual task (see project instructions); optional results do not authorize writes."
 
+STUCK = " If you are stuck: python3 .claude/engineering/workflow.py doctor lists the safe ways forward (it never changes anything)."
+
+
 def message(report):
     violations = [f'{v["rule"]}: {v["path"]}:{v["line"]} {v["message"]}' for v in report.get("blocking", [])][:12]
     failures = [str(c.get("id")) for c in report.get("commands", []) if c.get("exit_code",0) or "error" in c]
-    return "Architecture gate: " + report["status"] + ". " + report.get("reason","") + "\n" + "\n".join(violations) + "\nFailed commands: " + ", ".join(failures) + "\nUse code-rework; do not weaken rules, tests or baseline."
+    return "Architecture gate: " + report["status"] + ". " + report.get("reason","") + "\n" + "\n".join(violations) + "\nFailed commands: " + ", ".join(failures) + "\nUse code-rework; do not weaken rules, tests or baseline." + (STUCK if report.get("reason") else "")
 
 def prospective_text(tool, payload, old):
     """Simulate only known, unambiguous text-edit schemas."""
@@ -59,6 +64,90 @@ def prospective_text(tool, payload, old):
     if count == 0 or (count != 1 and not payload.get("replace_all", False)):
         return None
     return old.replace(before, after, -1 if payload.get("replace_all", False) else 1)
+
+def workflow_commands(payload):
+    """Words after workflow.py for every shell segment that runs it."""
+    import shlex
+    command = payload.get("command", payload.get("cmd")) if isinstance(payload, dict) else None
+    if not isinstance(command, str):
+        return []
+    try:
+        lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
+        lexer.whitespace_split = True
+        words = list(lexer)
+    except ValueError:
+        return []
+    segment, segments = [], []
+    for word in words:
+        if word and set(word) <= set(";&|()<>"):
+            segments.append(segment)
+            segment = []
+        else:
+            segment.append(word)
+    segments.append(segment)
+    found = []
+    for part in segments:
+        scripts = [i for i, w in enumerate(part) if Path(w).name == "workflow.py"]
+        if scripts:
+            found.append(part[scripts[0] + 1:])
+    return found
+
+
+GATED = ("approve", "reopen", "back", "amend")
+
+
+def gated_action(payload):
+    """(action, step) of the first human-gated workflow command in the shell command, or None."""
+    for rest in workflow_commands(payload):
+        for index, word in enumerate(rest):
+            if word in GATED:
+                step = rest[index + 1] if index + 1 < len(rest) and not rest[index + 1].startswith("-") else None
+                return word, step
+    return None
+
+
+def pipes_output_into_code(payload):
+    """True when a workflow.py command's output is piped into an interpreter: the agent is programming to read state."""
+    import re
+    command = payload.get("command", payload.get("cmd")) if isinstance(payload, dict) else None
+    return (isinstance(command, str) and bool(workflow_commands(payload))
+            and re.search(r"workflow\.py[^|;\n]*\|\s*(?:python[0-9.]*|jq|node|ruby|perl)\b", command) is not None)
+
+
+CODE_RUN = r"(?:python[0-9.]*|node|ruby|perl)\s+(?:-[ce]\b|-\s*<<|<<)"
+CONTROLLED = r"(?:\.hms-state|\.claude/engineering|workflow/state|policy\.json|decision\.json)"
+TEST_RUN = r"(?:\bpytest\b|-m\s+unittest|\bnpm\s+(?:run\s+)?test\b|\bgo\s+test\b|\bcargo\s+test\b|\bjest\b|\bvitest\b)"
+
+
+def reads_controller_state_with_code(payload):
+    """True when inline code (python -c, heredoc, node -e ...) touches the controller's own files: use `query` instead."""
+    import re
+    command = payload.get("command", payload.get("cmd")) if isinstance(payload, dict) else None
+    return (isinstance(command, str) and not workflow_commands(payload)
+            and re.search(CODE_RUN, command) is not None and re.search(CONTROLLED, command) is not None)
+
+
+def runs_tests_by_hand(payload):
+    """True for a direct test-runner command: the sealed check run by `workflow.py verify` is what counts as evidence."""
+    import re
+    command = payload.get("command", payload.get("cmd")) if isinstance(payload, dict) else None
+    return isinstance(command, str) and not workflow_commands(payload) and re.search(TEST_RUN, command) is not None
+
+
+def approves_workflow(payload):
+    return gated_action(payload) is not None
+
+
+def restarts_sealed_workflow(payload):
+    """True for an agent-run `workflow.py ... init ... --restart` while a plan is sealed or executing."""
+    for rest in workflow_commands(payload):
+        if "init" in rest and "--restart" in rest:
+            try:
+                import workflow
+                return workflow.load(ROOT)["phase"] not in {"DISCOVERY", "COMPLETE"}
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                return False
+    return False
 
 def unresolved_sessions(statefile):
     for candidate in sorted(STATE.glob("*.json")):
@@ -94,14 +183,28 @@ def handle(data):
         summary += reminder(HARNESS)
         if state.get("report", {}).get("status") and unresolved in {"REWORK_REQUIRED", "BLOCKED"}:
             summary += "\n" + message(state["report"])
+        notice = None
+        if strict and event in {"SessionStart", "UserPromptSubmit"}:
+            try:
+                import workflow_messages
+                notice = workflow_messages.as_text(workflow.status_summary(
+                    ROOT, workflow.load(ROOT), policy, decision, HARNESS)["message"])
+            except (OSError, ValueError, KeyError, TypeError):
+                notice = None  # no active workflow: the model-facing context below still explains how to start
         if strict:
             try:
                 progress = workflow.status(ROOT, workflow.load(ROOT), policy, decision, HARNESS)
                 summary += f" Workflow phase: {progress['phase']}. Next: {progress.get('next', progress.get('blocked', 'inspect status'))}."
+                import workflow_help
+                summary += " Commands for this phase: " + " | ".join(workflow_help.lines(progress["phase"])) + "."
+                summary += " How to talk to the person: " + " ".join(workflow_help.SPEAKING)
+                reads = workflow_help.reading(progress["phase"])
+                if reads:
+                    summary += " Read now (only these sections): " + "; ".join(reads) + "."
                 summary += " Native planning status: " + progress["native_planning"]["action"] + ". Do not re-trigger on status."
             except (OSError, ValueError, KeyError, TypeError):
                 summary += " Start with python3 .claude/engineering/workflow.py init (select intended profiles for greenfield)."
-        emit(event,summary)
+        emit(event, summary, notice)
         return 0
     if event == "ConfigChange":
         print(json.dumps({"systemMessage":"Review engineering policy and settings changes with a human. ConfigChange is an advisory hook."}))
@@ -109,6 +212,56 @@ def handle(data):
     if event == "PreToolUse":
         tool = data.get("tool_name","")
         payload = data.get("tool_input",{})
+        if strict and tool in gdc.SHELL_TOOLS and pipes_output_into_code(payload):
+            print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "permissionDecision": "deny",
+                "permissionDecisionReason": "Do not process GAICA output with code. Use `workflow.py status --summary --text` for "
+                "progress, or `workflow.py query remaining|next|row --name X|get --name a.b|files|paths` for one fact. How to ask: "
+                ".claude/engineering/references/executable-workflow.md, section 'Asking the controller for information'."}}))
+            return 0
+        if strict and tool in gdc.SHELL_TOOLS and reads_controller_state_with_code(payload):
+            print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "permissionDecision": "deny",
+                "permissionDecisionReason": "Do not read or change GAICA's own files with inline code. Use `workflow.py status --summary "
+                "--text` for progress, `workflow.py query get --name a.b` for one fact, `workflow.py doctor` when stuck. How to ask: "
+                ".claude/engineering/references/executable-workflow.md, section 'Asking the controller for information'."}}))
+            return 0
+        if strict and tool in gdc.SHELL_TOOLS and runs_tests_by_hand(payload):
+            try:
+                executing = workflow.load(ROOT)["phase"] in {"READY", "EXECUTING"}
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                executing = False
+            if executing:
+                emit(event, "Reminder: the evidence GAICA accepts comes from `workflow.py verify <step>` running the approved check, "
+                            "not from a test run by hand. Run `workflow.py verify <step>` when the step is ready.")
+                return 0
+        if strict and tool in gdc.SHELL_TOOLS and approves_workflow(payload):
+            # One-click approval: only a native prompt in a mode that really asks a person may arm it.
+            def reply(decision, why):
+                print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "permissionDecision": decision,
+                                                         "permissionDecisionReason": why}}))
+                return 0
+            import workflow_approval
+            if data.get("permission_mode", "default") not in workflow_approval.PROMPTING_MODES:
+                return reply("deny", "Approval needs a person to answer the prompt. Switch Claude Code to the normal "
+                                     "(ask) permission mode and run the command again.")
+            action, step = gated_action(payload)
+            try:
+                if action == "approve":
+                    text = workflow.approval_request(ROOT, workflow.load(ROOT))
+                else:
+                    text = workflow.recovery_request(ROOT, workflow.load(ROOT), action, step)
+            except ValueError as exc:
+                return reply("deny", str(exc) if action != "approve" else "Nothing awaits approval: the plan must be sealed first.")
+            except (OSError, KeyError, TypeError):
+                text = None
+            if text is None:
+                return reply("deny", "Nothing awaits approval: the plan must be sealed first.")
+            return reply("ask", text)
+        if strict and tool in gdc.SHELL_TOOLS and restarts_sealed_workflow(payload):
+            # A restart discards the sealed approval and all progress: only the human may decide it.
+            print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "permissionDecision": "ask",
+                "permissionDecisionReason": "workflow.py init --restart would discard the current sealed plan, "
+                                            "its approval and any verified slices. Confirm only if you want to start over."}}))
+            return 0
         if strict and tool in gdc.SHELL_TOOLS:
             dispatch = gdc.resolve(ROOT, policy, data)
             counters = state.setdefault("deterministic_dispatch", {})
@@ -141,7 +294,7 @@ def handle(data):
                 rel = dest.relative_to(ROOT).as_posix()
                 refusal = "Protected governance" if protected(rel) else workflow.write_problem(ROOT, policy, decision, rel)
                 if refusal:
-                    print(refusal, file=sys.stderr)
+                    print(refusal + STUCK, file=sys.stderr)
                     return 2
             # Prospective content checks for arbitrary patches are not implemented;
             # independent post-tool and final validators inspect persisted state.
@@ -150,7 +303,7 @@ def handle(data):
             print("Strict workflow needs a path-aware edit; use approved operations or path-aware tools.", file=sys.stderr)
             return 2
         if (tool == "apply_patch" or (tool in {"Write", "Edit", "MultiEdit"} and not raw)) and problem:
-            print(problem + " Approve before applying patches.", file=sys.stderr)
+            print(problem + " Approve before applying patches." + STUCK, file=sys.stderr)
             return 2
         if tool in {"Write","Edit","MultiEdit"} and raw:
             candidate = Path(raw)
@@ -169,7 +322,7 @@ def handle(data):
                         return 2
                     refusal = workflow.write_problem(ROOT, policy, decision, rel)
                     if refusal:
-                        print(refusal, file=sys.stderr)
+                        print(refusal + STUCK, file=sys.stderr)
                         return 2
                 if path.suffix.lower() in SOURCE and problem and rel != ".hms-state/audit/plan.json" and not (strict and (rel in DRAFTS or rel.startswith(".hms-state/audit/"))):
                     print(problem + " Run discovery and obtain human approval before source writes.",file=sys.stderr)
@@ -201,6 +354,13 @@ def handle(data):
             emit(event,message(report))
         save(statefile,state)
         return 0
+    if event == "TaskCompleted" and strict and (ROOT / workflow.STATE).exists():
+        # Intermediate GAICA milestones close on verified controller state alone (read-only, no rework count).
+        verdict = workflow.milestone_verdict(ROOT, policy, decision, data.get("task_subject"))
+        if verdict is not None:
+            if not verdict[0]:
+                print(verdict[1], file=sys.stderr)
+            return 0 if verdict[0] else 2
     if event in {"Stop","SubagentStop","TaskCompleted"}:
         if current == state["start_snapshot"] and state["status"] not in {"REWORK_REQUIRED","BLOCKED"} and not any(unresolved_sessions(statefile)) and not (strict and event == "TaskCompleted" and (ROOT / workflow.STATE).exists()):
             return 0
