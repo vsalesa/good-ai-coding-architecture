@@ -10,6 +10,52 @@
 
 This documentation change updates coordination only. Implementation status and approvals remain unchanged.
 
+## Consolidated development status
+
+**Updated 2026-12-22T18:23:02.674Z · ChatGPT · main · documentation only.** This is the current cross-branch checkpoint. Earlier branch-local instructions and historical priorities below are superseded. Only the handoff is consolidated. No application code was merged by this update.
+
+### What main contains
+
+- **chatgpt: verified:** [main at 5541745a](https://github.com/vsalesa/good-ai-coding-architecture/commit/5541745aa8433a4baef4eebbee92e28391ccc365) contains the GDE/GEX release through #16, GCR runtime #22, GCR documentation #20, Claude launcher #24 and reliability, installer upgrades, native tool guidance, planning and diagnostics #27. Latest functional merge **b863e649** (#27). Its four subsequent commits have a net change only to HANDOFF.md. Native Claude interaction still requires live evidence.
+- **chatgpt: verified:** CI snapshot for 5541745a only — Portable GAICA architecture tools 51134562822 success, Publish GAICA documentation 51134562772 in_progress, GAICA tests 51134562804 success, pages build and deployment 51134559852 success. Recheck the new commit separately.
+- **chatgpt: found:** Five open PRs. All workflows returned for each listed PR tip were successful (run IDs below). Green PR checks do not resolve conflicts or establish acceptance on main. GitHub reported conflicts for #25 and #29. Previous diagnostics point to `CLAUDE.integration.md` and `HANDOFF.md` respectively. Recheck against the latest base.
+
+### Work outside main and how to resume
+
+1. **GDC #28 / #29.** Branch records close the bounded A baseline at 87646d99 and B at a84048bd within hooks and registered operations. No general sandbox guarantee. GAICA-001 reached COMPLETE with 19/19 tests, yet independent malformed CSV probes found missing coverage. Keep negative acceptance cases.
+2. **Testing and workflow #30.** Per-case runtime evidence, project classification, human confirmation, declared stack, lighter discovery, native progress reconciliation, structured summaries and phase measurements. The latest correction ad55c7fa preserves legacy plan rows and handles dependencies. Branch record reports 423/423 local tests.
+3. **Claude line 77168594.** P4/P5 work adds recovery points, doctor/reopen/back, task sizing, lighter discovery, plan lines, controller queries, actionable messages, test adapter import fixes and reference-based JSON. Preserve restore copies needed after resealing. [Diagrams and analysis](https://github.com/vsalesa/good-ai-coding-architecture/tree/771685945a42e859f94967a1582ca18e0d8302da/docs/architecture/diagrams-v4). 434/434 reported at 2e49eab. GCR bytes and retrieval metrics do not establish token savings.
+4. **Combined candidate #42 for #35 and #40.** Git ancestry confirms #29 → #30 → #42 and #29 → Claude 77168594 → #42. The #42 tip includes both parents’ work. Correction 59cafab6 preserves Claude's record types, repairs incomplete plan dependencies and requires a distinct passing test ID per reference at step and final verification. The local record reports 445/445, eight probes, 24 graph orders and 8,464 matching combinations, with simulated approval. These are historical results, not a new local run.
+5. **Coordination.** [Claude’s consolidated log](https://github.com/vsalesa/good-ai-coding-architecture/blob/e9f67143a8fd14fe01f092022931c08ff291e83f/HANDOFF.md) preserves the branch index, incident history and test details. Comparing 7a73d6f4 to e9f67143 yields only HANDOFF.md. Do not use that branch as a second writable log. The separate #25 launcher change is absent from the combined line. #36 is documentation.
+
+**chatgpt: pending:** Resume P0 from the latest verified descendant of #42 after refreshing refs. Check #25 separately and reconcile the combined tree with current main in isolation, preserving this log. Avoid replaying overlapping #29/#30 changes. Merging #42 alone would update Claude’s branch only. Run installed regressions, negative cases and the comparable live Claude P5 trial before acceptance. Confirm plan order, unique test evidence, recovery, action messages and actual user interventions. Track #33–35, #37–38 and #40. P5 F6 still has advisory coverage for some writes, F7/F8 retain manual JSON paths for some records. F9/#39 remains parked. Keep #32 research and #41 alternatives separate. No migration, release or P0 closure is implied.
+
+### Remote inventory at 5541745a
+
+34 refs including main. Ahead and behind count commits relative to the snapshot. GitHub merge records confirm #20, #22 and #24 despite divergent source histories. Do not replay those branches.
+
+| Branch | Tip | Ahead / behind | Disposition and PR checks |
+|---|---|---:|---|
+| `claude/project-thread-8dwnji` | `77168594` | +267 / −4 | Claude P4/P5 work and reference storage. Included in #42. |
+| `claude/project-thread-wmbyxb` | `ebee1ac8` | +4 / −2 | #36 → main, clean at inspection. Notes, diagrams and P3–P5 material. docs 50484644407 · portable 50484644404 · tests 50484644409 |
+| `claude/unified-handoff` | `e9f67143` | +272 / −1 | Historical consolidation only. Contains #42 and bf094d9. Its instruction to write here is superseded. |
+| `docs/claude-knowledge-transfer` | `d1c0d2b7` | +27 / −2 | Knowledge transfer under `docs/knowledge-transfer/`. No open PR. |
+| `docs/gaica-alternatives-v1-5` | `82d197e3` | +1 / −1 | [33 SVGs and manifest](https://github.com/vsalesa/good-ai-coding-architecture/tree/82d197e39189b3f6065446852b930681c8b76157/docs/research/alternatives-v1.5) for #41. Figures only, separate from main. |
+| `docs/gcr-proposal-svg` | `9247e50d` | +8 / −54 | #20 merged as 977486a8. |
+| claude-launcher` | `5f283b75` | +4 / −53 | #24 merged as 7fe965b9. |
+| `feature/gcr-lite` | `bd9dd0a8` | +31 / −55 | #22 merged as 23c809f5. |
+| `feature/gcr-sqlite-index` | `e6f8d726` | +38 / −52 | Trial evidence and workflow state. Keep separate from runtime integration. |
+| `feature/gdc-balanced-enforcement` | `a85a3410` | +115 / −4 | #29 draft → main, conflict reported. GDC baseline. tests 50254228400 · QMD 50254228437 · docs 50254228368 · portable 50254228363 |
+| `feature/gve-trusted-snapshot` | `3c7776f8` | +9 / −145 | Trusted snapshot experiment. Compare against current evidence controls before reuse. |
+| `fix/claude-project-root` | `906d3b67` | +4 / −52 | #25 → main, conflict reported. Project root detection remains separate. QMD 50128918442 · tests 50128918544 · portable 50128918361 · docs 50128919446 |
+| `fix/gaica-plan-and-test-evidence` | `7a73d6f4` | +271 / −4 | #42 → claude/project-thread-8dwnji, clean at inspection. Combined P0 corrections. QMD 50790578957 · tests 50790578905 · docs 50790578848 · portable 50790578842 |
+| `fix/gaica-testing-enforcement` | `d7256408` | +254 / −4 | #30 draft → feature/gdc-balanced-enforcement, clean at inspection. Included in #42. portable 50790514028 · docs 50790514315 · QMD 50790514034 · tests 50790514024 |
+| `refactor/repository-architecture` | `c1e4fc96` | +2 / −228 | Deferred architecture proposal. Only the historical handoff changed. |
+
+**18 other tips already reachable from main, feature/ prefix omitted** (ancestry only, no cleanup performed) — `feature/design-systems, gaica-trial-efficiency, gde-atlas-parity, gde-case-use-examples, gde-flow-fidelity, gde-label-placement, gex-complete-cases, gex-contract-evidence, gex-step-activation, gex-technical-cases, guided-explorer, independent-evidence, independent-inventory, pages-verification, portable-collectors, ui-ux-atlas, verification-quality, `fix/gaica-reliability-usability@90b355d9`.
+
+## Historical records
+
 ## Post-P0 research checkpoint — 2026-12-20 — Alternatives, Reuse & Rework Assessment v1.5 (ChatGPT)
 
 - Research only; do not interrupt P0 stabilization or initiate migration without maintainer approval. Claude and ChatGPT must coordinate through HANDOFF, preserve concurrent entries, and record evidence and timestamps.
@@ -120,7 +166,7 @@ Read this file, inspect current branch HEAD and compare with main. Inspect CI an
 - 79bbeb0: regression tests for default, explicit and invalid capture policy.
 - 0d3b5ba: reject duplicate mapped visual receipts even for non-quantitative checks.
 
-## Current status (authoritative; historical entries below are audit history)
+## Historical stable release status
 **Stable release closed.** GEX issue #11 implementation completed in PRs #12–#16. Final implementation 36af015a761c3268c34d8997b9991efb3176f2b7; exact PR head 7c8d8c272f608adb6849c9c429a8dd5e6ad7a78f passed GAICA 49987607334, documentation 49987606608 and portability gate 49987606634. Main post-merge GAICA 49987969567, portability 49987969558 and live Pages build/deploy/verify 49987969578 all succeeded. Public GEX: https://vsalesa.github.io/good-ai-coding-architecture/architecture/gex/
 - 20 examples, 158 steps, 17 skills, 17 reusable contracts with real evidence, classifications, failure simulation, atlas navigation and return to exact case/step. Test implementations remain in tests/browser/. No runtime changes in this increment.
 - **No active implementation backlog for the stable GAICA/GEX release.** GCR is the separately authorized increment described above. Maintainer will try the stable release. Manual beginner usability acceptance/feedback remains with the maintainer, not a development blocker.
