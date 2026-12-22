@@ -1,5 +1,15 @@
 # GAICA — Development handoff
 
+## Shared handoff policy — 2026-12-22T18:20:23.171Z · ChatGPT
+
+**All agents, including Claude and ChatGPT, read and update [HANDOFF.md on main](https://github.com/vsalesa/good-ai-coding-architecture/blob/main/HANDOFF.md) for every branch.** Keep this rule visible above new checkpoints.
+
+- Record UTC time, agent, working branch, implementation SHA, PR if applicable, checks actually run, blockers and next action. Distinguish branch progress from verified merges to main.
+- Refresh the remote main file immediately before writing. Use its blob SHA for a conditional update. On conflict, fetch again and reconcile entries without overwriting another agent’s work.
+- Keep implementation changes on their working branches. Leave branch copies of HANDOFF.md untouched. Reconcile any unique historical notes into main before merging a PR that already changes this file. Never replace the shared log with a branch snapshot.
+
+This documentation change updates coordination only. Implementation status and approvals remain unchanged.
+
 ## Post-P0 research checkpoint — 2026-12-20 — Alternatives, Reuse & Rework Assessment v1.5 (ChatGPT)
 
 - Research only; do not interrupt P0 stabilization or initiate migration without maintainer approval. Claude and ChatGPT must coordinate through HANDOFF, preserve concurrent entries, and record evidence and timestamps.
@@ -133,7 +143,7 @@ Continue without repeatedly asking permission for routine development. Modular c
 - Next: regression tests for changed command, missing digest and legacy workflow state; inspect policy sealing and replay protection. Hash binding is not authentication. Tests/CI not yet verified.
 
 ## Freshness protocol (mandatory)
-Every checkpoint must update the UTC ISO 8601 timestamp above and the last implementation commit. On resumption, fetch this file from the live remote, inspect current branch HEAD, main, newer commits and any competing development branches or PRs. Compare timestamps and commit ancestry; a timestamp alone is not proof of freshness. If this checkpoint is stale, reconcile newer changes and consult their checkpoint or the previous conversation if necessary before editing. If conflicting or unverifiable, report the discrepancy rather than assuming this is the latest state. Never rely on a cached copy alone.
+Each checkpoint records its own UTC ISO 8601 timestamp and applicable implementation commit. On resumption, fetch HANDOFF.md from remote main, inspect current branch HEAD, main, newer commits and any competing development branches or PRs. Compare timestamps and commit ancestry; a timestamp alone is not proof of freshness. If this checkpoint is stale, reconcile newer changes and consult their checkpoint or the previous conversation if necessary before editing. If conflicting or unverifiable, report the discrepancy rather than assuming this is the latest state. Never rely on a cached copy alone.
 
 - cce8fbb: added command binding regression tests for changed argv, missing/incorrect digest and legacy direct calls. Execution unverified. Next inspect policy sealing and replay protection, then run CI and document migration.
 
@@ -163,7 +173,7 @@ User requested 2026-12-16. Deferred until more development capacity is available
 - 225bb08: canonical atlas source quality chapter now includes quantitative verification, trust boundaries and references. Generated HTML/Markdown not regenerated yet; next run canonical generator and commit outputs before CI/Pages. Comparison before change: branch 41 ahead, 0 behind main. Workflow Studio remains deferred.
 
 ## Permanent operating rules
-Git is the source of truth. A new chat needs only the repository URL and instruction to locate the freshest HANDOFF. Implement rather than merely propose; apply GAICA to its own development. Use modular reusable deterministic components, avoid unnecessary hardcoded or inline logic, preserve compatibility or document migration. Consult the user only for consequential unresolved decisions. 'Sigue' or 'Seguimos' means execute the next pending work, not repeat a status summary. Documentation is part of every deliverable: maintain canonical atlas sources, regenerate derived HTML/Markdown/diagrams with official tools, update references and skill routing, preserve Android/iOS mobile UX, and verify CI and live Pages after integration. Record actual test evidence, never inferred success. Maintain a current prioritized backlog separately from historical audit entries; remove completed items from the current backlog. Preserve other agents' changes and reconcile competing checkpoints before writing. No artificial batch-size limits.
+Git is the source of truth. A new chat needs only the repository URL and instruction to read HANDOFF.md from remote main. Implement rather than merely propose; apply GAICA to its own development. Use modular reusable deterministic components, avoid unnecessary hardcoded or inline logic, preserve compatibility or document migration. Consult the user only for consequential unresolved decisions. 'Sigue' or 'Seguimos' means execute the next pending work, not repeat a status summary. Documentation is part of every deliverable: maintain canonical atlas sources, regenerate derived HTML/Markdown/diagrams with official tools, update references and skill routing, preserve Android/iOS mobile UX, and verify CI and live Pages after integration. Record actual test evidence, never inferred success. Maintain a current prioritized backlog separately from historical audit entries; remove completed items from the current backlog. Preserve other agents' changes and reconcile competing checkpoints before writing. No artificial batch-size limits.
 
 - 5f97526 / 9de7648: synchronized quality Markdown and HTML using exact canonical generator formatting via connector, without running generator. Next run official --check and CI; correct any drift. No deployment verified.
 
