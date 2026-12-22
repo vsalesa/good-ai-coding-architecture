@@ -1,0 +1,1 @@
+{"phase": "BLOCKED", "reason": "Out-of-scope or unapproved changes: README2.md", "expected": "only files inside the active step's paths; undo or reopen the step", "fix_command": "python3 .claude/engineering/workflow.py doctor"}

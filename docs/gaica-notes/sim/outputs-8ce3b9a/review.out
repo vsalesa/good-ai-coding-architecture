@@ -1,0 +1,97 @@
+{
+  "mode": "automatic",
+  "counts": {
+    "AGENT_DELEGATED": 56,
+    "HUMAN_REVIEW": 3
+  },
+  "review_path": ".hms-state/audit/autonomy-review.json",
+  "review_sha256": "f066ad0986827980a23267b0f26a68f9c4ed37659a49b9278f6034411ec3811f",
+  "required_ids": [
+    "slice:C1",
+    "slice:C2",
+    "commands:test"
+  ],
+  "native_selection": {
+    "required_choice_count": 3,
+    "groups": [
+      {
+        "category": "execution_definition",
+        "ids": [
+          "commands:test"
+        ],
+        "choices": [
+          {
+            "id": "commands:test",
+            "label": "test",
+            "choice": "command",
+            "covers": []
+          }
+        ]
+      },
+      {
+        "category": "unknown_impact",
+        "ids": [
+          "slice:C1",
+          "slice:C2"
+        ],
+        "choices": [
+          {
+            "id": "slice:C1",
+            "label": "Nucleo count_words",
+            "choice": "manual",
+            "covers": []
+          },
+          {
+            "id": "slice:C2",
+            "label": "CLI argparse",
+            "choice": "manual",
+            "covers": []
+          }
+        ]
+      }
+    ],
+    "plain_questions": [
+      {
+        "title": "Run these checks?",
+        "question": "To test your code I need to run the following. Is that OK?\n- test: python3 .claude/engineering/templates/python_unittest_adapter.py",
+        "options": [
+          {
+            "label": "Yes, that is fine",
+            "recommended": true
+          },
+          {
+            "label": "No, I want to change something",
+            "recommended": false
+          }
+        ],
+        "ids": [
+          "commands:test"
+        ]
+      },
+      {
+        "title": "A change with unclear effects",
+        "question": "I could not tell what this change affects. Is that OK?\n- Nucleo count_words: manual\n- CLI argparse: manual",
+        "options": [
+          {
+            "label": "Yes, that is fine",
+            "recommended": true
+          },
+          {
+            "label": "No, I want to change something",
+            "recommended": false
+          }
+        ],
+        "ids": [
+          "slice:C1",
+          "slice:C2"
+        ]
+      }
+    ],
+    "how_to_ask": "Show each plain_questions entry to the human exactly as written (title, question, options) with the native question tool; never reword it or add technical terms. Then acknowledge the ids it covers.",
+    "tools": [
+      "AskUserQuestion"
+    ],
+    "guidance": " Native tools (claude): selection=AskUserQuestion. Progress=TaskCreate, TaskUpdate, TaskList, TaskGet, TodoWrite. Respect the current mode, tool availability and permissions. Ask from the main interactive session. For AskUserQuestion use the advertised schema, simple options and descriptions, avoiding optional previews. If schema validation fails, retry once with a basic question; never treat an empty, timed-out, interrupted or failed result as a selection. Do not auto-continue a required human decision. For an actual human choice, use the native selection tool if advertised and permitted, batch related choices within its schema, recommend an option and wait for the real answer. Do not ask delegated decisions. If unavailable, explicitly say so and ask concisely in text when interactive; if required input cannot be obtained, stop dependent work. Never infer approval, override host permissions or replace final sealed approval. Use advertised progress tools for multi-step work without replacing GAICA workflow state."
+  },
+  "notice": "Present required choices to the human; no approval or execution occurs."
+}

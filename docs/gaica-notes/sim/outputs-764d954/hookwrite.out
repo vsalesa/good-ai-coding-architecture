@@ -1,0 +1,1 @@
+{"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": "Before source changes apply router and approved policies; shell/other writes will be checked against repository state."}}

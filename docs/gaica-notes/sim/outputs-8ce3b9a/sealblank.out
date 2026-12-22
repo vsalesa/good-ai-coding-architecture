@@ -1,0 +1,1 @@
+{"phase": "BLOCKED", "reason": "Missing/non-text field: title", "expected": "a non-empty text for field 'title'; the allowed values of every field are in the plan contract", "fix_command": "python3 .claude/engineering/workflow.py contract", "if_stuck": "python3 .claude/engineering/workflow.py doctor lists the safe ways forward and never changes anything"}

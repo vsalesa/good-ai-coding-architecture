@@ -1,0 +1,1 @@
+{"phase": "BLOCKED", "reason": "Start only the next planned step", "expected": "no specific value: the doctor lists every safe way forward and the recommended one", "fix_command": "python3 .claude/engineering/workflow.py doctor", "if_stuck": "python3 .claude/engineering/workflow.py doctor lists the safe ways forward and never changes anything"}

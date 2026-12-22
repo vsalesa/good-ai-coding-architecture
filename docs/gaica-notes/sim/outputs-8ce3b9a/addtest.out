@@ -1,0 +1,10 @@
+{
+  "phase": "DISCOVERY",
+  "operations": {},
+  "notice": "No tools installed; exact definitions still require human approval of sealed dossier.",
+  "checks": [
+    "test"
+  ],
+  "added": "test",
+  "next": "Use check id 'test' in the plan's testing cases (check_id) and slices (check_ids)."
+}

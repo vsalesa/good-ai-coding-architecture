@@ -1,0 +1,5 @@
+{
+  "phase": "PLANNING",
+  "plan_file": ".hms-state/audit/plan.json",
+  "next": "Edit the plan file (it holds the previous plan), run seal again, and ask the human to approve it again."
+}

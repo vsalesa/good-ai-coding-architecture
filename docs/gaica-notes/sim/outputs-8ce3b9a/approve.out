@@ -1,0 +1,6 @@
+{
+  "phase": "APPROVAL",
+  "approved": true,
+  "approved_by": "Human (native confirmation prompt)",
+  "next": "Run: python3 .claude/engineering/workflow.py start C1 (the step id is a positional argument, not --name)."
+}

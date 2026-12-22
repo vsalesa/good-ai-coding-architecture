@@ -1,0 +1,203 @@
+{
+  "facets_answered": true,
+  "complexity": {
+    "tier": "light",
+    "reasons": [
+      "small declared task and none of the five project facets applies"
+    ]
+  },
+  "task": "c158ed6416a4435f820da37ff07c1c2a",
+  "phase": "COMPLETE",
+  "profiles": [
+    "Python"
+  ],
+  "completed": [
+    "C1",
+    "C2"
+  ],
+  "active": null,
+  "mode": "greenfield",
+  "native_planning": {
+    "policy": "selective",
+    "intent": "small_feature",
+    "harness": "generic",
+    "action": "continue_gaica",
+    "reason": "No declared substantial design work; avoid redundant host planning.",
+    "host": {
+      "mechanism": "unknown",
+      "note": "Inspect the actual host surface; never guess a tool or command."
+    },
+    "trigger": false,
+    "changes_host_mode": false,
+    "final_sealed_approval_required": true,
+    "guidance": "Do not enter or re-enter native planning based on status alone. Respect the active host mode; do not write while it prohibits writes. Follow GAICA's structured plan and sealed approval."
+  },
+  "phase_log": [
+    {
+      "utc": "2026-12-19T11:55:45+00:00",
+      "task": "c158ed64",
+      "action": "init",
+      "phase": "DISCOVERY"
+    },
+    {
+      "utc": "2026-12-19T11:55:45+00:00",
+      "task": "c158ed64",
+      "action": "confirm-mode",
+      "phase": "DISCOVERY"
+    },
+    {
+      "utc": "2026-12-19T11:55:45+00:00",
+      "task": "c158ed64",
+      "action": "confirm-facets",
+      "phase": "DISCOVERY"
+    },
+    {
+      "utc": "2026-12-19T11:56:00+00:00",
+      "task": "c158ed64",
+      "action": "fill",
+      "phase": "DISCOVERY"
+    },
+    {
+      "utc": "2026-12-19T11:56:00+00:00",
+      "task": "c158ed64",
+      "action": "plan",
+      "phase": "PLANNING"
+    },
+    {
+      "utc": "2026-12-19T11:56:24+00:00",
+      "task": "c158ed64",
+      "action": "seal",
+      "phase": "APPROVAL"
+    },
+    {
+      "utc": "2026-12-19T11:56:37+00:00",
+      "task": "c158ed64",
+      "action": "approve",
+      "phase": "APPROVAL"
+    },
+    {
+      "utc": "2026-12-19T11:56:37+00:00",
+      "task": "c158ed64",
+      "action": "start",
+      "phase": "EXECUTING",
+      "slice": "C1"
+    },
+    {
+      "utc": "2026-12-19T11:56:52+00:00",
+      "task": "c158ed64",
+      "action": "amend",
+      "phase": "PLANNING"
+    },
+    {
+      "utc": "2026-12-19T11:56:52+00:00",
+      "task": "c158ed64",
+      "action": "seal",
+      "phase": "APPROVAL"
+    },
+    {
+      "utc": "2026-12-19T11:57:21+00:00",
+      "task": "c158ed64",
+      "action": "approve",
+      "phase": "APPROVAL"
+    },
+    {
+      "utc": "2026-12-19T11:57:21+00:00",
+      "task": "c158ed64",
+      "action": "start",
+      "phase": "EXECUTING",
+      "slice": "C1"
+    },
+    {
+      "utc": "2026-12-19T11:57:21+00:00",
+      "task": "c158ed64",
+      "action": "verify",
+      "phase": "READY",
+      "slice": "C1"
+    },
+    {
+      "utc": "2026-12-19T11:57:21+00:00",
+      "task": "c158ed64",
+      "action": "start",
+      "phase": "EXECUTING",
+      "slice": "C2"
+    },
+    {
+      "utc": "2026-12-19T11:57:21+00:00",
+      "task": "c158ed64",
+      "action": "verify",
+      "phase": "VALIDATION",
+      "slice": "C2"
+    },
+    {
+      "utc": "2026-12-19T11:57:22+00:00",
+      "task": "c158ed64",
+      "action": "finish",
+      "phase": "COMPLETE"
+    }
+  ],
+  "commands": [
+    "init --profile NAME: Start a new task.",
+    "status --summary --text: Plain-language progress for the person; plain `status` is the full diagnostic.",
+    "help COMMAND: Arguments, one example and typical errors of any command, on demand.",
+    "doctor: When blocked: plain-language diagnosis and at least one safe way forward.",
+    "restore-points: List the milestones recovery can return to.",
+    "reopen C1: After the human's Yes: forget a verified step and later ones so they can be verified again.",
+    "amend: After the human's Yes: nothing verified yet and the sealed plan is wrong; edit it and seal again.",
+    "back: After the human's Yes: return to the previous milestone.",
+    "query remaining | next [--name N] | row --name X | files --name PATTERN | paths | get --name a.b: Look things up read-only instead of writing code or exploring."
+  ],
+  "read_now": [
+    ".claude/engineering/references/executable-workflow.md -> Asking the controller for information"
+  ],
+  "speaking": [
+    "Speak to the person in plain language, as to someone who has never heard of GAICA: say what is happening, what you need, and the recommended option.",
+    "Never show them phase names, hashes, ids, file or command names, or words like greenfield, rework, slice, candidate, sealed. Keep that in your own notes.",
+    "Ask questions with the native question tool using the exact texts the controller supplies (mode_confirmation.question, facet_questions, plain_questions); do not reword them.",
+    "For progress use `status --summary --text` and relay it as is. Do not ask for approval yourself: run `approve` and let the system prompt the person."
+  ],
+  "next": "complete",
+  "milestones": [
+    {
+      "id": "DISCOVERY",
+      "verified": true,
+      "subject_prefix": "GAICA DISCOVERY:"
+    },
+    {
+      "id": "PLANNING",
+      "verified": true,
+      "subject_prefix": "GAICA PLANNING:"
+    },
+    {
+      "id": "APPROVAL",
+      "verified": true,
+      "subject_prefix": "GAICA APPROVAL:"
+    },
+    {
+      "id": "C1",
+      "verified": true,
+      "subject_prefix": "GAICA C1:"
+    },
+    {
+      "id": "C2",
+      "verified": true,
+      "subject_prefix": "GAICA C2:"
+    },
+    {
+      "id": "FINAL",
+      "verified": true,
+      "subject_prefix": "GAICA FINAL:"
+    }
+  ],
+  "dont": [
+    "Approve your own plan or write decision.json",
+    "Pipe workflow.py output into python/jq/node to read state (use status --summary --text or query)",
+    "Restart (init --restart) after the plan is sealed without the person",
+    "Roll back, reopen or amend without the person's Yes click",
+    "Edit policy.json, the controller or hooks by hand",
+    "Ask your own approval or confirmation question with technical words",
+    "Read or change GAICA's own files with inline code (python -c, heredoc)",
+    "Treat a test run by hand as evidence (only `verify` counts); the hook reminds",
+    "Write controlled files through some other tool (not detected: boundary check catches it later)"
+  ],
+  "next_command": null
+}
