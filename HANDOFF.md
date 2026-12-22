@@ -4,11 +4,16 @@
 
 **All agents, including Claude and ChatGPT, read and update [HANDOFF.md on main](https://github.com/vsalesa/good-ai-coding-architecture/blob/main/HANDOFF.md) for every branch.** Keep this rule visible above new checkpoints.
 
+- Every branch-specific update must name and link the actual work branch, even when recorded on main. Use one link per affected branch, with its own SHA and PR when available. For example, [`fix/gaica-plan-and-test-evidence`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-plan-and-test-evidence) at [7a73d6f4](https://github.com/vsalesa/good-ai-coding-architecture/commit/7a73d6f430702c55c20e93d4eb5ab902158369a1) targets [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji) via [#42](https://github.com/vsalesa/good-ai-coding-architecture/pull/42). If a branch is deleted, retain its name and link the pinned revision. Never infer the work branch from the log location alone.
 - Record UTC time, agent, working branch, implementation SHA, PR if applicable, checks actually run, blockers and next action. Distinguish branch progress from verified merges to main.
 - Refresh the remote main file immediately before writing. Use its blob SHA for a conditional update. On conflict, fetch again and reconcile entries without overwriting another agent’s work.
 - Keep implementation changes on their working branches. Leave branch copies of HANDOFF.md untouched. Reconcile any unique historical notes into main before merging a PR that already changes this file. Never replace the shared log with a branch snapshot.
 
 This documentation change updates coordination only. Implementation status and approvals remain unchanged.
+
+## 2026-12-22T19:21:20.451Z · ChatGPT · [`main`](https://github.com/vsalesa/good-ai-coding-architecture/tree/main) · Branch references
+
+Added branch links to the [timeline](#handoff-commit-timeline) and [historical notes](#historical-branch-notes). The timeline links to a verified containing branch when Git cannot identify the original work branch. Documentation only. Existing implementation status and open checks are unchanged.
 
 ## Handoff history reconciliation
 
@@ -47,27 +52,29 @@ This documentation change updates coordination only. Implementation status and a
 
 | Branch | Tip | Ahead / behind | Disposition and PR checks |
 |---|---|---:|---|
-| `claude/project-thread-8dwnji` | `77168594` | +267 / −4 | Claude P4/P5 work and reference storage. Included in #42. |
-| `claude/project-thread-wmbyxb` | `ebee1ac8` | +4 / −2 | #36 → main, clean at inspection. Notes, diagrams and P3–P5 material. docs 50484644407 · portable 50484644404 · tests 50484644409 |
-| `claude/unified-handoff` | `e9f67143` | +272 / −1 | Historical consolidation only. Contains #42 and bf094d9. Its instruction to write here is superseded. |
-| `docs/claude-knowledge-transfer` | `d1c0d2b7` | +27 / −2 | Knowledge transfer under `docs/knowledge-transfer/`. No open PR. |
-| `docs/gaica-alternatives-v1-5` | `82d197e3` | +1 / −1 | [33 SVGs and manifest](https://github.com/vsalesa/good-ai-coding-architecture/tree/82d197e39189b3f6065446852b930681c8b76157/docs/research/alternatives-v1.5) for #41. Figures only, separate from main. |
-| `docs/gcr-proposal-svg` | `9247e50d` | +8 / −54 | #20 merged as 977486a8. |
+| [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji) | `77168594` | +267 / −4 | Claude P4/P5 work and reference storage. Included in #42. |
+| [`claude/project-thread-wmbyxb`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-wmbyxb) | `ebee1ac8` | +4 / −2 | #36 → main, clean at inspection. Notes, diagrams and P3–P5 material. docs 50484644407 · portable 50484644404 · tests 50484644409 |
+| [`claude/unified-handoff`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/unified-handoff) | `e9f67143` | +272 / −1 | Historical consolidation only. Contains #42 and bf094d9. Its instruction to write here is superseded. |
+| [`docs/claude-knowledge-transfer`](https://github.com/vsalesa/good-ai-coding-architecture/tree/docs/claude-knowledge-transfer) | `d1c0d2b7` | +27 / −2 | Knowledge transfer under `docs/knowledge-transfer/`. No open PR. |
+| [`docs/gaica-alternatives-v1-5`](https://github.com/vsalesa/good-ai-coding-architecture/tree/docs/gaica-alternatives-v1-5) | `82d197e3` | +1 / −1 | [33 SVGs and manifest](https://github.com/vsalesa/good-ai-coding-architecture/tree/82d197e39189b3f6065446852b930681c8b76157/docs/research/alternatives-v1.5) for #41. Figures only, separate from main. |
+| [`docs/gcr-proposal-svg`](https://github.com/vsalesa/good-ai-coding-architecture/tree/docs/gcr-proposal-svg) | `9247e50d` | +8 / −54 | #20 merged as 977486a8. |
 | claude-launcher` | `5f283b75` | +4 / −53 | #24 merged as 7fe965b9. |
-| `feature/gcr-lite` | `bd9dd0a8` | +31 / −55 | #22 merged as 23c809f5. |
-| `feature/gcr-sqlite-index` | `e6f8d726` | +38 / −52 | Trial evidence and workflow state. Keep separate from runtime integration. |
-| `feature/gdc-balanced-enforcement` | `a85a3410` | +115 / −4 | #29 draft → main, conflict reported. GDC baseline. tests 50254228400 · QMD 50254228437 · docs 50254228368 · portable 50254228363 |
-| `feature/gve-trusted-snapshot` | `3c7776f8` | +9 / −145 | Trusted snapshot experiment. Compare against current evidence controls before reuse. |
-| `fix/claude-project-root` | `906d3b67` | +4 / −52 | #25 → main, conflict reported. Project root detection remains separate. QMD 50128918442 · tests 50128918544 · portable 50128918361 · docs 50128919446 |
-| `fix/gaica-plan-and-test-evidence` | `7a73d6f4` | +271 / −4 | #42 → claude/project-thread-8dwnji, clean at inspection. Combined P0 corrections. QMD 50790578957 · tests 50790578905 · docs 50790578848 · portable 50790578842 |
-| `fix/gaica-testing-enforcement` | `d7256408` | +254 / −4 | #30 draft → feature/gdc-balanced-enforcement, clean at inspection. Included in #42. portable 50790514028 · docs 50790514315 · QMD 50790514034 · tests 50790514024 |
-| `refactor/repository-architecture` | `c1e4fc96` | +2 / −228 | Deferred architecture proposal. Only the historical handoff changed. |
+| [`feature/gcr-lite`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gcr-lite) | `bd9dd0a8` | +31 / −55 | #22 merged as 23c809f5. |
+| [`feature/gcr-sqlite-index`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gcr-sqlite-index) | `e6f8d726` | +38 / −52 | Trial evidence and workflow state. Keep separate from runtime integration. |
+| [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | `a85a3410` | +115 / −4 | #29 draft → main, conflict reported. GDC baseline. tests 50254228400 · QMD 50254228437 · docs 50254228368 · portable 50254228363 |
+| [`feature/gve-trusted-snapshot`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gve-trusted-snapshot) | `3c7776f8` | +9 / −145 | Trusted snapshot experiment. Compare against current evidence controls before reuse. |
+| [`fix/claude-project-root`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/claude-project-root) | `906d3b67` | +4 / −52 | #25 → main, conflict reported. Project root detection remains separate. QMD 50128918442 · tests 50128918544 · portable 50128918361 · docs 50128919446 |
+| [`fix/gaica-plan-and-test-evidence`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-plan-and-test-evidence) | `7a73d6f4` | +271 / −4 | #42 → claude/project-thread-8dwnji, clean at inspection. Combined P0 corrections. QMD 50790578957 · tests 50790578905 · docs 50790578848 · portable 50790578842 |
+| [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | `d7256408` | +254 / −4 | #30 draft → feature/gdc-balanced-enforcement, clean at inspection. Included in #42. portable 50790514028 · docs 50790514315 · QMD 50790514034 · tests 50790514024 |
+| [`refactor/repository-architecture`](https://github.com/vsalesa/good-ai-coding-architecture/tree/refactor/repository-architecture) | `c1e4fc96` | +2 / −228 | Deferred architecture proposal. Only the historical handoff changed. |
 
 **18 other tips already reachable from main, feature/ prefix omitted** (ancestry only, no cleanup performed) — `feature/design-systems, gaica-trial-efficiency, gde-atlas-parity, gde-case-use-examples, gde-flow-fidelity, gde-label-placement, gex-complete-cases, gex-contract-evidence, gex-step-activation, gex-technical-cases, guided-explorer, independent-evidence, independent-inventory, pages-verification, portable-collectors, ui-ux-atlas, verification-quality, `fix/gaica-reliability-usability@90b355d9`.
 
 ## Historical records
 
 ## Post-P0 research checkpoint — 2026-12-20 — Alternatives, Reuse & Rework Assessment v1.5 (ChatGPT)
+
+Related branch · [`docs/gaica-alternatives-v1-5`](https://github.com/vsalesa/good-ai-coding-architecture/tree/docs/gaica-alternatives-v1-5)
 
 - Research only; do not interrupt P0 stabilization or initiate migration without maintainer approval. Claude and ChatGPT must coordinate through HANDOFF, preserve concurrent entries, and record evidence and timestamps.
 - Study artifacts generated in ChatGPT conversation: GAICA_alternatives_report_v1.5.zip; REPORT.md, CONCLUSIONS.md, REWORK.md, STRATEGY.md, VISUAL_FIDELITY.md; assets/svg/ (33 reported diagrams). These are conversation attachments, NOT yet published in GitHub; obtain ZIP from Víctor and persist in a separate research/docs branch. Do not treat filenames as existing repository paths.
@@ -80,12 +87,16 @@ This documentation change updates coordination only. Implementation status and a
 
 
 ## Requested installer and Claude interaction correction — 2026-12-17T21:05:48.703870+00:00
+
+Related branch · [`fix/gaica-reliability-usability`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-reliability-usability)
 - Maintainer explicitly requested previous-version detection/update and native `AskUserQuestion` for Claude selections. Code revision `0359a39989ab68b36783b2f774bb8f6bd2871cf5` (tree matches tested local checkout). Target package version 0.8.1. Same corrective PR #27; GDC remains separate proposal #28.
 - Installer detects version manifest, or recognized legacy shipped file hashes (exact old version may be unknown); retains existing profiles and updates only known unmodified managed files. Preserves policy, decision, baseline and user notes; rejects downgrade, unknown modifications and active workflows. Stores backup/manifests in ignored .hms-state/installer; rolls back written files on handled failure, not a full database/crash transaction. Explicit opt-in hooks unchanged. Refreshes GCR index. npm pack dry-run verified required payload.
 - Claude native selections required by template/router and Claude-only hook prompt; group real human decisions and omit delegated ones, explicit fallback if unavailable. No claim of hard enforcement over prose or verified native Claude session; independent sealed approval is unchanged.
 - Local 228 tests passed (47.592s Python 3.12); migration exercised with actual prior source snapshots 0.3, 0.8 and main, and idempotent dry-run. Prior PR head ab4ce2c passed all four remote workflows (GAICA, documentation, portability, live QMD). New head requires fresh CI and native Claude acceptance before merge. No user-facing claims of token savings.
 
 ## Current corrective checkpoint — INC #26 (2026-12-17T20:48:52.915165+00:00)
+
+Related branch · [`fix/gaica-reliability-usability`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-reliability-usability)
 
 - Active branch `fix/gaica-reliability-usability`, draft PR #27. Code checkpoints `31fca3a3fb573ce49b8bbeffe4a9907370bbc196` and `7d9bdff0e98e559b5b038debbe5612cb0edc045a`. Older checkpoints below are historical. The local checkout and the API-created commit trees were verified identical before publication.
 - Initial exact-head CI at b779f1e: documentation and portability passed, GAICA tests failed. Local reproduction: 218 tests, one failure (missing patch op), one error (GEX stale evidence anchors). Fixed both, including the browser test's fixed line number. Pinned GEX evidence to the code revision above.
@@ -97,48 +108,70 @@ This documentation change updates coordination only. Implementation status and a
 - Remaining acceptance: exact-head remote CI including browser/portability; real comparable Claude run with installed profile, GCR receipts and proper agent profile, measure actual user intervention and provider usage. Claude executable/credentials not available here. Do not mark complete or merge based only on deterministic replay. No new features or changes to approval gates authorized.
 
 ### Parser regression checkpoint — 2026-12-17
+
+Related branch · [`fix/gaica-reliability-usability`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-reliability-usability)
 - 653c8c5caf1190b7b7f132a2a4254236db772d4d adds four parser regression tests (valid Unicode, nested duplicate keys, nonstandard constants, syntax location). 20 focused tests authored overall, none executed. Prioritize actual CI and repair integration tests before further changes; syntax recovery and retry enforcement remain pending.
 
 ### Strict parsing and governance checkpoint — 2026-12-17
+
+Related branch · [`fix/gaica-reliability-usability`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-reliability-usability)
 - 339e81f640eb218d010be0d74ca273727eed26f2 extracts shared discovery catalogue/governance checks and invokes them before repair and before persistence.
 - 70937cba98d2956b040a7c3218f958d3ac04e7c4 introduces strict evaluation parsing, duplicate-key and nonstandard constant rejection, syntax diagnostics with line/column/offset. No automatic syntax repair yet; no tests executed. Next add parser/integration tests, bounded retries and verify exact-head CI. Preserve approval gates.
 
 ### Repair CLI checkpoint — 2026-12-17
+
+Related branch · [`fix/gaica-reliability-usability`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-reliability-usability)
 - eb0cbab00c28935e2df22348c12afc0f9082ae9a wires repair --patch into locked DISCOVERY only, recomputes diagnostics, checks draft SHA before and after validation, rejects symlinked draft, writes atomically and leaves phase unchanged. Status exposes draft hash. No execution/CI verification; add integration tests, check governance parity with checked_discovery, enforce retry budget and schema, handle malformed JSON. No approval changes.
 
 ### Selective repair primitive checkpoint — 2026-12-17
+
+Related branch · [`fix/gaica-reliability-usability`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-reliability-usability)
 - afb05d079c60864a55f47fa407755b6431048344 adds workflow_repair.py: exact diagnosed mutable string paths only, deep copy, patch count budget, reject duplicates/identity/evidence/object replacements, full caller-supplied validation before returning. Not wired to CLI; diagnostics must be freshly generated by controller, never trusted from agent. Missing leaf insertion currently permitted; missing parents and malformed JSON require separate recovery.
 - 6c6aa7a9aea373a493460f3ec3f23c27893de67d adds six repair tests (16 focused tests authored overall). No execution or CI verification yet. Next wire trusted diagnostics and atomic persistence into CLI, bounded retry state, schema enforcement and harness instructions; verify all tests before merge.
 
 ### Formal draft schema checkpoint — 2026-12-17
+
+Related branch · [`fix/gaica-reliability-usability`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-reliability-usability)
 - 24b199e479a7658d944ca973bfaf7265e6deda74 exposes JSON Schema draft 2020-12 in contract v2, including strict object keys, mode-specific evidence and basis, conditional next_action and PERSIST proposal. This is a draft-generation schema, not sealed receipt schema; no schema engine enforcement yet. Semantic validation remains authoritative; parity and compatibility require testing.
 - beb2bb09267eaca3d9fbf65d4b1cbd8f38d58176 adds tenth focused test. Tests not executed. Next verify CI discovery, enforce draft schema without breaking sealed receipts, implement safe selective repair and bounded retries. No release or approval changes.
 
 ### Evidence diagnostics checkpoint — 2026-12-17
+
+Related branch · [`fix/gaica-reliability-usability`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-reliability-usability)
 - 1fad19b9240354d029747bfbc1db0f80a40bdec2 adds evidence array, anchor type, initial path, kind, observation and span diagnostics. Existing evidence receipt validation remains authoritative; aggregate errors may overlap.
 - 1d62e0cbdd5b80823ceb5086ab5cfcee97a07ea2 adds ninth focused regression test. Tests not executed; no CI success claimed. Next: verify suite, schema and diagnostic parity, safe selective repair. No release or approval changes.
 
 ### CLI and nested diagnostics checkpoint — 2026-12-17
+
+Related branch · [`fix/gaica-reliability-usability`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-reliability-usability)
 - 83374264785d9c808a388d77a404a59a7abfe7d4 exposes diagnostics in CLI BLOCKED stderr and status validation output; exit code remains 2 for failures.
 - 3358c0fee8cf9aa0bdae211e5d71ca0bc6476be0 adds independent argument, automation and PERSIST proposal field diagnostics; existing semantic validators still execute. Evidence anchors and cross-field constraints still need granular diagnostics; some aggregate errors overlap field errors.
 - 1659c39bde955ca1c067faf74da5df3bcba6eb54 adds two nested diagnostic tests (eight focused tests total). Tests and CI not executed. Next verify actual suite discovery, run tests, deduplicate diagnostics, schema parity and safe patching; no release or gate changes.
 
 ### Structured diagnostics checkpoint — 2026-12-17
+
+Related branch · [`fix/gaica-reliability-usability`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-reliability-usability)
 - b14f0cd676153cc61d636db2ae67930db0ceef5f introduces EvaluationValidationError(ValueError) with path/code/message diagnostics, independent identity/decision/text checks, and existing evidence and automation validators. Nested evidence/argument and automation checks still aggregate at object level. CLI serialization and repair are not implemented. Existing human error prefix retained, exact field paths changed.
 - 1fbe9fb74cd3259ac77e2ec9cc5e021626563007 updates regression assertions and adds sixth focused test. No tests executed; verify compatibility with existing suite and exact-head CI before merge.
 - Next: expose diagnostics in workflow CLI, nested field checks, contract schema parity, safe selective patch and bounded retries. Preserve semantic validation and approval gates.
 
 ### Corrective regression batch — 2026-12-17
+
+Related branch · [`fix/gaica-reliability-usability`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-reliability-usability)
 - Commit 8773a55130cfc4b6f4fe7dcaba4b4bf190d7cd8c adds tests/test_trial_evaluation_contract.py: five unittest cases covering multi-row errors, duplicate/missing IDs, malformed/unknown rows, canonical order and mode-specific vocabulary. Tests authored, not executed; no passing result claimed.
 - Next run focused tests and exact-head CI; implement structured field diagnostics without relaxing existing semantic validation. Keep release and approval gates unchanged.
 
 
 ### Corrective checkpoint — 2026-12-17T20:15:00Z
+
+Related branch · [`fix/gaica-reliability-usability`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-reliability-usability)
 - Remote corrective HEAD observed: a9257a9987cf5e98e87c25620029d27aa056efe2. No push workflow runs returned for that SHA; no corrective PR identified in open PR search. No tests claimed.
 - Static review of workflow_catalog.validate confirms aggregation is per row, not per field; errors are strings with array indexes, not structured field paths. Contract is advisory vocabulary, not a complete schema. Preserve current fail-closed behavior.
 - Next: add focused regression tests for multiple invalid rows, duplicate IDs, missing candidates, non-object rows and valid canonical order; then field-level structured diagnostics and contract parity. Open corrective PR and verify exact-head CI before release. Keep final approval gate unchanged.
 
 ## Corrective trial branch checkpoint — 2026-12-17
+
+Related branch · [`fix/gaica-reliability-usability`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-reliability-usability)
 - Branch `fix/gaica-reliability-usability` from main; INC #26, maintainer authorized sequential execution of agreed corrections without intermediate questions. Preserve trial branch and separate release/docs work.
 - Commits a627673 (batch candidate errors), d1dfed1 (controller vocabulary), e57488c (init/contract CLI), e5407f7 (router contract-first instructions and greenfield profiles). All untested; no merge or release. Batch errors currently per candidate, not all fields; contract rules are partially handwritten and no strict schema or enforced receipt yet.
 - Next: regression tests and CI, verify installed harness propagation, structured errors and safe patching, compressed trace baseline, discovery/persistence, autonomy, GCR observability, UX, matched trial. Preserve gates. Do not claim token savings.
@@ -148,6 +181,8 @@ Active development: documentation-only GCR increment on docs/gcr-proposal-svg (P
 Last GCR implementation checkpoint: bd9dd0a8ee3ed32d3edd7ec69d60377d524ebc34, merged into main as 23c809f5de2c55dea7455f9587281c09f58ff4ef.
 
 ## GCR release checkpoint (historical implementation checkpoints below)
+
+Related branch · [`feature/gcr-lite`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gcr-lite) · [`docs/gcr-proposal-svg`](https://github.com/vsalesa/good-ai-coding-architecture/tree/docs/gcr-proposal-svg)
 - Functional PR #22 merged into main at 23c809f5de2c55dea7455f9587281c09f58ff4ef. Exact PR head bd9dd0a8ee3ed32d3edd7ec69d60377d524ebc34 passed GAICA 50091470130 (189 tests Python 3.12; Python 3.10, mobile-atlas and docs passed), portability 50091470093, documentation 50091470356 and live actual QMD 50091470154. 74 sections indexed; five canonical candidates; 10 semantic calls completed, 0 unavailable. FTS5 vs hybrid hit@5 13/13 vs 11/13, MRR .763 vs .808, optional evidence 11/13 vs 9/13. QMD opt-in. No superiority or measured LLM tokens claimed.
 - Remaining authorized scope: documentation PR #20, update proposal/quickstart, README, canonical atlas source and generated views, GEX walkthrough, verify docs CI and Pages deployment. Real same-LLM evaluation and further calibration deferred as recorded in PR #22; no new runtime features.
 - Main/base was 2b4c07b7d3ad9cc1df2500df4988aac9dd97ddb4; implementation draft PR #22. PR #20 belongs to separate documentation work; do not combine.
@@ -257,6 +292,8 @@ Git is the source of truth. A new chat needs only the repository URL and instruc
 - f4cf508 through 57f9db8: standalone SVG exporter from trusted visible DOM geometry, native text/rect/path elements, retained absolute links, fallback transition legend, UI controls, deterministic asset manifest, desktop download and mobile/desktop XML tests, documented limitations. Current head CI pending. Stop changing PR #7 until exact head can be validated and published. PR #8 remains all green at a63cf2d; reconcile parallel checkpoint edits before merge.
 
 ## Reconciled functional history (PR #8)
+
+Related branch · [`feature/independent-evidence`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/independent-evidence)
 - 4be4af9 through 6f12b4b: independent evidence attestation module, CLI, real Ed25519 tests, protected challenge ledger with transactional one-time acceptance, replay/expiry/concurrency tests, OpenSSL 3 CI requirement, trust-model docs and portable verification skill reference. Parallel GDE work stays in PR #7; coordinate main and HANDOFF before merging. User authorized continuing functional roadmap in parallel. No CI evidence for this branch yet.
 - 1ff0da6 through 0903bfc: trusted sealed-artifact expectation adapter, strict quantitative coverage and provenance, negative tests, installed/full protocol documentation, real end-to-end signature and ledger test. CI baseline 02440e2 confirmed 125 tests on Python 3.12 including all ten attestation tests, plus Python 3.10 and browser/docs jobs. Current adapter requires externally pinned reviewed bundle and inventory; not live capture. Next check current CI and continue independent runner, avoiding conflicting HANDOFF edits with PR #7.
 
@@ -275,30 +312,42 @@ Git is the source of truth. A new chat needs only the repository URL and instruc
 - CI scope separation (user-approved): the current GDE changes are presentation, example content and web tests, not runtime/generator changes. Keep GAICA tests, documentation build, public Pages build/verification unchanged. Portable workflow now runs its scope policy on every PR/push; full Linux/Windows/macOS matrix remains mandatory for any non-allowlisted (including generator, schema, runtime, mixed or unclassifiable) change and on manual/weekly runs. Known web-only or routing-policy files skip the native matrix explicitly and a stable portability-gate validates the classification and matrix result. Policy tests pass locally (4/4); new GitHub workflow and required-check configuration have not yet been verified. Earlier macOS job was cancelled without accessible logs; retry was queued. No claim of macOS success on the release head. No route changes and no Workflow Studio.
 
 ## Guided Explorer checkpoint — 2026-12-16
+
+Related branch · [`feature/guided-explorer`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/guided-explorer)
 - Active branch: feature/guided-explorer. Last implementation commit at checkpoint: 94acc9de7b30ccb609c542dfcd673c6803a087ba.
 - GEX is a beginner-oriented guide: installation, skill usage, practical examples, understandable options and recommendations, progressive technical detail. Initial shared catalog: docs/architecture/source/interaction-use-cases.json (20 cases). Existing detailed scenario: explorer-scenarios.json.
 - GUI (GAICA User Interaction) explicitly deferred by maintainer. Preserve renderer-independent semantic interaction data for later reuse; do not implement GUI adapters or runtime integration in GEX scope. Simulated responses never authorize runtime actions.
 - Current batch: 20 walkthroughs and recommendation interactions rendered; technical detail links to GDE for responsive settings. 11 focused local tests and both validators passed. Browser executable unavailable in this workspace. PR #12 exact first head fcc96a5: documentation 49980187149 and portable 49980186999 success, GAICA 49980187014 Python 3.10/3.12 and documentation success, Chromium all 20 GEX examples passed; WebKit mobile overflow on technical paths caused mobile-atlas failure. Candidate responsive wrapping fix and improved diagnostic committed; verify new exact head, then merge and verify public Pages. Remaining cases need individual detailed technical scenarios. No new features without approval.
 
 ## GEX next increment — 2026-12-17
+
+Related branch · [`feature/gex-technical-cases`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gex-technical-cases)
 - First release PR #12 remains the immediate priority: exact head be77ee6ac26e0e9811c4695d106225f9aede1e1d; GAICA tests 49980524042 and documentation 49980524135 succeeded (Chromium/WebKit desktop/mobile), portable 49980524019 awaits macOS. Do not merge until exact-head checks green, then verify public Pages. Do not mix this follow-on branch into PR #12 while that validation runs.
 - Follow-on branch feature/gex-technical-cases adds four detailed simulations (first web, fix bug, modularize, resume) on top of responsive settings. Five scenarios validated locally against GDE component IDs; referenced skill SKILL.md files confirmed in repository. Browser regression expanded to all linked scenarios and a skill-file test added; full CI not run yet. Rebase or reconcile after PR #12 merges; open a separate PR then. Remaining issue #11 work: technical coverage for remaining 15 use cases, step navigation and activation map, evidence-linked transition classifications and precise existing contract guarantees. GUI remains deferred; no new runtime capabilities.
 
 ## GEX publication and CI scope — 2026-12-17
+
+Related branch · [`feature/guided-explorer`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/guided-explorer)
 - PR #12 exact head passed all three workflows and merged at c1c005a. Pages 49982507164 build/deploy success, public verification pending at checkpoint.
 - User asked why web-only work waits on macOS. Existing classifier fail-closed on unrecognized GEX files; shared builder and CI workflow changes in first release justified full matrix. Explicitly allowlisted known GEX-only paths in follow-on branch, retained unknown/runtime/shared/CI build paths as full-matrix. Six local routing tests and both catalog validators passed. Verify actual scoped workflow before claiming the native matrix is skipped.
 
 ## GEX complete technical case catalog and test organization — 2026-12-17
+
+Related branch · [`feature/gex-complete-cases`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gex-complete-cases)
 - PR #13 fully public-verified: GAICA 49983130163, portable 49983130200, Pages 49983130211 all success.
 - 20/20 beginner cases now have a scenario_ref and matching technical scenario, validated against canonical GDE components. The 15 new scenarios cover feature changes, planning, verification, scope, autonomy, approval, error recovery, harness migration, publishing and documentation. These are illustrative, not runtime evidence; existing contracts are described at a high level, not claimed as tool-call schemas.
 - Test organization: browser implementations live under tests/browser/ (not discovered by unittest, no package marker), legacy tools/test_* scripts delegate via tools/run_browser_test.py; validations and unit tests remain separate. Exact GEX/browser files recognized by CI classifier, mixed/shared/unknown paths still full matrix. Local 22 focused tests, both validators and compilation passed. Open PR and verify exact-head CI, then verify public Pages. Do not equate illustrative cases with executable traces.
 
 ## GEX navigation and activation map — 2026-12-17
+
+Related branch · [`feature/gex-step-activation`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gex-step-activation)
 - PR #14 exact-head all green, merged 44c0b4a. Await public Pages 49984353879 before merging this increment.
 - Dedicated tools/build_explorer_activation.py consumes existing canonical GDE build_model without changing it. It derives overview group memberships and per-step active component from actual parent chain. Generated source explorer-activation.json checked against canonical model by unit tests. No runtime claims: non-highlighted means absent from illustrated steps.
 - UI shows current step, previous/next and index with current position, textual illustrative transition and block condition, and optional activation map. Every one of 20 scenarios has navigation and map assertions in browser regression. 25 local tests and JS syntax passed; exact-head Chromium/WebKit and public verification not yet run. No new runtime or GUI features.
 
 ## GEX contract evidence and return navigation — 2026-12-17
+
+Related branch · [`feature/gex-contract-evidence`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gex-contract-evidence)
 - Evidence links pin the reviewed source revision 525d5b1; validation checks file, symbol and line. If implementation changes, review the educational model and refresh evidence links/lines with the new revision. Shared definitions separate guidance, conditional host integration and external/unverified behavior from implemented contracts. Test payloads are excerpts, not a universal tool-call API. Classification describes rules and uncertainty, not observed live execution.
 - URL case/step restoration and the blocked path do not write workflow state or authorize actions. Recovery button returns to the educational walkthrough, not an actual runtime retry. Real GDE diagrams remain navigable; GEX map is an educational projection.
 - Local tests: 7 explorer activation/contracts, 4 guided scenarios, 7 portability routing, 9 interaction catalog; JS and browser script compile. Browser CI and public Pages required before closure.
@@ -306,19 +355,27 @@ Git is the source of truth. A new chat needs only the repository URL and instruc
 - PR #16 head 4adef13: docs 49987047373 and portability gate 49987047364 passed (native matrix skipped), Python 3.10/3.12 and Chromium GEX passed in GAICA 49987047386; WebKit mobile visibility assertion failed. Follow-up coalesces History API URL updates and isolates history write errors from rendering, flushes before atlas navigation, and asserts selected case/disclosure plus eventual URL in browser regression. Suspected rapid History API write limit; exact WebKit fix still needs CI verification. No merge or deployment at this checkpoint.
 
 ## Stable release closure — 2026-12-17
+
+Related branch · [`main`](https://github.com/vsalesa/good-ai-coding-architecture/tree/main)
 - PR #16 merged 36af015a761c3268c34d8997b9991efb3176f2b7; local Chromium/WebKit and Python CI, public Pages verification, and portable gate all green. Closed implementation scope; future ideas tracked in #17. This documentation-only handoff checkpoint does not change published GEX behavior.
 
 ## Native harness tools — 2026-12-17
+
+Related branch · [`fix/gaica-reliability-usability`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-reliability-usability)
 - PR #27 follow-up: user explicitly requested native selection and other tool mappings across all supported agents, including Copilot CLI separately from VS Code and SDK. Shared installed registry native_capabilities.json and inspection command harness_capabilities.py; hook reminders select actual host surface including the portable bridge. Router and persistent instructions require genuine native selection when advertised and permitted, with explicit fallback, no redundant delegated questions and no substitute for sealed approval. Native progress tools supplement the controller ledger. Registry is included in sealed governance hashing.
 - All existing installation profiles are preserved; Copilot surfaces share the copilot install profile. No new permission rules or automatic native hooks for non-Claude/Codex clients. Nine focused tests and all 230 local tests passed; simulated hook payloads are not real model UI validation. Prior head fdc6c36: portable, docs and full GAICA tests passed; live QMD still in progress at last check. This new head needs fresh CI.
 - Plan-mode synchronization study: native planning is read-only in some clients and can prevent persisting GAICA research/plan drafts. Do not equate native mode, native task UI, or native exit approval with GAICA phase/approval. Prefer native planning for substantial read-only design work when the host supports it and its mode permits; persist the GAICA structured plan after leaving read-only restrictions, then independently seal and obtain exact approval. No actual mode-switch implementation or automatic mode change added in this increment; clarify policy before extending scope.
 
 ## Selective native planning — 2026-12-17
+
+Related branch · [`fix/gaica-reliability-usability`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-reliability-usability)
 - User approved following through on plan-mode synchronization. New native_planning.py returns deterministic recommendation from declared intent, project mode and optional policy native_planning=selective/off; --intent and --harness are additive CLI parameters, old projects default to selective and unspecified. Only successful DISCOVERY → PLANNING emits trigger=true for substantial declared work or unspecified greenfield; status and resumed phases never re-trigger. This is model guidance, not a tool invocation or claim of observed mode change.
 - Claude/Gemini have documented entry/exit tools. Codex, Copilot CLI/VS Code, Cursor and OpenCode have client controls; Copilot SDK/generic need actual capability discovery. Never simulate slash commands, force mode changes or require an extra question solely to switch. Reuse GAICA research, respect read-only constraints and persist the structured draft only when permitted. Host exit may request its own approval and never replaces exact GAICA seal approval.
 - Local tests: 235 passed (20 workflow tests plus three native planning policy tests included), Explorer contracts validated. Prior head 0662ba1 full GAICA tests, portability and documentation green; live QMD still in progress at last check. This increment requires fresh CI. No native mode tool call observed in an actual interactive client; smoke procedure expanded. No unrelated feature scope expanded.
 
 ## Claude native selection diagnostics — 2026-12-17
+
+Related branch · [`fix/gaica-reliability-usability`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-reliability-usability)
 - User clarified they have not tested AskUserQuestion yet; no concrete Claude defect has been established. Added an isolated no-code smoke prompt and content-free optional Claude hook diagnostics (exact matcher, separate from gates, attempt/return/failure markers; no question, answer, error or transcript content). Zero observations is ambiguous; a return is not proof of human consent. Some validation rejections happen before hooks. No permission grants or changes.
 - Actual workflow review now returns the host's native selection guidance beside required IDs. Claude guidance uses simple options, avoids optional previews, allows one schema-error retry and rejects missing/interrupted/timed-out results as decisions. Continue to require separate exact human approval.
 - Test on a fresh interactive Claude session outside GAICA first, then upgrade a disposable GAICA checkout using --enable-hooks when no workflow is active and try actual review. Read selection_probe.py --report before/after. No real Claude installation in this executor. User will test after completion. No claimed client fix.
@@ -326,228 +383,229 @@ Git is the source of truth. A new chat needs only the repository URL and instruc
 
 ## Handoff commit timeline
 
-Snapshot through 86d6250d, newest first. Dates are Git committer timestamps in UTC. Each SHA links to its commit, including changes to HANDOFF.md. For shared commits the table names one branch whose file history contains that SHA. Git does not record an original branch on a commit. Inclusion here says nothing about code integration.
+Snapshot through cab56d2b, newest first. Dates are Git committer timestamps in UTC. Each SHA links to its commit, including changes to HANDOFF.md. For shared commits the link selects a branch with the shortest observed HANDOFF.md history containing that SHA. This is a lookup aid, not proof of authorship. Explicit work branch labels in the notes take precedence. Git does not record an original branch on a commit. Inclusion here says nothing about code integration.
 
 | UTC | Commit | Reachable via | Commit subject |
 |---|---|---|---|
-| 2026-12-22 18:23:16 | [86d6250d](https://github.com/vsalesa/good-ai-coding-architecture/commit/86d6250d88944c54e6b48dce92eaa513abce893b) | main | docs(handoff): consolidate main baseline and branch progress across 34 refs |
-| 2026-12-22 18:20:23 | [5541745a](https://github.com/vsalesa/good-ai-coding-architecture/commit/5541745aa8433a4baef4eebbee92e28391ccc365) | main | docs(handoff): centralize all branch checkpoints on main |
-| 2026-12-21 18:02:04 | [e9f67143](https://github.com/vsalesa/good-ai-coding-architecture/commit/e9f67143a8fd14fe01f092022931c08ff291e83f) | claude/unified-handoff | Merge main into the unified HANDOFF branch: keep Claude and ChatGPT entries and the v1.5 research checkpoint |
-| 2026-12-21 11:27:22 | [7a73d6f4](https://github.com/vsalesa/good-ai-coding-architecture/commit/7a73d6f430702c55c20e93d4eb5ab902158369a1) | fix/gaica-plan-and-test-evidence | sync: retain the tested PR #30 fix alongside the Claude changes and record both checks |
-| 2026-12-21 11:26:59 | [d7256408](https://github.com/vsalesa/good-ai-coding-architecture/commit/d72564082bca158c4d850ba79576803b2004c091) | fix/gaica-testing-enforcement | docs(handoff): record tested plan correction and regression coverage for PR #30 |
-| 2026-12-20 14:02:26 | [77168594](https://github.com/vsalesa/good-ai-coding-architecture/commit/771685945a42e859f94967a1582ca18e0d8302da) | claude/project-thread-8dwnji | docs(handoff): review of ChatGPT writes on main and docs/gaica-alternatives-v1-5 |
-| 2026-12-20 13:59:07 | [82d197e3](https://github.com/vsalesa/good-ai-coding-architecture/commit/82d197e39189b3f6065446852b930681c8b76157) | docs/gaica-alternatives-v1-5 | docs(research): publish 33 original GAICA assessment SVGs [skip ci] |
-| 2026-12-20 11:26:21 | [bf094d98](https://github.com/vsalesa/good-ai-coding-architecture/commit/bf094d98d23885afe38237dd904c866e0a596ea1) | main | docs(handoff): reference post-P0 alternatives and reuse assessment v1.5 |
-| 2026-12-20 10:32:35 | [8cc38161](https://github.com/vsalesa/good-ai-coding-architecture/commit/8cc381619674d36f354da3798f26cdbe31ec5e1a) | claude/project-thread-8dwnji | docs(handoff): Claude accepts the ChatGPT prefix convention |
-| 2026-12-20 10:31:59 | [17744ec5](https://github.com/vsalesa/good-ai-coding-architecture/commit/17744ec549869debb917c8423b87c5dabd6b7441) | claude/project-thread-8dwnji | docs(handoff): explain ChatGPT prefixes and index the parallel-work convention |
-| 2026-12-20 10:26:03 | [61fb13bc](https://github.com/vsalesa/good-ai-coding-architecture/commit/61fb13bc60be1678b188aa9aee1eb9b600f88f99) | claude/project-thread-8dwnji | docs(handoff): branch index table so tests, development and incidents are easy to find |
-| 2026-12-20 10:25:51 | [b643df9d](https://github.com/vsalesa/good-ai-coding-architecture/commit/b643df9dc73c6fc6b51a08d48b5e1b79ffd16c3f) | claude/project-thread-8dwnji | docs(handoff): incidents also name branch and SHA |
-| 2026-12-20 10:25:43 | [e1427bc5](https://github.com/vsalesa/good-ai-coding-architecture/commit/e1427bc561559ba929b9349c55340a0d85e347a0) | claude/project-thread-8dwnji | docs(handoff): tests and development entries must name branch and SHA |
-| 2026-12-20 10:25:28 | [580dac87](https://github.com/vsalesa/good-ai-coding-architecture/commit/580dac87c9ffc9f2ba1accb2d1188f07f3c3899c) | claude/project-thread-8dwnji | docs(handoff): record Claude work references and the parallel-writer rule |
-| 2026-12-20 10:05:13 | [6b1c1cc9](https://github.com/vsalesa/good-ai-coding-architecture/commit/6b1c1cc912f8cca83b5c21623cfd927e96cd622e) | claude/project-thread-8dwnji | Merge branch 'claude/project-thread-8dwnji' of https://github.com/vsalesa/good-ai-coding-architecture into claude/project-thread-8dwnji |
-| 2026-12-20 10:05:06 | [f32ed235](https://github.com/vsalesa/good-ai-coding-architecture/commit/f32ed23551193f750f26984428a3404143671d14) | claude/project-thread-8dwnji | Save #40 diagrams (v4) and duplication analysis in the repo |
-| 2026-12-20 09:53:34 | [9f891674](https://github.com/vsalesa/good-ai-coding-architecture/commit/9f891674efeb1448d79bf0024b5710cec3db09f1) | claude/project-thread-8dwnji | docs(handoff): link benchmark #41 and record GCR table-coverage experiment |
-| 2026-12-20 09:47:51 | [0bfcbf08](https://github.com/vsalesa/good-ai-coding-architecture/commit/0bfcbf08b2864a4303f4b5dc757575034946fa7e) | claude/project-thread-8dwnji | docs(handoff): require GitHub refresh for parallel work and record independent GAICA regressions and metrics |
-| 2026-12-20 09:43:52 | [2e49eabc](https://github.com/vsalesa/good-ai-coding-architecture/commit/2e49eabc1e0cf48b61c2329736971a32a4d9d06b) | claude/project-thread-8dwnji | Derive report/pages and compact repeated automation rows; document why decision.json and the restore copy stay (#40) |
-| 2026-12-20 09:25:44 | [4da220d7](https://github.com/vsalesa/good-ai-coding-architecture/commit/4da220d712591ab8df7a9ce934d91ae6cc822e8d) | claude/project-thread-8dwnji | feat(P5): only the sealed contract is stored whole: state, evaluation and plan point to it; plan rows by reference; no blank placeholders; design/candidate lines; tolerant test_ref (#40) |
-| 2026-12-20 09:03:36 | [a7ce3fa0](https://github.com/vsalesa/good-ai-coding-architecture/commit/a7ce3fa05cd84d2288051d1cb4d769623fb69c2d) | claude/project-thread-8dwnji | feat(P5): references instead of copies in working JSON (content-addressed store, slim evidence/review, governance by hash), doctor exit for broken references (#40) |
-| 2026-12-19 18:37:04 | [27884385](https://github.com/vsalesa/good-ai-coding-architecture/commit/27884385d099b5f172b0257523b6e6a60f32f4ef) | fix/gaica-testing-enforcement | feat(P5): plan records as flat lines via fill in PLANNING; light greenfield tasks rule out heavier structures and tooling (45 -> 18 rows left) |
-| 2026-12-19 14:26:42 | [7703d4c0](https://github.com/vsalesa/good-ai-coding-architecture/commit/7703d4c03d7ed95a8a348a1c50cf7d8540840ca7) | fix/gaica-testing-enforcement | fix(P5): shipped unittest adapter imports project code; end-to-end add-test-check test; GCR bench result in HANDOFF |
-| 2026-12-19 12:04:38 | [1df9ae65](https://github.com/vsalesa/good-ai-coding-architecture/commit/1df9ae658f6292ef84b08d894b7136f266374500) | fix/gaica-testing-enforcement | fix(P5): remember what review filled in or reordered so seal's plan card reports it |
-| 2026-12-19 11:47:58 | [764d9541](https://github.com/vsalesa/good-ai-coding-architecture/commit/764d9541c098e1a7739894ef225ae81f1887fc3f) | fix/gaica-testing-enforcement | feat(P5): cover open cross-table cases: leftover-file exits, inline-code probing, hand-run tests, light-task N/A rows, register in HANDOFF |
-| 2026-12-19 11:30:43 | [c3d19c28](https://github.com/vsalesa/good-ai-coding-architecture/commit/c3d19c28f7a84b4a191f4c4f581592e6de011c1e) | fix/gaica-testing-enforcement | feat(P5): fill takes APPLY/EVALUATE/DEFER lines; discovery write message says where to write (F6-F8) |
-| 2026-12-19 11:21:50 | [bccc6091](https://github.com/vsalesa/good-ai-coding-architecture/commit/bccc6091c55dce172bc3358303020778f3728527) | fix/gaica-testing-enforcement | feat(P5): controller derives blank plan fields and lists them on the plan card (#35, #38) |
-| 2026-12-19 11:15:30 | [655d6468](https://github.com/vsalesa/good-ai-coding-architecture/commit/655d6468eb9cb4dc6c207fd7c4ab5034c310d841) | fix/gaica-testing-enforcement | feat(P5): controller orders steps by dependencies and shows a plain plan card (#35) |
-| 2026-12-19 11:08:17 | [d52fb4d7](https://github.com/vsalesa/good-ai-coding-architecture/commit/d52fb4d7634c13626ce381427757b190d60c5250) | fix/gaica-testing-enforcement | fix(P5): leaner blocks, failing check output in verify, expected values in fill rejections |
-| 2026-12-19 10:51:42 | [8ce3b9a6](https://github.com/vsalesa/good-ai-coding-architecture/commit/8ce3b9a6a8ad2f2dda40ff3cc5f5edfea8933f41) | fix/gaica-testing-enforcement | feat(P5): shorter init output by reference, per-stage DON'Ts with declared enforcers (#33, #37) |
-| 2026-12-19 10:43:54 | [187a2dbe](https://github.com/vsalesa/good-ai-coding-architecture/commit/187a2dbe9b78c06a10a5065c06547420b3e27a3f) | fix/gaica-testing-enforcement | feat(P5): blocks return expected value and exact command; help &lt;command> reference (#34, #37) |
-| 2026-12-19 10:02:58 | [654b53c1](https://github.com/vsalesa/good-ai-coding-architecture/commit/654b53c156b83fbbf65269eb67e376b805dcaac5) | fix/gaica-testing-enforcement | feat(P5): init starts git when missing; controller fixes check order by giving the earlier step its tests |
-| 2026-12-19 09:35:13 | [c74990e6](https://github.com/vsalesa/good-ai-coding-architecture/commit/c74990e6f8a2302139f06885632ff5dab4286242) | fix/gaica-testing-enforcement | feat(P5): real rollback with git snapshots of project files and a plain recovery question |
-| 2026-12-19 09:24:07 | [b6dae3f8](https://github.com/vsalesa/good-ai-coding-architecture/commit/b6dae3f824bae4e605d90d5c56d7c2332be70153) | fix/gaica-testing-enforcement | feat(P5): amend a sealed plan, classify every block and offer doctor ways forward |
-| 2026-12-19 09:04:45 | [3e93b7a9](https://github.com/vsalesa/good-ai-coding-architecture/commit/3e93b7a9b2bc4b44cfbdb99f3a44b27a8739aa8b) | fix/gaica-testing-enforcement | feat(P5): exact start command after approve, deny piping controller output into code, asking-the-controller reference; handoff |
-| 2026-12-19 02:00:37 | [e734adba](https://github.com/vsalesa/good-ai-coding-architecture/commit/e734adbacdd6d86687457ba31af71f2b7ac5d35e) | fix/gaica-testing-enforcement | feat(P4): plain messages for facet questions and missing test evidence; handoff |
-| 2026-12-19 01:52:22 | [f2e08959](https://github.com/vsalesa/good-ai-coding-architecture/commit/f2e08959fb176e99afa071a765f1454611f1c13a) | fix/gaica-testing-enforcement | feat(P4): complexity meter - one deterministic size tier drives adaptive review |
-| 2026-12-19 01:26:59 | [4631bb6a](https://github.com/vsalesa/good-ai-coding-architecture/commit/4631bb6a858038ca98ca9f2a66db60af2d8aba21) | fix/gaica-testing-enforcement | feat(P4): recovery - restore points, doctor, human-gated reopen and back |
-| 2026-12-19 01:19:03 | [7b67f336](https://github.com/vsalesa/good-ai-coding-architecture/commit/7b67f336215bf1591610f2dc02caba114644bab2) | fix/gaica-testing-enforcement | feat(P4): read-only query commands and a phase-aware command cheat sheet for the agent |
-| 2026-12-19 01:12:05 | [acb03279](https://github.com/vsalesa/good-ai-coding-architecture/commit/acb03279a4bd8d4fb2468722787c259254d3ebda) | fix/gaica-testing-enforcement | feat(P4): plain-language status message, status --summary --text and hook-shown notice |
-| 2026-12-19 01:06:51 | [df7a51cb](https://github.com/vsalesa/good-ai-coding-architecture/commit/df7a51cbfc44d0ebd30aca5c6d32e18ce8c8a7d3) | fix/gaica-testing-enforcement | feat(P4): one-click human approval through the native prompt (workflow.py approve) |
-| 2026-12-19 01:01:55 | [d6e8c34c](https://github.com/vsalesa/good-ai-coding-architecture/commit/d6e8c34c3566594faef8c6e469b151ffe484a8a7) | fix/gaica-testing-enforcement | feat(P4): add-test-check registers the shipped test adapter without hand-editing policy |
-| 2026-12-19 00:53:04 | [afccbfc1](https://github.com/vsalesa/good-ai-coding-architecture/commit/afccbfc1fe6c57cde132ee64058e585192d7d4de) | fix/gaica-testing-enforcement | feat(efficiency): fill expands one line per REJECT/NOT_APPLICABLE row |
-| 2026-12-19 00:50:16 | [3f2b6e02](https://github.com/vsalesa/good-ai-coding-architecture/commit/3f2b6e0250cbb6703df6b48a6cd659da7152ae77) | fix/gaica-testing-enforcement | feat(efficiency): project facets rule out options deterministically; adaptive autonomy mode |
-| 2026-12-19 00:45:44 | [79b16503](https://github.com/vsalesa/good-ai-coding-architecture/commit/79b1650307132334126058a4405d23c5dbccf7a1) | fix/gaica-testing-enforcement | feat(efficiency): REJECT and NOT_APPLICABLE rows need only argument.basis |
-| 2026-12-19 00:30:16 | [95659e30](https://github.com/vsalesa/good-ai-coding-architecture/commit/95659e3094b03361ad213150d131fbfb70c8480a) | fix/gaica-testing-enforcement | docs(handoff): where discovery and plan bytes go in the P4 run, with a reduction proposal |
-| 2026-12-19 00:27:45 | [e7132709](https://github.com/vsalesa/good-ai-coding-architecture/commit/e71327091aefdc7749ad04ea3262136ac03e5b7c) | fix/gaica-testing-enforcement | feat(P4): ship the unittest evidence adapter and forbid rewriting the draft |
-| 2026-12-19 00:25:23 | [3b0c8d98](https://github.com/vsalesa/good-ai-coding-architecture/commit/3b0c8d98b22bfc346812de133f18158ce955dab9) | fix/gaica-testing-enforcement | feat(P4): record the installer source commit and show it in status --summary |
-| 2026-12-19 00:20:52 | [8a064304](https://github.com/vsalesa/good-ai-coding-architecture/commit/8a0643042fdd0f3009d0f5ef7c82797bcb62142e) | fix/gaica-testing-enforcement | fix(P4): immutable-field error names the expected value and where it lives |
-| 2026-12-19 00:17:10 | [da1825e2](https://github.com/vsalesa/good-ai-coding-architecture/commit/da1825e28fa7a427a5cf960af17d8ee0d94fb487) | fix/gaica-testing-enforcement | docs(handoff): record patch 1 and the git-based restore point evaluation |
-| 2026-12-19 00:12:15 | [d9670879](https://github.com/vsalesa/good-ai-coding-architecture/commit/d96708799ebf9acde8a739848fb268674694853a) | fix/gaica-testing-enforcement | docs(handoff): restore points as one-step undo, proposed set |
-| 2026-12-19 00:11:45 | [d6e2966c](https://github.com/vsalesa/good-ai-coding-architecture/commit/d6e2966c154dec35fba0fa6a670559c29af25971) | fix/gaica-testing-enforcement | docs(handoff): restore points idea inside Recovery mode |
-| 2026-12-19 00:11:19 | [4d54268b](https://github.com/vsalesa/good-ai-coding-architecture/commit/4d54268b4c079edd5dd058c71a5b7cb784183ec2) | fix/gaica-testing-enforcement | docs(handoff): register Recovery mode as post-P4 item 1 (not started) |
-| 2026-12-19 00:09:52 | [6ac2c7a8](https://github.com/vsalesa/good-ai-coding-architecture/commit/6ac2c7a8c3342e36ba88ccda9ec1fe7a523794f6) | fix/gaica-testing-enforcement | docs(handoff): record F10 human unblock/amend mode as top post-P4 priority |
-| 2026-12-19 00:09:13 | [73c63aad](https://github.com/vsalesa/good-ai-coding-architecture/commit/73c63aad80e4074e7d42f69ad3c8cf7957e6bd19) | fix/gaica-testing-enforcement | docs(handoff): measured results from the uploaded P4 run evidence |
-| 2026-12-19 00:04:51 | [f6e663a4](https://github.com/vsalesa/good-ai-coding-architecture/commit/f6e663a4c7111c96c7f71ac88fcc04f92231bcc7) | fix/gaica-testing-enforcement | docs(handoff): consolidated P4 run findings register for the next agent |
-| 2026-12-19 00:03:52 | [c893ef80](https://github.com/vsalesa/good-ai-coding-architecture/commit/c893ef8005754e78c2c98490869770818921eede) | fix/gaica-testing-enforcement | docs(handoff): wizard level 1 vs GUI level 2 clarification |
-| 2026-12-19 00:03:18 | [72661f3c](https://github.com/vsalesa/good-ai-coding-architecture/commit/72661f3c7ba3c41925682830ccf69758289223e8) | fix/gaica-testing-enforcement | docs(handoff): record wizard-instead-of-commands requirement |
-| 2026-12-19 00:02:30 | [6a0e4a38](https://github.com/vsalesa/good-ai-coding-architecture/commit/6a0e4a381073718908c673a901f01c5dadebffa4) | fix/gaica-testing-enforcement | docs(handoff): record request for agent-known recovery commands |
-| 2026-12-19 00:01:51 | [788e61ed](https://github.com/vsalesa/good-ai-coding-architecture/commit/788e61ed822215d082c04666c65aa1d9a3703e9a) | fix/gaica-testing-enforcement | docs(handoff): record zero-manual-steps requirement with the P4 intervention count |
-| 2026-12-18 23:53:01 | [5b9e3ad5](https://github.com/vsalesa/good-ai-coding-architecture/commit/5b9e3ad56d238b156c6f52af4ee55fb7df225967) | fix/gaica-testing-enforcement | docs(handoff): record request for a deterministic field-read interface |
-| 2026-12-18 23:51:36 | [150bc2da](https://github.com/vsalesa/good-ai-coding-architecture/commit/150bc2da0f396cd67a42d8696edd811eee6e8858) | fix/gaica-testing-enforcement | docs(handoff): record owner request for human-readable controller output |
-| 2026-12-18 23:38:57 | [058fb897](https://github.com/vsalesa/good-ai-coding-architecture/commit/058fb897830ca7f9aa43d4b2ad4e90206f603f0e) | fix/gaica-testing-enforcement | docs(handoff): record the minimal-LLM-output, tool-completes design principle |
-| 2026-12-18 23:31:48 | [ad746028](https://github.com/vsalesa/good-ai-coding-architecture/commit/ad746028725b296b989b6e01ff82392170ff7f06) | fix/gaica-testing-enforcement | docs(handoff): owner addendum on discoverable workflow paths |
-| 2026-12-18 23:31:36 | [eb9f21ca](https://github.com/vsalesa/good-ai-coding-architecture/commit/eb9f21ca5d1831d49e556e622fe3cf85f25dc791) | fix/gaica-testing-enforcement | docs(handoff): generalize the incremental index idea to Graphify or GCR SQLite |
-| 2026-12-18 23:31:22 | [9cd4a362](https://github.com/vsalesa/good-ai-coding-architecture/commit/9cd4a3628230352490168938829ac04fc06468cc) | fix/gaica-testing-enforcement | docs(handoff): record Graphify-update and draft-contract ideas from the P4 run |
-| 2026-12-18 23:25:13 | [d983f057](https://github.com/vsalesa/good-ai-coding-architecture/commit/d983f05737167b0f395055defe80e7acc0b90ca0) | fix/gaica-testing-enforcement | docs(handoff): link the MCP-service incident issue |
-| 2026-12-18 23:24:39 | [000d4ad3](https://github.com/vsalesa/good-ai-coding-architecture/commit/000d4ad3d67344899e14442a85ffd11f862138a9) | fix/gaica-testing-enforcement | docs(handoff): record deferred idea to serve GAICA behind an MCP server |
-| 2026-12-18 23:12:20 | [2779a367](https://github.com/vsalesa/good-ai-coding-architecture/commit/2779a367e0b53c04ec41357d342167d68728cf55) | fix/gaica-testing-enforcement | docs(handoff): record unguarded init --restart defect found in the owner's P4 run |
-| 2026-12-18 22:20:18 | [35905b8e](https://github.com/vsalesa/good-ai-coding-architecture/commit/35905b8eba5418f5cee8433c00446a27b3217d3d) | fix/gaica-testing-enforcement | docs(handoff): record owner decision to measure candidate volume in P4 before trimming |
-| 2026-12-18 20:06:05 | [a5dcfcb4](https://github.com/vsalesa/good-ai-coding-architecture/commit/a5dcfcb410419194381cb8ed6f296572159ed1cb) | fix/gaica-testing-enforcement | docs(handoff): record pre-P4 hardening, owner decisions and test-gap review |
-| 2026-12-18 18:34:30 | [49114cef](https://github.com/vsalesa/good-ai-coding-architecture/commit/49114cef01c6ba423ffdeb5d2c50bd4e0555745a) | fix/gaica-testing-enforcement | docs(handoff): record P3.11 phase_log and P3.12/P3.13 diagnosis |
-| 2026-12-18 18:15:34 | [18184981](https://github.com/vsalesa/good-ai-coding-architecture/commit/18184981262ed32e9ada1f85ac86eb2ee5f7c849) | fix/gaica-testing-enforcement | docs(handoff): record P2.9-P2.10, P3.11 baseline and parallelization decision |
-| 2026-12-18 18:07:11 | [009737df](https://github.com/vsalesa/good-ai-coding-architecture/commit/009737df5525f31f367eff28f9f88a75c130f42a) | fix/gaica-testing-enforcement | docs(handoff): record exact-head CI closure for P0 and P1 increments |
-| 2026-12-18 17:59:55 | [680415cb](https://github.com/vsalesa/good-ai-coding-architecture/commit/680415cb3b041b1da2aeb760901d481f93f95b0a) | fix/gaica-testing-enforcement | docs(handoff): record P1.5-P1.8 implementation, evidence and CI state |
-| 2026-12-18 17:46:36 | [5ac004bb](https://github.com/vsalesa/good-ai-coding-architecture/commit/5ac004bb9c4a72df9350a9f1e8f451da76acd71a) | fix/gaica-testing-enforcement | docs(handoff): record P0.2-P0.4 implementation, evidence and CI state |
-| 2026-12-18 17:35:43 | [ff3772d9](https://github.com/vsalesa/good-ai-coding-architecture/commit/ff3772d9d449a2745424e402f44272fea580e191) | fix/gaica-testing-enforcement | docs(handoff): record P0.1 per-case evidence, final gate and owner-only telemetry |
-| 2026-12-18 17:24:53 | [57d2cee6](https://github.com/vsalesa/good-ai-coding-architecture/commit/57d2cee68d1c7ff65df5a85bcfa0b0b0fb7fa3a7) | fix/gaica-testing-enforcement | docs(handoff): record Claude takeover, first executed P0.1 suite and repair |
-| 2026-12-18 12:32:14 | [ee6ca865](https://github.com/vsalesa/good-ai-coding-architecture/commit/ee6ca865bc5e5981b780500f0e6410a3da9ebf11) | fix/gaica-testing-enforcement | docs(P0.1): record runner regression increments and outstanding gate evidence |
-| 2026-12-18 09:18:12 | [11d2807f](https://github.com/vsalesa/good-ai-coding-architecture/commit/11d2807fea0125a7f1f8769feff0bc39a8cc9038) | fix/gaica-testing-enforcement | docs(handoff): record subprocess tests and evidence contract |
-| 2026-12-18 09:17:22 | [743219c6](https://github.com/vsalesa/good-ai-coding-architecture/commit/743219c6c07f2add6f1517b21153a32953a665d8) | fix/gaica-testing-enforcement | docs(handoff): record strict seal enforcement and regression changes |
-| 2026-12-18 09:16:39 | [d2e0f7a9](https://github.com/vsalesa/good-ai-coding-architecture/commit/d2e0f7a973783c15fbf4f6732304103c0eeb9373) | fix/gaica-testing-enforcement | docs(handoff): record shared runner integration and remaining strict gates |
-| 2026-12-18 09:15:33 | [2808d5a6](https://github.com/vsalesa/good-ai-coding-architecture/commit/2808d5a63b3f970ed80446a348cd96021a82a825) | fix/gaica-testing-enforcement | docs(handoff): record test count regression increment |
-| 2026-12-18 09:15:08 | [6bf114ef](https://github.com/vsalesa/good-ai-coding-architecture/commit/6bf114ef35ef0b9f52627939a59de9d7147cde5d) | fix/gaica-testing-enforcement | docs(handoff): record P0.1 test count increment and remaining gates |
-| 2026-12-18 09:05:31 | [09a222e4](https://github.com/vsalesa/good-ai-coding-architecture/commit/09a222e4c0842ce5a17de41a32f9193f5bcef8fa) | fix/gaica-testing-enforcement | Document P0–P4 stabilization order in the active handoff [skip ci] |
-| 2026-12-18 08:09:38 | [a85a3410](https://github.com/vsalesa/good-ai-coding-architecture/commit/a85a34107e8a145133233ba59e6d076b66110cf9) | feature/gdc-balanced-enforcement | Close GAICA-001 smoke and record prioritized reproducible baseline defects |
-| 2026-12-18 07:56:37 | [a72520b5](https://github.com/vsalesa/good-ai-coding-architecture/commit/a72520b533d4256c63a0378321c5522537646851) | feature/gdc-balanced-enforcement | Refine workflow status correction to compact structured --summary output |
-| 2026-12-18 07:54:23 | [210a1c35](https://github.com/vsalesa/good-ai-coding-architecture/commit/210a1c35f71a61792d4f349a6bc6561cbf0f6563) | feature/gdc-balanced-enforcement | Record deterministic human-readable workflow status correction |
-| 2026-12-18 07:52:54 | [036ef478](https://github.com/vsalesa/good-ai-coding-architecture/commit/036ef478ef87c081c85acf549e573a2b26498897) | feature/gdc-balanced-enforcement | Record real Claude GAICA-001 task closure and acceptance report |
-| 2026-12-18 07:52:36 | [799368db](https://github.com/vsalesa/good-ai-coding-architecture/commit/799368dbc4ed92acb07e5a7f746e2a2c5a5120d6) | feature/gdc-balanced-enforcement | Record GAICA-001 native progress reconciliation correction |
-| 2026-12-18 06:09:39 | [391fb058](https://github.com/vsalesa/good-ai-coding-architecture/commit/391fb0587a7286ba971924c819d0bf1564eb284e) | feature/gdc-balanced-enforcement | docs(handoff): close verified enforcement baseline B |
-| 2026-12-18 06:00:04 | [a84048bd](https://github.com/vsalesa/good-ai-coding-architecture/commit/a84048bdc22be0b91ba1b434037119ac8c3cd7a4) | feature/gdc-balanced-enforcement | docs(handoff): record B native-contract fix and enforcement limits |
-| 2026-12-18 05:56:18 | [70675183](https://github.com/vsalesa/good-ai-coding-architecture/commit/70675183a3c200454aaedf403732787df6aad6a2) | feature/gdc-balanced-enforcement | docs(handoff): close verified GDC baseline A and start enforcement audit |
-| 2026-12-18 05:51:23 | [c7698988](https://github.com/vsalesa/good-ai-coding-architecture/commit/c76989881f7bf3cb167bee6e2ea7ef4e74c833d0) | feature/gdc-balanced-enforcement | docs(handoff): require explicit pattern-based engineering rationale |
-| 2026-12-18 05:46:48 | [87646d99](https://github.com/vsalesa/good-ai-coding-architecture/commit/87646d99c2f34469ee024c0f05711034f4720840) | feature/gdc-balanced-enforcement | docs(handoff): freeze scope at stable baseline and record verified fix |
-| 2026-12-18 05:35:58 | [98b1c7bb](https://github.com/vsalesa/good-ai-coding-architecture/commit/98b1c7bb6495b5b029431737baece51e4a082889) | feature/gdc-balanced-enforcement | docs(handoff): extend proportionate engineering and architecture principles |
-| 2026-12-18 05:32:35 | [ed017d4e](https://github.com/vsalesa/good-ai-coding-architecture/commit/ed017d4edb76db8ace6287edf3be3cba16a95e66) | feature/gdc-balanced-enforcement | docs(handoff): adopt critical collaboration and DRY native-first principles |
-| 2026-12-18 05:16:19 | [bfc7925a](https://github.com/vsalesa/good-ai-coding-architecture/commit/bfc7925afe5067e2b381843e12b9376db334760b) | feature/gdc-balanced-enforcement | docs(handoff): record verified GEX regression fix and open A criteria |
-| 2026-12-18 05:10:01 | [60198088](https://github.com/vsalesa/good-ai-coding-architecture/commit/601980887cd517fadbb8e81de2075be649c0da32) | feature/gdc-balanced-enforcement | HANDOFF: repair mutation crash recovery and Windows transport regression |
-| 2026-12-18 05:01:57 | [8bc0b210](https://github.com/vsalesa/good-ai-coding-architecture/commit/8bc0b210ffc783b60a460299645713b1472c8e3b) | feature/gdc-balanced-enforcement | HANDOFF: record real GDC lock crash recovery and remaining A gates |
-| 2026-12-17 22:58:09 | [b73624c3](https://github.com/vsalesa/good-ai-coding-architecture/commit/b73624c33d56f0f54d12e60f6e80c0c4924e9941) | feature/gdc-balanced-enforcement | Record installed lock diagnosis CLI |
-| 2026-12-17 22:57:05 | [aae68737](https://github.com/vsalesa/good-ai-coding-architecture/commit/aae687376f9675b7e60783832f7abbb5531bbe93) | feature/gdc-balanced-enforcement | Record conservative lock diagnosis and remaining recovery work |
-| 2026-12-17 22:55:53 | [bbeac357](https://github.com/vsalesa/good-ai-coding-architecture/commit/bbeac357c1606cc61607eec440c1c8ea24756249) | feature/gdc-balanced-enforcement | Record cooperative deadline boundary and limitation |
-| 2026-12-17 22:54:40 | [3333bebb](https://github.com/vsalesa/good-ai-coding-architecture/commit/3333bebb46005d733fd6adb40873d681aa775784) | feature/gdc-balanced-enforcement | Record A/B progress and remaining acceptance gates |
-| 2026-12-17 22:52:21 | [b53b1268](https://github.com/vsalesa/good-ai-coding-architecture/commit/b53b12686daa9672225b8a94d6944d8dbdb570b9) | feature/gdc-balanced-enforcement | Checkpoint node journal and partial-run reconciliation |
-| 2026-12-17 22:50:41 | [4eb6db2c](https://github.com/vsalesa/good-ai-coding-architecture/commit/4eb6db2c367b15587d8f244f4228a9ccb6dca9e6) | feature/gdc-balanced-enforcement | Checkpoint writer serialization and confirmed policy location |
-| 2026-12-17 22:49:52 | [ec247894](https://github.com/vsalesa/good-ai-coding-architecture/commit/ec247894336f93ce592d5b4fb7918aea200fe25c) | feature/gdc-balanced-enforcement | Checkpoint policy-bound persistence |
-| 2026-12-17 22:49:13 | [4c78115f](https://github.com/vsalesa/good-ai-coding-architecture/commit/4c78115f1ef361ea6b172487f935a09e588d303b) | feature/gdc-balanced-enforcement | Checkpoint durable pure graph results and CLI |
-| 2026-12-17 22:48:27 | [32a8ad91](https://github.com/vsalesa/good-ai-coding-architecture/commit/32a8ad910bcb57c7ba28d2b6c5dd772ec9f9d45c) | feature/gdc-balanced-enforcement | Checkpoint bounded parallel graph execution |
-| 2026-12-17 22:47:33 | [f9a3d166](https://github.com/vsalesa/good-ai-coding-architecture/commit/f9a3d166b2c7ba18f34f6febe961c0f41f7536e1) | feature/gdc-balanced-enforcement | Checkpoint conditional DAG execution |
-| 2026-12-17 22:47:01 | [929b0a22](https://github.com/vsalesa/good-ai-coding-architecture/commit/929b0a22d31c3e6cc7d3c3dc32301ef2a0003ac0) | feature/gdc-balanced-enforcement | Checkpoint multi-predecessor DAG joins |
-| 2026-12-17 22:46:17 | [5b2822f7](https://github.com/vsalesa/good-ai-coding-architecture/commit/5b2822f756bee9d7ee187137a4fc6f4bede25f2c) | feature/gdc-balanced-enforcement | Checkpoint graph contract binding |
-| 2026-12-17 22:45:49 | [d12835b1](https://github.com/vsalesa/good-ai-coding-architecture/commit/d12835b16bea8b842fe49fa3ed15a567719fca4b) | feature/gdc-balanced-enforcement | Checkpoint first dependency graph implementation |
-| 2026-12-17 22:44:10 | [89ef4220](https://github.com/vsalesa/good-ai-coding-architecture/commit/89ef42207aeb0bfc8bd2ec516a7fdd5b26a8e35a) | feature/gdc-balanced-enforcement | Checkpoint bounded sequence preflight |
-| 2026-12-17 22:43:36 | [3059750e](https://github.com/vsalesa/good-ai-coding-architecture/commit/3059750ede34c5b9812f9695b2d463596803276d) | feature/gdc-balanced-enforcement | Checkpoint reusable sequence executor and allowlist tests |
-| 2026-12-17 22:42:42 | [82a3c722](https://github.com/vsalesa/good-ai-coding-architecture/commit/82a3c722224962b7298f9a58be6910042f9dfd49) | feature/gdc-balanced-enforcement | Checkpoint enforced sequence receipt transitions |
-| 2026-12-17 22:42:12 | [74e93b15](https://github.com/vsalesa/good-ai-coding-architecture/commit/74e93b155bf54cddc98b0d342bda8e33afb21b46) | feature/gdc-balanced-enforcement | Checkpoint receipt verification |
-| 2026-12-17 22:41:44 | [b9496614](https://github.com/vsalesa/good-ai-coding-architecture/commit/b949661426e962ca2e983c2dbca164b68c91b6e9) | feature/gdc-balanced-enforcement | Checkpoint pre-dispatch validation and regression coverage |
-| 2026-12-17 22:36:05 | [6cce47e2](https://github.com/vsalesa/good-ai-coding-architecture/commit/6cce47e2314eb4005d6646877ece1a26141dfe67) | feature/gdc-balanced-enforcement | Checkpoint request-bound receipts |
-| 2026-12-17 22:34:51 | [5bc2223e](https://github.com/vsalesa/good-ai-coding-architecture/commit/5bc2223e3fd282a0699c3dc06b60e5ccd5d5eae7) | feature/gdc-balanced-enforcement | Checkpoint first deterministic sequence and remaining orchestration scope |
-| 2026-12-17 22:27:50 | [0ae6783a](https://github.com/vsalesa/good-ai-coding-architecture/commit/0ae6783a623ca42195a972d6d94f10fd865cf815) | feature/gdc-balanced-enforcement | Record enforcement regression checkpoint |
-| 2026-12-17 22:24:33 | [5dbecdd6](https://github.com/vsalesa/good-ai-coding-architecture/commit/5dbecdd6bae319af3a74a65d89d575137965e656) | feature/gdc-balanced-enforcement | Checkpoint mandatory repair enforcement and next verification |
-| 2026-12-17 22:21:05 | [b0e01763](https://github.com/vsalesa/good-ai-coding-architecture/commit/b0e01763cf0c62f3636b4bd8224cfafe66bc0576) | feature/gdc-balanced-enforcement | Extend GDC roadmap with bounded deterministic orchestration and enforcement evolutions |
-| 2026-12-17 22:19:58 | [4fa601d5](https://github.com/vsalesa/good-ai-coding-architecture/commit/4fa601d5e15c0eb897890c1cdfb0677604af7f03) | feature/gdc-balanced-enforcement | Record authorized GDC enforcement expansion and acceptance gates |
-| 2026-12-17 22:00:50 | [fd738039](https://github.com/vsalesa/good-ai-coding-architecture/commit/fd738039e437cbd75e66635cffd28d10b77fc497) | feature/gdc-balanced-enforcement | docs(gdc): persist repair capability checkpoint and outstanding verification |
-| 2026-12-17 21:49:31 | [1cb54e5e](https://github.com/vsalesa/good-ai-coding-architecture/commit/1cb54e5ea836f563082db97adec6f596cd28577c) | feature/gdc-balanced-enforcement | Add versioned GDC capability calls and validate GCR evidence |
-| 2026-12-17 21:43:19 | [4554d4f0](https://github.com/vsalesa/good-ai-coding-architecture/commit/4554d4f0007046380d420c3334e4018f6a55a975) | feature/gdc-balanced-enforcement | Route exact registered operations through deterministic controller |
-| 2026-12-17 21:26:08 | [df6f8403](https://github.com/vsalesa/good-ai-coding-architecture/commit/df6f8403e77b72bf23ceeb18ddf5de3cf864fe18) | main | fix: instrument Claude native selection at decision review |
-| 2026-12-17 21:20:49 | [42844467](https://github.com/vsalesa/good-ai-coding-architecture/commit/4284446732ea5532653b598230e8aafd200d346d) | main | feat: recommend native planning at selective GAICA phase transition |
-| 2026-12-17 21:14:18 | [726c3f93](https://github.com/vsalesa/good-ai-coding-architecture/commit/726c3f93eb1b203b6c966a1e2c16581c78a77b7d) | main | feat: route native tool preferences by active harness surface |
-| 2026-12-17 21:06:04 | [fdc6c365](https://github.com/vsalesa/good-ai-coding-architecture/commit/fdc6c365efd7d086a5c646fc16e8fa2d91f66447) | main | docs: pin installer and Claude interaction evidence |
-| 2026-12-17 20:49:10 | [ab4ce2c7](https://github.com/vsalesa/good-ai-coding-architecture/commit/ab4ce2c71bea145aa3f710ac82916c0a9cc52d1c) | main | docs: record real trial and corrective replay evidence (#26) |
-| 2026-12-17 20:32:32 | [0a29aa31](https://github.com/vsalesa/good-ai-coding-architecture/commit/0a29aa31c68c4adcf0f43c1b57aa8660d69be3e8) | main | docs: checkpoint parser regression coverage (#26) |
-| 2026-12-17 20:31:50 | [b0119a79](https://github.com/vsalesa/good-ai-coding-architecture/commit/b0119a79771fe8031d190782833cb19f52d4a5ad) | main | docs: checkpoint strict JSON parsing and governance (#26) |
-| 2026-12-17 20:29:37 | [966de2f5](https://github.com/vsalesa/good-ai-coding-architecture/commit/966de2f52d3b36eff97d3b959fcc40274ca9f1ed) | main | docs: checkpoint repair CLI integration (#26) |
-| 2026-12-17 20:28:00 | [1a11f569](https://github.com/vsalesa/good-ai-coding-architecture/commit/1a11f569143327f77afa60dd96210a4346465727) | main | docs: checkpoint selective repair primitive (#26) |
-| 2026-12-17 20:25:46 | [5cbf4cea](https://github.com/vsalesa/good-ai-coding-architecture/commit/5cbf4ceae09804583c2c263613bb6b2ec21d2e7b) | main | docs: checkpoint formal draft schema (#26) |
-| 2026-12-17 20:24:56 | [41e4a85c](https://github.com/vsalesa/good-ai-coding-architecture/commit/41e4a85c7f52ac2eac9c40a52cf65c458e9bf857) | main | docs: checkpoint evidence diagnostics (#26) |
-| 2026-12-17 20:24:20 | [789f6992](https://github.com/vsalesa/good-ai-coding-architecture/commit/789f6992a902aac577ebd9168e8bcf353ad2197d) | main | docs: checkpoint CLI and nested validation changes (#26) |
-| 2026-12-17 20:22:04 | [ab82a31d](https://github.com/vsalesa/good-ai-coding-architecture/commit/ab82a31de2d4e214f990cc60f42c3cbe501399d1) | main | docs: record structured diagnostics checkpoint (#26) |
-| 2026-12-17 20:21:14 | [3ba7fbe9](https://github.com/vsalesa/good-ai-coding-architecture/commit/3ba7fbe9f2bab0e44112576b703da3758b963ed4) | main | docs: checkpoint trial regression tests (#26) |
-| 2026-12-17 20:17:42 | [913f8a5c](https://github.com/vsalesa/good-ai-coding-architecture/commit/913f8a5c11fa4eb9893b5f1bdcfb600f18b803cd) | main | docs: record corrective validation review and next regression batch (#26) |
-| 2026-12-17 19:48:58 | [a9257a99](https://github.com/vsalesa/good-ai-coding-architecture/commit/a9257a9987cf5e98e87c25620029d27aa056efe2) | main | docs: checkpoint trial corrective work (#26) |
-| 2026-12-17 17:40:56 | [977486a8](https://github.com/vsalesa/good-ai-coding-architecture/commit/977486a84461790b1fa0deace5e7312c420195d9) | main | docs: publish GCR Lite atlas and Guided Explorer (#20) |
-| 2026-12-17 16:10:45 | [9247e50d](https://github.com/vsalesa/good-ai-coding-architecture/commit/9247e50d2a8d50f2a6b347d5ee12d48e3beaafff) | docs/gcr-proposal-svg | docs(gcr): synchronize released runtime, atlas and GEX walkthrough |
-| 2026-12-17 16:06:40 | [23c809f5](https://github.com/vsalesa/good-ai-coding-architecture/commit/23c809f5de2c55dea7455f9587281c09f58ff4ef) | main | GCR Lite: deterministic routing and hybrid context retrieval (#22) |
-| 2026-12-17 15:40:54 | [bd9dd0a8](https://github.com/vsalesa/good-ai-coding-architecture/commit/bd9dd0a8ee3ed32d3edd7ec69d60377d524ebc34) | feature/gcr-lite | feat(gcr): activate default harness context and Codex evaluation backend |
-| 2026-12-17 15:38:52 | [cb756699](https://github.com/vsalesa/good-ai-coding-architecture/commit/cb7566991dfdca7627988613592e432046282178) | feature/gcr-lite | fix(gcr): use QMD vector retrieval for independent BM25 fusion |
-| 2026-12-17 13:01:58 | [3a8c4873](https://github.com/vsalesa/good-ai-coding-architecture/commit/3a8c48730b60796c4b1906032bd3e36a1b61c7bc) | feature/gcr-lite | test(gcr): compare all Markdown against retrieval and enable real QMD CI models |
-| 2026-12-17 12:45:58 | [b98027c9](https://github.com/vsalesa/good-ai-coding-architecture/commit/b98027c91e785a46d7b0c90c27d06720c09216e5) | feature/gcr-lite | fix(gcr): restore isolated config after QMD serialization |
-| 2026-12-17 12:44:48 | [76c558ec](https://github.com/vsalesa/good-ai-coding-architecture/commit/76c558eca19ec057bc8d11c8e00ae7c310c39d4e) | feature/gcr-lite | fix(gcr): expose bounded QMD reindex failure diagnostics |
-| 2026-12-17 12:43:12 | [771b4eaf](https://github.com/vsalesa/good-ai-coding-architecture/commit/771b4eafae8b72080de0bcf5ec945ec5574fb269) | feature/gcr-lite | ci(gcr): exercise actual QMD models and capture hybrid benchmark |
-| 2026-12-17 12:41:12 | [60200886](https://github.com/vsalesa/good-ai-coding-architecture/commit/6020088681bc6d89860b6611cf1fd96fc394d23e) | feature/gcr-lite | chore(gcr): checkpoint automatic index freshness and recovery tests |
-| 2026-12-17 12:38:54 | [9322f756](https://github.com/vsalesa/good-ai-coding-architecture/commit/9322f756635293660320709f03cde2ed4e35ab45) | feature/gcr-lite | chore(gcr): record passage benchmark and verified baseline |
-| 2026-12-17 12:10:17 | [2fc4e31e](https://github.com/vsalesa/good-ai-coding-architecture/commit/2fc4e31e2e8692c97036d2125d281d69b4872b12) | feature/gcr-lite | test(gcr): add reproducible retrieval comparison and record budget limitation |
-| 2026-12-17 12:07:54 | [1a8d34c2](https://github.com/vsalesa/good-ai-coding-architecture/commit/1a8d34c26c2d0b53852bfaa262346125c294f6e0) | feature/gcr-lite | chore(gcr): refresh verified installer anchors and development handoff |
-| 2026-12-17 10:09:05 | [472b5286](https://github.com/vsalesa/good-ai-coding-architecture/commit/472b5286d1d0e042f8ca3e78b15a2f2f7e336552) | feature/gcr-lite | GCR: reconcile branch handoff with authorized hybrid work and pending CI |
-| 2026-12-17 06:05:57 | [d9f16bb2](https://github.com/vsalesa/good-ai-coding-architecture/commit/d9f16bb2316cd7758dfff72fd21f2ff155799992) | main | docs: record verified GAICA/GEX release closure and deferred idea policy |
-| 2026-12-17 05:55:31 | [7c8d8c27](https://github.com/vsalesa/good-ai-coding-architecture/commit/7c8d8c272f608adb6849c9c429a8dd5e6ad7a78f) | main | Coalesce GEX history updates and protect walkthrough rendering on WebKit |
-| 2026-12-17 05:51:22 | [4adef131](https://github.com/vsalesa/good-ai-coding-architecture/commit/4adef131d652cfaa5a9f2ea81ff3878bfc58bf83) | main | Complete GEX step classifications, contract evidence and recovery navigation |
-| 2026-12-17 05:33:49 | [490e4576](https://github.com/vsalesa/good-ai-coding-architecture/commit/490e45767b2ff898da15c7997cba8bc0482ef454) | main | Add GEX step navigation and canonical architecture activation projection |
-| 2026-12-17 05:28:55 | [e6ce8399](https://github.com/vsalesa/good-ai-coding-architecture/commit/e6ce839971f2d36709511fcded7b224728f22df6) | main | Complete all 20 GEX technical walkthroughs and centralize browser tests |
-| 2026-12-17 05:19:33 | [3311d624](https://github.com/vsalesa/good-ai-coding-architecture/commit/3311d6240099b701be66682d46f67b5801af0c60) | main | Classify GEX-only changes as web CI and reconcile merged first release |
-| 2026-12-17 05:07:05 | [bdac4602](https://github.com/vsalesa/good-ai-coding-architecture/commit/bdac46021b25c3dd697af9535b8d270314dfd014) | main | Add four practical GEX technical walkthroughs and validate referenced skills |
-| 2026-12-17 05:03:19 | [be77ee6a](https://github.com/vsalesa/good-ai-coding-architecture/commit/be77ee6ac26e0e9811c4695d106225f9aede1e1d) | main | Fix WebKit mobile overflow in optional technical details |
-| 2026-12-17 05:00:44 | [fcc96a54](https://github.com/vsalesa/good-ai-coding-architecture/commit/fcc96a54b1650bd1d8f7b850660e3a1c77e965d8) | main | Complete beginner choice simulations, link GEX and gate publication on browser tests |
-| 2026-12-16 22:03:38 | [d64e4915](https://github.com/vsalesa/good-ai-coding-architecture/commit/d64e4915accb5be6aa0cb8b51f1eef3a20de2252) | main | Record GEX scope and defer GUI in handoff |
-| 2026-12-16 18:45:05 | [a11586e8](https://github.com/vsalesa/good-ai-coding-architecture/commit/a11586e87a3f3dece4d4a73220e7ed468956c981) | main | Scope native portability checks independently from atlas publication |
-| 2026-12-16 18:21:29 | [19c804d5](https://github.com/vsalesa/good-ai-coding-architecture/commit/19c804d51aab0c691d984d17917b945f37bfb109) | main | Align all GDE perspective fragments after history traversal |
-| 2026-12-16 18:03:28 | [eee0d5ed](https://github.com/vsalesa/good-ai-coding-architecture/commit/eee0d5ededd3a198f5048542e7d8050c69d83f33) | main | Fix explicit perspective scrolling and deep-anchor history on mobile |
-| 2026-12-16 18:01:18 | [9599e625](https://github.com/vsalesa/good-ai-coding-architecture/commit/9599e625935e4837703a79e106be68b741737e00) | main | Complete concrete simulations for every GDE component |
-| 2026-12-16 17:58:19 | [db10981a](https://github.com/vsalesa/good-ai-coding-architecture/commit/db10981a02f6e8d0e090e2b1e863d57ea022555c) | main | Enrich all GDE documentation sections with concrete workflow simulations |
-| 2026-12-16 13:48:14 | [e58bd286](https://github.com/vsalesa/good-ai-coding-architecture/commit/e58bd2862d3e2e1af6a18dd8c30386243e93b3f5) | main | Record maintainer scope freeze and approval requirement |
-| 2026-12-16 13:44:42 | [e7b839f5](https://github.com/vsalesa/good-ai-coding-architecture/commit/e7b839f57f977d8c5501269d6a1bddefeded3aa5) | main | Record successful cross-browser dense-flow acceptance evidence |
-| 2026-12-16 13:26:16 | [718bc4af](https://github.com/vsalesa/good-ai-coding-architecture/commit/718bc4af23dd704cc99ffa86dab67f01a654f7ae) | main | Record public deployment evidence and WebKit overflow regression |
-| 2026-12-16 12:56:19 | [cfa45975](https://github.com/vsalesa/good-ai-coding-architecture/commit/cfa4597536b601b11115bc5e65fa4db86e5e3771) | main | Adapt dense GDE flow spacing and audit full labels across canonical chapters |
-| 2026-12-16 12:53:22 | [c4799729](https://github.com/vsalesa/good-ai-coding-architecture/commit/c47997296c660de6e9a8c44e85c3e93881a9999b) | main | Merge main into GDE flow fidelity and reconcile development handoff |
-| 2026-12-16 11:51:51 | [3c7776f8](https://github.com/vsalesa/good-ai-coding-architecture/commit/3c7776f80a1261923b654f278caecc201fc83417) | feature/gve-trusted-snapshot | Checkpoint protected artifact capture and separate documentation validation |
-| 2026-12-16 11:47:51 | [29234bd4](https://github.com/vsalesa/good-ai-coding-architecture/commit/29234bd40ceff1e89e25f68f2bb441418520bb65) | main | Checkpoint standalone SVG export and prioritize publication of validated GDE increment |
-| 2026-12-16 11:45:25 | [7e36e10b](https://github.com/vsalesa/good-ai-coding-architecture/commit/7e36e10bfb4d6dbad99cb58221f8fb30f71d6cdc) | main | Checkpoint example quality and precise contextual documentation navigation |
-| 2026-12-16 11:38:34 | [303583b9](https://github.com/vsalesa/good-ai-coding-architecture/commit/303583b9595ed8506089711656ad9bd3fce1fade) | main | Checkpoint comprehensive GDE examples and parallel verified functional track |
-| 2026-12-16 11:20:04 | [a63cf2de](https://github.com/vsalesa/good-ai-coding-architecture/commit/a63cf2de1944bb1ef65e9f5d4e74e09356d4f6ad) | main | Checkpoint verified attestation baseline and reviewed expectation adapter |
-| 2026-12-16 11:15:03 | [02440e28](https://github.com/vsalesa/good-ai-coding-architecture/commit/02440e288a25fb939b267d4bbf18f2952b5adfab) | main | Checkpoint independent verification track and reconcile parallel GDE roadmap |
-| 2026-12-16 11:07:57 | [6ae04d0c](https://github.com/vsalesa/good-ai-coding-architecture/commit/6ae04d0c0c85d4e93cc5477f7f531d3f694b4115) | main | Checkpoint flow fidelity implementation and remaining atlas acceptance |
-| 2026-12-16 10:59:30 | [1cb033a1](https://github.com/vsalesa/good-ai-coding-architecture/commit/1cb033a1b3ac4464d9182313d2ccca3af78f4e8d) | main | Persist full-documentation parity and staged replacement requirements |
-| 2026-12-16 10:46:01 | [b6af3845](https://github.com/vsalesa/good-ai-coding-architecture/commit/b6af3845534dcb5b98bf8c3ad77e04e0890e9207) | main | Checkpoint cross-platform success and GDE browser acceptance |
-| 2026-12-16 10:35:21 | [dbc9428e](https://github.com/vsalesa/good-ai-coding-architecture/commit/dbc9428e4860c573bd349294a62cb15cec26d6c4) | main | Checkpoint full declarative atlas projection and cross-platform fix |
-| 2026-12-16 10:28:36 | [b8603b96](https://github.com/vsalesa/good-ai-coding-architecture/commit/b8603b9690a5bc3fd87700ce5ec6cd83fc954e21) | main | Checkpoint declarative GDE tool and portable CI roadmap |
-| 2026-12-16 10:24:03 | [28204267](https://github.com/vsalesa/good-ai-coding-architecture/commit/28204267c983554f7440908f72dc26e7dae62ba0) | main | Persist approved clickable top-down documentation pattern and implementation backlog |
-| 2026-12-16 10:02:41 | [ab7ed081](https://github.com/vsalesa/good-ai-coding-architecture/commit/ab7ed081a4cc4a40112f201e7fe13a7d07090e58) | main | Checkpoint portable collector increment and deferred repository refactor |
-| 2026-12-16 10:01:15 | [c1e4fc96](https://github.com/vsalesa/good-ai-coding-architecture/commit/c1e4fc9655ed2c2e3392299b0d6c5e3cdb559c56) | refactor/repository-architecture | Defer repository restructuring until functional roadmap completion |
-| 2026-12-16 10:00:41 | [891eb4e3](https://github.com/vsalesa/good-ai-coding-architecture/commit/891eb4e3f131559e1c27a32f1d67d36e5bde90f1) | refactor/repository-architecture | Prioritize GAICA self-application and repository architecture refactoring |
-| 2026-12-16 08:15:17 | [d3a1e81f](https://github.com/vsalesa/good-ai-coding-architecture/commit/d3a1e81f24eec30bc5702e4591c47a941a11639e) | main | Record successful atlas and verification CI evidence |
-| 2026-12-16 08:14:03 | [e986b0c3](https://github.com/vsalesa/good-ai-coding-architecture/commit/e986b0c3001cc5a62061a9e4c4b68623e23f6c07) | main | Checkpoint atlas synchronization pending generator validation |
-| 2026-12-16 08:10:46 | [953e13a5](https://github.com/vsalesa/good-ai-coding-architecture/commit/953e13a56211a8504b6c16ab756f81fad5c6a3eb) | main | Make handoff self-contained and reconcile stale backlog with permanent operating rules |
-| 2026-12-16 08:08:53 | [715a2774](https://github.com/vsalesa/good-ai-coding-architecture/commit/715a2774af8997b89bc19eab12d807652146e119) | main | Checkpoint canonical atlas integration and required regeneration |
-| 2026-12-16 08:07:47 | [94facdc8](https://github.com/vsalesa/good-ai-coding-architecture/commit/94facdc8720f752049754b0ad76be277b4be0a79) | main | Record deferred graphical workflow observability spin-off TODO |
-| 2026-12-16 08:06:09 | [8a8ab998](https://github.com/vsalesa/good-ai-coding-architecture/commit/8a8ab998ff8250cdf44639bbf1e22c3642457eaf) | main | Checkpoint reusable verification engine documentation |
-| 2026-12-16 08:03:36 | [0e4b6e44](https://github.com/vsalesa/good-ai-coding-architecture/commit/0e4b6e44c0f4481a660fd4969e27652f038f01e5) | main | Persist successful CI results and remaining mobile job status |
-| 2026-12-16 08:02:53 | [62299d56](https://github.com/vsalesa/good-ai-coding-architecture/commit/62299d56ad5217ebc7ade7bda147f936e2b071d0) | main | Record active CI runs and exact checkpoint under validation |
-| 2026-12-16 08:02:16 | [c2b886a9](https://github.com/vsalesa/good-ai-coding-architecture/commit/c2b886a9458a6ffc45e0a78d9b02729f80b4836f) | main | Checkpoint collector adversarial regression tests |
-| 2026-12-16 08:01:36 | [35dd8a18](https://github.com/vsalesa/good-ai-coding-architecture/commit/35dd8a18308096ab16f03b8c75b7e502a8cc0db8) | main | Checkpoint direct executable binding and portability caveat |
-| 2026-12-16 08:00:58 | [7b236814](https://github.com/vsalesa/good-ai-coding-architecture/commit/7b23681429e806a4de46413656f2f033b3f37455) | main | Checkpoint runtime collector verification and remaining trust gaps |
-| 2026-12-16 08:00:18 | [4feddcd2](https://github.com/vsalesa/good-ai-coding-architecture/commit/4feddcd2abd6e320f7c9699791a375d0af60bb6b) | main | Checkpoint collector provenance schema and enforcement backlog |
-| 2026-12-16 07:59:31 | [5cfb1f27](https://github.com/vsalesa/good-ai-coding-architecture/commit/5cfb1f277bc9fff3adcde3607d280da7c27e7d98) | main | Checkpoint trust model and migration documentation |
-| 2026-12-16 07:58:57 | [b29b362a](https://github.com/vsalesa/good-ai-coding-architecture/commit/b29b362a945f58e53581b1fd7fb053ea6f8abbe7) | main | Checkpoint replay regression coverage |
-| 2026-12-16 07:58:26 | [36f6b591](https://github.com/vsalesa/good-ai-coding-architecture/commit/36f6b5912fe53295c56a58739cabf93027957b82) | main | Checkpoint workflow context binding and replay limitations |
-| 2026-12-16 07:57:45 | [dc4d505c](https://github.com/vsalesa/good-ai-coding-architecture/commit/dc4d505c8a1342fea768d532c1cdb5001adf4a67) | main | Checkpoint command binding regression tests with UTC timestamp |
-| 2026-12-16 07:57:05 | [e165dbcd](https://github.com/vsalesa/good-ai-coding-architecture/commit/e165dbcd0dd3f2232842285f72c5a826a0a5b8ac) | main | Require UTC checkpoint timestamps and remote freshness verification |
-| 2026-12-16 07:55:53 | [302e7045](https://github.com/vsalesa/good-ai-coding-architecture/commit/302e7045d5e5c3e01fb1e12cfebc62d906112818) | main | Persist command binding checkpoint and migration caveat |
-| 2026-12-16 07:54:36 | [0764688b](https://github.com/vsalesa/good-ai-coding-architecture/commit/0764688bd289acc2869a22ce2fabd0b3a4f5738f) | main | Checkpoint legacy receipt regression coverage |
-| 2026-12-16 07:53:42 | [1fcb5093](https://github.com/vsalesa/good-ai-coding-architecture/commit/1fcb50939eb78dba60a9257017f7ba5a78169cd2) | main | Persist cross-chat development checkpoint and continuation rules |
+| 2026-12-22 19:19:05 | [cab56d2b](https://github.com/vsalesa/good-ai-coding-architecture/commit/cab56d2bb6f7867726560b766199eb100dfe6dfd) | [`main`](https://github.com/vsalesa/good-ai-coding-architecture/tree/main) | docs(handoff): recover branch notes and index 212 dated HANDOFF.md commits |
+| 2026-12-22 18:23:16 | [86d6250d](https://github.com/vsalesa/good-ai-coding-architecture/commit/86d6250d88944c54e6b48dce92eaa513abce893b) | [`main`](https://github.com/vsalesa/good-ai-coding-architecture/tree/main) | docs(handoff): consolidate main baseline and branch progress across 34 refs |
+| 2026-12-22 18:20:23 | [5541745a](https://github.com/vsalesa/good-ai-coding-architecture/commit/5541745aa8433a4baef4eebbee92e28391ccc365) | [`main`](https://github.com/vsalesa/good-ai-coding-architecture/tree/main) | docs(handoff): centralize all branch checkpoints on main |
+| 2026-12-21 18:02:04 | [e9f67143](https://github.com/vsalesa/good-ai-coding-architecture/commit/e9f67143a8fd14fe01f092022931c08ff291e83f) | [`claude/unified-handoff`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/unified-handoff) | Merge main into the unified HANDOFF branch: keep Claude and ChatGPT entries and the v1.5 research checkpoint |
+| 2026-12-21 11:27:22 | [7a73d6f4](https://github.com/vsalesa/good-ai-coding-architecture/commit/7a73d6f430702c55c20e93d4eb5ab902158369a1) | [`fix/gaica-plan-and-test-evidence`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-plan-and-test-evidence) | sync: retain the tested PR #30 fix alongside the Claude changes and record both checks |
+| 2026-12-21 11:26:59 | [d7256408](https://github.com/vsalesa/good-ai-coding-architecture/commit/d72564082bca158c4d850ba79576803b2004c091) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record tested plan correction and regression coverage for PR #30 |
+| 2026-12-20 14:02:26 | [77168594](https://github.com/vsalesa/good-ai-coding-architecture/commit/771685945a42e859f94967a1582ca18e0d8302da) | [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji) | docs(handoff): review of ChatGPT writes on main and docs/gaica-alternatives-v1-5 |
+| 2026-12-20 13:59:07 | [82d197e3](https://github.com/vsalesa/good-ai-coding-architecture/commit/82d197e39189b3f6065446852b930681c8b76157) | [`docs/gaica-alternatives-v1-5`](https://github.com/vsalesa/good-ai-coding-architecture/tree/docs/gaica-alternatives-v1-5) | docs(research): publish 33 original GAICA assessment SVGs [skip ci] |
+| 2026-12-20 11:26:21 | [bf094d98](https://github.com/vsalesa/good-ai-coding-architecture/commit/bf094d98d23885afe38237dd904c866e0a596ea1) | [`docs/gaica-alternatives-v1-5`](https://github.com/vsalesa/good-ai-coding-architecture/tree/docs/gaica-alternatives-v1-5) | docs(handoff): reference post-P0 alternatives and reuse assessment v1.5 |
+| 2026-12-20 10:32:35 | [8cc38161](https://github.com/vsalesa/good-ai-coding-architecture/commit/8cc381619674d36f354da3798f26cdbe31ec5e1a) | [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji) | docs(handoff): Claude accepts the ChatGPT prefix convention |
+| 2026-12-20 10:31:59 | [17744ec5](https://github.com/vsalesa/good-ai-coding-architecture/commit/17744ec549869debb917c8423b87c5dabd6b7441) | [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji) | docs(handoff): explain ChatGPT prefixes and index the parallel-work convention |
+| 2026-12-20 10:26:03 | [61fb13bc](https://github.com/vsalesa/good-ai-coding-architecture/commit/61fb13bc60be1678b188aa9aee1eb9b600f88f99) | [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji) | docs(handoff): branch index table so tests, development and incidents are easy to find |
+| 2026-12-20 10:25:51 | [b643df9d](https://github.com/vsalesa/good-ai-coding-architecture/commit/b643df9dc73c6fc6b51a08d48b5e1b79ffd16c3f) | [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji) | docs(handoff): incidents also name branch and SHA |
+| 2026-12-20 10:25:43 | [e1427bc5](https://github.com/vsalesa/good-ai-coding-architecture/commit/e1427bc561559ba929b9349c55340a0d85e347a0) | [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji) | docs(handoff): tests and development entries must name branch and SHA |
+| 2026-12-20 10:25:28 | [580dac87](https://github.com/vsalesa/good-ai-coding-architecture/commit/580dac87c9ffc9f2ba1accb2d1188f07f3c3899c) | [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji) | docs(handoff): record Claude work references and the parallel-writer rule |
+| 2026-12-20 10:05:13 | [6b1c1cc9](https://github.com/vsalesa/good-ai-coding-architecture/commit/6b1c1cc912f8cca83b5c21623cfd927e96cd622e) | [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji) | Merge branch 'claude/project-thread-8dwnji' of https://github.com/vsalesa/good-ai-coding-architecture into claude/project-thread-8dwnji |
+| 2026-12-20 10:05:06 | [f32ed235](https://github.com/vsalesa/good-ai-coding-architecture/commit/f32ed23551193f750f26984428a3404143671d14) | [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji) | Save #40 diagrams (v4) and duplication analysis in the repo |
+| 2026-12-20 09:53:34 | [9f891674](https://github.com/vsalesa/good-ai-coding-architecture/commit/9f891674efeb1448d79bf0024b5710cec3db09f1) | [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji) | docs(handoff): link benchmark #41 and record GCR table-coverage experiment |
+| 2026-12-20 09:47:51 | [0bfcbf08](https://github.com/vsalesa/good-ai-coding-architecture/commit/0bfcbf08b2864a4303f4b5dc757575034946fa7e) | [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji) | docs(handoff): require GitHub refresh for parallel work and record independent GAICA regressions and metrics |
+| 2026-12-20 09:43:52 | [2e49eabc](https://github.com/vsalesa/good-ai-coding-architecture/commit/2e49eabc1e0cf48b61c2329736971a32a4d9d06b) | [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji) | Derive report/pages and compact repeated automation rows; document why decision.json and the restore copy stay (#40) |
+| 2026-12-20 09:25:44 | [4da220d7](https://github.com/vsalesa/good-ai-coding-architecture/commit/4da220d712591ab8df7a9ce934d91ae6cc822e8d) | [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji) | feat(P5): only the sealed contract is stored whole: state, evaluation and plan point to it; plan rows by reference; no blank placeholders; design/candidate lines; tolerant test_ref (#40) |
+| 2026-12-20 09:03:36 | [a7ce3fa0](https://github.com/vsalesa/good-ai-coding-architecture/commit/a7ce3fa05cd84d2288051d1cb4d769623fb69c2d) | [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji) | feat(P5): references instead of copies in working JSON (content-addressed store, slim evidence/review, governance by hash), doctor exit for broken references (#40) |
+| 2026-12-19 18:37:04 | [27884385](https://github.com/vsalesa/good-ai-coding-architecture/commit/27884385d099b5f172b0257523b6e6a60f32f4ef) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(P5): plan records as flat lines via fill in PLANNING; light greenfield tasks rule out heavier structures and tooling (45 -> 18 rows left) |
+| 2026-12-19 14:26:42 | [7703d4c0](https://github.com/vsalesa/good-ai-coding-architecture/commit/7703d4c03d7ed95a8a348a1c50cf7d8540840ca7) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | fix(P5): shipped unittest adapter imports project code; end-to-end add-test-check test; GCR bench result in HANDOFF |
+| 2026-12-19 12:04:38 | [1df9ae65](https://github.com/vsalesa/good-ai-coding-architecture/commit/1df9ae658f6292ef84b08d894b7136f266374500) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | fix(P5): remember what review filled in or reordered so seal's plan card reports it |
+| 2026-12-19 11:47:58 | [764d9541](https://github.com/vsalesa/good-ai-coding-architecture/commit/764d9541c098e1a7739894ef225ae81f1887fc3f) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(P5): cover open cross-table cases: leftover-file exits, inline-code probing, hand-run tests, light-task N/A rows, register in HANDOFF |
+| 2026-12-19 11:30:43 | [c3d19c28](https://github.com/vsalesa/good-ai-coding-architecture/commit/c3d19c28f7a84b4a191f4c4f581592e6de011c1e) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(P5): fill takes APPLY/EVALUATE/DEFER lines; discovery write message says where to write (F6-F8) |
+| 2026-12-19 11:21:50 | [bccc6091](https://github.com/vsalesa/good-ai-coding-architecture/commit/bccc6091c55dce172bc3358303020778f3728527) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(P5): controller derives blank plan fields and lists them on the plan card (#35, #38) |
+| 2026-12-19 11:15:30 | [655d6468](https://github.com/vsalesa/good-ai-coding-architecture/commit/655d6468eb9cb4dc6c207fd7c4ab5034c310d841) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(P5): controller orders steps by dependencies and shows a plain plan card (#35) |
+| 2026-12-19 11:08:17 | [d52fb4d7](https://github.com/vsalesa/good-ai-coding-architecture/commit/d52fb4d7634c13626ce381427757b190d60c5250) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | fix(P5): leaner blocks, failing check output in verify, expected values in fill rejections |
+| 2026-12-19 10:51:42 | [8ce3b9a6](https://github.com/vsalesa/good-ai-coding-architecture/commit/8ce3b9a6a8ad2f2dda40ff3cc5f5edfea8933f41) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(P5): shorter init output by reference, per-stage DON'Ts with declared enforcers (#33, #37) |
+| 2026-12-19 10:43:54 | [187a2dbe](https://github.com/vsalesa/good-ai-coding-architecture/commit/187a2dbe9b78c06a10a5065c06547420b3e27a3f) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(P5): blocks return expected value and exact command; help &lt;command> reference (#34, #37) |
+| 2026-12-19 10:02:58 | [654b53c1](https://github.com/vsalesa/good-ai-coding-architecture/commit/654b53c156b83fbbf65269eb67e376b805dcaac5) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(P5): init starts git when missing; controller fixes check order by giving the earlier step its tests |
+| 2026-12-19 09:35:13 | [c74990e6](https://github.com/vsalesa/good-ai-coding-architecture/commit/c74990e6f8a2302139f06885632ff5dab4286242) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(P5): real rollback with git snapshots of project files and a plain recovery question |
+| 2026-12-19 09:24:07 | [b6dae3f8](https://github.com/vsalesa/good-ai-coding-architecture/commit/b6dae3f824bae4e605d90d5c56d7c2332be70153) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(P5): amend a sealed plan, classify every block and offer doctor ways forward |
+| 2026-12-19 09:04:45 | [3e93b7a9](https://github.com/vsalesa/good-ai-coding-architecture/commit/3e93b7a9b2bc4b44cfbdb99f3a44b27a8739aa8b) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(P5): exact start command after approve, deny piping controller output into code, asking-the-controller reference; handoff |
+| 2026-12-19 02:00:37 | [e734adba](https://github.com/vsalesa/good-ai-coding-architecture/commit/e734adbacdd6d86687457ba31af71f2b7ac5d35e) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(P4): plain messages for facet questions and missing test evidence; handoff |
+| 2026-12-19 01:52:22 | [f2e08959](https://github.com/vsalesa/good-ai-coding-architecture/commit/f2e08959fb176e99afa071a765f1454611f1c13a) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(P4): complexity meter - one deterministic size tier drives adaptive review |
+| 2026-12-19 01:26:59 | [4631bb6a](https://github.com/vsalesa/good-ai-coding-architecture/commit/4631bb6a858038ca98ca9f2a66db60af2d8aba21) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(P4): recovery - restore points, doctor, human-gated reopen and back |
+| 2026-12-19 01:19:03 | [7b67f336](https://github.com/vsalesa/good-ai-coding-architecture/commit/7b67f336215bf1591610f2dc02caba114644bab2) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(P4): read-only query commands and a phase-aware command cheat sheet for the agent |
+| 2026-12-19 01:12:05 | [acb03279](https://github.com/vsalesa/good-ai-coding-architecture/commit/acb03279a4bd8d4fb2468722787c259254d3ebda) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(P4): plain-language status message, status --summary --text and hook-shown notice |
+| 2026-12-19 01:06:51 | [df7a51cb](https://github.com/vsalesa/good-ai-coding-architecture/commit/df7a51cbfc44d0ebd30aca5c6d32e18ce8c8a7d3) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(P4): one-click human approval through the native prompt (workflow.py approve) |
+| 2026-12-19 01:01:55 | [d6e8c34c](https://github.com/vsalesa/good-ai-coding-architecture/commit/d6e8c34c3566594faef8c6e469b151ffe484a8a7) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(P4): add-test-check registers the shipped test adapter without hand-editing policy |
+| 2026-12-19 00:53:04 | [afccbfc1](https://github.com/vsalesa/good-ai-coding-architecture/commit/afccbfc1fe6c57cde132ee64058e585192d7d4de) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(efficiency): fill expands one line per REJECT/NOT_APPLICABLE row |
+| 2026-12-19 00:50:16 | [3f2b6e02](https://github.com/vsalesa/good-ai-coding-architecture/commit/3f2b6e0250cbb6703df6b48a6cd659da7152ae77) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(efficiency): project facets rule out options deterministically; adaptive autonomy mode |
+| 2026-12-19 00:45:44 | [79b16503](https://github.com/vsalesa/good-ai-coding-architecture/commit/79b1650307132334126058a4405d23c5dbccf7a1) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(efficiency): REJECT and NOT_APPLICABLE rows need only argument.basis |
+| 2026-12-19 00:30:16 | [95659e30](https://github.com/vsalesa/good-ai-coding-architecture/commit/95659e3094b03361ad213150d131fbfb70c8480a) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): where discovery and plan bytes go in the P4 run, with a reduction proposal |
+| 2026-12-19 00:27:45 | [e7132709](https://github.com/vsalesa/good-ai-coding-architecture/commit/e71327091aefdc7749ad04ea3262136ac03e5b7c) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(P4): ship the unittest evidence adapter and forbid rewriting the draft |
+| 2026-12-19 00:25:23 | [3b0c8d98](https://github.com/vsalesa/good-ai-coding-architecture/commit/3b0c8d98b22bfc346812de133f18158ce955dab9) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | feat(P4): record the installer source commit and show it in status --summary |
+| 2026-12-19 00:20:52 | [8a064304](https://github.com/vsalesa/good-ai-coding-architecture/commit/8a0643042fdd0f3009d0f5ef7c82797bcb62142e) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | fix(P4): immutable-field error names the expected value and where it lives |
+| 2026-12-19 00:17:10 | [da1825e2](https://github.com/vsalesa/good-ai-coding-architecture/commit/da1825e28fa7a427a5cf960af17d8ee0d94fb487) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record patch 1 and the git-based restore point evaluation |
+| 2026-12-19 00:12:15 | [d9670879](https://github.com/vsalesa/good-ai-coding-architecture/commit/d96708799ebf9acde8a739848fb268674694853a) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): restore points as one-step undo, proposed set |
+| 2026-12-19 00:11:45 | [d6e2966c](https://github.com/vsalesa/good-ai-coding-architecture/commit/d6e2966c154dec35fba0fa6a670559c29af25971) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): restore points idea inside Recovery mode |
+| 2026-12-19 00:11:19 | [4d54268b](https://github.com/vsalesa/good-ai-coding-architecture/commit/4d54268b4c079edd5dd058c71a5b7cb784183ec2) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): register Recovery mode as post-P4 item 1 (not started) |
+| 2026-12-19 00:09:52 | [6ac2c7a8](https://github.com/vsalesa/good-ai-coding-architecture/commit/6ac2c7a8c3342e36ba88ccda9ec1fe7a523794f6) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record F10 human unblock/amend mode as top post-P4 priority |
+| 2026-12-19 00:09:13 | [73c63aad](https://github.com/vsalesa/good-ai-coding-architecture/commit/73c63aad80e4074e7d42f69ad3c8cf7957e6bd19) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): measured results from the uploaded P4 run evidence |
+| 2026-12-19 00:04:51 | [f6e663a4](https://github.com/vsalesa/good-ai-coding-architecture/commit/f6e663a4c7111c96c7f71ac88fcc04f92231bcc7) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): consolidated P4 run findings register for the next agent |
+| 2026-12-19 00:03:52 | [c893ef80](https://github.com/vsalesa/good-ai-coding-architecture/commit/c893ef8005754e78c2c98490869770818921eede) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): wizard level 1 vs GUI level 2 clarification |
+| 2026-12-19 00:03:18 | [72661f3c](https://github.com/vsalesa/good-ai-coding-architecture/commit/72661f3c7ba3c41925682830ccf69758289223e8) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record wizard-instead-of-commands requirement |
+| 2026-12-19 00:02:30 | [6a0e4a38](https://github.com/vsalesa/good-ai-coding-architecture/commit/6a0e4a381073718908c673a901f01c5dadebffa4) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record request for agent-known recovery commands |
+| 2026-12-19 00:01:51 | [788e61ed](https://github.com/vsalesa/good-ai-coding-architecture/commit/788e61ed822215d082c04666c65aa1d9a3703e9a) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record zero-manual-steps requirement with the P4 intervention count |
+| 2026-12-18 23:53:01 | [5b9e3ad5](https://github.com/vsalesa/good-ai-coding-architecture/commit/5b9e3ad56d238b156c6f52af4ee55fb7df225967) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record request for a deterministic field-read interface |
+| 2026-12-18 23:51:36 | [150bc2da](https://github.com/vsalesa/good-ai-coding-architecture/commit/150bc2da0f396cd67a42d8696edd811eee6e8858) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record owner request for human-readable controller output |
+| 2026-12-18 23:38:57 | [058fb897](https://github.com/vsalesa/good-ai-coding-architecture/commit/058fb897830ca7f9aa43d4b2ad4e90206f603f0e) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record the minimal-LLM-output, tool-completes design principle |
+| 2026-12-18 23:31:48 | [ad746028](https://github.com/vsalesa/good-ai-coding-architecture/commit/ad746028725b296b989b6e01ff82392170ff7f06) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): owner addendum on discoverable workflow paths |
+| 2026-12-18 23:31:36 | [eb9f21ca](https://github.com/vsalesa/good-ai-coding-architecture/commit/eb9f21ca5d1831d49e556e622fe3cf85f25dc791) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): generalize the incremental index idea to Graphify or GCR SQLite |
+| 2026-12-18 23:31:22 | [9cd4a362](https://github.com/vsalesa/good-ai-coding-architecture/commit/9cd4a3628230352490168938829ac04fc06468cc) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record Graphify-update and draft-contract ideas from the P4 run |
+| 2026-12-18 23:25:13 | [d983f057](https://github.com/vsalesa/good-ai-coding-architecture/commit/d983f05737167b0f395055defe80e7acc0b90ca0) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): link the MCP-service incident issue |
+| 2026-12-18 23:24:39 | [000d4ad3](https://github.com/vsalesa/good-ai-coding-architecture/commit/000d4ad3d67344899e14442a85ffd11f862138a9) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record deferred idea to serve GAICA behind an MCP server |
+| 2026-12-18 23:12:20 | [2779a367](https://github.com/vsalesa/good-ai-coding-architecture/commit/2779a367e0b53c04ec41357d342167d68728cf55) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record unguarded init --restart defect found in the owner's P4 run |
+| 2026-12-18 22:20:18 | [35905b8e](https://github.com/vsalesa/good-ai-coding-architecture/commit/35905b8eba5418f5cee8433c00446a27b3217d3d) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record owner decision to measure candidate volume in P4 before trimming |
+| 2026-12-18 20:06:05 | [a5dcfcb4](https://github.com/vsalesa/good-ai-coding-architecture/commit/a5dcfcb410419194381cb8ed6f296572159ed1cb) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record pre-P4 hardening, owner decisions and test-gap review |
+| 2026-12-18 18:34:30 | [49114cef](https://github.com/vsalesa/good-ai-coding-architecture/commit/49114cef01c6ba423ffdeb5d2c50bd4e0555745a) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record P3.11 phase_log and P3.12/P3.13 diagnosis |
+| 2026-12-18 18:15:34 | [18184981](https://github.com/vsalesa/good-ai-coding-architecture/commit/18184981262ed32e9ada1f85ac86eb2ee5f7c849) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record P2.9-P2.10, P3.11 baseline and parallelization decision |
+| 2026-12-18 18:07:11 | [009737df](https://github.com/vsalesa/good-ai-coding-architecture/commit/009737df5525f31f367eff28f9f88a75c130f42a) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record exact-head CI closure for P0 and P1 increments |
+| 2026-12-18 17:59:55 | [680415cb](https://github.com/vsalesa/good-ai-coding-architecture/commit/680415cb3b041b1da2aeb760901d481f93f95b0a) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record P1.5-P1.8 implementation, evidence and CI state |
+| 2026-12-18 17:46:36 | [5ac004bb](https://github.com/vsalesa/good-ai-coding-architecture/commit/5ac004bb9c4a72df9350a9f1e8f451da76acd71a) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record P0.2-P0.4 implementation, evidence and CI state |
+| 2026-12-18 17:35:43 | [ff3772d9](https://github.com/vsalesa/good-ai-coding-architecture/commit/ff3772d9d449a2745424e402f44272fea580e191) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record P0.1 per-case evidence, final gate and owner-only telemetry |
+| 2026-12-18 17:24:53 | [57d2cee6](https://github.com/vsalesa/good-ai-coding-architecture/commit/57d2cee68d1c7ff65df5a85bcfa0b0b0fb7fa3a7) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record Claude takeover, first executed P0.1 suite and repair |
+| 2026-12-18 12:32:14 | [ee6ca865](https://github.com/vsalesa/good-ai-coding-architecture/commit/ee6ca865bc5e5981b780500f0e6410a3da9ebf11) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(P0.1): record runner regression increments and outstanding gate evidence |
+| 2026-12-18 09:18:12 | [11d2807f](https://github.com/vsalesa/good-ai-coding-architecture/commit/11d2807fea0125a7f1f8769feff0bc39a8cc9038) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record subprocess tests and evidence contract |
+| 2026-12-18 09:17:22 | [743219c6](https://github.com/vsalesa/good-ai-coding-architecture/commit/743219c6c07f2add6f1517b21153a32953a665d8) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record strict seal enforcement and regression changes |
+| 2026-12-18 09:16:39 | [d2e0f7a9](https://github.com/vsalesa/good-ai-coding-architecture/commit/d2e0f7a973783c15fbf4f6732304103c0eeb9373) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record shared runner integration and remaining strict gates |
+| 2026-12-18 09:15:33 | [2808d5a6](https://github.com/vsalesa/good-ai-coding-architecture/commit/2808d5a63b3f970ed80446a348cd96021a82a825) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record test count regression increment |
+| 2026-12-18 09:15:08 | [6bf114ef](https://github.com/vsalesa/good-ai-coding-architecture/commit/6bf114ef35ef0b9f52627939a59de9d7147cde5d) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | docs(handoff): record P0.1 test count increment and remaining gates |
+| 2026-12-18 09:05:31 | [09a222e4](https://github.com/vsalesa/good-ai-coding-architecture/commit/09a222e4c0842ce5a17de41a32f9193f5bcef8fa) | [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement) | Document P0–P4 stabilization order in the active handoff [skip ci] |
+| 2026-12-18 08:09:38 | [a85a3410](https://github.com/vsalesa/good-ai-coding-architecture/commit/a85a34107e8a145133233ba59e6d076b66110cf9) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Close GAICA-001 smoke and record prioritized reproducible baseline defects |
+| 2026-12-18 07:56:37 | [a72520b5](https://github.com/vsalesa/good-ai-coding-architecture/commit/a72520b533d4256c63a0378321c5522537646851) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Refine workflow status correction to compact structured --summary output |
+| 2026-12-18 07:54:23 | [210a1c35](https://github.com/vsalesa/good-ai-coding-architecture/commit/210a1c35f71a61792d4f349a6bc6561cbf0f6563) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Record deterministic human-readable workflow status correction |
+| 2026-12-18 07:52:54 | [036ef478](https://github.com/vsalesa/good-ai-coding-architecture/commit/036ef478ef87c081c85acf549e573a2b26498897) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Record real Claude GAICA-001 task closure and acceptance report |
+| 2026-12-18 07:52:36 | [799368db](https://github.com/vsalesa/good-ai-coding-architecture/commit/799368dbc4ed92acb07e5a7f746e2a2c5a5120d6) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Record GAICA-001 native progress reconciliation correction |
+| 2026-12-18 06:09:39 | [391fb058](https://github.com/vsalesa/good-ai-coding-architecture/commit/391fb0587a7286ba971924c819d0bf1564eb284e) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | docs(handoff): close verified enforcement baseline B |
+| 2026-12-18 06:00:04 | [a84048bd](https://github.com/vsalesa/good-ai-coding-architecture/commit/a84048bdc22be0b91ba1b434037119ac8c3cd7a4) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | docs(handoff): record B native-contract fix and enforcement limits |
+| 2026-12-18 05:56:18 | [70675183](https://github.com/vsalesa/good-ai-coding-architecture/commit/70675183a3c200454aaedf403732787df6aad6a2) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | docs(handoff): close verified GDC baseline A and start enforcement audit |
+| 2026-12-18 05:51:23 | [c7698988](https://github.com/vsalesa/good-ai-coding-architecture/commit/c76989881f7bf3cb167bee6e2ea7ef4e74c833d0) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | docs(handoff): require explicit pattern-based engineering rationale |
+| 2026-12-18 05:46:48 | [87646d99](https://github.com/vsalesa/good-ai-coding-architecture/commit/87646d99c2f34469ee024c0f05711034f4720840) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | docs(handoff): freeze scope at stable baseline and record verified fix |
+| 2026-12-18 05:35:58 | [98b1c7bb](https://github.com/vsalesa/good-ai-coding-architecture/commit/98b1c7bb6495b5b029431737baece51e4a082889) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | docs(handoff): extend proportionate engineering and architecture principles |
+| 2026-12-18 05:32:35 | [ed017d4e](https://github.com/vsalesa/good-ai-coding-architecture/commit/ed017d4edb76db8ace6287edf3be3cba16a95e66) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | docs(handoff): adopt critical collaboration and DRY native-first principles |
+| 2026-12-18 05:16:19 | [bfc7925a](https://github.com/vsalesa/good-ai-coding-architecture/commit/bfc7925afe5067e2b381843e12b9376db334760b) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | docs(handoff): record verified GEX regression fix and open A criteria |
+| 2026-12-18 05:10:01 | [60198088](https://github.com/vsalesa/good-ai-coding-architecture/commit/601980887cd517fadbb8e81de2075be649c0da32) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | HANDOFF: repair mutation crash recovery and Windows transport regression |
+| 2026-12-18 05:01:57 | [8bc0b210](https://github.com/vsalesa/good-ai-coding-architecture/commit/8bc0b210ffc783b60a460299645713b1472c8e3b) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | HANDOFF: record real GDC lock crash recovery and remaining A gates |
+| 2026-12-17 22:58:09 | [b73624c3](https://github.com/vsalesa/good-ai-coding-architecture/commit/b73624c33d56f0f54d12e60f6e80c0c4924e9941) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Record installed lock diagnosis CLI |
+| 2026-12-17 22:57:05 | [aae68737](https://github.com/vsalesa/good-ai-coding-architecture/commit/aae687376f9675b7e60783832f7abbb5531bbe93) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Record conservative lock diagnosis and remaining recovery work |
+| 2026-12-17 22:55:53 | [bbeac357](https://github.com/vsalesa/good-ai-coding-architecture/commit/bbeac357c1606cc61607eec440c1c8ea24756249) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Record cooperative deadline boundary and limitation |
+| 2026-12-17 22:54:40 | [3333bebb](https://github.com/vsalesa/good-ai-coding-architecture/commit/3333bebb46005d733fd6adb40873d681aa775784) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Record A/B progress and remaining acceptance gates |
+| 2026-12-17 22:52:21 | [b53b1268](https://github.com/vsalesa/good-ai-coding-architecture/commit/b53b12686daa9672225b8a94d6944d8dbdb570b9) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Checkpoint node journal and partial-run reconciliation |
+| 2026-12-17 22:50:41 | [4eb6db2c](https://github.com/vsalesa/good-ai-coding-architecture/commit/4eb6db2c367b15587d8f244f4228a9ccb6dca9e6) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Checkpoint writer serialization and confirmed policy location |
+| 2026-12-17 22:49:52 | [ec247894](https://github.com/vsalesa/good-ai-coding-architecture/commit/ec247894336f93ce592d5b4fb7918aea200fe25c) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Checkpoint policy-bound persistence |
+| 2026-12-17 22:49:13 | [4c78115f](https://github.com/vsalesa/good-ai-coding-architecture/commit/4c78115f1ef361ea6b172487f935a09e588d303b) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Checkpoint durable pure graph results and CLI |
+| 2026-12-17 22:48:27 | [32a8ad91](https://github.com/vsalesa/good-ai-coding-architecture/commit/32a8ad910bcb57c7ba28d2b6c5dd772ec9f9d45c) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Checkpoint bounded parallel graph execution |
+| 2026-12-17 22:47:33 | [f9a3d166](https://github.com/vsalesa/good-ai-coding-architecture/commit/f9a3d166b2c7ba18f34f6febe961c0f41f7536e1) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Checkpoint conditional DAG execution |
+| 2026-12-17 22:47:01 | [929b0a22](https://github.com/vsalesa/good-ai-coding-architecture/commit/929b0a22d31c3e6cc7d3c3dc32301ef2a0003ac0) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Checkpoint multi-predecessor DAG joins |
+| 2026-12-17 22:46:17 | [5b2822f7](https://github.com/vsalesa/good-ai-coding-architecture/commit/5b2822f756bee9d7ee187137a4fc6f4bede25f2c) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Checkpoint graph contract binding |
+| 2026-12-17 22:45:49 | [d12835b1](https://github.com/vsalesa/good-ai-coding-architecture/commit/d12835b16bea8b842fe49fa3ed15a567719fca4b) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Checkpoint first dependency graph implementation |
+| 2026-12-17 22:44:10 | [89ef4220](https://github.com/vsalesa/good-ai-coding-architecture/commit/89ef42207aeb0bfc8bd2ec516a7fdd5b26a8e35a) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Checkpoint bounded sequence preflight |
+| 2026-12-17 22:43:36 | [3059750e](https://github.com/vsalesa/good-ai-coding-architecture/commit/3059750ede34c5b9812f9695b2d463596803276d) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Checkpoint reusable sequence executor and allowlist tests |
+| 2026-12-17 22:42:42 | [82a3c722](https://github.com/vsalesa/good-ai-coding-architecture/commit/82a3c722224962b7298f9a58be6910042f9dfd49) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Checkpoint enforced sequence receipt transitions |
+| 2026-12-17 22:42:12 | [74e93b15](https://github.com/vsalesa/good-ai-coding-architecture/commit/74e93b155bf54cddc98b0d342bda8e33afb21b46) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Checkpoint receipt verification |
+| 2026-12-17 22:41:44 | [b9496614](https://github.com/vsalesa/good-ai-coding-architecture/commit/b949661426e962ca2e983c2dbca164b68c91b6e9) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Checkpoint pre-dispatch validation and regression coverage |
+| 2026-12-17 22:36:05 | [6cce47e2](https://github.com/vsalesa/good-ai-coding-architecture/commit/6cce47e2314eb4005d6646877ece1a26141dfe67) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Checkpoint request-bound receipts |
+| 2026-12-17 22:34:51 | [5bc2223e](https://github.com/vsalesa/good-ai-coding-architecture/commit/5bc2223e3fd282a0699c3dc06b60e5ccd5d5eae7) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Checkpoint first deterministic sequence and remaining orchestration scope |
+| 2026-12-17 22:27:50 | [0ae6783a](https://github.com/vsalesa/good-ai-coding-architecture/commit/0ae6783a623ca42195a972d6d94f10fd865cf815) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Record enforcement regression checkpoint |
+| 2026-12-17 22:24:33 | [5dbecdd6](https://github.com/vsalesa/good-ai-coding-architecture/commit/5dbecdd6bae319af3a74a65d89d575137965e656) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Checkpoint mandatory repair enforcement and next verification |
+| 2026-12-17 22:21:05 | [b0e01763](https://github.com/vsalesa/good-ai-coding-architecture/commit/b0e01763cf0c62f3636b4bd8224cfafe66bc0576) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Extend GDC roadmap with bounded deterministic orchestration and enforcement evolutions |
+| 2026-12-17 22:19:58 | [4fa601d5](https://github.com/vsalesa/good-ai-coding-architecture/commit/4fa601d5e15c0eb897890c1cdfb0677604af7f03) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Record authorized GDC enforcement expansion and acceptance gates |
+| 2026-12-17 22:00:50 | [fd738039](https://github.com/vsalesa/good-ai-coding-architecture/commit/fd738039e437cbd75e66635cffd28d10b77fc497) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | docs(gdc): persist repair capability checkpoint and outstanding verification |
+| 2026-12-17 21:49:31 | [1cb54e5e](https://github.com/vsalesa/good-ai-coding-architecture/commit/1cb54e5ea836f563082db97adec6f596cd28577c) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Add versioned GDC capability calls and validate GCR evidence |
+| 2026-12-17 21:43:19 | [4554d4f0](https://github.com/vsalesa/good-ai-coding-architecture/commit/4554d4f0007046380d420c3334e4018f6a55a975) | [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) | Route exact registered operations through deterministic controller |
+| 2026-12-17 21:26:08 | [df6f8403](https://github.com/vsalesa/good-ai-coding-architecture/commit/df6f8403e77b72bf23ceeb18ddf5de3cf864fe18) | [`claude/project-thread-wmbyxb`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-wmbyxb) | fix: instrument Claude native selection at decision review |
+| 2026-12-17 21:20:49 | [42844467](https://github.com/vsalesa/good-ai-coding-architecture/commit/4284446732ea5532653b598230e8aafd200d346d) | [`claude/project-thread-wmbyxb`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-wmbyxb) | feat: recommend native planning at selective GAICA phase transition |
+| 2026-12-17 21:14:18 | [726c3f93](https://github.com/vsalesa/good-ai-coding-architecture/commit/726c3f93eb1b203b6c966a1e2c16581c78a77b7d) | [`claude/project-thread-wmbyxb`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-wmbyxb) | feat: route native tool preferences by active harness surface |
+| 2026-12-17 21:06:04 | [fdc6c365](https://github.com/vsalesa/good-ai-coding-architecture/commit/fdc6c365efd7d086a5c646fc16e8fa2d91f66447) | [`claude/project-thread-wmbyxb`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-wmbyxb) | docs: pin installer and Claude interaction evidence |
+| 2026-12-17 20:49:10 | [ab4ce2c7](https://github.com/vsalesa/good-ai-coding-architecture/commit/ab4ce2c71bea145aa3f710ac82916c0a9cc52d1c) | [`claude/project-thread-wmbyxb`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-wmbyxb) | docs: record real trial and corrective replay evidence (#26) |
+| 2026-12-17 20:32:32 | [0a29aa31](https://github.com/vsalesa/good-ai-coding-architecture/commit/0a29aa31c68c4adcf0f43c1b57aa8660d69be3e8) | [`claude/project-thread-wmbyxb`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-wmbyxb) | docs: checkpoint parser regression coverage (#26) |
+| 2026-12-17 20:31:50 | [b0119a79](https://github.com/vsalesa/good-ai-coding-architecture/commit/b0119a79771fe8031d190782833cb19f52d4a5ad) | [`claude/project-thread-wmbyxb`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-wmbyxb) | docs: checkpoint strict JSON parsing and governance (#26) |
+| 2026-12-17 20:29:37 | [966de2f5](https://github.com/vsalesa/good-ai-coding-architecture/commit/966de2f52d3b36eff97d3b959fcc40274ca9f1ed) | [`claude/project-thread-wmbyxb`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-wmbyxb) | docs: checkpoint repair CLI integration (#26) |
+| 2026-12-17 20:28:00 | [1a11f569](https://github.com/vsalesa/good-ai-coding-architecture/commit/1a11f569143327f77afa60dd96210a4346465727) | [`claude/project-thread-wmbyxb`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-wmbyxb) | docs: checkpoint selective repair primitive (#26) |
+| 2026-12-17 20:25:46 | [5cbf4cea](https://github.com/vsalesa/good-ai-coding-architecture/commit/5cbf4ceae09804583c2c263613bb6b2ec21d2e7b) | [`claude/project-thread-wmbyxb`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-wmbyxb) | docs: checkpoint formal draft schema (#26) |
+| 2026-12-17 20:24:56 | [41e4a85c](https://github.com/vsalesa/good-ai-coding-architecture/commit/41e4a85c7f52ac2eac9c40a52cf65c458e9bf857) | [`claude/project-thread-wmbyxb`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-wmbyxb) | docs: checkpoint evidence diagnostics (#26) |
+| 2026-12-17 20:24:20 | [789f6992](https://github.com/vsalesa/good-ai-coding-architecture/commit/789f6992a902aac577ebd9168e8bcf353ad2197d) | [`claude/project-thread-wmbyxb`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-wmbyxb) | docs: checkpoint CLI and nested validation changes (#26) |
+| 2026-12-17 20:22:04 | [ab82a31d](https://github.com/vsalesa/good-ai-coding-architecture/commit/ab82a31de2d4e214f990cc60f42c3cbe501399d1) | [`claude/project-thread-wmbyxb`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-wmbyxb) | docs: record structured diagnostics checkpoint (#26) |
+| 2026-12-17 20:21:14 | [3ba7fbe9](https://github.com/vsalesa/good-ai-coding-architecture/commit/3ba7fbe9f2bab0e44112576b703da3758b963ed4) | [`claude/project-thread-wmbyxb`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-wmbyxb) | docs: checkpoint trial regression tests (#26) |
+| 2026-12-17 20:17:42 | [913f8a5c](https://github.com/vsalesa/good-ai-coding-architecture/commit/913f8a5c11fa4eb9893b5f1bdcfb600f18b803cd) | [`claude/project-thread-wmbyxb`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-wmbyxb) | docs: record corrective validation review and next regression batch (#26) |
+| 2026-12-17 19:48:58 | [a9257a99](https://github.com/vsalesa/good-ai-coding-architecture/commit/a9257a9987cf5e98e87c25620029d27aa056efe2) | [`claude/project-thread-wmbyxb`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-wmbyxb) | docs: checkpoint trial corrective work (#26) |
+| 2026-12-17 17:40:56 | [977486a8](https://github.com/vsalesa/good-ai-coding-architecture/commit/977486a84461790b1fa0deace5e7312c420195d9) | [`feature/claude-launcher`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/claude-launcher) | docs: publish GCR Lite atlas and Guided Explorer (#20) |
+| 2026-12-17 16:10:45 | [9247e50d](https://github.com/vsalesa/good-ai-coding-architecture/commit/9247e50d2a8d50f2a6b347d5ee12d48e3beaafff) | [`docs/gcr-proposal-svg`](https://github.com/vsalesa/good-ai-coding-architecture/tree/docs/gcr-proposal-svg) | docs(gcr): synchronize released runtime, atlas and GEX walkthrough |
+| 2026-12-17 16:06:40 | [23c809f5](https://github.com/vsalesa/good-ai-coding-architecture/commit/23c809f5de2c55dea7455f9587281c09f58ff4ef) | [`docs/gcr-proposal-svg`](https://github.com/vsalesa/good-ai-coding-architecture/tree/docs/gcr-proposal-svg) | GCR Lite: deterministic routing and hybrid context retrieval (#22) |
+| 2026-12-17 15:40:54 | [bd9dd0a8](https://github.com/vsalesa/good-ai-coding-architecture/commit/bd9dd0a8ee3ed32d3edd7ec69d60377d524ebc34) | [`feature/gcr-lite`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gcr-lite) | feat(gcr): activate default harness context and Codex evaluation backend |
+| 2026-12-17 15:38:52 | [cb756699](https://github.com/vsalesa/good-ai-coding-architecture/commit/cb7566991dfdca7627988613592e432046282178) | [`feature/gcr-lite`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gcr-lite) | fix(gcr): use QMD vector retrieval for independent BM25 fusion |
+| 2026-12-17 13:01:58 | [3a8c4873](https://github.com/vsalesa/good-ai-coding-architecture/commit/3a8c48730b60796c4b1906032bd3e36a1b61c7bc) | [`feature/gcr-lite`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gcr-lite) | test(gcr): compare all Markdown against retrieval and enable real QMD CI models |
+| 2026-12-17 12:45:58 | [b98027c9](https://github.com/vsalesa/good-ai-coding-architecture/commit/b98027c91e785a46d7b0c90c27d06720c09216e5) | [`feature/gcr-lite`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gcr-lite) | fix(gcr): restore isolated config after QMD serialization |
+| 2026-12-17 12:44:48 | [76c558ec](https://github.com/vsalesa/good-ai-coding-architecture/commit/76c558eca19ec057bc8d11c8e00ae7c310c39d4e) | [`feature/gcr-lite`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gcr-lite) | fix(gcr): expose bounded QMD reindex failure diagnostics |
+| 2026-12-17 12:43:12 | [771b4eaf](https://github.com/vsalesa/good-ai-coding-architecture/commit/771b4eafae8b72080de0bcf5ec945ec5574fb269) | [`feature/gcr-lite`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gcr-lite) | ci(gcr): exercise actual QMD models and capture hybrid benchmark |
+| 2026-12-17 12:41:12 | [60200886](https://github.com/vsalesa/good-ai-coding-architecture/commit/6020088681bc6d89860b6611cf1fd96fc394d23e) | [`feature/gcr-lite`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gcr-lite) | chore(gcr): checkpoint automatic index freshness and recovery tests |
+| 2026-12-17 12:38:54 | [9322f756](https://github.com/vsalesa/good-ai-coding-architecture/commit/9322f756635293660320709f03cde2ed4e35ab45) | [`feature/gcr-lite`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gcr-lite) | chore(gcr): record passage benchmark and verified baseline |
+| 2026-12-17 12:10:17 | [2fc4e31e](https://github.com/vsalesa/good-ai-coding-architecture/commit/2fc4e31e2e8692c97036d2125d281d69b4872b12) | [`feature/gcr-lite`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gcr-lite) | test(gcr): add reproducible retrieval comparison and record budget limitation |
+| 2026-12-17 12:07:54 | [1a8d34c2](https://github.com/vsalesa/good-ai-coding-architecture/commit/1a8d34c26c2d0b53852bfaa262346125c294f6e0) | [`feature/gcr-lite`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gcr-lite) | chore(gcr): refresh verified installer anchors and development handoff |
+| 2026-12-17 10:09:05 | [472b5286](https://github.com/vsalesa/good-ai-coding-architecture/commit/472b5286d1d0e042f8ca3e78b15a2f2f7e336552) | [`feature/gcr-lite`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gcr-lite) | GCR: reconcile branch handoff with authorized hybrid work and pending CI |
+| 2026-12-17 06:05:57 | [d9f16bb2](https://github.com/vsalesa/good-ai-coding-architecture/commit/d9f16bb2316cd7758dfff72fd21f2ff155799992) | [`docs/gcr-proposal-svg`](https://github.com/vsalesa/good-ai-coding-architecture/tree/docs/gcr-proposal-svg) | docs: record verified GAICA/GEX release closure and deferred idea policy |
+| 2026-12-17 05:55:31 | [7c8d8c27](https://github.com/vsalesa/good-ai-coding-architecture/commit/7c8d8c272f608adb6849c9c429a8dd5e6ad7a78f) | [`feature/gex-contract-evidence`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gex-contract-evidence) | Coalesce GEX history updates and protect walkthrough rendering on WebKit |
+| 2026-12-17 05:51:22 | [4adef131](https://github.com/vsalesa/good-ai-coding-architecture/commit/4adef131d652cfaa5a9f2ea81ff3878bfc58bf83) | [`feature/gex-contract-evidence`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gex-contract-evidence) | Complete GEX step classifications, contract evidence and recovery navigation |
+| 2026-12-17 05:33:49 | [490e4576](https://github.com/vsalesa/good-ai-coding-architecture/commit/490e45767b2ff898da15c7997cba8bc0482ef454) | [`feature/gex-step-activation`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gex-step-activation) | Add GEX step navigation and canonical architecture activation projection |
+| 2026-12-17 05:28:55 | [e6ce8399](https://github.com/vsalesa/good-ai-coding-architecture/commit/e6ce839971f2d36709511fcded7b224728f22df6) | [`feature/gex-complete-cases`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gex-complete-cases) | Complete all 20 GEX technical walkthroughs and centralize browser tests |
+| 2026-12-17 05:19:33 | [3311d624](https://github.com/vsalesa/good-ai-coding-architecture/commit/3311d6240099b701be66682d46f67b5801af0c60) | [`feature/gex-technical-cases`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gex-technical-cases) | Classify GEX-only changes as web CI and reconcile merged first release |
+| 2026-12-17 05:07:05 | [bdac4602](https://github.com/vsalesa/good-ai-coding-architecture/commit/bdac46021b25c3dd697af9535b8d270314dfd014) | [`feature/gex-technical-cases`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gex-technical-cases) | Add four practical GEX technical walkthroughs and validate referenced skills |
+| 2026-12-17 05:03:19 | [be77ee6a](https://github.com/vsalesa/good-ai-coding-architecture/commit/be77ee6ac26e0e9811c4695d106225f9aede1e1d) | [`feature/guided-explorer`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/guided-explorer) | Fix WebKit mobile overflow in optional technical details |
+| 2026-12-17 05:00:44 | [fcc96a54](https://github.com/vsalesa/good-ai-coding-architecture/commit/fcc96a54b1650bd1d8f7b850660e3a1c77e965d8) | [`feature/guided-explorer`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/guided-explorer) | Complete beginner choice simulations, link GEX and gate publication on browser tests |
+| 2026-12-16 22:03:38 | [d64e4915](https://github.com/vsalesa/good-ai-coding-architecture/commit/d64e4915accb5be6aa0cb8b51f1eef3a20de2252) | [`feature/guided-explorer`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/guided-explorer) | Record GEX scope and defer GUI in handoff |
+| 2026-12-16 18:45:05 | [a11586e8](https://github.com/vsalesa/good-ai-coding-architecture/commit/a11586e87a3f3dece4d4a73220e7ed468956c981) | [`feature/gde-case-use-examples`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gde-case-use-examples) | Scope native portability checks independently from atlas publication |
+| 2026-12-16 18:21:29 | [19c804d5](https://github.com/vsalesa/good-ai-coding-architecture/commit/19c804d51aab0c691d984d17917b945f37bfb109) | [`feature/gde-case-use-examples`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gde-case-use-examples) | Align all GDE perspective fragments after history traversal |
+| 2026-12-16 18:03:28 | [eee0d5ed](https://github.com/vsalesa/good-ai-coding-architecture/commit/eee0d5ededd3a198f5048542e7d8050c69d83f33) | [`feature/gde-case-use-examples`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gde-case-use-examples) | Fix explicit perspective scrolling and deep-anchor history on mobile |
+| 2026-12-16 18:01:18 | [9599e625](https://github.com/vsalesa/good-ai-coding-architecture/commit/9599e625935e4837703a79e106be68b741737e00) | [`feature/gde-case-use-examples`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gde-case-use-examples) | Complete concrete simulations for every GDE component |
+| 2026-12-16 17:58:19 | [db10981a](https://github.com/vsalesa/good-ai-coding-architecture/commit/db10981a02f6e8d0e090e2b1e863d57ea022555c) | [`feature/gde-case-use-examples`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gde-case-use-examples) | Enrich all GDE documentation sections with concrete workflow simulations |
+| 2026-12-16 13:48:14 | [e58bd286](https://github.com/vsalesa/good-ai-coding-architecture/commit/e58bd2862d3e2e1af6a18dd8c30386243e93b3f5) | [`feature/gde-label-placement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gde-label-placement) | Record maintainer scope freeze and approval requirement |
+| 2026-12-16 13:44:42 | [e7b839f5](https://github.com/vsalesa/good-ai-coding-architecture/commit/e7b839f57f977d8c5501269d6a1bddefeded3aa5) | [`feature/gde-label-placement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gde-label-placement) | Record successful cross-browser dense-flow acceptance evidence |
+| 2026-12-16 13:26:16 | [718bc4af](https://github.com/vsalesa/good-ai-coding-architecture/commit/718bc4af23dd704cc99ffa86dab67f01a654f7ae) | [`feature/gde-label-placement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gde-label-placement) | Record public deployment evidence and WebKit overflow regression |
+| 2026-12-16 12:56:19 | [cfa45975](https://github.com/vsalesa/good-ai-coding-architecture/commit/cfa4597536b601b11115bc5e65fa4db86e5e3771) | [`feature/gde-label-placement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gde-label-placement) | Adapt dense GDE flow spacing and audit full labels across canonical chapters |
+| 2026-12-16 12:53:22 | [c4799729](https://github.com/vsalesa/good-ai-coding-architecture/commit/c47997296c660de6e9a8c44e85c3e93881a9999b) | [`feature/gde-flow-fidelity`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gde-flow-fidelity) | Merge main into GDE flow fidelity and reconcile development handoff |
+| 2026-12-16 11:51:51 | [3c7776f8](https://github.com/vsalesa/good-ai-coding-architecture/commit/3c7776f80a1261923b654f278caecc201fc83417) | [`feature/gve-trusted-snapshot`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gve-trusted-snapshot) | Checkpoint protected artifact capture and separate documentation validation |
+| 2026-12-16 11:47:51 | [29234bd4](https://github.com/vsalesa/good-ai-coding-architecture/commit/29234bd40ceff1e89e25f68f2bb441418520bb65) | [`feature/gde-flow-fidelity`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gde-flow-fidelity) | Checkpoint standalone SVG export and prioritize publication of validated GDE increment |
+| 2026-12-16 11:45:25 | [7e36e10b](https://github.com/vsalesa/good-ai-coding-architecture/commit/7e36e10bfb4d6dbad99cb58221f8fb30f71d6cdc) | [`feature/gde-flow-fidelity`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gde-flow-fidelity) | Checkpoint example quality and precise contextual documentation navigation |
+| 2026-12-16 11:38:34 | [303583b9](https://github.com/vsalesa/good-ai-coding-architecture/commit/303583b9595ed8506089711656ad9bd3fce1fade) | [`feature/gde-flow-fidelity`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gde-flow-fidelity) | Checkpoint comprehensive GDE examples and parallel verified functional track |
+| 2026-12-16 11:20:04 | [a63cf2de](https://github.com/vsalesa/good-ai-coding-architecture/commit/a63cf2de1944bb1ef65e9f5d4e74e09356d4f6ad) | [`feature/independent-evidence`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/independent-evidence) | Checkpoint verified attestation baseline and reviewed expectation adapter |
+| 2026-12-16 11:15:03 | [02440e28](https://github.com/vsalesa/good-ai-coding-architecture/commit/02440e288a25fb939b267d4bbf18f2952b5adfab) | [`feature/independent-evidence`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/independent-evidence) | Checkpoint independent verification track and reconcile parallel GDE roadmap |
+| 2026-12-16 11:07:57 | [6ae04d0c](https://github.com/vsalesa/good-ai-coding-architecture/commit/6ae04d0c0c85d4e93cc5477f7f531d3f694b4115) | [`feature/gde-flow-fidelity`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gde-flow-fidelity) | Checkpoint flow fidelity implementation and remaining atlas acceptance |
+| 2026-12-16 10:59:30 | [1cb033a1](https://github.com/vsalesa/good-ai-coding-architecture/commit/1cb033a1b3ac4464d9182313d2ccca3af78f4e8d) | [`feature/gde-atlas-parity`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gde-atlas-parity) | Persist full-documentation parity and staged replacement requirements |
+| 2026-12-16 10:46:01 | [b6af3845](https://github.com/vsalesa/good-ai-coding-architecture/commit/b6af3845534dcb5b98bf8c3ad77e04e0890e9207) | [`feature/portable-collectors`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/portable-collectors) | Checkpoint cross-platform success and GDE browser acceptance |
+| 2026-12-16 10:35:21 | [dbc9428e](https://github.com/vsalesa/good-ai-coding-architecture/commit/dbc9428e4860c573bd349294a62cb15cec26d6c4) | [`feature/portable-collectors`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/portable-collectors) | Checkpoint full declarative atlas projection and cross-platform fix |
+| 2026-12-16 10:28:36 | [b8603b96](https://github.com/vsalesa/good-ai-coding-architecture/commit/b8603b9690a5bc3fd87700ce5ec6cd83fc954e21) | [`feature/portable-collectors`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/portable-collectors) | Checkpoint declarative GDE tool and portable CI roadmap |
+| 2026-12-16 10:24:03 | [28204267](https://github.com/vsalesa/good-ai-coding-architecture/commit/28204267c983554f7440908f72dc26e7dae62ba0) | [`feature/portable-collectors`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/portable-collectors) | Persist approved clickable top-down documentation pattern and implementation backlog |
+| 2026-12-16 10:02:41 | [ab7ed081](https://github.com/vsalesa/good-ai-coding-architecture/commit/ab7ed081a4cc4a40112f201e7fe13a7d07090e58) | [`feature/portable-collectors`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/portable-collectors) | Checkpoint portable collector increment and deferred repository refactor |
+| 2026-12-16 10:01:15 | [c1e4fc96](https://github.com/vsalesa/good-ai-coding-architecture/commit/c1e4fc9655ed2c2e3392299b0d6c5e3cdb559c56) | [`refactor/repository-architecture`](https://github.com/vsalesa/good-ai-coding-architecture/tree/refactor/repository-architecture) | Defer repository restructuring until functional roadmap completion |
+| 2026-12-16 10:00:41 | [891eb4e3](https://github.com/vsalesa/good-ai-coding-architecture/commit/891eb4e3f131559e1c27a32f1d67d36e5bde90f1) | [`refactor/repository-architecture`](https://github.com/vsalesa/good-ai-coding-architecture/tree/refactor/repository-architecture) | Prioritize GAICA self-application and repository architecture refactoring |
+| 2026-12-16 08:15:17 | [d3a1e81f](https://github.com/vsalesa/good-ai-coding-architecture/commit/d3a1e81f24eec30bc5702e4591c47a941a11639e) | [`feature/verification-quality`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/verification-quality) | Record successful atlas and verification CI evidence |
+| 2026-12-16 08:14:03 | [e986b0c3](https://github.com/vsalesa/good-ai-coding-architecture/commit/e986b0c3001cc5a62061a9e4c4b68623e23f6c07) | [`feature/verification-quality`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/verification-quality) | Checkpoint atlas synchronization pending generator validation |
+| 2026-12-16 08:10:46 | [953e13a5](https://github.com/vsalesa/good-ai-coding-architecture/commit/953e13a56211a8504b6c16ab756f81fad5c6a3eb) | [`feature/verification-quality`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/verification-quality) | Make handoff self-contained and reconcile stale backlog with permanent operating rules |
+| 2026-12-16 08:08:53 | [715a2774](https://github.com/vsalesa/good-ai-coding-architecture/commit/715a2774af8997b89bc19eab12d807652146e119) | [`feature/verification-quality`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/verification-quality) | Checkpoint canonical atlas integration and required regeneration |
+| 2026-12-16 08:07:47 | [94facdc8](https://github.com/vsalesa/good-ai-coding-architecture/commit/94facdc8720f752049754b0ad76be277b4be0a79) | [`feature/verification-quality`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/verification-quality) | Record deferred graphical workflow observability spin-off TODO |
+| 2026-12-16 08:06:09 | [8a8ab998](https://github.com/vsalesa/good-ai-coding-architecture/commit/8a8ab998ff8250cdf44639bbf1e22c3642457eaf) | [`feature/verification-quality`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/verification-quality) | Checkpoint reusable verification engine documentation |
+| 2026-12-16 08:03:36 | [0e4b6e44](https://github.com/vsalesa/good-ai-coding-architecture/commit/0e4b6e44c0f4481a660fd4969e27652f038f01e5) | [`feature/verification-quality`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/verification-quality) | Persist successful CI results and remaining mobile job status |
+| 2026-12-16 08:02:53 | [62299d56](https://github.com/vsalesa/good-ai-coding-architecture/commit/62299d56ad5217ebc7ade7bda147f936e2b071d0) | [`feature/verification-quality`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/verification-quality) | Record active CI runs and exact checkpoint under validation |
+| 2026-12-16 08:02:16 | [c2b886a9](https://github.com/vsalesa/good-ai-coding-architecture/commit/c2b886a9458a6ffc45e0a78d9b02729f80b4836f) | [`feature/verification-quality`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/verification-quality) | Checkpoint collector adversarial regression tests |
+| 2026-12-16 08:01:36 | [35dd8a18](https://github.com/vsalesa/good-ai-coding-architecture/commit/35dd8a18308096ab16f03b8c75b7e502a8cc0db8) | [`feature/verification-quality`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/verification-quality) | Checkpoint direct executable binding and portability caveat |
+| 2026-12-16 08:00:58 | [7b236814](https://github.com/vsalesa/good-ai-coding-architecture/commit/7b23681429e806a4de46413656f2f033b3f37455) | [`feature/verification-quality`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/verification-quality) | Checkpoint runtime collector verification and remaining trust gaps |
+| 2026-12-16 08:00:18 | [4feddcd2](https://github.com/vsalesa/good-ai-coding-architecture/commit/4feddcd2abd6e320f7c9699791a375d0af60bb6b) | [`feature/verification-quality`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/verification-quality) | Checkpoint collector provenance schema and enforcement backlog |
+| 2026-12-16 07:59:31 | [5cfb1f27](https://github.com/vsalesa/good-ai-coding-architecture/commit/5cfb1f277bc9fff3adcde3607d280da7c27e7d98) | [`feature/verification-quality`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/verification-quality) | Checkpoint trust model and migration documentation |
+| 2026-12-16 07:58:57 | [b29b362a](https://github.com/vsalesa/good-ai-coding-architecture/commit/b29b362a945f58e53581b1fd7fb053ea6f8abbe7) | [`feature/verification-quality`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/verification-quality) | Checkpoint replay regression coverage |
+| 2026-12-16 07:58:26 | [36f6b591](https://github.com/vsalesa/good-ai-coding-architecture/commit/36f6b5912fe53295c56a58739cabf93027957b82) | [`feature/verification-quality`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/verification-quality) | Checkpoint workflow context binding and replay limitations |
+| 2026-12-16 07:57:45 | [dc4d505c](https://github.com/vsalesa/good-ai-coding-architecture/commit/dc4d505c8a1342fea768d532c1cdb5001adf4a67) | [`feature/verification-quality`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/verification-quality) | Checkpoint command binding regression tests with UTC timestamp |
+| 2026-12-16 07:57:05 | [e165dbcd](https://github.com/vsalesa/good-ai-coding-architecture/commit/e165dbcd0dd3f2232842285f72c5a826a0a5b8ac) | [`feature/verification-quality`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/verification-quality) | Require UTC checkpoint timestamps and remote freshness verification |
+| 2026-12-16 07:55:53 | [302e7045](https://github.com/vsalesa/good-ai-coding-architecture/commit/302e7045d5e5c3e01fb1e12cfebc62d906112818) | [`feature/verification-quality`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/verification-quality) | Persist command binding checkpoint and migration caveat |
+| 2026-12-16 07:54:36 | [0764688b](https://github.com/vsalesa/good-ai-coding-architecture/commit/0764688bd289acc2869a22ce2fabd0b3a4f5738f) | [`feature/verification-quality`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/verification-quality) | Checkpoint legacy receipt regression coverage |
+| 2026-12-16 07:53:42 | [1fcb5093](https://github.com/vsalesa/good-ai-coding-architecture/commit/1fcb50939eb78dba60a9257017f7ba5a78169cd2) | [`feature/verification-quality`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/verification-quality) | Persist cross-chat development checkpoint and continuation rules |
 
 ## Historical branch notes
 
 The following archive is read-only evidence. Ignore superseded instructions, including any branch-local writing rules. Repeated lines already present in main or a preceding snapshot are omitted. Source links preserve original context and formatting. The timeline also covers intermediate versions superseded before these snapshots.
 
-### claude/unified-handoff · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/e9f67143a8fd14fe01f092022931c08ff291e83f/HANDOFF.md)
+### claude/unified-handoff · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/e9f67143a8fd14fe01f092022931c08ff291e83f/HANDOFF.md) · [`claude/unified-handoff`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/unified-handoff)
 
 <details>
 <summary>Historical notes only · expand to read</summary>
@@ -570,6 +628,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > | 2026-12-21 | claude/unified-handoff | dev | Unified HANDOFF.md: 7a73d6f (Claude + ChatGPT work, PR #30 fix) + main bf094d9 (research checkpoint v1.5). Nothing dropped; heads recorded in entry below | see entry | #41 |
 > 
 > ## 2026-12-21 11:27 UTC [branch: fix/gaica-plan-and-test-evidence] [dev] P0 corrections for #35 and #40 (59cafab6cc8ec62f252513af817a50d0bda4f389)
+>
+> Work branch · [`fix/gaica-plan-and-test-evidence`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-plan-and-test-evidence)
+>
 > 
 > - **chatgpt: found:** The nine-field change format introduced at 2788438 omitted the dependency list on appended rows. The orderer treated a missing list as empty while the validator required one. Legacy input still works. Only the optional last column changes dependencies on edits. A blank last column clears them.
 > - **chatgpt: implemented:** Use workflow_draft.new_change for both the placeholder and filled rows. Refill an older incomplete step by ID with prerequisites or an explicit empty list, then run review and seal. Existing risk and impact decisions survive. A malformed draft names the step to repair. Sealed data and approval requirements remain intact.
@@ -578,35 +639,53 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - **chatgpt: verified:** Inspected all 32 original branch tips and four open PRs. Only fix/gaica-testing-enforcement at 2788438 and claude/project-thread-8dwnji at 7716859 had workflow_plan_lines. Only the latter had the unsafe suffix fallback. Carry PR #30 code ad55c7fa10c13c2063303b7f71fc836646aaa7eb into this correction. The two versions diverged in workflow_draft.py and workflow_plan_lines.py. Retain the by-reference layout, extra record kinds and derived placeholder rules here. PR #29 and PR #25 have independent conflicts against main in HANDOFF.md and CLAUDE.integration.md respectively. No changes to those PRs.
 > 
 > ## 2026-12-21 11:27 UTC [branch: fix/gaica-plan-and-test-evidence] [test] Installed regression tests (59cafab6cc8ec62f252513af817a50d0bda4f389, #35, #40)
+>
+> Work branch · [`fix/gaica-plan-and-test-evidence`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-plan-and-test-evidence)
+>
 > 
 > - **chatgpt: verified:** Linux, Python 3.12.16. python3 -m unittest discover -s tests -v passed 445/445 in 283.786s on the code tree of 59cafab6cc8ec62f252513af817a50d0bda4f389. The original eight independent probes passed. Earlier preflight caught an error message that counted the optional field as mandatory. Corrected the diagnostic and kept the existing assertion.
 > - **chatgpt: verified:** Run python3 -m unittest discover -s tests -p test_plan_and_evidence.py -v. This covers legacy edits, dependency ordering, invalid graphs, an older broken draft and the shipped unittest adapter. One passing ID for two module paths stays EXECUTING. Two distinct matching results reach COMPLETE and quality PASS. Temporary projects used fixture approval. Additional local checks covered 24 orders of a four-step graph and 8,464 small reference/result sets. Explorer evidence, architecture generation, GDE generation and links passed.
 > - **chatgpt: pending:** Check CI for the final branch tip and run the live Claude acceptance separately. This checkpoint does not close P0 or authorize a release.
 > 
 > ## 2026-12-21 11:26 UTC [branch: fix/gaica-testing-enforcement] [dev] P0 corrections for #35 and #40 (ad55c7fa10c13c2063303b7f71fc836646aaa7eb)
+>
+> Work branch · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - **chatgpt: found:** The nine-field change format introduced at 2788438 omitted the dependency list on appended rows. The orderer treated a missing list as empty while the validator required one. Legacy input still works. Only the optional last column changes dependencies on edits. A blank last column clears them.
 > - **chatgpt: implemented:** Use workflow_draft.new_change for both the placeholder and filled rows. Refill an older incomplete step by ID with prerequisites or an explicit empty list, then run review and seal. Existing risk and impact decisions survive. A malformed draft names the step to repair. Sealed data and approval requirements remain intact.
 > - **chatgpt: implemented:** Keep PR #30 on its strict exact-ID check. The new shared regression cases also guard against #40, which first appeared in 4da220d on the descendant Claude line. The paired correction is on fix/gaica-plan-and-test-evidence (code 59cafab6cc8ec62f252513af817a50d0bda4f389). Preserve the new regression file when bringing the two lines together.
 > 
 > ## 2026-12-21 11:26 UTC [branch: fix/gaica-testing-enforcement] [test] Installed regression tests (ad55c7fa10c13c2063303b7f71fc836646aaa7eb, #35, #40)
+>
+> Work branch · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - **chatgpt: verified:** Linux, Python 3.12.16. python3 -m unittest discover -s tests -v passed 423/423 in 260.247s on the code tree of ad55c7fa10c13c2063303b7f71fc836646aaa7eb. The original eight independent probes passed. Earlier preflight caught an error message that counted the optional field as mandatory. Corrected the diagnostic and kept the existing assertion.
 > - **chatgpt: verified:** Run python3 -m unittest discover -s tests -p test_plan_and_evidence.py -v. This covers legacy edits, dependency ordering, invalid graphs, an older broken draft and the shipped unittest adapter. One passing ID for two module paths stays EXECUTING. Two distinct matching results reach COMPLETE and quality PASS. Temporary projects used fixture approval. Additional local checks covered 24 orders of a four-step graph and 8,464 small reference/result sets. Explorer evidence, architecture generation, GDE generation and links passed.
 > - **chatgpt: pending:** Check CI for the final branch tip and run the live Claude acceptance separately. This checkpoint does not close P0 or authorize a release.
 > 
 > ## 2026-12-20 14:10 UTC [branch: claude/project-thread-8dwnji] [test] Review of ChatGPT's latest writes (8cc3816, #41)
+>
+> Work branch · [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji)
+>
 > - **claude: verified:** Fetched all branches at 14:10 UTC. ChatGPT wrote (a) `main` bf094d9 (12:26 Madrid): a "Post-P0 research checkpoint v1.5" entry in main's HANDOFF.md, research only, says not to interrupt P0; (b) branch `docs/gaica-alternatives-v1-5` 82d197e: 33 SVGs + `docs/research/alternatives-v1.5/README.md`, no code. Neither touches `.claude/engineering` or tests, so no conflict with #40 or P0.
 > - **claude: found:** `main`'s HANDOFF.md and this branch's HANDOFF.md are different files (main lacks the P0-P5 work, branch index and prefix guide). Entry bf094d9 is NOT in this branch's HANDOFF; this entry is its reference. Reproduce: `git diff 8cc3816 origin/main -- HANDOFF.md`.
 > - **claude: pending:** Victor to decide where the single live HANDOFF.md lives (main vs fix/gaica-testing-enforcement) so both writers read one file. No merge into main done by Claude.
 > 
 > ## 2026-12-20 10:25 UTC Claude working-rule + activity log (for ChatGPT)
+>
+> Recorded in · [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji)
+>
 > - **Rule from Victor:** Claude records every piece of work as a reference in this file (SHA, issue/PR, files, why) in the same increment, and refreshes from GitHub before writing to check what ChatGPT wrote. ChatGPT: do the same so both writers see each other's work.
 > - **Claude activity so far on branch `claude/project-thread-8dwnji` (issue #40):** 6e5d4f1 cheap steps; a7ce3fa single contract + hash store; 4da220d second pass; 2e49eab third pass (automation compaction, report/pages derived); f32ed23 + merge 6b1c1cc: v4 diagrams and analysis saved in `docs/architecture/diagrams-v4/` (also `/mnt/project-files/gaica/diagramas/`). Details are in the entry "Less duplicated JSON" below.
 > - **Rule (Victor 10:25 UTC):** every test run, development entry and incident (bug, block, failure) in this file names its branch and exact SHA. Entries above for #40 are all on branch `claude/project-thread-8dwnji` (suite 434/434 at 2e49eab; focused `test_ci_portability_scope` + `test_explorer_contracts` OK at f32ed23).
 > - **Merged from the other writer:** 0bfcbf0 and 9f89167 (HANDOFF only: #41 benchmark, GCR table-coverage experiment). Nothing else from ChatGPT found on the remote at this time.
 > 
 > ## Standing rule · Parallel work with Claude and ChatGPT (owner, 2026-12-20)
+>
+> Recorded in · [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji)
+>
 > 
 > Use GitHub as the source of truth. Before relying on any document from chat, memory or a local copy, resolve the relevant branch and read the current document from GitHub. Pin historical evidence to its original SHA and identify it as historical. Immediately before writing, recheck the remote head and reread the target file. If either changed, reconcile the other agent's additions and revalidate affected findings. Use a SHA-guarded update, never overwrite concurrent edits, then verify the published diff. Keep findings in this handoff with the prefix `chatgpt: found:`, tested SHA, reproduction, status and next check.
 > 
@@ -627,14 +706,23 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - **claude: verified:** Reviewed this guide at 17744ec; accepted. Claude will use the same five prefixes with `claude:` (e.g. `claude: implemented:`), one heading per entry with `[branch: x] [dev|test|incident]`, and a row in the branch index. Claude refreshes from GitHub before each write.
 > 
 > ## 2026-12-20 10:31 UTC [branch: claude/project-thread-8dwnji] [dev] Document ChatGPT prefixes (61fb13bc60be1678b188aa9aee1eb9b600f88f99, #41)
+>
+> Work branch · [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji)
+>
 > 
 > - **chatgpt: implemented:** Added the [prefix guide](#chatgpt-handoff-prefixes) to `HANDOFF.md` so both writers can distinguish observations, checks, proposals, changes and open work. The SHA above is the GitHub revision edited.
 > 
 > ## 2026-12-20T09:53:33Z · [Benchmark and proposals #41](https://github.com/vsalesa/good-ai-coding-architecture/issues/41)
+>
+> Recorded in · [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji)
+>
 > 
 > - **chatgpt: found: GCR can rank the correct pattern first and omit its content (#32, #41).** Code `2e49eab` unchanged at docs head `0bfcbf0`. On Linux Python 3.12.16, `python3 tools/benchmark_gcr.py` ranked the expected document in the top five for 13/13 queries but included it in 11/13. The first matching tables for MVC/hexagonal and MCP/A2A are larger than the optional budget. Even `--budget 5000` stayed at 11/13 in cascade. A temporary read-only probe with matching whole rows plus headers reached 13/13 at the original 2,500 bytes. On 12 extra table-focused queries, document inclusion improved 6 → 11, yet only 6 included both expected terms. #41 has the replay protocol, inputs, 10 external references and the paired CLI benchmark. No runtime changes or acceptance. Next proposed check: assess row-level relevance and byte provenance on independent cases before considering a change. The two P0 findings below remain the first priority.
 > 
 > ## 2026-12-20T09:47:48Z · Parallel review for #33, #34, #35 and #40
+>
+> Recorded in · [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji)
+>
 > 
 > Reviewed code and remote head `2e49eabc1e0cf48b61c2329736971a32a4d9d06b` on `claude/project-thread-8dwnji`. This entry adds evidence only. Findings open, proposed priorities below. No fixes or owner acceptance implied.
 > 
@@ -647,6 +735,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > The first three reproductions agree on `4da220d` and `2e49eab`. Linux, Python 3.12.16, `python3 -m unittest discover -s tests -v` passed 430/430 (161.565 s) then 434/434 (157.405 s) respectively. The additional reproductions above are outside that suite. Architecture, GDE generation and checks, and atlas links passed. No live Claude session. No Actions runs found for `2e49eab` at review time. Next step proposed for coordination: on a fresh pull, turn the two P0 cases into failing integration tests before changing the controller. #39 stays parked.
 > 
 > ## 2026-12-20 Less duplicated JSON: references instead of copies (#40; implemented, NOT accepted)
+>
+> Recorded in · [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji)
+>
 > 
 > Owner (Victor, 2026-12-20): working JSONs carry references; the full contract lives in one place; copies only as a justified exception; change what is needed to avoid impact. Analysis: `/mnt/project-files/gaica/json-duplication-analysis.md`, issue #40.
 > 
@@ -672,6 +763,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 >   - **Third pass (only the sealed contract may be duplicated):** (1) the repeated `automation` block is no longer written for ruled-out rows (NOT_APPLICABLE/REJECT with the standard block): `workflow_rows.compact` on write, `expand` on read, repair digest computed on the compact form; evaluation.json 33,960 -> 25,932 B (-24%) before seal. (2) `report.md` and `pages/` are derived: `ensure_report` rebuilds them from the bundle when missing and only if the rendered manifest equals `bundle["dossier"]` (identical hashes, test `test_report_and_pages_are_rebuilt_from_the_contract_with_identical_hashes`); an altered page stays a tamper block; they are excluded from restore points (3 points: 229,946 B vs 316,350 B, -27%). (3) `decision.json` KEEPS mode/architecture/scaffold: the shared gate `quality.approval_problem` reads them from the record before any workflow check (`test_the_approval_record_keeps_its_three_plan_fields_because_the_shared_gate_reads_them_first`). (4) the restore-point copy of the contract IS the contract (the allowed exception): after `amend` + reseal the live bundle differs and `back` must restore the older bytes (`test_back_after_amend_needs_the_stored_copy_of_the_older_contract`). Nothing else is deferred. F9 free-text control and #39 gateway stay parked. Suite 434/434. Diagrams (flow, references, file vs view, seal/restore/doctor, turns) and the analysis are saved in `docs/architecture/diagrams-v4/`.
 > 
 > ## 2026-12-19 Plan as flat lines (#35) and a bigger discovery cut for light tasks (implemented, NOT accepted)
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - **Flat-line plan template:** during PLANNING `workflow.py fill --lines -` now fills plan records, one line each (`plan|title|goal|architecture|scaffold`, `skill|…`, `brainstorm|…`, `node|current/target|…`, `contract|…`, `change|id|title|paths|method|reason|contracts|tools|check_ids|operation_ids`, `case|…`, `framework|…`, `target|…`; `;` separates list items). `contract` lists the formats (`plan_lines`). Module `workflow_plan_lines.py`. Records with an id update in place or replace the blank placeholder; all-or-nothing with per-line errors. Locked/controller-owned parts cannot be written this way: `mode`, `options`, `patterns`, `tools`, risk/rollback/verification derived by GAICA, N/A rows (unknown record kinds are rejected). Tests: `test_plan_lines_fill_the_blank_records_and_leave_controller_parts_alone`, `test_plan_lines_are_all_or_nothing_and_say_what_is_wrong`.
 > - **Still JSON (open, reason):** tools/scaffold rows with automation assessment, `design_contract`, `testing.not_applicable`, edges of the architecture graphs: richer shapes, not worth a line format until a real trial shows they cost tokens. The JSON draft stays valid; lines are optional.
@@ -679,6 +773,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - **Waiting on the owner, prepared:** real comparable trial with an LLM (guion `/mnt/project-files/gaica/p5-comparable-trial.md`, replay `p5_replay.py`); F9 (policing free text) waits for the trial; leftover files for P4 #3 stay a manual move (auto-archive would delete work).
 > 
 > ## 2026-12-19 add-test-check checked end to end; shipped test adapter fixed; GCR bench measured (implemented, NOT accepted)
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - **`add-test-check` already existed** (registers the shipped adapter as a check through the controller, no hand edit of policy.json; refused after sealing; test `test_add_test_check_registers_the_shipped_adapter_without_hand_editing_policy`). What was missing was an end-to-end proof: `test_a_registered_test_check_runs_real_unittests_from_seal_to_a_verified_step` (add-test-check, plan with code and tests in one step, approval, real unittest run, receipt names the planned case). It found a **real bug in the shipped adapter**: it discovered `tests/` as the top-level directory, so the project's own modules could not be imported (`ModuleNotFoundError`) and ids lacked the `tests.` prefix. Fixed: project root on `sys.path`; ids are `tests.test_x.Class.method` when `tests/__init__.py` exists, `test_x.Class.method` otherwise (`test_shipped_adapter_finds_code_next_to_tests_with_and_without_a_tests_package`). No human click is needed for it: the sealed dossier shows the exact command and the person approves that.
 > - **Installed version in status:** already shown by `status --summary --text` (`test_status_summary_shows_the_installed_version_and_commit`, `test_manifest_records_the_source_commit_*`).
@@ -687,6 +784,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - **Fix (coordinator finding on 764d954):** `review` filled derivable fields and reordered steps but did not remember it, so `seal` found nothing to change and the plan card omitted "Filled in by GAICA" and `steps_reordered`. `planning_inputs` now stores `filled_by_gaica`, `steps_reordered` and `check_order_fixed` in the state (deduplicated) and `seal` consumes them before writing the state; `amend` clears them. End-to-end test `test_review_then_seal_still_reports_what_gaica_filled_in_and_reordered` (verified to fail without the fix). Suite 410/410.
 > 
 > ## Open-cases register (owner: "me da igual que esten abiertos mientras esten cubiertos en el plan"; head after this commit)
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > | Case | Covered by (test) | Still open and why |
 > |---|---|---|
@@ -703,6 +803,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > Suite 411/411 expected. Nothing from the owner's list was dropped; every row above is either done with a test or open with its reason.
 > 
 > ## 2026-12-19 LLM-facing communication: #34 blocks carry expected value + exact command; #37 `help <command>` (implemented, NOT accepted)
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - **#34:** every CLI failure now carries `expected` (allowed value/format) and `fix_command` (exact), `status.blocked_help` likewise (`workflow_hints.py`: specific hints for schema fields, test-case evidence, automation mismatch; per-kind hints; doctor as fallback). Test: every block reason in the source gets both.
 > - **#37 part 1:** `workflow.py help <command>` (`workflow_reference.py`): what/arguments/example/typical errors for every command; tests assert every parser command has an entry and its example parses with the real parser. `amend` is human-only in the installer allow-list policy; `help` is allowed.
@@ -716,6 +819,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - Suite 395/395. Next: measure and trim `init` output (#33), per-phase DO/DON'T table (#37).
 > 
 > ## 2026-12-19 P5 blocker: check-order validator, `amend`, block inventory (implemented, NOT accepted)
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - **Root cause of the P5 stop:** sealed plan C1 (code) ran check `unit`, whose tests were created only in C2; C1 could never verify and C2 could not start. Same class as P4's CK002. **Fix 1 (f954d00):** `plan_report.validate_check_order` rejects at seal a check scheduled before the step that creates the tests it needs (plain message); contract instruction says to put tests with their code.
 > - **Fix 2 `amend` (human click, hook action `amend`):** allowed in APPROVAL/READY/EXECUTING only while nothing is verified; returns to PLANNING with the sealed plan written back to plan.json, cancels the approval (re-seal + re-approve), keeps written files by recording `state["baseline"]` (used by discovery/configure/runtime checks and `bundle["baseline"]` in `next_step`; `state["initial"]` stays as evidence). Catalogue rebuild check skipped after amend. Limit shared with MAX_RECOVERIES.
@@ -725,16 +831,25 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - Suite 390/390 (also 5522c40 and d3a90e8 CI green).
 > 
 > ## 2026-12-19 P5 trial (gaica_test_3, GAICA e734adb) findings and fixes (implemented, NOT accepted)
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > Full table and status: `/mnt/project-files/gaica/p5-fixes-plan.md` (living). Measured: 5 facet answers resolved 11/45 rows without the model; `fill` 23 rows in one call; Task size light. Frictions found live and fixed in this entry's commits: (F1-F3) controller-written plain native questions for mode, facets (2 questions, 5 facets) and review groups (`plain_questions`, no jargon, real command shown); (F4) plan draft ships blank rows with exact shapes and the contract documents `not_applicable` as {contract: {technique: reason}} (6-7 failed `review` runs in the trial came from guessed shapes); (F5) agent must not ask its own approval, `speaking` rules in init/status/hook; approval prompt no longer prints internal owner names; `approve` returns the exact `start <id>` command (agent had tried `start --name C1`); installer adds `permissions.allow` for routine controller commands, never approve/reopen/back/init; hook denies piping controller output into code and points to `executable-workflow.md` "Asking the controller for information". Pending: F6-F10 in the plan file. Limits: agent free text between tool calls is not enforceable by hooks; allow rules rely on the hook's "ask" for human-only actions.
 > 
 > ## 2026-12-19 Phase reading pointers + two more plain-language messages (implemented, NOT accepted)
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - **Decision (owner "sigue" after the GCR proposal; non-critical, recommended option):** for phase guidance the controller names the reference sections to read (`workflow_help.GUIDANCE`/`reading`, shown as `read_now` in `init`/`status` and "Read now" in the hook context) instead of relying on the agent to call GCR. Curated map because the phase is known; GCR stays for open questions. A test checks every pointer is a real heading. Whether it reduces repair loops is unmeasured. Research record: issue #32 (GCR retrieves guidance, not code; Graphify finds code; complementary).
 > - **Plain messages added:** the five facet questions (catalogue #3) and "tests did not report which cases passed" (#8). `status` exposes `facets_answered`.
 > - Suite 381/381.
 > 
 > ## 2026-12-19 Complexity meter: one deterministic size tier (owner-approved idea; implemented, NOT accepted)
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - **What:** `workflow_complexity.assess(intent, facets)` returns `light | standard | large` with plain reasons. light = small/unspecified intent and all five facets answered "no"; large = complex intent (architecture, migration, complex_refactor, complex_feature) or two or more "yes"; otherwise standard. Shown in `status`, `status --summary` (row "Task size") and `confirm-facets`.
 > - **Behaviour change (real):** `autonomy.mode: adaptive` now resolves to `automatic` only for tier light, so a declared migration/architecture task is never delegated even when every facet is "no" (before this, it was). Hard-gated categories and the sealed final approval are unchanged. The intent is passed into the ledger build/verify so seal and verify agree.
@@ -742,6 +857,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - **Limits / not done:** the tier only drives review ownership today. Not yet: skipping discovery rows by tier, auto-running `add-test-check`, or a lighter plan format; those need real-run data from the next P4-style trial. Existing project policies still need `adaptive` set by the owner.
 > 
 > ## 2026-12-19 Recovery: restore points, doctor, reopen, back (owner requirement; implemented, NOT accepted)
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - **Why:** P4 stopped at C2 and 59% of the time was redoing work; the only exit was `init --restart`. Owner: "there must always be a way forward". Design: `/mnt/project-files/gaica/recovery-plan.md`.
 > - **What:** `workflow_recover.py`. Restore points (`.hms-state/restore/<task>/NNN-label/`) of the controller's own files (state, draft, plan, evidence, review, backlog, sealed task folder) are saved at `plan`, `seal` and every verified slice (max 30). `restore-points` lists them. `doctor` (read-only) explains a block in plain words and ALWAYS returns at least one action (reopen the slice that owns the changed files, undo manually, back, or restart), first one recommended. `reopen SLICE` forgets that verified slice and later ones and makes the slice active again (phase EXECUTING) so its files can be corrected inside its approved paths and verified; its operation receipts are kept so nothing is run twice. `back` returns to the previous restore point. Max 5 recoveries per task, each logged in `state.recoveries`.
@@ -750,6 +868,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - **Limits:** project files are NEVER restored (so `back` after files changed can leave a block that `doctor` then explains; prefer `reopen`); hook gating is not cryptographic; restore points are not in git; reopening a slice whose later slices applied operations may need those redone by hand; `amend` (R5, change the plan without restart) not built.
 > 
 > ## P4 run findings register (for the next agent, incl. ChatGPT) — 2026-12-19T00:10Z
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - **Status of P4:** the owner's real greenfield run (GAICA at `a5dcfcb`, project `~/git/gaica_test_2`, task CLI `expense_summary.py`) is **in progress/blocked, not accepted**. Evidence is to be uploaded by the owner to `vsalesa/gaica-validation` (read-only for Claude). Nothing below is a claim of P4 acceptance. States: everything here is **observed or proposed; nothing in this register is implemented**.
 > - **Measured (owner's `phase_log`, UTC):** init 22:11:55 -> confirm-mode 22:12:18 (0m18s) -> plan 22:16:12 (3m54s discovery) -> seal 22:42:30 (**26m18s planning, 69%** of 38m04s; includes ~18 human review cards, LLM vs human time not separable) -> start 22:49:59 (7m29s approval incl. hand-written `decision.json`) -> **second `init` 22:57:00** (restart after `start`). Discovery was NOT the longest phase in this run. Tokens not yet measured (`/cost` pending). Final: 12/12 tests pass with the owner-fixed adapter; `verify C2` blocked by the slice boundary (correct behavior).
@@ -774,18 +895,27 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - **Next executable task:** wait for the owner's P4 evidence upload; compute rows N/A/HUMAN_REVIEW, tokens and manual-step count against `/mnt/project-files/p3/gaica-001-baseline.md`; then propose the ordered improvement plan for owner approval. Reverse handover to ChatGPT due 2026-12-23.
 > 
 > ## 2026-12-19 the agent is taught the commands (owner: "a failure we have had")
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - New `workflow_help.py`: a phase-aware cheat sheet (command, example, why) delivered by the controller itself in `init`, in full `status` (`commands`) and in the SessionStart/UserPromptSubmit hook context, so the agent does not depend on having read the references. A test asserts that every workflow action in the CLI is taught for at least one phase and that nothing documented is missing, so a new command cannot ship unannounced. Phase-specific: approve appears only in APPROVAL, fill/confirm-facets/add-test-check in DISCOVERY.
 > - Owner principle (2026-12-19, "corset"): tight rails by default, loosened on purpose and by the human, never by accident. Idea registered, not approved: a visible rails level with per-rule loosening and an audit record (who, when, why); `autonomy.mode: adaptive` is the first instance. Hard categories and the final sealed approval stay out of any loosening.
 > - Not verified: whether a real agent follows the list (the P4 agent ignored GCR instructions); needs a real run.
 > 
 > ## 2026-12-19 `workflow.py query` (owner idea: the agent must not program to obtain information)
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - Read-only lookups: `query paths` (path map with `exists` flags), `query remaining` (undecided rows: id, group, candidate), `query row --name ID_OR_NAME`, `query get --name a.b.0.c` (dotted path over the state; a wrong path lists what exists at that level; output capped at 20 KB). Owner asked JMESPath vs jsonquery: decision (Claude, non-critical) = no query language now (stdlib-only, no dependency, no new attack surface); named queries plus dotted get cover the observed needs; vendoring JMESPath stays an option if a real need appears.
 > - Also `query files [--name SUBSTRING_OR_GLOB]` (live project files, sorted, capped at 200 with `truncated`) so the agent never explores to find a file, and `query next [--name N]` (next N undecided rows with reference, default 1, max 20): the owner's foreach idea; walk the rows one by one or in batches and answer each with a `fill` line. Tradeoff not measured: one-by-one lowers per-call context but adds calls.
 > - Tests: 4 new query tests; full suite run follows; CI of the exact head pending.
 > 
 > ## 2026-12-19 plain-language messages in `status --summary` (implemented, not accepted)
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - New `workflow_messages.py`: a templated, controller-derived `message` {title, text, options[{label, recommended}], detail} for each situation (mode question, discovery progress, planning, awaiting approval, executing, blocked by files outside the plan, blocked generically, complete). Counts come from the controller; phase names, hashes and command names are kept out of title/text/labels and live in `detail`. Recommended option always first; tests assert no jargon and exactly one recommended option.
 > - Harness independence (owner, 2026-12-19): `status --summary --text` prints the message as text, and the SessionStart/UserPromptSubmit hook shows it to the person through `systemMessage`, so presentation does not depend on the agent running a command or on the model. Real Claude Code rendering of `systemMessage` is not accepted yet.
@@ -793,6 +923,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - Tests: 366/366 locally. CI of the exact head pending.
 > 
 > ## 2026-12-19 one-click human approval (owner requirement; implemented, NOT accepted, real Claude acceptance pending)
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - `workflow.py approve` replaces hand-writing `decision.json` with hashes. Flow: the agent runs the command; the PreToolUse hook sees `workflow.py ... approve`, builds a plain-language summary (plan architecture, steps, files, test cases, count of choices) and answers `permissionDecision: "ask"`, which shows Claude Code's native Yes prompt; it also arms a single-use token `.hms-state/workflow/approval-token.json` (task, exact bundle SHA-256, 5-minute expiry). Only if the human answers Yes does `approve` run; it consumes the token (any failure also deletes it), writes `decision.json` from the sealed bundle (`approved_by: Human (native confirmation prompt)`, `approval_reference: native-confirmation <UTC>`, all required decision ids acknowledged) and logs `approve`. Without a fresh matching token it refuses.
 > - The hook denies in permission modes that do not really prompt (`auto`, `dontAsk`, `bypassPermissions`) and when nothing awaits approval.
@@ -800,17 +933,26 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - Tests: 361/361 locally (new: approve flow, single use, stale/foreign token, refused modes, wrong phase). CI of the exact head pending.
 > 
 > ## 2026-12-19 `add-test-check` (P4 friction: hand-editing policy.json) and GCR zero-use finding
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - `workflow.py add-test-check --name NAME` (DISCOVERY/PLANNING only) registers the shipped adapter as a required check: `argv ["python3", ".claude/engineering/templates/python_unittest_adapter.py"]`, `capture_metrics`, `require_test_counts`; refreshes governance via `configure_tools`; refuses a duplicate id or an invalid name; refused after sealing. No project file is created (the adapter is run from the controller folder), so the file boundary is untouched, and the exact command still appears in the sealed dossier for human approval (execution definitions stay human-reviewed). Tests: 2 new, suite green locally.
 > - GCR finding (owner worry, from the P4 run): `gcr-stats` reported `not_observed` (0 recorded calls). GCR is only used if the agent chooses to run `gdc.py --invoke gcr.context` (instruction text in CLAUDE.integration.md; the hook only prints a reminder), so use depends on agent initiative, against the "nothing left to the agent" principle. In a greenfield task there is also little to retrieve. Not proven: whether the P4 agent saw/ignored the instruction, or whether retrieval would have helped. Proposal (not implemented): the controller invokes GCR itself at fixed points (start of PLANNING; before each slice) in rework mode and records the call, and greenfield skips it; measure benefit with the existing GCR eval bench before enlarging its role.
 > 
 > ## 2026-12-19 efficiency E2: `fill` one line per simple row (implemented, not accepted)
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - `workflow.py fill --lines FILE|-` expands `ref|DECISION|BASIS|source|reason` lines (ref = row id or unique exact candidate name; split on the first four `|`, so the reason may contain `|`) into full rows: identity untouched, short argument `{basis}`, standard NOT_APPLICABLE automation block. Only REJECT and NOT_APPLICABLE fit a line (they are 34 of 45 rows in the P4 run); APPLY/EVALUATE/DEFER need the full argument, next action and a real automation assessment, so they stay in the JSON draft. In rework mode only NOT_APPLICABLE with a non-project basis fits (other rows need file evidence). All-or-nothing: every bad line is reported, nothing is written; never overwrites a decided row; DISCOVERY only; refused while a repair is pending. Use stdin (`--lines -`): a file inside the project counts as an unapproved change (it broke the boundary in P4 with `notas.md`).
 > - E5 (derive plan sections) re-evaluated: `plan` already pre-fills `options`, `patterns` and `tools` from the reviewed evaluation (workflow_draft.py), so the duplication seen in plan.json is not extra model output. Remaining plan cost (testing cases, skill discovery) is unmeasured; no change made. Decision: measure on the next run before building more.
 > - Tests: 355/355 locally (new: fill x4). Expected on the P4 sample (estimate, unmeasured): facets resolve 11 rows, lines cover most of the other REJECT/N-A rows, so the model writes full JSON only for the ~11 APPLY/EVALUATE/DEFER rows.
 > 
 > ## 2026-12-19 efficiency E3 + E4: project facets and adaptive autonomy (implemented, not accepted)
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - `workflow.py confirm-facets --facet ui=no --facet persistence=no ...` (five facets: ui, persistence, network_api, async_events, multi_service). Recorded in state as `facets` (source: native human question; the controller cannot prove the human answered, same limit as confirm-mode). Options a "no" rules out are written into the draft as NOT_APPLICABLE, basis REQUIREMENT, short argument, standard automation block: MVC, MVVM, REST, GraphQL, gRPC, Repository, CQRS, Event-driven architecture, Microservices, Django startproject/startapp, Full Stack FastAPI Template (11 of the 19 N/A rows in the P4 run; the rest, e.g. uv, cookiecutter, copier, remain model judgment). Never overwrites a row the model already decided; idempotent; DISCOVERY only; refuses while a repair is pending. `init` returns `facet_questions`. Not gating: skipping it just leaves rows to the model.
 > - `autonomy.mode: adaptive` (now the shipped default for NEW installs; existing `policy.json` files are project-owned and keep their value, so an existing project must change `critical` to `adaptive` by hand until a human-run command exists): all five facets "no" resolves to `automatic`, otherwise `critical`. HARD categories (execution definition, external install, high risk, migration, sensitive impact, unknown impact, security candidate) and the final sealed approval are never delegated. Ledger `config` records `configured_mode: adaptive`. The same facet answers feed `review`, `seal` and the approval verification, so the ledger cannot drift.
@@ -818,6 +960,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - Next: compact one-line LLM fill (`id|DECISION|...`) and derived plan sections (E2/E5), then plain-language user messages, then the Recovery plan.
 > 
 > ## 2026-12-19 efficiency E1: short argument for REJECT / NOT_APPLICABLE (owner decision, card)
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - Victor chose "1 field for REJECT and N/A" (2026-12-19). Those rows now carry only `argument.basis`; `reason` is the motive. APPLY/EVALUATE/DEFER keep the four-part argument and the duplicate-argument check. Blank leftover fields count as short form; a partially filled argument is still validated in full. Stored row shape: `argument = {"basis": ...}`; dossier and plan `options` read it tolerantly (tradeoff falls back to the row reason).
 > - Expected effect on the P4 sample: the argument was 46% of row text; 34 of 45 rows were REJECT/N-A. Not yet measured on a real run.
@@ -826,6 +971,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - Standing rule: non-critical decisions take the recommended option without a card.
 > 
 > ## 2026-12-19 analysis: where discovery/plan bytes go in the P4 run (proposal, not approved)
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > Measured on `evaluation.json` of run b22cb3 (45 rows, 40,248 B compact; bytes are a proxy, tokens not recorded):
 > - 13% controller-owned echo (`id`, `group`, `candidate`, `reference`: immutable, the model re-emits them).
@@ -837,28 +985,43 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - Proposed design (needs approval): (1) one native facet question (UI? persistence? network API? async? multi-service?) + size tier lets the controller pre-resolve N/A rows with a templated REQUIREMENT argument; (2) the model returns compact lines `id|DECISION|reason` and the controller expands the full row (identity, automation block, argument skeleton; full argument only for APPLY/EVALUATE); (3) derive plan `options`, `skill_discovery` and test-case skeletons; (4) tool presence (`which`) fills "existing tool" rows. Estimated model output 40 KB -> about 8-10 KB: an estimate, to be measured.
 > 
 > ## 2026-12-19 patch 4 (P4 findings F3/F4): shipped test adapter + "never rewrite the draft" rule
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - New `.claude/engineering/templates/python_unittest_adapter.py` (installed with the controller) prints `GAICA_METRICS`/`GAICA_CASES` from the real result object; `testing-enforcement.md` now points to it instead of an inline snippet and says not to write or edit one. `executable-workflow.md`: never rewrite `evaluation.json` wholesale; edit mutable fields only, fix diagnosed fields with `repair`.
 > - Red test first (`ShippedTestAdapterTests`: runs the adapter on a pass/fail/skip project). Full suite 338/338 after re-anchoring. CI of the exact head pending. Implemented, not accepted.
 > - Not done: an `add-test-check` command so the agent never edits `policy.json` (post-P4 list).
 > 
 > ## 2026-12-19 patch 3 (P4 finding F5): installed source commit recorded and shown
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - `install.py` now writes `source_commit` in `.hms-state/installer/manifest.json` (schema stays 1, additive): `GAICA_SOURCE_COMMIT` env, else `git rev-parse HEAD` of the installer's own folder, else `unknown` (never guessed). `status --summary` gains `installed {version, commit}` and an `installed` row ("0.8.1 (abc1234)", or "commit unknown"), derived from the manifest by the controller.
 > - Limit: an npx install from a tarball without `.git` records `unknown`; the npx launcher should pass `GAICA_SOURCE_COMMIT` (not done, needs the release flow).
 > - Red tests first (`test_manifest_records_the_source_commit...`, `test_status_summary_shows_the_installed_version_and_commit`). Full suite 337/337 after re-anchoring. CI of the exact head pending. Implemented, not accepted.
 > 
 > ## 2026-12-19 patch 2 (P4 finding F3): immutable-field error says what to fix
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - `immutable_field` diagnostics now name the expected value and point to `catalogue.queue` in `.claude/engineering/workflow/state.json`, and say to use `repair`, never rewrite the draft. Red test first (`test_identity_change_names_expected_value_and_where_to_find_it`). Full suite 335/335 locally; CI of the exact head pending. Implemented, not accepted.
 > 
 > ## Deferred idea — GAICA as a service behind an MCP server — 2026-12-18T23:30Z
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - Owner idea (Victor, 2026-12-18): move GAICA to a service exposed through an MCP server so the workflow is more agile. **Deferred; not approved; not started.** Recorded in issue #17 and tracked as its own incident #31 (design not yet approved); do not implement without explicit approval.
 > - Motivations observed in the owner's P4 run (evidence, not a design): one-click human approval through the client instead of hand-written `decision.json`; one authoritative place for state and installed version (the installer manifest records only semver, not the commit); the controller, not the agent, owning restarts (see the `init --restart` defect above); less per-project file copying.
 > - Open questions for a future design (unanswered): hosting and trust model (the approval must stay human-only and unforgeable by the agent), offline/CI use, how local hooks and the sealed-bundle hashes map to a remote service, privacy of project data, relation to GDC/GCR and issue #28.
 > 
 > ## Defect found in P4 run: unguarded `init --restart` discards a sealed approval — 2026-12-18T23:15Z
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - **Branch / PR:** `fix/gaica-testing-enforcement`, draft PR #30. Documentation only; no code changed. Owner asked (2026-12-18 23:11Z) that this be reviewed and included in the post-P4 review.
 > - **Observed (owner's real P4 run, `phase_log` of the project):** `init` 22:11:55 -> `confirm-mode` -> `plan` 22:16:12 -> `seal` 22:42:30 -> `start` 22:49:59 (EXECUTING) -> **second `init` 22:57:00**, new task id, 33 candidates instead of 45 (the restart omitted `--profile Python`). Stated cause by the agent: a planning error (CK002 placed in slice C1, whose tests only exist in C2); it chose a full restart instead of repairing the plan. The sealed approval and the executing slice were lost; leftover files on disk then made `--mode greenfield` impossible, so the owner moved them away by hand and re-ran init.
@@ -881,6 +1044,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - **Next executable task:** wait for the owner's P4 captures; then the post-P4 review (restart guard, commit SHA in manifest, `add-test-check`, one-click approval, deterministic N/A pre-resolution), each as its own approved increment.
 > 
 > ## Pre-P4 hardening: P1.6 rule 2, GCR counters, test-gap review, deterministic summaries — 2026-12-18T20:20Z
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - **Branch / PR:** `fix/gaica-testing-enforcement`, draft PR #30. Implementation head `ff1c06e` (this entry documentation-only on top). Owner instruction: minimal Opus (work done on Sonnet, read-only analyses by Sonnet subagents); present information graphically; state summaries must be deterministic controller output.
 > - **Owner decisions recorded:** (a) rework `NOT_APPLICABLE` rows with a non-project basis (`REQUIREMENT`/`CONSTRAINT`/`DESIGN_ASSUMPTION`) need no file anchor (P1.6 rule 2; contract schema uses an if/else conditional, Python uses `anchor_required`); (b) the GCR evaluation bench (labelled ES/EN queries, p50/p95, real tokens, recall@k; seed: the 20 GEX cases of `proposals/GCR-AND-LOCAL-DECISION-MODELS.md`) is the next GCR step **after P4**, using data from the owner's real run. Not started.
@@ -894,6 +1060,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - **Next executable task:** exact-head CI for `ff1c06e`; then wait for the owner's P4 captures; then GCR bench.
 > 
 > ## P3.11–P3.13 measurement and GDC/GCR diagnosis — 2026-12-18T19:20Z
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - **Branch / PR:** `fix/gaica-testing-enforcement`, draft PR #30. Implementation head `6998fa4`. Owner go-ahead ("sigue") after the P3.11 `phase_log` proposal.
 > - **CI of previous increment:** `1818498` (P2.9/P2.10) all four workflows success. `mobile-atlas` failed once on `61fea98` (WebKit edge-label fallback on `agent-systems.html`, no HTML/JS change in that commit) and passed on `76e684f`; recorded as flaky in a PR comment.
@@ -904,6 +1073,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - **Next executable task:** exact-head CI for `6998fa4`; P1.6 rule 2 on owner decision; GCR count-only instrumentation on go-ahead; P4.14 needs the owner's local GAICA-001 repeat with the exporter (and `phase_log` now captured in `workflow-status.json`).
 > 
 > ## P2.9–P2.10 native progress + P3.11 baseline — 2026-12-18T18:45Z
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - **Branch / PR:** `fix/gaica-testing-enforcement`, draft PR #30. Implementation head `76e684f` (this entry documentation-only on top).
 > - **Ordering decision (owner, 2026-12-18):** the strict one-after-another rule came from the previous agent's capabilities; owner asked to parallelize where there are no conflicts. Applied: code changes stay serial on this single branch (shared `workflow.py`, explorer anchors); read-only work runs in parallel (Sonnet subagents produced the P3.11 baseline and the P2.9 design while P2.10 was unparked).
@@ -915,6 +1087,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - **Next executable task:** exact-head CI for `76e684f`; P1.6 rule 2 on owner decision; P3.11 `phase_log` on owner go-ahead; then P3.12/P3.13 GDC/GCR utility measurement (baseline shows both near-inactive in GAICA-001).
 > 
 > ## P1.5–P1.8 process efficiency (partial P1.6) — 2026-12-18T19:20Z
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - **Branch / PR:** `fix/gaica-testing-enforcement`, draft PR #30. Implementation head `e069f81` (this entry is documentation-only on top). Owner go-ahead to proceed past P0 ("sigue"), with read-only Sonnet subagents used for analysis of the private GAICA-001 evidence. Each item: failing regression first, then fix.
 > - **Evidence (private `gaica-validation`, GAICA-001):** `intent=small_feature`; 26/42 discovery rows N/A, the GoF design group 9/9 N/A; seal ledger 80 records / 28 HUMAN_REVIEW; all 11 plan options duplicated existing candidates, 8 of them non-selected.
@@ -927,6 +1102,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - **Next executable task:** P1.6 rule 2 if the owner approves; then P2.9 native task reconciliation and P2.10 `status --summary` (parked patch, anchors need refresh).
 > 
 > ## P0.2–P0.4 mode classification, human confirmation and declared stack — 2026-12-18T17:55Z
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - **Branch / PR:** `fix/gaica-testing-enforcement`, draft PR #30. Implementation head `8a99d5ad925f46aaf733ec7ba2a587d4d3878e8c` (this entry is documentation-only on top). Each item: failing regression first, then fix.
 > - **P0.2 (`aa2bdc0` test, `30e20f8` fix).** Reproduced from private evidence `gaica-validation/runs/20261218T070108Z-discovery-895f87`: `mode=rework`, every one of 42 evidence rows cited `graphify-out/graph.json`. `workflow_evidence.classifying()` now ignores brief/documentation files (`BRIEF_ONLY`) and proven derived tool output (`DERIVED_PREFIXES = ("graphify-out/",)`) for auto classification and for explicit greenfield. The integrity inventory is unchanged (test asserts the file is still inventoried). Decision: SRP — separate classification from integrity (owner's Priority 1 note); KISS constant over a new policy key (YAGNI until another derived tool appears; reconsider then). Behavior change: a README-only project now auto-classifies greenfield (previously needed `--mode greenfield`).
@@ -937,6 +1115,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - **Not done / next:** P0 closure needs exact-head CI including macOS, then a real disposable Claude rerun is P4 (not claimed). P0.1 residual: per-case binding uses exact native IDs. Next executable task after CI: close P0 in this file and move to P1.5 (reduce irrelevant discovery rows without weakening coverage), only with owner's go-ahead per roadmap rule.
 > 
 > ## P0.1 per-case evidence and owner-only telemetry — 2026-12-18T17:40Z
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - **Branch / PR:** `fix/gaica-testing-enforcement`, draft PR #30 (base `feature/gdc-balanced-enforcement`, PR #29). Priority P0.1. Writer: Claude.
 > - **Implementation SHAs:** `b0a56301c8302931b7090af0ac97423dc7d14f46` (per-case evidence at verify, owner-only telemetry, docs), `c13a511` (final gate binding), `779f7d0` (final-gate regression). Documentation-only follow-up: this entry.
@@ -954,6 +1135,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - **Next executable task:** confirm exact-head CI on PR #30, then close P0.1 in this file. Then P0.2 (already reproduced from `gaica-validation` run `20261218T070108Z-discovery-895f87`: `mode=rework` caused solely by derived `graphify-out/graph.json`, 42/42 evidence rows cited it; `profiles=[]`). Acceptance P0.2: documentation-only and proven derived/tool artifacts do not make auto mode `rework`; integrity inventory unchanged; failing test first.
 > 
 > ## Agent handover to Claude + P0.1 suite repair — 2026-12-18T17:30Z
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - **Ownership:** ChatGPT is unavailable; Claude (claude.ai project thread, until 2026-12-23) is the single writer on `fix/gaica-testing-enforcement`, owner-authorized to push directly to existing branches (no force-push). This HANDOFF on the most recently active branch is the authoritative priority/tracking record (owner instruction). Reverse handover to ChatGPT on 2026-12-23 per `docs/knowledge-transfer/REVERSE_HANDOVER.md` (branch `docs/claude-knowledge-transfer`).
 > - **First executed verification of P0.1:** full suite at `08f19af` (`python3 -m unittest discover -s tests`, Python 3.13, Linux container) = 302 run, 1 failure + 1 error. (a) `test_hooks_and_routes.test_routes_resolve`: skill `gaica-telemetry-upload` (f33c5d2) not present in `routes.json`; (b) `test_explorer_contracts.test_contract_catalogue`: 13 explorer evidence anchors in `docs/architecture/source/explorer-contracts.json` pointed at lines shifted by the P0.1 test additions (`tests/test_workflow.py`, `tool_operations.argv_result`).
@@ -965,40 +1149,61 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - **Next executable task:** P0.1 case-level evidence (per previous checkpoint): inspect sealed case-to-check mapping and the final quality path; make planned `test_ref` selectors verifiable against native per-case runner output instead of aggregate counts only; regression-test; then close P0.1 with exact-head CI. P0.2–P0.4 follow sequentially.
 > 
 > ## P0.1 runner negative regressions — 2026-12-18
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - `4753902873a0e81aec608c742c85e5c3fef26412`: four malformed count cases through the subprocess runner.
 > - `766c249ac722b7136556b344442bc3ba0e016592`: eight additional malformed protocol and invalid policy cases.
 > - Neither increment has verified test execution or CI. Aggregate count validation is not individual mandatory-case evidence. Next inspect the sealed case-to-check mapping and quality gate, then implement case-level evidence and run the complete suite. P0.2–P0.4 remain pending; do not close P0.1 yet.
 > 
 > ## P0.1 subprocess regression and contract — 2026-12-18
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - `9833fee33b766918ddcbb36c6e637f5f7c2e1ba7`: subprocess integration tests for valid, zero, failed, skipped and missing metrics, plus legacy command compatibility.
 > - `72f9d980c7eec80e4b0973b74278b29de2831a06`: documented required policy flags and fresh native count protocol.
 > - CI not verified; next audit all strict fixtures/examples and final quality path, then run regression and address case-level evidence. No P0.2 until P0.1 closure.
 > 
 > ## P0.1 strict seal integration — 2026-12-18
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - `55e1106ed384170d1e3958df455ed49498a00ddb`: strict testing design now requires capture_metrics and require_test_counts on mapped approved checks.
 > - `d094f52094582807923e3cc4ba5d39b2ece2375f`: adapted workflow fixture to emit fresh assertion count metrics; added rejection regressions for missing flags.
 > - No CI or full suite verified. Next audit other strict fixtures and examples, add runner end-to-end zero/skip tests, document native reporter adapters and distinguish aggregate counts from case-level evidence. Do not mark P0.1 closed.
 > 
 > ## P0.1 runner integration — 2026-12-18
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - Commit `cbef3e6986b84ce53c09f35927259442a89a2ec4`: shared tool_operations runner enforces strict counts when approved command has require_test_counts=true; requires capture_metrics=true, includes flag in preview, rejects zero/fail/skip via existing ValueError paths in workflow and quality. Legacy commands unchanged.
 > - Still opt-in, not mandatory for sealed testing design. Next enforce mapping for strict policies, adapt fixtures/native evidence collectors, add integration regressions, verify CI. Non-workflow quality path still needs review. No tests run in this increment.
 > 
 > ## P0.1 increment — 2026-12-18
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - Commit `b0e53bb763c0c58f26c13c640b86b95beb71e352`: added unit regressions for positive clean counts and missing, invalid, zero, failed and skipped counts.
 > - Tests not executed; gate integration remains pending. Next inspect approved command contracts and wire fresh metrics into behavioral checks; preserve nonbehavioral commands and legacy policy compatibility.
 > 
 > ## P0.1 incremental handoff — 2026-12-18
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > - Commit `23533e35ea9fc5253460edf9720a49da659052e7`: added `validate_test_counts` to `verification_quality.py`. Rejects absent/invalid integer counts, zero tests, failures and skips. Aggregate counts do not prove individual case coverage.
 > - Not wired into workflow or quality gates yet; tests and CI not verified. Do not mark P0.1 complete.
 > - Next: add unit tests, inspect approved check definitions and wire fresh native runner metrics into required behavioral checks without changing lint/build semantics. Validate case-level evidence separately. Continue P0 sequentially; no scope expansion.
 > 
 > ## Roadmap P0–P4 · 2026-12-18, 10:05 Madrid
+>
+> Recorded in · [`fix/gaica-testing-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-testing-enforcement)
+>
 > 
 > P0 is active. P1–P4 are recorded in dependency order; do not start them before verified P0 closure and explicit direction to continue. Fourteen items in total; no new functional scope.
 > 
@@ -1009,6 +1214,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - P4 · Validación integral: (14) repetir GAICA-001 comparable con controles conductuales independientes y evidencias verificadas. No confundir la prueba previa con aceptación integral.
 > 
 > ## GAICA-001 — completed live baseline and prioritized stabilization corrections (2026-12-18)
+>
+> Recorded in · [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement)
+>
 > - **Real end-to-end smoke completed, not general release acceptance.** Owner's disposable Claude Code 2.1.352 fixture at declared GAICA ref `391fb058` reached COMPLETE, C1 completed, fresh quality check PASS/0 findings/exit 0 with configured unittest 19/19. Exported final evidence verified 13/13 manifest SHA-256+lengths; independently materialized the three exported application source/test files in an isolated temp project and ran the exact unittest command: 19/19 (0.054s here; owner rerun 0.081s). Earlier sealed dossier: 32/32 manifest+dossier hashes, exact plan/evaluation/review equality, 22 report pages. Separate quality report/exit code are Git-tracked but not covered by the export manifest. Owner reported UI duration 30m45s (not a measured planning-only duration, usage, or total hands-on session time). Raw fixture and diagnostics remain in private validation repository; no public trace copied.
 > - **Independent contract check found test gaps despite PASS:** normal CLI CSV summation/sorted categories and negative rejection passed. Header-only wrong headers, extra/duplicate headers, extra row fields, missing category (reversed header with short row) and empty file were wrongly accepted (exit 0) despite sealed exact-column/malformed-row requirement; missing category serialized as null key. `summarize(iter([...]))` returns correct category totals but total 0 due double traversal, inconsistent with the planned iterable contract. Existing gate proves only configured test results, not semantic completeness: improve existing verification guidance/acceptance cases (including successful CLI and invalid/malformed input); do not introduce a universal semantic validator or change fixture during baseline measurement. Retest against fixed independent acceptance cases, not model's own assertion.
 > - **Priority 1 — discovery/classification (KISS/DRY/YAGNI):** original inventory contained bookkeeping and unrelated 41-byte Graphify export only, yet mode rework. Separate project classification from full change/governance inventory; exclude only proven non-project/derived artifacts for classification, keep integrity guard. Declared Python omitted (profiles=[]); pass known intended profile before init. Current catalogue adds 42 general rows unconditionally; explicit Python adds 12 (54 total in isolated reproduction) without filtering. Actual 26/42 N/A, 42 citations to same unrelated one-line graph artifact. Reuse typed profile/intent/requirements and existing catalogue to reduce irrelevant obligatory research with explicit, auditable disposition for genuinely excluded items; do not blanket-prune uncertainty or weaken needed security/contract validation.
@@ -1018,11 +1226,17 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - **Acceptance sequencing:** fix demonstrated problems in existing code and guidance, regression-test each, preserve currently passing approval/controller/scope/CLI gates, rerun same disposable GAICA-001 prompt and fixed category answer with independent behavioral checks and compact evidence. Do not equate the completed smoke with all-platform stable release, universal deterministic enforcement, or full application correctness. No additional feature expansion.
 > 
 > ## GAICA-001 — deterministic structured status summary (owner refined, 2026-12-18)
+>
+> Recorded in · [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement)
+>
 > - **OPEN — Block D usability correction.** Owner refined the requirement: not necessarily a text renderer; prefer `workflow.py status --summary` returning a compact, presentation-ready JSON with all user-visible values, counters, state labels and next steps precomputed. Pass this through to a compatible actual native harness display/progress tool when exposed; the LLM must not re-analyze the full status, calculate counts, infer state or independently compose routine progress tables. Do not assume Claude exposes an arbitrary JSON-to-table tool: verify actual native tool schema and capabilities; native TaskList/TaskUpdate are progress tools, not evidence of generic table rendering. If no compatible surface exists, reuse a minimal deterministic plain-text/Markdown projection only as a fallback where necessary.
 > - **DRY / single source of truth / separation of concerns / backward-compatible projection / KISS:** retain existing `workflow.py status` default full JSON, exit/error semantics and exporter consumers. Derive compact summary from authoritative existing `status()`, phase/slice state and verified receipts only; no second state, invented progress percentages, estimated completion time, unverified test/host outcomes or new UI/event engine. Use stable documented field names/row IDs and compact display structure, with no verbose diagnostics or repeated full candidate matrices unless explicitly requested via existing full status. Missing/unavailable observations stay explicit. Derive all shown counts deterministically; do not re-run heavy validation solely to obtain a display when an existing sealed receipt proves the milestone.
 > - **Acceptance:** `status --summary` returns JSON with deterministic table-ready row values, phase, actual completed/total counts where known, blocker and next action across DISCOVERY, PLANNING, APPROVAL, READY/EXECUTING, VALIDATION, COMPLETE and invalid/blocked cases. Same state produces identical summary; verify against canonical full status; no mutations, no fabricated data, no changed default JSON/exit code or approval/verification semantics. Verify actual compatible native rendering in Claude when possible, disclose limitations otherwise. No new tool infrastructure, dependencies, task scheduler or generic presentation engine. Only extend to additional existing reports if real executions demonstrate need.
 > 
 > ## GAICA-001 — Native Task Reconciliation correction (owner authorized, 2026-12-18)
+>
+> Recorded in · [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement)
+>
 > - **OPEN — Block D/E baseline usability and real-harness regression.** Owner's disposable Claude run completed while its visible native task `GAICA DISCOVERY: evaluate 42 candidates` remained in progress (0/1 complete). Owner confirms the general stale-task symptom also occurs outside GAICA. Do not equate Claude's task display with workflow acceptance; do not claim a global Claude bug fix. Add this alongside the previously observed GAICA-001 classification/profile and disproportionate discovery/planning corrections; no feature expansion.
 > - Evidence/risk hypothesis: `.claude/engineering/native_capabilities.json` already declares TaskList/TaskGet/TaskUpdate/TaskCreate/TodoWrite for Claude; `hooks.py` handles TaskCompleted with an ordinary full quality check, and `quality.assess(check)` defaults to workflow-final validation. This can prevent closing a legitimate intermediate milestone before workflow COMPLETE if that hook is active. The actual failed native close is not captured; reproduce before modifying behavior. The owner-visible stale task is confirmed, its specific cause is not.
 > - **DRY / single source of truth / native-first / KISS / separation of responsibilities:** authoritative source is the existing controller's verified phase/slice receipts and approval boundaries. Reconcile only GAICA-owned native tasks, identified by their actual task IDs/association, at successful phase/slice transitions and final stop; request native list/update via the advertised tool interface if available/permitted. Complete only milestones with verified controller evidence; never complete unrelated tasks, active or unverified work, or bypass required human review. Keep final independent workflow completion gate intact; distinguish intermediate milestone checks from overall acceptance if reproduction confirms the hook defect. Bounded reconciliation (no infinite retries); if host capability/association is absent or update fails, expose the discrepancy and preserve controller state. No new scheduler/ledger, no edits to private Claude task storage, no permission escalation.
@@ -1030,22 +1244,34 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - **Acceptance:** regression for discovery completed with PLANNING/APPROVAL pending (discovery task can close without granting approval or final acceptance), verified slice closure with other slices outstanding, final COMPLETE with no stale GAICA-owned progress items if native tools work, no premature closure of unfinished/unrelated tasks, safe fallback and idempotent retry/no task duplication on resume. Reproduce in actual Claude Code and record observed native task state + controller phase before/after; simulated hooks alone do not prove UI repair. Keep this on the stabilization backlog until GAICA-001 implementation/final checks have been captured.
 > 
 > ## Block B — stable-baseline closure, 2026-12-18T06:09:38.236Z (notification record)
+>
+> Recorded in · [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement)
+>
 > - **B BASELINE CLOSED** within the defined hook/registered-operation perimeter. Exact evidence-bearing head `a84048bdc22be0b91ba1b434037119ac8c3cd7a4`: portable 50236469980, documentation 50236469979, GAICA 50236470016, live QMD 50236469951 all succeeded. Full local 296/296; installed native patch regression fixed and portable matrix green; local routes 9/9, harnesses 10/10, selected portable workflow tests 11/11. Prior block A remains closed.
 > - Design by Contract / Adapter / DRY / Fail Closed: adapt host payload rather than bypass scope or introduce a new controller. Existing exact-equivalence route rules and receipt/permission boundaries verified; no universal shell parsing or automatic host permission grants. Native Claude/Codex interactive acceptance remains E, not claimed.
 > - Closing notice to owner accompanies this checkpoint. Next C baseline: run existing installed GDC/GCR and representative approved deterministic workflow/tool recipes end to end; test package contents and mandatory context/fallback. Prefer existing tests and representative integrated flow, not new adapters or a new test harness. Only fix demonstrated failures that impede the baseline. D–F remain pending. Aim for a candidate installable before real owner smoke; label it a candidate, not an accepted stable release.
 > 
 > ## Block B — baseline audit checkpoint, 2026-12-18T06:00:03.534Z (open pending exact-head CI)
+>
+> Recorded in · [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement)
+>
 > - Decision: Adapter, Design by Contract, DRY, Fail Closed. Native Codex hooks document `apply_patch` input as `tool_input.command` (https://developers.openai.com/de-DE/docs/hooks, PreToolUse). Existing project hook only read `patch`/`input`, so a valid authorized patch was rejected (installed controller regression failed 2 != 0). Reuse the same path/approval guard for the native field and existing aliases. Reject missing/non-string/conflicting aliases; never authorize host permissions. Avoided adding a shell interpreter, new permission engine, extra tool types or separate bridge. Current patch contract is tested via installed event fixture, not interactive Codex.
 > - Code `2a1b26d8ce5c3f366c3d1f0b1a29e05bf20b9ec1` includes native envelope compatibility and one test covering no prior approval, approved target, both legacy aliases, out-of-scope/escape and conflicting values; before failed, after passed; no actual file writes by hook. Added same fixture to portability selection. Focused installed patch 1/1, GDC routes 9/9, harnesses 10/10, portable installed workflow selection 11/11; full local unittest discovery 296/296 (70.573s). Three additional policy checks passed: explicitly mandatory GCR redirects, enforce cannot be silently weakened, observe continues without authorization. GEX `ecaabd1f20ecc961ee799bec51f265804c1b1ced` pins correct source revision, updates evidence anchors and describes native patch scope checks; catalogue validator passed before suite.
 > - Scope boundary reviewed: supported canonical literal command/known working-directory dispatch only; commands with shell expansion, quoting, unrecognized routes or missing hooks stay subject to host permissions and existing workflow scope/final gates, not claimed deterministically authorized. GCR direct routing advisory unless explicitly mandatory; JSON syntax validation is not semantic workflow approval. Native Codex documentation confirms canonical shell hook name Bash, so no extra exec_command matcher added speculatively. No unsupported external replay or universal enforcement claim. CI pending on published branch; B baseline remains open until exact-head acceptance. A baseline closure already notified; C–F pending. No new scope. 
 > 
 > ## Block A — stable-baseline closure, 2026-12-18T05:56:17.545Z (notification record)
+>
+> Recorded in · [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement)
+>
 > - **A BASELINE CLOSED** (not the superseded advanced roadmap). Evidence-bearing exact branch head `87646d99c2f34469ee024c0f05711034f4720840`: all four workflows passed — portable 50234832842, documentation 50234832889, GAICA 50234832819, live QMD 50234832801. Local full 295/295 and portable selection 10/10; demonstrated failed/timed-out operation no longer repeats external effect. Previous process-kill tests validated pure graph partial recovery/OS lock and repair-only recovery; existing workflow manual gate and attempt/timeout limits retained.
 > - Decision: DRY/Native First, KISS, YAGNI, Fail Closed. Reuse existing workflow state/locks and harness session controls; a durable batch reservation suffices for the observed unsafe retry. Trade-off: uncertain batches require inspection/replanning, not automatic external reconciliation. No universal exactly-once, advanced journal/loop/independent orchestration or real Claude smoke claim. These advanced items remain deliberately deferred under owner-approved baseline scope.
 > - Closing notification to owner accompanies this checkpoint. Remaining baseline blocks B–F. Next B: verify existing routes, exact-equivalence enforcement, permissions and explicit fallback within documented hook coverage; fix demonstrated regressions only, no generic shell interpreter, no new permission engine. Adoption/testing in an actual interactive Claude session remains E.
 > - Later documentation-only head `c76989881f7bf3cb167bee6e2ea7ef4e74c833d0` has current runs: GAICA tests 50235559756 success; Build GAICA documentation 50235559687 success; Portable GAICA architecture tools 50235559755 success; GCR live QMD compatibility 50235559721 success. Revalidate exact branch head for any subsequent code/release.
 > 
 > ## Baseline stabilization decision — 2026-12-18T05:46:47.676Z (owner confirmed; PR #29)
+>
+> Recorded in · [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement)
+>
 > - Owner confirmed: leave the current system functioning as a stable baseline, then only implement capabilities that are actually necessary. This supersedes the earlier expansion-oriented A–F roadmap for this release. Freeze feature expansion; retain verified code, reuse native harness capabilities and existing GAICA components. No new functionality merely to maximize theoretical determinism; no generalized orchestrator.
 > - **A baseline:** retain registered bounded pure DAG, durable node receipts/checkpoint and local OS-lock recovery, bounded repair transaction and existing workflow phases/approval/manual pause. Uncertain registered operation effects now stop and require inspection; no automatic replay or claim of exactly-once. Existing per-command timeout/rework limits retained. Advanced generalized transaction journal, arbitrary external reconciliation, independent advanced loop/cancellation/pause engines deferred, not implemented or claimed complete. A baseline closure awaits exact-head CI and evidence review.
 > - **B baseline:** audit/verify existing deterministic routes, policy, canonical equivalence, real hook coverage, contract/output validation, explicit fallback and permission/approval boundaries. Fix demonstrated bypass/regression inside controllable perimeter; do not claim universal enforcement or add separate permission engine.
@@ -1057,6 +1283,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - Hourly GAICA automation updated and verified to enforce baseline stabilization and per-block notifications; no schedule change. No block closure announced yet.
 > 
 > ## Standing collaboration and engineering principles — owner instruction, 2026-12-18
+>
+> Recorded in · [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement)
+>
 > These apply to all future GAICA work and handoffs, including scheduled batches.
 > - Be a critical, constructive collaborator, not an automatic yes-person. Challenge the owner's and the agent's assumptions; ask whether a material proposal is necessary, particularly if it increases scope, complexity, cost, risk or maintenance. Explain trade-offs and recommend simpler options with evidence. Do not obstruct routine agreed work with unnecessary questions.
 > - DRY (Don't Repeat Yourself), native-first, KISS and YAGNI are decision principles: reuse proven existing capabilities when they meet the actual need and required guarantees. Before proposing new runtime machinery, verify what the LLM, its actual harness, project tooling and GAICA already provide. Prefer integration, configuration and contracts over duplicating behavior. A documented native capability is not proof that it is available in every harness or permission mode.
@@ -1074,11 +1303,17 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - Last checked prior exact head `bfc7925afe5067e2b381843e12b9376db334760b`: all four remote workflows succeeded (GAICA 50230958195, documentation 50230958203, portability 50230958196, real QMD 50230958264). This note is documentation only, not a new block closure.
 > 
 > ## Active GDC checkpoint — 2026-12-18T05:16:18.475Z (A only, PR #29)
+>
+> Recorded in · [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement)
+>
 > - Previous exact head `601980887cd517fadbb8e81de2075be649c0da32`: portable 50230113381 succeeded on Linux/macOS/Windows, docs 50230113354 and live QMD 50230113448 succeeded; GAICA 50230113451 failed Python 3.12 because workflow source moved and GEX evidence references were stale (293 tests, one error). No merge or release attempted.
 > - Regression fix `870bafdc9b5ece80a4edc8bc72bd5480ab7c078e`: reanchored 23 workflow symbol line references in explorer-contracts.json using AST locations; evidence revision pinned to the exact runtime head above. Full mirrored tracked tree verified against Git object hashes before edit. Contract validator and all 4 focused explorer tests passed; complete local unittest discovery passed 293/293 (60.653s). No code, policy or approval changes. New remote CI still required on current branch head.
 > - A remains OPEN; continue approved mutation journal/reconciliation (fail closed for uncertain external side effects), deterministic bounded loops and cancellation/pause/resume at semantic boundaries. B–F remain pending. Do not expand scope. Report each block closure only after its criteria and evidence are verified; record notification in this handoff. No block closure announced here.
 > 
 > ## Active GDC checkpoint — 2026-12-18T05:09:56.930Z (A only, PR #29)
+>
+> Recorded in · [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement)
+>
 > - Code checkpoint `ade94287aba1162c632df93397ecbf7938f51b4e` on `8bc0b210ffc783b60a460299645713b1472c8e3b`. First lock checkpoint CI: GAICA 50229073929, docs 50229074063, real QMD 50229073962 green; portability 50229073952 failed on Windows (job 154914768052). Linux/macOS jobs passed. Windows ran all 40 GDC contract tests, failing only two installed GCR transport cases, not OS-lock tests. Reproduced the exact UNAVAILABLE status in Linux with forced legacy ASCII stdout encoding, then fixed JSON output to transport ASCII escapes without changing decoded context. Regression now green locally; new Windows CI required.
 > - Repair-only transaction implemented under the existing controller. GDC snapshots patch intent, binds the request key to exact patch content/draft SHA, verifies key again in controller before dispatch; atomic budget reservation and STARTED/PREPARED/COMPLETE/REJECTED journal in protected workflow state; task, governance digest, attempt and before/after hashes bound. Syntax backup uses fsynced temp + atomic no-clobber hard link. Repeat of completed same repair returns verified receipt without consuming another attempt or rewriting draft; completed receipt independently checked against state and current draft by GDC. Invalid repeat rejected without consuming another attempt. Direct legacy CLI repair semantics retained. No permission/approval changes or automatic retry.
 > - Workflow retains the legacy lock directory (including installer compatibility) plus new stable OS lock; only a crashed exact matching repair intent may reconcile its marker. Unknown/legacy/unregistered mutation sentinels remain blocked for inspection. Crash before marker creation or unsupported filesystem still requires conservative inspection. Existing arbitrary registered workflow apply/external side effects are NOT safely replayable; no exactly-once claim or automatic unlock. Cooperative local filesystem, no cross-host or adversarial concurrent file mutation guarantee. Journal stores most recent repair, not a general mutation engine.
@@ -1086,6 +1321,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - Remaining A: generalized registered mutation journal/reconciliation (no arbitrary external replay), bounded loops, pause/resume at semantic/human gates, actual cancellation and hard/cooperative timeout boundary decisions, verify partial pure DAG replay and full acceptance. B–F pending. Fix any new CI regressions first. Do not mark A complete. No unrelated scope.
 > 
 > ## Active GDC checkpoint — 2026-12-18T05:01:52.554Z (A only, PR #29)
+>
+> Recorded in · [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement)
+>
 > - Code checkpoint `f954d4e9d92f4af0b9f8034254c004144fd213e4` on `b73624c33d56f0f54d12e60f6e80c0c4924e9941`. Previous exact PR head had four successful workflows: GAICA 50178307840, portability 50178307850, documentation 50178307754, real QMD 50178307939. New head CI required.
 > - Replaced pure-graph O_EXCL/PID sentinel with stable-file OS ownership (POSIX flock; Windows CRT nonblocking byte lock). Never unlink lock inode, even on release; inspection acquires/releases an existing lock without creating/deleting it. Journal format 2 changes pure checkpoint identity; old journals retained, recomputation is safe. Local cooperative filesystem only, no distributed or hostile-filesystem guarantee. Existing workflow mutation lock deliberately unchanged until mutation reconciliation exists; do not unlock/replay an uncertain write automatically.
 > - Tests: 47 baseline focused GDC tests passed; after changes 49 GDC dispatch/contract tests passed (then updated crash test and reran all 40 GDC contract tests successfully). Real installed subprocess wrote a verified partial node journal, held the OS lock, competing installed CLI was denied, subprocess was forcibly killed, and new CLI completed the same graph with unchanged persisted node and lock inode. No simulated PID check. 27 workflow/repair tests also passed, including installed real syntax and selective repair. Local Linux/Python; Windows/macOS not verified locally. Added GDC contract suite to existing portability matrix. Full CI still required; no Claude smoke or token savings claim.
@@ -1093,6 +1331,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - Remaining A: inspect partial replay without recomputation only if verifiably safe, durable idempotency/reconciliation of existing workflow repair/mutations (including uncertain outcomes), registered bounded loops, pause/resume at semantic/human gates, cancellation/time budget semantics; retain existing approval gates. B–F pending. No new scope. NEXT: implement mutation journal/reconciliation (no automatic retry of uncertain external effects). Do not mark A complete.
 > 
 > ## Current GDC checkpoint — 2026-12-17 (PR #29)
+>
+> Recorded in · [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement)
+>
 > - Runtime checkpoint c9c1bc79997145f1e8f32dc0d7f0a93704fc2c51; test checkpoint 7f79a81a8cf55da7150da4456336d0d7d8cc3ad8.
 > - Added in-memory json.normalize, reusing workflow_repair.normalize_syntax and strict parsing. No semantic guesses or write authorization.
 > - Added workflow.repair, dispatching fixed argv to the existing locked workflow controller with either a bounded project-relative JSON patch file or draft SHA. Existing DISCOVERY, diagnostics, stale draft, attempt budget and full validation gates remain authoritative. No automatic retry; timeout or invalid receipt requires state inspection.
@@ -1100,26 +1341,41 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - Next: verify CI, add real installed repair integration, tighten registered operation enforcement within verifiable equivalence boundaries, document capability usage and limitations. Do not expand scope or claim universal interception, actual Claude acceptance or token savings. RTK excluded.
 > 
 > ## 2026-12-20 12:26 Madrid [branch: main] [dev] Post-P0 research checkpoint: Alternatives, Reuse & Rework Assessment v1.5 (bf094d9, ChatGPT; carried over from main by Claude)
+>
+> Work branch · [`main`](https://github.com/vsalesa/good-ai-coding-architecture/tree/main)
+>
 > 
 > ## Current status (authoritative; historical entries below are audit history)
+>
+> Recorded in · [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement)
+>
 > 
 > Every checkpoint must update the UTC ISO 8601 timestamp above and the last implementation commit. On resumption, fetch this file from the live remote, inspect current branch HEAD, main, newer commits and any competing development branches or PRs. Compare timestamps and commit ancestry; a timestamp alone is not proof of freshness. If this checkpoint is stale, reconcile newer changes and consult their checkpoint or the previous conversation if necessary before editing. If conflicting or unverifiable, report the discrepancy rather than assuming this is the latest state. Never rely on a cached copy alone.
 > 
 > Git is the source of truth. A new chat needs only the repository URL and instruction to locate the freshest HANDOFF. Implement rather than merely propose; apply GAICA to its own development. Use modular reusable deterministic components, avoid unnecessary hardcoded or inline logic, preserve compatibility or document migration. Consult the user only for consequential unresolved decisions. 'Sigue' or 'Seguimos' means execute the next pending work, not repeat a status summary. Documentation is part of every deliverable: maintain canonical atlas sources, regenerate derived HTML/Markdown/diagrams with official tools, update references and skill routing, preserve Android/iOS mobile UX, and verify CI and live Pages after integration. Record actual test evidence, never inferred success. Maintain a current prioritized backlog separately from historical audit entries; remove completed items from the current backlog. Preserve other agents' changes and reconcile competing checkpoints before writing. No artificial batch-size limits.
 > 
 > ## Balanced deterministic dispatch (GDC) — 2026-12-17
+>
+> Recorded in · [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement)
+>
 > - PR #27 merged on main at b863e6493f7a083d8e2b6e3a8cb47481d18d6eaa with CI green; actual interactive Claude AskUserQuestion validation remains pending.
 > - Issue #28 first bounded increment: strict workflows route exact literal shell argv matching a registered command operation at the project root through the existing approved workflow controller. No auto-execution, shell rewrite, new permission or universal interception. Checks remain available for exploration; only controller verification counts as acceptance evidence. Ambiguous, complex or unknown calls retain existing gates. Default enforce; observe and off available. Aggregate local hook counts are diagnostic, not proof of complete coverage.
 > - Governance-only changes now invalidate quality snapshots; initial governance is checked during pending approval. This closes an early-return gap without restricting creative implementation.
 > - All 241 local unit tests passed; the five focused GDC tests include an installed-hook subprocess and report. This does not establish real-client coverage, RTK/GCR routing, or actual token savings. Additional issue #28 phases remain separate; no new feature scope outside this increment. Native smoke and release CI still required.
 > 
 > ## GDC versioned capability contracts — 2026-12-17
+>
+> Recorded in · [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement)
+>
 > - PR #29 first head bc6c4dfe5bd43311bf1687b971f7d4fe912c75da: all four CI workflows green. Maintainer requested continuing GDC.
 > - Added explicit JSON stdin `gdc.py --invoke` and `--describe` parameter schemas (actual flow/domain enums from routes registry). Registry is Python code covered by the existing governance hash. First adapters: json.validate (syntax only; duplicate keys/nonfinite numbers rejected) and gcr.context (existing GCR CLI with fixed argv, validated inputs, matching mandatory skill bodies and canonical optional passage bytes/hashes/budget). No arbitrary shell, new dependency, source-write permission, automatic retry or workflow acceptance. Result hash identifies output, not proof of agent consumption or reproducible retrieval ranking.
 > - Installed instructions and prompt hook prefer structured GCR calls; direct GCR CLI remains compatible. Explicit statuses distinguish success, invalid input/output, unavailable and unsupported; unavailable GCR has canonical mandatory-skill fallback. Existing GCR state and usage receipt reused. No universal hook interception for this new interface.
 > - Initial full suite (246 tests) green; six focused capability tests including real installed Codex invocation, malformed JSON, unknown operation, mismatching and tampered retrieval outputs, timeout; 13 hooks tests and Explorer validation green. Exact updated full suite and new-head CI need confirmation. Actual client UI smoke remains pending. RTK, JSON patch adapter, automatic prompt interception/enforcement, more harness adapters and comparative evaluation remain future increments of #28, not claimed complete.
 > 
 > ## 2026-12-17 — Explicitly authorized GDC enforcement expansion
+>
+> Recorded in · [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement)
+>
 > User authorized all identified enforcement improvements. Keep PR #29 open until the bounded expansion is verified. No RTK or new LLM. Acceptance checklist:
 > - [ ] Mandatory capability routing for unambiguous supported intents; explicit fallback only, no silent LLM substitution.
 > - [ ] Native harness automatic dispatch/input rewrite where supported and proven; preserve workflow approval, exact active slice, scope and permission checks; otherwise block with actionable guidance.
@@ -1188,13 +1444,16 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > - 2026-12-17T23:57+01:00: A: installed CLI --inspect-lock accepts graph request JSON stdin, reports lock diagnosis without authorization or deletion; installed integration test added. Recovery remains manual pending race-safe design. CI pending.
 > 
 > ## 2026-12-21 [branch: claude/unified-handoff] [dev] Single HANDOFF.md on a new branch (Victor: "nueva rama")
+>
+> Work branch · [`claude/unified-handoff`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/unified-handoff)
+>
 > - **claude: implemented:** New branch `claude/unified-handoff`, from `fix/gaica-plan-and-test-evidence` 7a73d6f (already contains `claude/project-thread-8dwnji` 7716859 and `fix/gaica-testing-enforcement` d725640 and ChatGPT's PR #30 fix 59cafab), merged with `main` bf094d9. Only conflict: HANDOFF.md tail; resolved by keeping both sides. The one `main`-only entry (research checkpoint v1.5) is carried over, retitled with branch/type/SHA, content unchanged.
 > - **claude: verified:** `git merge-base --is-ancestor` confirms 7a73d6f, d725640 and 7716859 are ancestors of this branch; `main` bf094d9 too after this merge. Code tree identical to 7a73d6f (`git diff 7a73d6f -- . ':!HANDOFF.md'` empty).
 > - **claude: pending:** ChatGPT and Claude write HANDOFF.md ONLY on this branch from now on; main and the other branches are not updated by Claude. Victor decides if/when this reaches main.
 
 </details>
 
-### docs/gaica-alternatives-v1-5 · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/82d197e39189b3f6065446852b930681c8b76157/HANDOFF.md)
+### docs/gaica-alternatives-v1-5 · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/82d197e39189b3f6065446852b930681c8b76157/HANDOFF.md) · [`docs/gaica-alternatives-v1-5`](https://github.com/vsalesa/good-ai-coding-architecture/tree/docs/gaica-alternatives-v1-5)
 
 <details>
 <summary>Historical notes only · expand to read</summary>
@@ -1203,7 +1462,7 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 
 </details>
 
-### feature/gcr-lite · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/bd9dd0a8ee3ed32d3edd7ec69d60377d524ebc34/HANDOFF.md)
+### feature/gcr-lite · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/bd9dd0a8ee3ed32d3edd7ec69d60377d524ebc34/HANDOFF.md) · [`feature/gcr-lite`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gcr-lite)
 
 <details>
 <summary>Historical notes only · expand to read</summary>
@@ -1213,12 +1472,15 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > Last GCR implementation checkpoint: cea87e2da1e9a59460a631f456e1a2aca8b296e8; quickstart 4c05ce517dca747787ce874f94af20387a7bce58.
 > 
 > ## Active GCR checkpoint (supersedes historical freeze only for GCR)
+>
+> Recorded in · [`feature/gcr-lite`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gcr-lite)
+>
 > 
 > - Pending: exact-head CI, real QMD end-to-end execution with actual embeddings/retrieval, benchmark and calibrated BM25 sufficiency for non-exact cases, validate default harness integration in full CI, then release. Keep required routes and approval gates. Documentation/atlas/GEX integration follows functional release separately.
 
 </details>
 
-### feature/gve-trusted-snapshot · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/3c7776f80a1261923b654f278caecc201fc83417/HANDOFF.md)
+### feature/gve-trusted-snapshot · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/3c7776f80a1261923b654f278caecc201fc83417/HANDOFF.md) · [`feature/gve-trusted-snapshot`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gve-trusted-snapshot)
 
 <details>
 <summary>Historical notes only · expand to read</summary>
@@ -1228,6 +1490,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > Last implementation commit before this checkpoint: 12ed6f0.
 > 
 > ## Current pending work (authoritative; historical entries below are audit history)
+>
+> Recorded in · [`feature/gve-trusted-snapshot`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gve-trusted-snapshot)
+>
 > 0. GDE parallel work: PR #6 merged at 359ae7d; all post-merge workflows including public Pages verification 49781942913 succeeded. PR #7 feature/gde-flow-fidelity remains open at 6ae04d0. Maintain /architecture/gde/ staging; preserve original route until maintainer accepts parity. Continue original arrow semantics, depth of subsystem descriptions, meaningful group drill-down, exact anchors, SVG export, mobile parity and distribution. Inspect latest PR #7 and its HANDOFF before merging; reconcile concurrent checkpoint edits.
 > 1. Portable collector and GDE tests passed Linux/Windows/macOS; PR #5 merged to main 9c06138, PR #6 post-merge portable run 49781942930 passed.
 > 2. Functional track: independent Ed25519 verifier and SQLite one-time ledger passed real OpenSSL tests at 02440e2 (CI 49783637733; Python 3.10/3.12 and browser/documentation jobs green, 125 tests on 3.12 including ten cryptographic/ledger tests). Added acceptance_contract.py to derive a challenge-free expectation from externally reviewed sealed bundle, policy bytes and independently captured inventory, requiring full quantitative frontend coverage and pinned provenance. Tests include artifact substitutions, omitted checks, duplicate policy IDs, conflicting repeated criteria and end-to-end issuance/signature/acceptance. Next verify exact new head CI, reconcile PR #7, implement independently controlled measurement runner and signer boundary, trusted inventory capture, dependency provenance, key custody and external mandatory release gate. Never equate local COMPLETE, stateless verified, ledger accepted or fully isolated measurement. Update canonical GVE atlas and published documentation after integration.
@@ -1241,7 +1506,7 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 
 </details>
 
-### refactor/repository-architecture · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/c1e4fc9655ed2c2e3392299b0d6c5e3cdb559c56/HANDOFF.md)
+### refactor/repository-architecture · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/c1e4fc9655ed2c2e3392299b0d6c5e3cdb559c56/HANDOFF.md) · [`refactor/repository-architecture`](https://github.com/vsalesa/good-ai-coding-architecture/tree/refactor/repository-architecture)
 
 <details>
 <summary>Historical notes only · expand to read</summary>
@@ -1251,6 +1516,9 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 > Last implementation commit before this checkpoint: 9de7648.
 > 
 > ## Repository architecture refactoring (deferred until functional roadmap complete)
+>
+> Recorded in · [`refactor/repository-architecture`](https://github.com/vsalesa/good-ai-coding-architecture/tree/refactor/repository-architecture)
+>
 > - Apply GAICA to itself: inventory modules, imports, entrypoints, resource paths, tests and documentation before moving files.
 > - Group by cohesive responsibilities and dependency direction; avoid empty layers and compatibility shims without migration rationale.
 > - Audit governance hashing recursively, packaging/install scripts, CI, skill routes, CLI and atlas references before migration.
@@ -1268,7 +1536,7 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 
 </details>
 
-### feature/gde-atlas-parity · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/1cb033a1b3ac4464d9182313d2ccca3af78f4e8d/HANDOFF.md)
+### feature/gde-atlas-parity · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/1cb033a1b3ac4464d9182313d2ccca3af78f4e8d/HANDOFF.md) · [`feature/gde-atlas-parity`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gde-atlas-parity)
 
 <details>
 <summary>Historical notes only · expand to read</summary>
@@ -1285,7 +1553,7 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 
 </details>
 
-### feature/gde-case-use-examples · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/a11586e87a3f3dece4d4a73220e7ed468956c981/HANDOFF.md)
+### feature/gde-case-use-examples · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/a11586e87a3f3dece4d4a73220e7ed468956c981/HANDOFF.md) · [`feature/gde-case-use-examples`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gde-case-use-examples)
 
 <details>
 <summary>Historical notes only · expand to read</summary>
@@ -1306,7 +1574,7 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 
 </details>
 
-### feature/gde-flow-fidelity · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/c47997296c660de6e9a8c44e85c3e93881a9999b/HANDOFF.md)
+### feature/gde-flow-fidelity · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/c47997296c660de6e9a8c44e85c3e93881a9999b/HANDOFF.md) · [`feature/gde-flow-fidelity`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gde-flow-fidelity)
 
 <details>
 <summary>Historical notes only · expand to read</summary>
@@ -1321,7 +1589,7 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 
 </details>
 
-### feature/gde-label-placement · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/4e9242b94610c1d2292783f3f135bee64224fe25/HANDOFF.md)
+### feature/gde-label-placement · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/4e9242b94610c1d2292783f3f135bee64224fe25/HANDOFF.md) · [`feature/gde-label-placement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gde-label-placement)
 
 <details>
 <summary>Historical notes only · expand to read</summary>
@@ -1336,7 +1604,7 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 
 </details>
 
-### feature/gex-complete-cases · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/e6ce839971f2d36709511fcded7b224728f22df6/HANDOFF.md)
+### feature/gex-complete-cases · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/e6ce839971f2d36709511fcded7b224728f22df6/HANDOFF.md) · [`feature/gex-complete-cases`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gex-complete-cases)
 
 <details>
 <summary>Historical notes only · expand to read</summary>
@@ -1351,7 +1619,7 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 
 </details>
 
-### feature/gex-contract-evidence · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/7c8d8c272f608adb6849c9c429a8dd5e6ad7a78f/HANDOFF.md)
+### feature/gex-contract-evidence · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/7c8d8c272f608adb6849c9c429a8dd5e6ad7a78f/HANDOFF.md) · [`feature/gex-contract-evidence`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gex-contract-evidence)
 
 <details>
 <summary>Historical notes only · expand to read</summary>
@@ -1364,7 +1632,7 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 
 </details>
 
-### feature/gex-step-activation · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/490e45767b2ff898da15c7997cba8bc0482ef454/HANDOFF.md)
+### feature/gex-step-activation · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/490e45767b2ff898da15c7997cba8bc0482ef454/HANDOFF.md) · [`feature/gex-step-activation`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gex-step-activation)
 
 <details>
 <summary>Historical notes only · expand to read</summary>
@@ -1377,7 +1645,7 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 
 </details>
 
-### feature/gex-technical-cases · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/3311d6240099b701be66682d46f67b5801af0c60/HANDOFF.md)
+### feature/gex-technical-cases · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/3311d6240099b701be66682d46f67b5801af0c60/HANDOFF.md) · [`feature/gex-technical-cases`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gex-technical-cases)
 
 <details>
 <summary>Historical notes only · expand to read</summary>
@@ -1390,7 +1658,7 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 
 </details>
 
-### feature/guided-explorer · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/be77ee6ac26e0e9811c4695d106225f9aede1e1d/HANDOFF.md)
+### feature/guided-explorer · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/be77ee6ac26e0e9811c4695d106225f9aede1e1d/HANDOFF.md) · [`feature/guided-explorer`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/guided-explorer)
 
 <details>
 <summary>Historical notes only · expand to read</summary>
@@ -1403,7 +1671,7 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 
 </details>
 
-### feature/independent-evidence · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/a63cf2de1944bb1ef65e9f5d4e74e09356d4f6ad/HANDOFF.md)
+### feature/independent-evidence · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/a63cf2de1944bb1ef65e9f5d4e74e09356d4f6ad/HANDOFF.md) · [`feature/independent-evidence`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/independent-evidence)
 
 <details>
 <summary>Historical notes only · expand to read</summary>
@@ -1414,7 +1682,7 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 
 </details>
 
-### feature/portable-collectors · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/b6af3845534dcb5b98bf8c3ad77e04e0890e9207/HANDOFF.md)
+### feature/portable-collectors · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/b6af3845534dcb5b98bf8c3ad77e04e0890e9207/HANDOFF.md) · [`feature/portable-collectors`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/portable-collectors)
 
 <details>
 <summary>Historical notes only · expand to read</summary>
@@ -1430,7 +1698,7 @@ The following archive is read-only evidence. Ignore superseded instructions, inc
 
 </details>
 
-### feature/verification-quality · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/d3a1e81f24eec30bc5702e4591c47a941a11639e/HANDOFF.md)
+### feature/verification-quality · [source](https://github.com/vsalesa/good-ai-coding-architecture/blob/d3a1e81f24eec30bc5702e4591c47a941a11639e/HANDOFF.md) · [`feature/verification-quality`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/verification-quality)
 
 <details>
 <summary>Historical notes only · expand to read</summary>
