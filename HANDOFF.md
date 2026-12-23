@@ -19,7 +19,11 @@ Read-only review of this log against git at main 2f87291, requested by the owner
 
 - **Corrected:** CI of 5541745a (docs run failed, not in progress), conflict facts re-measured by test merges, stale behind counts, broken `feature/claude-launcher` row, entry heading template added, P0 to P4 order marked no longer strict (owner 2026-12-18).
 - **Verified correct:** 34 branch tips, PR states and targets, #42 ancestry (a85a3410, d7256408, 77168594, 59cafab6 all ancestors of 7a73d6f4), merge SHAs for #20, #22, #24, #27. Test totals 434 and 445 were run by ChatGPT (see archived notes), so they stay as reproduced results.
-- **Open:** why the docs verify job failed on 5541745a; unified-handoff on origin still carries its old "write here" header (owner decision whether to mark it obsolete).
+- **Open:** why the docs verify job failed on 5541745a; unified-handoff header: resolved below (2026-12-23).
+
+## 2026-12-23T08:30Z · Claude · [`claude/unified-handoff`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/unified-handoff) · dev · audit and obsolescence notice (a198041, #42)
+
+Audit requested by the owner before calling anything obsolete. Branch has 272 commits over main, 0 non-merge commits that exist in no other branch. Apart from HANDOFF.md its tree is identical to [`fix/gaica-plan-and-test-evidence`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-plan-and-test-evidence) 7a73d6f4 (#42 → `claude/project-thread-8dwnji`); the 72 files (about 9,000 added lines: workflow modules, GDC, tests, installer, v4 diagrams in `docs/architecture/diagrams-v4/`) are **not in main**. Its HANDOFF.md content is already archived on main. Notice applied on the branch (only that commit, HANDOFF.md only): obsolete = that HANDOFF.md; still valid = everything else, maintained on #42. Rescue to main happens only by merging #42 and #29/#30 (owner decision). No force-push, nothing merged.
 
 ## 2026-12-22T19:21:20.451Z · ChatGPT · [`main`](https://github.com/vsalesa/good-ai-coding-architecture/tree/main) · Branch references
 
@@ -64,7 +68,7 @@ Added branch links to the [timeline](#handoff-commit-timeline) and [historical n
 |---|---|---:|---|
 | [`claude/project-thread-8dwnji`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-8dwnji) | `77168594` | +267 / −4 | Claude P4/P5 work and reference storage. Included in #42. |
 | [`claude/project-thread-wmbyxb`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-wmbyxb) | `ebee1ac8` | +4 / −2 | #36 → main, clean at inspection. Notes, diagrams and P3–P5 material. docs 50484644407 · portable 50484644404 · tests 50484644409 |
-| [`claude/unified-handoff`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/unified-handoff) | `e9f67143` | +272 / −1 | Historical consolidation only. Contains #42 and bf094d9. Its instruction to write here is superseded. |
+| [`claude/unified-handoff`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/unified-handoff) | `e9f67143` | +272 / −1 | Only its HANDOFF.md is obsolete (notice at [a198041](https://github.com/vsalesa/good-ai-coding-architecture/commit/a198041)). Code, tests and v4 diagrams equal `fix/gaica-plan-and-test-evidence` (#42) and stay valid; not in main yet. Keep the branch until #42 lands. |
 | [`docs/claude-knowledge-transfer`](https://github.com/vsalesa/good-ai-coding-architecture/tree/docs/claude-knowledge-transfer) | `d1c0d2b7` | +27 / −2 | Knowledge transfer under `docs/knowledge-transfer/`. No open PR. |
 | [`docs/gaica-alternatives-v1-5`](https://github.com/vsalesa/good-ai-coding-architecture/tree/docs/gaica-alternatives-v1-5) | `82d197e3` | +1 / −1 | [33 SVGs and manifest](https://github.com/vsalesa/good-ai-coding-architecture/tree/82d197e39189b3f6065446852b930681c8b76157/docs/research/alternatives-v1.5) for #41. Figures only, separate from main. |
 | [`docs/gcr-proposal-svg`](https://github.com/vsalesa/good-ai-coding-architecture/tree/docs/gcr-proposal-svg) | `9247e50d` | +8 / −54 | #20 merged as 977486a8. |
