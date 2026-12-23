@@ -94,7 +94,7 @@ Validado en vivo el 2026-12-23: `main` 2f87291; cabezas #29 `a85a341`, #30 `d725
 | 3 | GCR obligatorio opt-in por capacidad (sin debilitar modo estricto) | #29 | `gcr.py`, `gdc.py` | ✅ | Enrutado de contexto forzado |
 | 4 | `status --summary` determinista (proyección compacta del estado) + `--text` en lenguaje claro + aviso por hook | #29 (summary), #30 (`--text`) | `workflow_summary.py` | ✅ | Estado sin que el modelo lo resuma |
 | 5 | **Enforcement de tests (P0.1)**: evidencia de ejecución real, adaptador unittest, `add-test-check` sin editar `policy.json` | #30 | `verification_quality.py`, `templates/python_unittest_adapter.py`, `testing-enforcement.md`, `tests/test_verification_quality.py` | ✅ | Objetivo P0.1 de Victor |
-| 6 | Evidencia de test **distinta** por cambio (no reutilizar), plan con dependencias completas (#35, #40) | #42 (+`ad55c7f` en #30) | `workflow_plan_lines.py`, `workflow_draft.py`, `tests/test_plan_and_evidence.py` (176 líneas) | ✅ CI verde en #42 | Bug reconocido; **solo está en #42 y en `unified-handoff`, no en `8dwnji`** |
+| 6 | Evidencia de test **distinta** por cambio (no reutilizar), plan con dependencias completas (#35, #40) | #42 (+`ad55c7f` en #30) | `workflow_plan_lines.py`, `workflow_draft.py`, `tests/test_plan_and_evidence.py` (176 líneas) | ✅ CI verde en #42 | Bug reconocido; **solo está en #42 y en `unified-handoff` (en `8dwnji` faltan `ad55c7f` y `59cafab`)** |
 | 7 | Clasificación greenfield/rework + `confirm-mode` humano obligatorio antes de `plan`; init exige stack en greenfield (P0.2–P0.4) | #30 | `workflow.py`, `workflow_catalog.py` | ✅ | P0 completo |
 | 8 | Eficiencia de discovery/plan: catálogo condicionado por intención, decisiones duplicadas plegadas, preguntas agrupadas, facets que descartan opciones, autonomía adaptativa, `fill` de una línea por fila, medidor de complejidad | #30 | `workflow_facets.py`, `workflow_fill.py`, `workflow_complexity.py`, `workflow_questions.py` | ✅ | P1 (eficiencia) |
 | 9 | **Aprobación humana de un clic** (`workflow.py approve`), textos y preguntas en lenguaje llano, reglas de lenguaje | #30 | `workflow_approval.py`, `workflow_messages.py` | ✅ | Requisito explícito de usabilidad de Victor |
@@ -122,7 +122,7 @@ Validado en vivo el 2026-12-23: `main` 2f87291; cabezas #29 `a85a341`, #30 `d725
 
 ## A.3 Solapes y duplicados detectados
 1. **#29 ⊂ #30 ⊂ #42** (ancestría comprobada): mismos commits en tres PR; integrar la cabeza basta.
-2. **`claude/unified-handoff` ≡ #42** salvo HANDOFF.md; **`8dwnji`** contiene casi todo #30 pero **no** la feature 6 ni 14 de #42 → no integrarla en su lugar.
+2. **`claude/unified-handoff` ≡ #42** salvo HANDOFF.md. **`8dwnji`** (la «línea Claude» y base de #42) contiene todo el código de #42 **salvo 2 commits**: `ad55c7f` (dependencias del plan) y `59cafab` (evidencia de test distinta, #35/#40); #42 = `8dwnji` + esos 2 commits. Corrección de una versión anterior de este anexo: las features 6 y 14 de A.1 están ya en `8dwnji` en su mayor parte; solo faltan los dos commits citados.
 3. **`CLAUDE.integration.md`** lo tocan #29/#30 y #25: se arregla al rebasar #25.
 4. **`.github/workflows/portable-architecture-tools.yml`** lo tocan #29 y `gve-trusted-snapshot`: conflicto real si se rescata la rama gve → requiere trabajo, no solo rebase.
 5. Diagramas v4: duplicados potenciales entre #36 y #42.
