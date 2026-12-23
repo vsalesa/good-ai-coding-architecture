@@ -1,3 +1,7 @@
+> **AVISO 2026-12-23 — solo este HANDOFF.md está obsoleto.** El único HANDOFF.md vigente es el de [`main`](https://github.com/vsalesa/good-ai-coding-architecture/blob/main/HANDOFF.md) (decisión de Victor 2026-12-22); no escribas aquí. Esta copia queda como histórico: ya está archivada en main (sección `claude/unified-handoff`, fuente e9f67143).
+>
+> **NO está obsoleto el resto de la rama.** Su código, tests, instalador y diagramas v4 (`docs/architecture/diagrams-v4/`) son idénticos (salvo HANDOFF.md) a la rama de trabajo [`fix/gaica-plan-and-test-evidence`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-plan-and-test-evidence) (7a73d6f4, PR #42 → `claude/project-thread-8dwnji`), que sigue vigente y es donde se mantiene. Nada de ese código está aún en `main`. No borres ni cierres esta rama hasta que #42 se integre en main.
+
 # Branch index (find any test, development or incident by branch)
 Format for every new entry heading: `## <UTC date time> [branch: <name>] [<type: dev|test|incident>] <title> (<SHA>, #issue)`. Add one row here in the same commit.
 
