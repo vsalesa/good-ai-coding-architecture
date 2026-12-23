@@ -77,3 +77,64 @@ flowchart LR
 - Conflictos: `git merge-tree --write-tree` de cada rama contra `main`.
 - Ancestría: `git merge-base --is-ancestor` (#29 ⊂ #30 ⊂ #42 ⊂ unified-handoff). `unified-handoff` vs #42: solo HANDOFF.md.
 - **Tests de la integración propuesta (simulada en local, sin push):** `main` 2f87291 + `fix/gaica-plan-and-test-evidence` (7a73d6f), HANDOFF.md de main: `python3 -m unittest discover -s tests` → **445 tests OK** (312 s). No sustituye al CI exacto del PR de integración.
+
+---
+
+# Anexo A — Plan por features (no solo por ramas)
+
+Validado en vivo el 2026-12-23: `main` 2f87291; cabezas #29 `a85a341`, #30 `d725640`, #42 `7a73d6f`.
+**Cómo leer «Verificado»:** ✅ = CI verde en el head exacto del PR **y** commits `test(...)` dedicados; la integración completa simulada pasa 445 tests en local. ⚠️ = hay código pero no he podido comprobar aceptación real en el arnés (los ensayos reales GAICA-001/P4/P5 viven en `gaica-validation` y en HANDOFF; aquí no los he reejecutado). ❌ = sin CI/tests en su rama.
+
+## A.1 Features de la cadena de código (#29 → #30 → #42)
+
+| # | Feature (capacidad concreta) | Entra por | Archivos principales | Verificado | Si no se integra, se pierde… |
+|---|---|---|---|---|---|
+| 1 | **GDC**: despacho determinista acotado (secuencias con allowlist, grafos DAG con joins/condiciones, ejecución paralela de nodos puros con plazo, checkpoints atómicos con bloqueos y recuperación, journal de reparaciones, bloqueo de repetición de operaciones inciertas) | #29 | `gdc.py`, `gdc_contracts.py`, `gdc_lock.py`, `workflow_repair_journal.py`, `tests/test_gdc*.py` | ✅ CI verde; ⚠️ sin aceptación en arnés real fuera del smoke GAICA-001 | Todo el enforcement transversal de herramientas (#28) |
+| 2 | Hooks: acepta el envoltorio de parche nativo de Codex sin debilitar el alcance | #29 | `hooks.py` | ✅ | Compatibilidad Codex |
+| 3 | GCR obligatorio opt-in por capacidad (sin debilitar modo estricto) | #29 | `gcr.py`, `gdc.py` | ✅ | Enrutado de contexto forzado |
+| 4 | `status --summary` determinista (proyección compacta del estado) + `--text` en lenguaje claro + aviso por hook | #29 (summary), #30 (`--text`) | `workflow_summary.py` | ✅ | Estado sin que el modelo lo resuma |
+| 5 | **Enforcement de tests (P0.1)**: evidencia de ejecución real, adaptador unittest, `add-test-check` sin editar `policy.json` | #30 | `verification_quality.py`, `templates/python_unittest_adapter.py`, `testing-enforcement.md`, `tests/test_verification_quality.py` | ✅ | Objetivo P0.1 de Victor |
+| 6 | Evidencia de test **distinta** por cambio (no reutilizar), plan con dependencias completas (#35, #40) | #42 (+`ad55c7f` en #30) | `workflow_plan_lines.py`, `workflow_draft.py`, `tests/test_plan_and_evidence.py` (176 líneas) | ✅ CI verde en #42 | Bug reconocido; **solo está en #42 y en `unified-handoff`, no en `8dwnji`** |
+| 7 | Clasificación greenfield/rework + `confirm-mode` humano obligatorio antes de `plan`; init exige stack en greenfield (P0.2–P0.4) | #30 | `workflow.py`, `workflow_catalog.py` | ✅ | P0 completo |
+| 8 | Eficiencia de discovery/plan: catálogo condicionado por intención, decisiones duplicadas plegadas, preguntas agrupadas, facets que descartan opciones, autonomía adaptativa, `fill` de una línea por fila, medidor de complejidad | #30 | `workflow_facets.py`, `workflow_fill.py`, `workflow_complexity.py`, `workflow_questions.py` | ✅ | P1 (eficiencia) |
+| 9 | **Aprobación humana de un clic** (`workflow.py approve`), textos y preguntas en lenguaje llano, reglas de lenguaje | #30 | `workflow_approval.py`, `workflow_messages.py` | ✅ | Requisito explícito de usabilidad de Victor |
+| 10 | **Recuperación**: puntos de restauración con snapshots git, `doctor`, `amend` de plan sellado, vuelta atrás (reopen/back) con confirmación humana, clasificación de todos los bloqueos | #30 | `workflow_recover.py` (411 líneas), `tests` en `test_workflow.py` | ✅ ⚠️ Victor pidió cobertura de *todos* los bloqueos: no la he re-auditado | Modo Recovery (prioridad alta de Victor) |
+| 11 | Salidas cortas al LLM: `init` por referencia, bloques que devuelven valor esperado + comando exacto, `help <cmd>`, `next_command`, DON'Ts por fase con ejecutores declarados (#33, #34, #37) | #30 | `workflow_help.py`, `workflow_hints.py`, `workflow_rules.py` | ✅ | Reducción de vueltas del LLM |
+| 12 | Plan card en lenguaje llano; controlador ordena pasos por dependencias y deriva campos vacíos (#35, #38) | #30 | `plan_order.py`, `plan_derive.py` | ✅ | Plan legible y sin errores de orden |
+| 13 | `init` crea git si falta + rollback real de archivos | #30 | `workflow_recover.py` | ✅ | Sin deshacer real |
+| 14 | **JSON por referencia** (almacén por contenido, solo el contrato sellado se guarda entero, gobernanza por hash, salida `doctor` para referencias rotas) (#40) | #42 | `workflow_store.py`, `workflow_reference.py` | ✅ CI #42 | Reducción de duplicación #40 |
+| 15 | Medición: `phase_log` UTC y contadores de omisión de GCR (P3.11, P3.13) | #30 | `workflow.py`, `gcr_observability.py` | ✅ | Métricas de proceso |
+| 16 | Reconciliación de tareas nativas con hitos verificados (P2.9) | #30 | `workflow.py` | ✅ | Progreso visible fiable |
+| 17 | Sello de versión: commit del instalador en `status` | #30 | `install.py` | ✅ | Saber qué versión corre |
+| 18 | Skill `gaica-telemetry-upload` (solo Victor, no se instala) | #30 | `.claude/skills/gaica-telemetry-upload/` | ⚠️ herramienta local | Subida de telemetría de prueba |
+
+## A.2 Features fuera de la cadena
+
+| Feature | Rama / PR | Verificado | Solapes | Si no se integra |
+|---|---|---|---|---|
+| Lanzador reconoce la raíz del proyecto instalado (`BOOTSTRAP_CONTEXT`, valida `workflow.py` y `policy.json`) | `fix/claude-project-root` #25 | ✅ CI + `test_launcher_claude.py` | Toca `CLAUDE.integration.md` igual que #29/#30 (único conflicto, trivial) | El agente puede proponer otra raíz o reinstalar en proyectos greenfield |
+| Notas de trabajo, diagramas v1–v4 y simulaciones reales (8ce3b9a, 764d954) | `…wmbyxb` #36 | ✅ solo docs, CI verde | Ninguno con código; los diagramas v4 de #40 también están en #42 (`f32ed23`) → posible duplicado de SVG | Evidencia visual y notas P3–P5 |
+| Paquete de traspaso KT (24 documentos) | `docs/claude-knowledge-transfer` | ❌ sin PR ni CI | Ninguno con la cadena | Base del traspaso inverso del 23-12 |
+| Investigación de alternativas v1.5 (36 SVG) | `docs/gaica-alternatives-v1-5` | ❌ sin PR ni CI | HANDOFF.md (solo informativo) | Referencia de ChatGPT ya citada desde main |
+| Captura de instantánea protegida (`trusted_snapshot.py`, exportar contrato desde artefacto revisado) | `feature/gve-trusted-snapshot` | ❌ sin PR; base antigua | **Conflicto real con la cadena en el workflow CI** (`portable-architecture-tools.yml`) además de HANDOFF; toca `acceptance_contract.py` | Función de evidencia independiente: nunca se integró |
+| Evidencia de ensayo GCR (sqlite, trazas) | `feature/gcr-sqlite-index` | ❌ artefactos, no producto | Ninguno | Nada de producto: solo evidencia |
+| Corrección de HANDOFF | #43 | ✅ (1 check en curso al revisar) | — | Coherencia del handoff |
+
+## A.3 Solapes y duplicados detectados
+1. **#29 ⊂ #30 ⊂ #42** (ancestría comprobada): mismos commits en tres PR; integrar la cabeza basta.
+2. **`claude/unified-handoff` ≡ #42** salvo HANDOFF.md; **`8dwnji`** contiene casi todo #30 pero **no** la feature 6 ni 14 de #42 → no integrarla en su lugar.
+3. **`CLAUDE.integration.md`** lo tocan #29/#30 y #25: se arregla al rebasar #25.
+4. **`.github/workflows/portable-architecture-tools.yml`** lo tocan #29 y `gve-trusted-snapshot`: conflicto real si se rescata la rama gve → requiere trabajo, no solo rebase.
+5. Diagramas v4: duplicados potenciales entre #36 y #42.
+
+## A.4 Qué se pierde si cada rama NO se integra (resumen)
+- **Cadena #42:** se pierde casi todo el trabajo de ingeniería de las últimas semanas (features 1–18). Es la única que no es opcional.
+- **#25:** se pierde el arreglo de raíz (riesgo funcional bajo/medio).
+- **#36, KT, alternativas v1.5:** se pierde documentación y evidencia, no funcionalidad.
+- **gve-trusted-snapshot:** se pierde una función entera aún no revisada (decisión de Victor).
+- **gcr-sqlite-index, unified-handoff, 8dwnji, refactor/repository-architecture:** nada que no esté ya en main o en #42 (tras archivar con tag).
+
+## A.5 Huecos que el plan no resuelve (honestidad)
+- No he reejecutado los ensayos reales en un arnés; «verificado» = CI + tests, no aceptación de Victor.
+- La cobertura de «todos los bloqueos tienen salida `doctor`» pedida por Victor el 19-12 no la he auditado aquí; recomiendo comprobarla en el PR de integración.
+- Cada feature de la tabla A.1 está atribuida por mensajes de commit y archivos; si Victor quiere trazabilidad exacta feature→commit, hay que generarla por script en el PR de integración.
