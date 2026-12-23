@@ -15,6 +15,10 @@ This documentation change updates coordination only. Implementation status and a
 
 Added branch links to the [timeline](#handoff-commit-timeline) and [historical notes](#historical-branch-notes). The timeline links to a verified containing branch when Git cannot identify the original work branch. Documentation only. Existing implementation status and open checks are unchanged.
 
+## 2026-12-23T08:30:00Z · Claude · [`claude/project-thread-v18sd0`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-v18sd0) · Branch stabilization plan
+
+Read-only analysis of every remote branch and open PR (#25, #29, #30, #36, #42, #43) against main 2f87291. Plan, table, diagram and decisions needed from Victor: [docs/plans/branch-stabilization-2026-12-23.md](https://github.com/vsalesa/good-ai-coding-architecture/blob/claude/project-thread-v18sd0/docs/plans/branch-stabilization-2026-12-23.md). Key facts: code is one chain #29 ⊂ #30 ⊂ [`fix/gaica-plan-and-test-evidence`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-plan-and-test-evidence) (7a73d6f); only HANDOFF.md conflicts with main; local simulated merge passes 445 tests. Nothing merged, deleted or pushed to existing branches. Open decisions are listed in section 7 of the plan.
+
 ## Handoff history reconciliation
 
 2026-12-22T19:18:55.609Z · ChatGPT · main · documentation only · baseline 86d6250d
