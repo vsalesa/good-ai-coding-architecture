@@ -51,15 +51,12 @@ class LauncherTest(unittest.TestCase):
         (self.root / ".claude/engineering/gcr.py").unlink()
         self.assertEqual(launcher.main(["--check"]), 1)
 
-    def test_new_install_instructions_and_legacy_preservation(self):
-        from install import append_instructions
-        fresh = self.root / "fresh.md"
-        text = append_instructions(fresh, ".claude/skills")
+    def test_integration_template_documents_project_root(self):
+        # main moved instruction installation to upgrades.instruction_update, which renders this template.
+        text = (Path(__file__).resolve().parents[1] / "CLAUDE.integration.md").read_text(encoding="utf-8")
         self.assertIn("Installed project root", text)
         self.assertIn("gaica-setup skill is an alternative", text)
         self.assertIn("greenfield", text)
-        legacy = self.root / "CLAUDE.md"
-        self.assertEqual(append_instructions(legacy, ".claude/skills"), legacy.read_text(encoding="utf-8"))
 
     def test_missing_workflow_blocks_launch(self):
         (self.root / ".claude/engineering/workflow.py").unlink()
