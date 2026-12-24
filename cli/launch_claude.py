@@ -11,10 +11,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from install import MARKER, CORE, hook_groups  # reuse the installer contract
 
 
+BOOTSTRAP_CONTEXT = (
+    "GAICA is already installed in the initial working directory, which is the project root "
+    "for this session. Its folder name is irrelevant. Use this root even for a greenfield "
+    "project containing only GAICA files; let the workflow inventory determine project mode. "
+    "gaica-setup is an alternative installer skill, not a required runtime skill. "
+    "Use the installed .claude/engineering/workflow.py and routed skills. "
+    "Do not propose another root or reinstall unless the user requests it or a concrete "
+    "installation deficiency is diagnosed. Keep all existing approval and policy gates."
+)
+
+
 def validate_project(root):
     required = (
         "CLAUDE.md", ".claude/settings.json",
         CORE / "hooks.py", CORE / "gcr.py", CORE / "routes.json",
+        CORE / "workflow.py", CORE / "policy.json",
         ".claude/skills/good-ai-coding-architecture/SKILL.md",
     )
     missing = [str(p) for p in required if not (root / p).is_file()]
@@ -52,16 +64,18 @@ def main(argv=None):
         print(f"GAICA: {exc}", file=sys.stderr)
         print("From the project root, review: gaica install --target . --harness claude --enable-hooks --dry-run", file=sys.stderr)
         return 1
-    print("GAICA: project profile and native hook configuration found. Claude trust and effective policy still apply.", flush=True)
+    print(f"GAICA: project root {Path.cwd()}. Profile installed; native hook configuration found. "
+          "Claude trust and effective policy still apply.", flush=True)
     if args.check:
         return 0
     # Keep the existing environment, working directory, authentication and permissions.
     # No safe/bare mode, setting overrides, shell interpolation or automatic installation.
+    command = [executable, "--append-system-prompt", BOOTSTRAP_CONTEXT]
     try:
         if os.name == "posix":
-            os.execv(executable, [executable])
+            os.execv(executable, command)
             return 0  # exec replaces this process; reachable only with a test double
-        return subprocess.call([executable])
+        return subprocess.call(command)
     except OSError as exc:
         print(f"GAICA: Cannot launch Claude Code: {exc}", file=sys.stderr)
         return 1
@@ -69,4 +83,5 @@ def main(argv=None):
 
 if __name__ == "__main__":
     sys.exit(main())
+
 

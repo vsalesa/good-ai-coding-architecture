@@ -15,6 +15,10 @@ This documentation change updates coordination only. Implementation status and a
 
 Added branch links to the [timeline](#handoff-commit-timeline) and [historical notes](#historical-branch-notes). The timeline links to a verified containing branch when Git cannot identify the original work branch. Documentation only. Existing implementation status and open checks are unchanged.
 
+## 2026-12-24 · Claude · [`claude/project-thread-31gt9h`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-31gt9h) · #25 conflict resolution
+
+Reconciled [`fix/claude-project-root`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/claude-project-root) (#25, head `906d3b67`) with `main` on a separate branch. Only conflict: `CLAUDE.integration.md`, resolved keeping both blocks (#25 "Installed project root" and main's native-selection/native-planning paragraphs). Merge also exposed one stale test: `tests/test_launcher_claude.py` imported `install.append_instructions`, which `main` replaced with `upgrades.instruction_update`; the test now asserts the root-context text in the `CLAUDE.integration.md` template instead. Full suite run locally: 238 tests OK. No force-push; #25's own branch untouched. Merge into `main` is the owner's decision.
+
 ## Handoff history reconciliation
 
 2026-12-22T19:18:55.609Z · ChatGPT · main · documentation only · baseline 86d6250d
