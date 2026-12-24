@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 import tempfile
 from harness_capabilities import reminder
+import gdc
 from quality import CONFIG, SOURCE, approval_problem, assess, read_json, snapshot, scan_text
 
 HARNESS = os.environ.get("GAICA_HARNESS", "claude")
@@ -38,7 +39,7 @@ def save(path, value):
 def route(prompt):
     registry = read_json(ROOT / CONFIG / "routes.json")
     matches = [name for name, terms in registry["triggers"].items() if any(term in prompt.lower() for term in terms)]
-    return "Read the installed good-ai-coding-architecture/SKILL.md and .claude/engineering/routes.json. Candidate routes: " + ", ".join(matches or ["classify task first"]) + "." + " Use installed GCR context command after classifying the task (see project instructions); its optional results do not authorize writes."
+    return "Read the installed good-ai-coding-architecture/SKILL.md and .claude/engineering/routes.json. Candidate routes: " + ", ".join(matches or ["classify task first"]) + "." + " Use GDC gdc.py --describe and --invoke with gcr.context after classifying the actual task (see project instructions); optional results do not authorize writes."
 
 def message(report):
     violations = [f'{v["rule"]}: {v["path"]}:{v["line"]} {v["message"]}' for v in report.get("blocking", [])][:12]
@@ -108,9 +109,24 @@ def handle(data):
     if event == "PreToolUse":
         tool = data.get("tool_name","")
         payload = data.get("tool_input",{})
+        if strict and tool in gdc.SHELL_TOOLS:
+            dispatch = gdc.resolve(ROOT, policy, data)
+            counters = state.setdefault("deterministic_dispatch", {})
+            key = dispatch["classification"] + ":" + dispatch["action"]
+            counters[key] = counters.get(key, 0) + 1
+            save(statefile, state)
+            if dispatch["action"] == "REDIRECT":
+                print(dispatch["reason"], file=sys.stderr)
+                return 2
         raw = payload.get("file_path")
         if strict and tool == "apply_patch":
-            patch = payload.get("patch") or payload.get("input")
+            # Codex's native apply_patch envelope uses command; keep legacy
+            # bridge aliases, but never accept contradictory patch content.
+            patches = [payload[key] for key in ("command", "patch", "input") if key in payload]
+            if not patches or not all(isinstance(value, str) and value == patches[0] for value in patches):
+                print("Missing or conflicting patch payload; use one unambiguous patch.", file=sys.stderr)
+                return 2
+            patch = patches[0]
             prefixes = ("*** Add File: ", "*** Update File: ", "*** Delete File: ", "*** Move to: ")
             names = [line[len(prefix):] for line in patch.splitlines() for prefix in prefixes
                      if line.startswith(prefix)] if isinstance(patch, str) else []

@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager
 import hashlib
+import errno
 import json
 import os
 from pathlib import Path
@@ -21,6 +22,8 @@ import workflow_draft
 import native_planning
 from harness_capabilities import preference, reminder
 import workflow_repair
+from workflow_repair_journal import RepairJournal, bytes_digest, json_bytes, repair_key, patch_intent
+from gdc_lock import exclusive_file_lock
 import tool_operations
 import quality
 import scorecard
@@ -40,31 +43,119 @@ REVIEW = Path(".hms-state/audit/autonomy-review.json")
 PHASES = {"DISCOVERY", "PLANNING", "APPROVAL", "READY", "EXECUTING", "VALIDATION", "COMPLETE"}
 
 
+def sync_directory(path):
+    if os.name == "posix":
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+        try:
+            try:
+                os.fsync(fd)
+            except OSError as exc:
+                if exc.errno not in (errno.EINVAL, errno.ENOTSUP):
+                    raise  # some local filesystems do not support directory fsync
+        finally:
+            os.close(fd)
+
+
 def write(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temp = tempfile.mkstemp(dir=path.parent)
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            json.dump(value, handle, indent=2, ensure_ascii=False)
-            handle.write("\n")
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(json_bytes(value))
+            handle.flush()
+            os.fsync(handle.fileno())
         os.replace(temp, path)
+        sync_directory(path.parent)
     finally:
         if os.path.exists(temp):
             os.unlink(temp)
 
 
-@contextmanager
-def locked(root):
-    lock = root / WORK / "lock"
-    lock.parent.mkdir(parents=True, exist_ok=True)
+def preserve_backup(path, original, *, reconcile=False):
+    """Publish complete original bytes without replacing an existing backup."""
+    fd, temporary = tempfile.mkstemp(prefix=".repair-backup-", dir=path.parent)
     try:
-        lock.mkdir()
-    except FileExistsError as exc:
-        raise ValueError("A workflow command is running; inspect stale lock before human removal.") from exc
-    try:
-        yield
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(original)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            # Linking a complete fsynced file is atomic and never overwrites.
+            os.link(temporary, path)
+        except FileExistsError:
+            if not reconcile or not path.is_file() or path.is_symlink() or path.read_bytes() != original:
+                raise ValueError("Syntax recovery backup already exists; inspect before retrying")
+        sync_directory(path.parent)
     finally:
-        lock.rmdir()
+        os.unlink(temporary)
+
+
+def safe_workflow_path(root, path):
+    if not path.resolve().is_relative_to(root) or any(
+            p.is_symlink() for p in (path, *path.parents) if p != root and p.is_relative_to(root)):
+        raise ValueError("Symlinked workflow path")
+    return path
+
+
+@contextmanager
+def locked(root, recovery_key=None):
+    """Keep the legacy sentinel as a fail-closed guard for unjournaled mutations.
+
+    Only matching repair intents can recover a sentinel from a crashed new
+    process, and only while holding the stable OS lock. Never reap an unknown
+    legacy lock or replay an arbitrary external operation.
+    """
+    lock = safe_workflow_path(root, root / WORK / "lock")
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    os_lock = safe_workflow_path(root, lock.with_name("lock.os"))
+    marker = lock / "repair.json"
+    with exclusive_file_lock(os_lock):
+        state_path = safe_workflow_path(root, root / STATE)
+        if state_path.exists():
+            existing_state = read_json(state_path)
+            if not isinstance(existing_state, dict):
+                raise ValueError("Invalid workflow state")
+            prior = existing_state.get(RepairJournal.FIELD)
+            if isinstance(prior, dict) and prior.get("stage") in RepairJournal.PENDING and prior.get("key") != recovery_key:
+                raise ValueError("Pending repair must be reconciled with its original request")
+        recovering = False
+        try:
+            lock.mkdir()
+        except FileExistsError as exc:
+            safe_workflow_path(root, marker)
+            if (recovery_key is None or not marker.is_file() or marker.stat().st_size > 4096
+                    or read_json(marker) != {"repair_key": recovery_key}):
+                raise ValueError("Workflow lock requires inspection; only matching journaled repair can recover automatically.") from exc
+            recovering = True
+        else:
+            if recovery_key is not None:
+                write(marker, {"repair_key": recovery_key})
+        preserve = True
+        try:
+            yield
+        except Exception:
+            # Handled failures retain a journal only when effects are uncertain.
+            # Process termination bypasses this cleanup and retains the marker.
+            if recovery_key is None:
+                preserve = False
+            else:
+                if not (root / STATE).exists():
+                    preserve = False  # no workflow state or reserved repair attempt
+                else:
+                    state = load(root)
+                    record = state.get(RepairJournal.FIELD)
+                    preserve = (isinstance(record, dict) and (
+                        (record.get("key") == recovery_key and record.get("stage") in RepairJournal.PENDING)
+                        or (recovering and record.get("key") != recovery_key)))
+            raise
+        else:
+            preserve = False
+        finally:
+            if not preserve:
+                if marker.exists():
+                    marker.unlink()
+                lock.rmdir()
+                sync_directory(lock.parent)
 
 
 def sha(path):
@@ -275,19 +366,67 @@ def consume_repair_attempt(root, state):
     write(root / STATE, state)
 
 
-def repair_evaluation(root, state, policy, patch_file, syntax_sha=None):
+def repair_request(root, patch_file, syntax_sha):
+    """Snapshot the explicit GDC repair intent before locking (no second file read)."""
+    if (patch_file is None) == (syntax_sha is None):
+        raise ValueError("Repair requires exactly one of --patch or --syntax")
+    if syntax_sha is not None:
+        if len(syntax_sha) != 64 or any(c not in "0123456789abcdef" for c in syntax_sha):
+            raise ValueError("Invalid syntax SHA")
+        return {"draft_sha256": syntax_sha, "kind": "syntax"}
+    path = safe_workflow_path(root, root / patch_file)
+    if not path.is_file() or path.stat().st_size > 1_000_000:
+        raise ValueError("Missing or oversized repair patch")
+    return patch_intent(read_evaluation(path))
+
+
+def repair_evaluation(root, state, policy, patch_file, syntax_sha=None, *, intent=None, key=None):
     if state["phase"] != "DISCOVERY":
         raise ValueError("Repair is only available during DISCOVERY")
     if (patch_file is None) == (syntax_sha is None):
         raise ValueError("Repair requires exactly one of --patch or --syntax SHA256")
-    draft = root / DRAFT
-    if draft.is_symlink() or any(p.is_symlink() for p in draft.parents if p != root and p.is_relative_to(root)):
-        raise ValueError("Symlinked evaluation draft")
+    draft = safe_workflow_path(root, root / DRAFT)
     original = draft.read_bytes()
-    original_sha = hashlib.sha256(original).hexdigest()
+    original_sha = bytes_digest(original)
     queue = discovery_catalogue(root, state, policy)["queue"]
     def check(value):
         return validate(queue, value, mode=state["mode"], initial=state["initial"], root=root)
+    transaction = (RepairJournal(state, key, lambda value: write(root / STATE, value))
+                   if intent is not None else None)
+    previous = state.get(RepairJournal.FIELD)
+    if transaction is None and previous is not None and (
+            not isinstance(previous, dict) or previous.get("stage") in RepairJournal.PENDING):
+        raise ValueError("Use the original GDC repair request to reconcile pending work")
+    before_sha = intent["draft_sha256"] if intent is not None else original_sha
+    backup = (root / DRAFT.parent / ("evaluation-original-" + before_sha + ".json")
+              if syntax_sha is not None else None)
+    def receipt(after):
+        extra = ({"backup": str(backup.relative_to(root))} if backup is not None
+                 else {"patches": len(intent["patches"] if intent is not None else request["patches"])})
+        identity = ({"repair_key": key, "task": state["task"], "attempt": transaction.record["attempts"],
+                     "before_sha256": before_sha, "governance_sha256": transaction.governance}
+                    if transaction is not None else {})
+        return {"phase": "DISCOVERY", "status": "REPAIRED_SYNTAX" if backup is not None else "REPAIRED",
+                **extra, **identity, "draft_sha256": after, "next": "Run plan to validate and advance."}
+    if transaction is not None and transaction.record is not None:
+        record = transaction.record
+        if record["before_sha256"] != before_sha:
+            raise ValueError("Repair identity differs from persisted journal")
+        if record["stage"] in ("PREPARED", "COMPLETE"):
+            expected = record["receipt"]
+            if not isinstance(expected, dict) or expected != receipt(expected.get("draft_sha256")):
+                raise ValueError("Invalid prepared repair receipt")
+            if original_sha == expected["draft_sha256"]:
+                check(parse_evaluation(original.decode("utf-8")))
+                if backup is not None:
+                    safe_workflow_path(root, backup)
+                    if not backup.is_file() or sha(backup) != before_sha:
+                        raise ValueError("Missing or changed repair backup")
+                return transaction.complete(original_sha)
+            if record["stage"] == "COMPLETE" or original_sha != before_sha:
+                raise ValueError("Draft changed after repair; inspect before retrying")
+    if intent is not None and original_sha != before_sha:
+        raise ValueError("Stale repair request; refresh diagnostics")
     if syntax_sha is not None:
         if syntax_sha != original_sha:
             raise ValueError("Stale repair request; refresh diagnostics")
@@ -299,43 +438,57 @@ def repair_evaluation(root, state, policy, patch_file, syntax_sha=None):
                 raise
         else:
             raise ValueError("JSON syntax already valid")
-        consume_repair_attempt(root, state)
-        repaired = workflow_repair.normalize_syntax(source)
-        rows = parse_evaluation(repaired)
-        check(rows)
-        if sha(draft) != original_sha:
-            raise ValueError("Evaluation changed during repair")
-        discovery_catalogue(root, state, policy)
-        backup = root / DRAFT.parent / ("evaluation-original-" + original_sha + ".json")
-        # Preserve the exact malformed bytes; refuse preexisting paths rather than following them.
+        if transaction is not None:
+            transaction.start(original_sha)
+        else:
+            consume_repair_attempt(root, state)
         try:
-            with backup.open("xb") as handle:
-                handle.write(original)
-        except FileExistsError:
-            raise ValueError("Syntax recovery backup already exists; inspect before retrying")
-        write(draft, rows)
-        return {"phase": "DISCOVERY", "status": "REPAIRED_SYNTAX", "backup": str(backup.relative_to(root)),
-                "draft_sha256": sha(draft), "next": "Run plan to validate and advance."}
-    rows = parse_evaluation(original.decode("utf-8"))
-    try:
-        check(rows)
-    except EvaluationValidationError as exc:
-        diagnostics = exc.diagnostics
+            rows = parse_evaluation(workflow_repair.normalize_syntax(source))
+            check(rows)
+        except (ValueError, KeyError, TypeError):
+            if transaction is not None:
+                transaction.reject()
+            raise
     else:
-        raise ValueError("Evaluation already valid; no repair required")
-    request = read_evaluation(patch_file)
-    if not isinstance(request, dict) or set(request) != {"draft_sha256", "patches"}:
-        raise ValueError("Repair requires draft_sha256 and patches")
-    if request["draft_sha256"] != original_sha:
-        raise ValueError("Stale repair request; refresh diagnostics")
-    consume_repair_attempt(root, state)
-    result = workflow_repair.repair(rows, diagnostics, request["patches"], validate=check)
+        rows = parse_evaluation(original.decode("utf-8"))
+        try:
+            check(rows)
+        except EvaluationValidationError as exc:
+            diagnostics = exc.diagnostics
+        else:
+            raise ValueError("Evaluation already valid; no repair required")
+        request = ({"draft_sha256": intent["draft_sha256"], "patches": intent["patches"]}
+                   if intent is not None else read_evaluation(patch_file))
+        if not isinstance(request, dict) or set(request) != {"draft_sha256", "patches"}:
+            raise ValueError("Repair requires draft_sha256 and patches")
+        if request["draft_sha256"] != original_sha:
+            raise ValueError("Stale repair request; refresh diagnostics")
+        if transaction is not None:
+            transaction.start(original_sha)
+        else:
+            consume_repair_attempt(root, state)
+        try:
+            rows = workflow_repair.repair(rows, diagnostics, request["patches"], validate=check)
+        except (ValueError, KeyError, TypeError):
+            if transaction is not None:
+                transaction.reject()
+            raise
     if sha(draft) != original_sha:
         raise ValueError("Evaluation changed during repair")
     discovery_catalogue(root, state, policy)
-    write(draft, result)
-    return {"phase": "DISCOVERY", "status": "REPAIRED", "patches": len(request["patches"]),
-            "draft_sha256": sha(draft), "next": "Run plan to validate and advance."}
+    result = receipt(bytes_digest(json_bytes(rows)))
+    if transaction is not None:
+        transaction.prepare(result)
+    if backup is not None:
+        safe_workflow_path(root, backup)
+        preserve_backup(backup, original, reconcile=transaction is not None)
+    if sha(draft) != original_sha:
+        raise ValueError("Evaluation changed before commit")
+    write(draft, rows)
+    actual = sha(draft)
+    if actual != result["draft_sha256"]:
+        raise ValueError("Repair receipt does not match saved draft")
+    return transaction.complete(actual) if transaction is not None else result
 
 
 def plan_phase(root, state, policy, harness="generic"):
@@ -500,6 +653,11 @@ def boundary(root, state, bundle, policy, *, allow_operation=False):
         if not step or state["active"]["id"] != step["id"]:
             raise ValueError("Active step does not match the required sequence")
         modified = changes(baseline, current)
+        # Local inventory cannot prove whether an external operation ran.
+        # A reserved, uncommitted attempt must never be replayed automatically.
+        if (not allow_operation and "operation_intent" in state["active"]
+                and not state["active"]["operations"]):
+            raise ValueError("Uncertain operation outcome; inspect last_attempt and external effects before replanning")
         if step.get("operation_ids") and not state["active"]["operations"] and not allow_operation and modified:
             raise ValueError("Restore unverified side effects before running the approved operation.")
         outside = [p for p in modified if not covers(p, step["paths"])]
@@ -540,6 +698,8 @@ def runtime_problem(root, policy, decision):
                 return "Files or governance changed during discovery; restore or restart before sealing."
             return None
         if state["phase"] == "APPROVAL" and inventory(root, policy) == state["initial"]:
+            if governance(root) != state["initial_governance"]:
+                raise ValueError("Governance changed while awaiting approval; restart before approval")
             bundle_file, report = paths(root, state)
             if sha(bundle_file) != state.get("bundle_sha256"):
                 raise ValueError("Sealed bundle changed before approval")
@@ -613,6 +773,11 @@ def execute(root, state, policy, decision, action, step_id):
             ids = step.get("operation_ids", [])
             if not ids or active["operations"]:
                 raise ValueError("No unapplied deterministic operations")
+            # Reserve the approved batch durably before any command runs.
+            # The existing lock and sealed task own this state; no new
+            # orchestration or general external transaction is required.
+            active["operation_intent"] = {"ids": ids, "inventory_sha256": digest(current)}
+            write(root / STATE, state)
             receipts = run_commands(root, commands(policy, "operations"), ids, commands(policy, "operations"))
         else:
             if [r["id"] for r in active["operations"]] != step.get("operation_ids", []):
@@ -624,12 +789,15 @@ def execute(root, state, policy, decision, action, step_id):
         approved_bundle(root, state, decision)  # commands must not change sealed pages or governance
         _, after = boundary(root, state, bundle, policy, allow_operation=(action == "apply"))
         if any(r.get("exit_code") != 0 for r in receipts):
+            if action == "apply":
+                raise ValueError("Uncertain operation outcome; inspect last_attempt and external effects before replanning")
             raise ValueError("Command failed; inspect last_attempt, rework and retry within budget")
         if action == "apply":
             for receipt in receipts:
                 tool_operations.check_receipt(root, commands(policy, "operations")[receipt["id"]], receipt)
             active["operations"] = receipts
             active["attempts"] = 0
+            del active["operation_intent"]
         else:
             if after != current:
                 raise ValueError("Verification mutated inventoried files; restore before retry")
@@ -695,6 +863,10 @@ def status(root, state, policy, decision, harness="generic"):
               "mode": state.get("mode"), "native_planning": native_planning.decision(state, policy, harness)}
     if state["phase"] == "DISCOVERY":
         result["repair_attempts_remaining"] = max(0, 3 - state.get("evaluation_repair_attempts", 0))
+        transaction = state.get(RepairJournal.FIELD)
+        if isinstance(transaction, dict):
+            result["repair_transaction"] = {name: transaction.get(name) for name in
+                                            ("key", "stage", "before_sha256", "attempts")}
         snapshot = (root / DRAFT).read_bytes()
         result["draft_sha256"] = hashlib.sha256(snapshot).hexdigest()
         try:
@@ -702,6 +874,8 @@ def status(root, state, policy, decision, harness="generic"):
         except EvaluationValidationError as exc:
             result.update(diagnostics=exc.diagnostics, validation_error=str(exc),
                           next="For fenced JSON or a trailing comma, run repair --syntax with the draft SHA; otherwise correct only the reported syntax.")
+            if isinstance(transaction, dict) and transaction.get("stage") in RepairJournal.PENDING:
+                result["next"] = "Reinvoke the exact original GDC repair request to reconcile pending work; do not start a new repair."
             return result
         # Check each row's full evidence, not merely whether a decision was entered.
         by_id = {}
@@ -723,7 +897,9 @@ def status(root, state, policy, decision, harness="generic"):
         result["evidence_errors"] = errors
         result["remaining"] = [r for r in queue if r["id"] not in decided]
         result["progress"] = {"total": len(queue), "validated_individually": len(decided), "remaining": len(result["remaining"])}
-        result["next"] = "Complete candidate decisions, then run plan to validate the matrix."
+        result["next"] = ("Reinvoke the exact original GDC repair request to reconcile pending work; do not start a new repair."
+                          if isinstance(transaction, dict) and transaction.get("stage") in RepairJournal.PENDING
+                          else "Complete candidate decisions, then run plan to validate the matrix.")
         try:
             validate(queue, rows, mode=state.get("mode"),
                      initial=state["initial"], root=root)
@@ -761,6 +937,8 @@ def main():
                         help="Actual host surface for native capability hints")
     parser.add_argument("--plan", type=Path)
     parser.add_argument("--patch", type=Path)
+    parser.add_argument("--idempotent-repair", action="store_true", help="Journal the exact GDC repair intent; never replay uncertain effects")
+    parser.add_argument("--repair-key", help="Canonical repair intent digest supplied by GDC")
     parser.add_argument("--syntax", metavar="SHA256", help="Recover unambiguous JSON syntax against this draft hash")
     parser.add_argument("--group", default="tools")
     parser.add_argument("--name")
@@ -768,6 +946,8 @@ def main():
     args = parser.parse_args()
     root = args.root.resolve()
     try:
+        if args.idempotent_repair != (args.repair_key is not None) or (args.idempotent_repair and args.action != "repair"):
+            raise ValueError("Idempotent repair requires its canonical key and repair action")
         policy = read_json(root / CONFIG / "policy.json")
         decision = read_json(root / CONFIG / "decision.json", {})
         if args.action == "contract":
@@ -782,13 +962,17 @@ def main():
         elif args.action == "status":
             result = status(root, load(root), policy, decision, args.harness)
         else:
-            with locked(root):
+            intent = repair_request(root, args.patch, args.syntax) if args.idempotent_repair else None
+            key = repair_key(intent) if intent is not None else None
+            if key != args.repair_key:
+                raise ValueError("Repair intent changed before dispatch; refresh request")
+            with locked(root, recovery_key=key):
                 if args.action == "init":
                     result = init(root, policy, args.profile, args.restart, args.mode, args.intent, args.harness)
                 elif args.action == "run":
                     result = run_approved(root, policy, decision)
                 elif args.action == "repair":
-                    result = repair_evaluation(root, load(root), policy, args.patch, args.syntax)
+                    result = repair_evaluation(root, load(root), policy, args.patch, args.syntax, intent=intent, key=key)
                 elif args.action == "review":
                     result = review_preview(root, load(root), policy, args.plan or root / PLAN, args.harness)
                 elif args.action == "configure-tools":
@@ -800,7 +984,7 @@ def main():
                     result = (plan_phase(root, state, policy, args.harness) if args.action == "plan"
                               else seal(root, state, policy, args.plan or root / PLAN) if args.action == "seal"
                               else execute(root, state, policy, decision, args.action, args.step))
-        print(json.dumps(result, indent=2, ensure_ascii=False))
+        print(json.dumps(result, indent=2, ensure_ascii=True))
         return 0
     except (OSError, ValueError, KeyError, TypeError) as exc:
         error = {"phase": "BLOCKED", "reason": str(exc)}

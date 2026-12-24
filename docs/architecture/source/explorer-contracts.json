@@ -54,7 +54,7 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "init",
-          "line": 123
+          "line": 214
         },
         {
           "path": ".claude/engineering/workflow_evidence.py",
@@ -64,12 +64,12 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "main",
-          "line": 749
+          "line": 925
         },
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_approval_report_policy_and_restart",
-          "line": 221
+          "line": 242
         }
       ],
       "examples": [
@@ -98,7 +98,7 @@
           "evidence": {
             "path": "tests/test_workflow.py",
             "symbol": "test_approval_report_policy_and_restart",
-            "line": 221
+            "line": 242
           }
         }
       ]
@@ -141,12 +141,12 @@
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_existing_option_evidence_is_mandatory_and_verified",
-          "line": 250
+          "line": 271
         },
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_greenfield_requires_argument_not_faked_project_evidence",
-          "line": 299
+          "line": 320
         }
       ],
       "examples": [
@@ -177,7 +177,7 @@
           "evidence": {
             "path": "tests/test_workflow.py",
             "symbol": "test_existing_option_evidence_is_mandatory_and_verified",
-            "line": 250
+            "line": 271
           }
         }
       ]
@@ -204,17 +204,17 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "plan_phase",
-          "line": 341
+          "line": 494
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "checked_discovery",
-          "line": 199
+          "line": 290
         },
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_preapproval_and_missing_checks",
-          "line": 238
+          "line": 259
         }
       ],
       "examples": [
@@ -260,12 +260,12 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "validate_plan",
-          "line": 148
+          "line": 239
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "planning_inputs",
-          "line": 374
+          "line": 527
         },
         {
           "path": "examples/preimplementation-plan.json",
@@ -280,7 +280,7 @@
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_preapproval_and_missing_checks",
-          "line": 238
+          "line": 259
         }
       ],
       "examples": [
@@ -308,7 +308,7 @@
           "evidence": {
             "path": "tests/test_workflow.py",
             "symbol": "test_preapproval_and_missing_checks",
-            "line": 238
+            "line": 259
           }
         }
       ]
@@ -335,12 +335,12 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "seal",
-          "line": 403
+          "line": 556
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "planning_inputs",
-          "line": 374
+          "line": 527
         },
         {
           "path": "tests/test_workflow.py",
@@ -390,7 +390,7 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "approved_bundle",
-          "line": 430
+          "line": 583
         },
         {
           "path": ".claude/engineering/autonomy.py",
@@ -400,7 +400,7 @@
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_approval_report_policy_and_restart",
-          "line": 221
+          "line": 242
         },
         {
           "path": "tests/test_workflow.py",
@@ -435,7 +435,7 @@
           "evidence": {
             "path": "tests/test_workflow.py",
             "symbol": "test_approval_report_policy_and_restart",
-            "line": 221
+            "line": 242
           }
         }
       ]
@@ -453,7 +453,7 @@
         "Estado EXECUTING con active.id, attempts y operations",
         "run devuelve MANUAL_REQUIRED si el método es manual"
       ],
-      "validation_before": "Comprueba aprobación, secuencia, inventario y límites; start solo acepta el siguiente ID.",
+      "validation_before": "Comprueba aprobación, secuencia, inventario y límites; start solo acepta el siguiente ID. El hook acepta el campo nativo command de apply_patch o aliases coherentes; comprueba rutas contra la misma política, sin conceder permisos.",
       "validation_after": "La comprobación boundary inspecciona el inventario y cambios reales; verify exige los recibos y operaciones correspondientes.",
       "failure": "Inicio fuera de orden, rutas ajenas al alcance o falta de operación aprobada: bloqueo.",
       "retry": "Si el error es corregible dentro del alcance, revisar diagnóstico; si se necesita ampliarlo, replanificar y obtener aprobación.",
@@ -462,17 +462,17 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "execute",
-          "line": 598
+          "line": 758
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "run_approved",
-          "line": 668
+          "line": 836
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "boundary",
-          "line": 496
+          "line": 649
         },
         {
           "path": "tests/test_workflow.py",
@@ -482,7 +482,17 @@
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_run_approved_pauses_manual_then_finishes_deterministic_slice",
-          "line": 423
+          "line": 444
+        },
+        {
+          "path": "tests/test_workflow.py",
+          "symbol": "test_codex_apply_patch_command_schema_preserves_scope",
+          "line": 221
+        },
+        {
+          "path": ".claude/engineering/hooks.py",
+          "symbol": "handle",
+          "line": 70
         }
       ],
       "examples": [
@@ -614,12 +624,12 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "execute",
-          "line": 598
+          "line": 758
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "next_step",
-          "line": 478
+          "line": 631
         },
         {
           "path": ".claude/engineering/tool_operations.py",
@@ -689,17 +699,17 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "execute",
-          "line": 598
+          "line": 758
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "completion_problem",
-          "line": 560
+          "line": 720
         },
         {
           "path": ".claude/engineering/quality.py",
           "symbol": "assess",
-          "line": 169
+          "line": 173
         },
         {
           "path": "tests/test_workflow.py",
@@ -762,17 +772,17 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "status",
-          "line": 692
+          "line": 860
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "main",
-          "line": 749
+          "line": 925
         },
         {
           "path": "tests/test_workflow.py",
           "symbol": "test_existing_option_evidence_is_mandatory_and_verified",
-          "line": 250
+          "line": 271
         }
       ],
       "examples": []
@@ -862,34 +872,44 @@
       ],
       "validation_before": "status y run contrastan paquete, secuencia y boundary. Rework aplica presupuesto de intentos en execute.",
       "validation_after": "Los recibos completados deben seguir orden y ser exitosos; no repetir una operación ya aplicada en el mismo paso.",
-      "failure": "Paquete obsoleto, estado inválido, cambios fuera de alcance o límite agotado: bloqueo.",
-      "retry": "Consultar status y resolver dentro del alcance aprobado; nueva revisión si cambia el paquete. No garantizar rollback automático.",
-      "limitations": "La sesión conversacional no se reconstruye automáticamente; el estado persistido es el que se comprueba.",
+      "failure": "Paquete obsoleto, estado inválido, cambios fuera de alcance, operación de resultado incierto o límite agotado: bloqueo.",
+      "retry": "Consultar status. Las verificaciones pueden corregirse dentro del presupuesto; una operación reservada sin recibos confirmados requiere inspeccionar sus efectos y replanificar, sin repetirla automáticamente.",
+      "limitations": "La sesión conversacional no se reconstruye automáticamente; se comprueba el estado persistido. El inventario local no acredita efectos externos ni garantiza rollback.",
       "evidence": [
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "status",
-          "line": 692
+          "line": 860
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "next_step",
-          "line": 478
+          "line": 631
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "run_approved",
-          "line": 668
+          "line": 836
         },
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "execute",
-          "line": 598
+          "line": 758
         },
         {
           "path": "tests/test_hooks_and_routes.py",
           "symbol": "test_restart_recovers_and_revalidates_previous_failure",
           "line": 115
+        },
+        {
+          "path": "tests/test_workflow.py",
+          "symbol": "test_failed_registered_operation_is_not_replayed",
+          "line": 490
+        },
+        {
+          "path": "tests/test_workflow.py",
+          "symbol": "test_timed_out_registered_operation_is_not_replayed",
+          "line": 493
         }
       ],
       "examples": []
@@ -985,7 +1005,7 @@
         {
           "path": ".claude/engineering/workflow.py",
           "symbol": "approved_bundle",
-          "line": 430
+          "line": 583
         }
       ],
       "examples": []
@@ -2271,5 +2291,5 @@
       }
     }
   },
-  "evidence_revision": "df6f8403e77b72bf23ceeb18ddf5de3cf864fe18"
+  "evidence_revision": "2a1b26d8ce5c3f366c3d1f0b1a29e05bf20b9ec1"
 }

@@ -157,11 +157,15 @@ def snapshot(root, policy):
         digest.update(path.relative_to(root).as_posix().encode())
         digest.update(hashlib.sha256(path.read_bytes()).digest())
     if policy.get("require_workflow", False):
-        from workflow import STATE, dossier_snapshot
+        from workflow import STATE, dossier_snapshot, governance
         from workflow_scope import inventory
         from workflow_catalog import digest as canonical_digest
         digest.update(canonical_digest(inventory(root, policy)).encode())
         digest.update(dossier_snapshot(root).encode())
+        try:
+            digest.update(canonical_digest(governance(root)).encode())
+        except (OSError, ValueError, TypeError):
+            digest.update(b"INVALID_GOVERNANCE")
         if (root / STATE).is_file():
             digest.update(hashlib.sha256((root / STATE).read_bytes()).digest())
     return digest.hexdigest()

@@ -15,6 +15,10 @@ This documentation change updates coordination only. Implementation status and a
 
 Added branch links to the [timeline](#handoff-commit-timeline) and [historical notes](#historical-branch-notes). The timeline links to a verified containing branch when Git cannot identify the original work branch. Documentation only. Existing implementation status and open checks are unchanged.
 
+## 2026-12-24 · Claude · [`claude/gdc-sync-main-2026-12-24`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/gdc-sync-main-2026-12-24) · #29 conflict resolution
+
+Documentation-only reconciliation requested by the owner. Merged `main` into a copy of [`feature/gdc-balanced-enforcement`](https://github.com/vsalesa/good-ai-coding-architecture/tree/feature/gdc-balanced-enforcement) (#29, head `a85a3410`); the only conflict was `HANDOFF.md`, resolved by taking the `main` copy. The two #29 sections requested (GAICA-001 completed baseline and the deterministic structured status summary, plus the native task reconciliation note) were verified to be already present in [Historical branch notes](#historical-branch-notes) on `main`, with their original commit SHAs in the timeline (`a85a3410`, `a72520b5`, `210a1c35`), so nothing was lost and no text was duplicated. No code changed. Branch is separate; #29 itself is untouched. Merging into `main` remains the owner's decision.
+
 ## Handoff history reconciliation
 
 2026-12-22T19:18:55.609Z · ChatGPT · main · documentation only · baseline 86d6250d
