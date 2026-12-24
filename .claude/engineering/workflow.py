@@ -407,12 +407,12 @@ def fill_lines(root, state, source):
     rows = read_evaluation(root / DRAFT)
     if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
         raise ValueError("The draft is not a list of candidate objects; repair it first")
-    filled = workflow_fill.apply(rows, source, state["mode"])
+    filled = workflow_fill.apply(rows, source, state["mode"], state.get("initial") if isinstance(state.get("initial"), dict) else None)
     write(root / DRAFT, rows)
     log_phase(state, "fill")
     write(root / STATE, state)
     return {"phase": state["phase"], "filled": filled,
-            "next": "Run: python3 .claude/engineering/workflow.py query remaining (what is left). Decide REJECT/NOT_APPLICABLE rows with fill; edit only the mutable fields of APPLY, EVALUATE and DEFER rows in the draft; then run: python3 .claude/engineering/workflow.py plan"}
+            "next": "Run: python3 .claude/engineering/workflow.py query remaining (what is left). Decide rows with fill (APPLY/EVALUATE/DEFER take the long line; selected tools add three automation fields; rework rows end with file evidence); edit the JSON draft only for a proposed reusable artifact (PERSIST); then run: python3 .claude/engineering/workflow.py plan"}
 
 
 def fill_plan_lines(root, state, source):

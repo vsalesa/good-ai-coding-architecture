@@ -256,6 +256,16 @@ def handle(data):
             if text is None:
                 return reply("deny", "Nothing awaits approval: the plan must be sealed first.")
             return reply("ask", text)
+        if strict and tool in gdc.SHELL_TOOLS and not workflow_commands(payload):
+            # A shell command that writes a project file the plan does not allow is refused now, with the way out (P5 F6).
+            import hook_shell_writes
+            command = payload.get("command", payload.get("cmd")) if isinstance(payload, dict) else None
+            for rel in hook_shell_writes.project_paths(command, ROOT, data.get("cwd")):
+                refusal = "Protected governance: GAICA's own files cannot be changed from the shell." if protected(rel) else workflow.write_problem(ROOT, policy, decision, rel)
+                if refusal:
+                    print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "permissionDecision": "deny",
+                        "permissionDecisionReason": f"This command would write {rel}. " + refusal + STUCK}}))
+                    return 0
         if strict and tool in gdc.SHELL_TOOLS and restarts_sealed_workflow(payload):
             # A restart discards the sealed approval and all progress: only the human may decide it.
             print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "permissionDecision": "ask",

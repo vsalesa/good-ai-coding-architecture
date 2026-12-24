@@ -1954,7 +1954,7 @@ sys.exit(workflow.main())
     def test_fill_rejection_names_the_expected_value_for_each_bad_line(self):
         self.cli("init", "--profile", "Python")
         rows = quality.read_json(self.root / workflow.DRAFT)
-        bad = f"{rows[0]['id']}|APPLY|REQUIREMENT|src|why\n{rows[1]['id']}|REJECT|NOPE|src|why\nnot|enough"
+        bad = f"{rows[0]['id']}|APPLY|REQUIREMENT|src|why\n{rows[1]['id']}|REJECT|NOPE|src|why\n{rows[2]['id']}|REJECT|REQUIREMENT|src"
         refused = subprocess.run([sys.executable, str(self.root / ".claude/engineering/workflow.py"), "fill", "--lines", "-"],
                                  cwd=self.root, input=bad, capture_output=True, text=True)
         self.assertNotEqual(0, refused.returncode)
@@ -2033,6 +2033,71 @@ sys.exit(workflow.main())
                                cwd=self.root, input=bad, capture_output=True, text=True)
         self.assertNotEqual(0, again.returncode)
 
+    def fill_stdin(self, text):
+        return subprocess.run([sys.executable, str(self.root / ".claude/engineering/workflow.py"), "fill", "--lines", "-"],
+                              cwd=self.root, input=text, capture_output=True, text=True)
+
+    def test_fill_writes_selected_tool_rows_with_a_real_automation_assessment(self):
+        """P0 F7/F8 remainder: tool and scaffold rows no longer need a hand-written JSON draft."""
+        self.cli("init", "--profile", "Python")
+        rows = quality.read_json(self.root / workflow.DRAFT)
+        tools = [r for r in rows if r["group"].endswith(("/tools", "/scaffolds"))][:3]
+        arg = "|src|why|premise one|analysis two|tradeoff three|conclusion four|run it"
+        good = (f"{tools[0]['id']}|APPLY|REQUIREMENT{arg}|EXISTING|ruff|already lints the code\n"
+                f"{tools[1]['id']}|EVALUATE|REQUIREMENT{arg}|NONE||no tool does this work yet\n"
+                f"{tools[2]['id']}|DEFER|REQUIREMENT|src|later|p|a|t|c|")
+        done = self.fill_stdin(good)
+        self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+        saved = {r["id"]: r for r in workflow.read_evaluation(self.root / workflow.DRAFT)}
+        first, second, third = (saved[t["id"]] for t in tools)
+        self.assertEqual(("EXISTING", "ruff", "REUSE"), (first["automation"]["status"], first["automation"]["existing_tool"], first["automation"]["decision"]))
+        self.assertEqual(("NONE", "", "DEFER"), (second["automation"]["status"], second["automation"]["existing_tool"], second["automation"]["decision"]))
+        self.assertEqual("NOT_APPLICABLE", third["automation"]["status"])
+        errors = self.cli("status")["evidence_errors"]
+        self.assertFalse({t["id"] for t in tools} & set(errors), errors)  # the controller's own validation accepts them
+
+    def test_fill_rejects_a_bad_automation_assessment_and_names_the_choices(self):
+        self.cli("init", "--profile", "Python")
+        tool = next(r for r in quality.read_json(self.root / workflow.DRAFT) if r["group"].endswith("/tools"))
+        arg = "|src|why|premise one|analysis two|tradeoff three|conclusion four|run it"
+        before = (self.root / workflow.DRAFT).read_bytes()
+        for tail, fragment in (("", "expected 13 fields"), ("|MAYBE|x|why", "EXISTING, PARTIAL or NONE"),
+                               ("|EXISTING||why", "existing_tool"), ("|NONE|ruff|why", "empty existing_tool")):
+            done = self.fill_stdin(f"{tool['id']}|APPLY|REQUIREMENT{arg}{tail}\n")
+            self.assertNotEqual(0, done.returncode, tail)
+            self.assertIn(fragment, done.stdout + done.stderr, tail)
+        self.assertEqual(before, (self.root / workflow.DRAFT).read_bytes())
+
+    def test_fill_cites_project_files_for_rework_rows(self):
+        (self.root / "app.py").write_text("one\ntwo\nthree\n")
+        self.assertEqual("rework", self.cli("init")["mode"])
+        rows = quality.read_json(self.root / workflow.DRAFT)
+        a, b, c = [r for r in rows if not r["group"].endswith(("/tools", "/scaffolds"))][:3]
+        path = "app.py"
+        good = (f"{a['id']}|REJECT|OBSERVED_PROJECT|src|reason|{path}:1-2=two lines of plain code ;; {path}:3=the last line too\n"
+                f"{b['id']}|APPLY|OBSERVED_PROJECT|src|why|premise one|analysis two|tradeoff three|conclusion four|go|{path}:3=the last line\n"
+                f"{c['id']}|NOT_APPLICABLE|REQUIREMENT|src|the brief rules it out")
+        done = self.fill_stdin(good)
+        self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+        saved = {r["id"]: r for r in workflow.read_evaluation(self.root / workflow.DRAFT)}
+        self.assertEqual([("lines", 1, 2), ("lines", 3, 3)],
+                         [(e["kind"], e.get("start_line"), e.get("end_line")) for e in saved[a["id"]]["evidence"]])
+        self.assertEqual("the last line", saved[b["id"]]["evidence"][0]["observation"])
+        self.assertEqual([], saved[c["id"]]["evidence"])
+        errors = self.cli("status")["evidence_errors"]
+        self.assertFalse({a["id"], b["id"], c["id"]} & set(errors), errors)
+
+    def test_fill_refuses_rework_evidence_that_is_missing_or_not_a_project_file(self):
+        (self.root / "app.py").write_text("one\n")
+        self.cli("init")
+        a, b = [r for r in quality.read_json(self.root / workflow.DRAFT) if not r["group"].endswith(("/tools", "/scaffolds"))][:2]
+        for line, fragment in ((f"{a['id']}|REJECT|OBSERVED_PROJECT|src|reason", "expected 6 fields"),
+                               (f"{a['id']}|REJECT|OBSERVED_PROJECT|src|reason|nowhere.py:1-1=a line", "not a file inventoried"),
+                               (f"{b['id']}|REJECT|OBSERVED_PROJECT|src|reason|app.py:1-1", "path:FIRST-LAST=what it shows")):
+            done = self.fill_stdin(line + "\n")
+            self.assertNotEqual(0, done.returncode, line)
+            self.assertIn(fragment, done.stdout + done.stderr, line)
+
     def test_writing_a_project_file_during_discovery_says_where_to_write_instead(self):
         self.cli("init", "--profile", "Python")
         reason = workflow.write_problem(self.root, self.policy, {}, "scratch.json")
@@ -2064,6 +2129,31 @@ sys.exit(workflow.main())
         done = subprocess.run([sys.executable, str(self.root / ".claude/engineering/hooks.py")], cwd=self.root, input=payload,
                               capture_output=True, text=True, env={**os.environ, "CLAUDE_PROJECT_DIR": str(self.root)})
         return json.loads(done.stdout) if done.stdout.strip().startswith("{") else {}
+
+    def test_shell_commands_that_write_project_files_are_refused_before_approval(self):
+        """P5 F6 remainder: a shell write used to be caught only after the fact (advisory); now it is refused up front."""
+        self.cli("init", "--profile", "Python")
+        for command in ("echo '{}' > scratch.json", "echo x >> notes.txt", "printf x | tee out.txt", "sed -i s/a/b/ app.py",
+                        "cp /tmp/a.py app.py", "python3 -c \"open('app.py','w').write('x')\"",
+                        "cat <<EOF > ./sub/new.py\nx\nEOF", "touch ready.flag"):
+            answer = self.run_hook(command)
+            decision = answer.get("hookSpecificOutput", {})
+            self.assertEqual("deny", decision.get("permissionDecision"), command)
+            self.assertIn("fill --lines -", decision["permissionDecisionReason"], command)
+        for command in ("echo '{}' > /tmp/scratch.json", "ls > /dev/null", "git status", "python3 -m unittest",
+                        "echo hi | tee /tmp/out.txt", "cp a /tmp/b 2>/dev/null; echo done"):
+            self.assertNotEqual("deny", self.run_hook(command).get("hookSpecificOutput", {}).get("permissionDecision"), command)
+
+    def test_the_shell_write_finder_reads_only_literal_targets(self):
+        import hook_shell_writes as w
+        self.assertEqual(["a.txt", "b.txt"], w.targets("echo x > a.txt && echo y >> b.txt"))
+        self.assertEqual(["x.py"], w.targets("sed -i 's/a/b/' x.py"))
+        self.assertEqual(["dst"], w.targets("cp -r src dst"))
+        self.assertEqual([], w.targets("echo 'a > b'"))
+        self.assertEqual(["out.py"], w.targets("python3 -c \"open('out.py','w').write('')\""))
+        self.assertEqual([], w.targets("python3 -c \"print(open('in.py').read())\""))
+        self.assertEqual(["app.py"], w.project_paths("echo x > ./sub/../app.py", self.root))
+        self.assertEqual([], w.project_paths("echo x > /tmp/outside", self.root))
 
     def test_inline_code_that_reads_or_changes_gaica_files_is_denied_with_the_way_to_ask(self):
         self.cli("init", "--profile", "Python")

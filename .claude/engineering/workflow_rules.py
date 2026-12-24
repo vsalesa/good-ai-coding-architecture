@@ -17,7 +17,8 @@ ALL = [
     _d("Ask your own approval or confirmation question with technical words", "advisory", "SPEAKING in workflow_help.py"),
     _d("Read or change GAICA's own files with inline code (python -c, heredoc)", "hook", "reads_controller_state_with_code"),
     _d("Treat a test run by hand as evidence (only `verify` counts); the hook reminds", "hook", "runs_tests_by_hand"),
-    _d("Write controlled files through some other tool (not detected: boundary check catches it later)", "advisory", "boundary after the fact"),
+    _d("Write project files from the shell before the plan allows them (redirect, tee, sed -i, cp/mv, inline open())", "hook", "hook_shell_writes"),
+    _d("Write controlled files through a route the hook cannot read (variables, globs, other programs): the boundary check catches it afterwards", "advisory", "boundary after the fact"),
 ]
 BY_STAGE = {
     "DISCOVERY": [
