@@ -1,0 +1,430 @@
+{
+  "schema": 1,
+  "releases": [
+    {
+      "version": "0.3.0",
+      "revision": "5b34dc75076af95047d36cfe24bf767f72e8fb68"
+    },
+    {
+      "version": "0.4.0",
+      "revision": "978b6687591b8452e3cf9fe8a7bc093a84216a23"
+    },
+    {
+      "version": "0.5.0",
+      "revision": "6a2cf170a7c8bcf044e137abcabfe0c47b4e7810"
+    },
+    {
+      "version": "0.6.0",
+      "revision": "6b95de1a2ca5e69af08776a6dcddd97327ba6a06"
+    },
+    {
+      "version": "0.7.0",
+      "revision": "dbe45eab45f3d5d3b83966b88b72ef861c72865e"
+    },
+    {
+      "version": "0.8.0",
+      "revision": "1cfbf9d27362d2cad85319a138909347396fb29d"
+    },
+    {
+      "version": "0.8.0",
+      "revision": "7fe965b922dfe80475ad3516f8f17363368382d5"
+    },
+    {
+      "version": "0.8.0",
+      "revision": "ab4ce2c71bea145aa3f710ac82916c0a9cc52d1c"
+    }
+  ],
+  "files": {
+    ".claude/engineering/acceptance_contract.py": [
+      "d17d42f6d56be928ba88ebd80f6fea82629d199306a6c26342694f62c32512a8"
+    ],
+    ".claude/engineering/agent-research-tracks.json": [
+      "881f6645b0cfc75b5bfefda5142f77686e491700b17a6e45489556fe7c62deb4"
+    ],
+    ".claude/engineering/automation_assessment.py": [
+      "acb6a30ab605b228a2f25862dc90307d081e65f3ed622a5dfda2e3adcbb94ece"
+    ],
+    ".claude/engineering/autonomy.py": [
+      "7ce8fca10652931eb374cc9c76083788270fc401862a143872e46e4a3e925e0c"
+    ],
+    ".claude/engineering/baseline.json": [
+      "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    ],
+    ".claude/engineering/challenge_ledger.py": [
+      "8403cc54c3f812b41d3c04bfb079036f24cd11eeb3ec1860d5c69d83f0958d0d"
+    ],
+    ".claude/engineering/collector_profiles.py": [
+      "9b4ca8f99da9f1487889eae7a347c481d1fb2dfe15a85f9f3044eaceb25b003d"
+    ],
+    ".claude/engineering/configure.py": [
+      "bcb86e47555732e758192d4875c04bc86dec04979660a5caa99446e034f82793",
+      "f06ff4d8a660a17b73339c09d75b76b9661bb0d842b07cdfb57df7b56f37fe9a"
+    ],
+    ".claude/engineering/decision.json": [
+      "3fac2fef3a4571aabe5a3152074dea9108057e5ddf3f34ae5e68e11bcafa2a3a",
+      "b2438c9b67e810cc9baa6d3adc5e28eb7b8c3fc4f5887c82f34c5275358a8176",
+      "e7e0e3c98264bed97ba954329593eebed2515140b2c5ce50dff0831b54341184",
+      "ffb209ece3798fcf22e0d632e2f17b02ad1496595048d20c4a7908e122d78e73"
+    ],
+    ".claude/engineering/design_contract.py": [
+      "689ea4d614a2641b94984aac2a26a73011a284461a6ae97e41ecd1a44f076626"
+    ],
+    ".claude/engineering/dossier_report.py": [
+      "021d5189921e76f720941b6af3c8b8bc43e46ec31f8b734606ea5a2c945f09ff",
+      "77794f16ab4f81a46a4be31cc646033b45768c9593781a6e48dbd8ec1e6b5d99"
+    ],
+    ".claude/engineering/evidence_attestation.py": [
+      "5550a5ad21eaf69d28a67abca7e9329f207359dc1335ba4aba7d733a40bdc423"
+    ],
+    ".claude/engineering/gcr.py": [
+      "66ce081b93a420c87e23968b8f3dec5bcdebcdd7c8d449fb77d94cb441c62e16",
+      "fad56f968540ec6473b54bea31f1a8816e5c23d39936f7a07c208bdd669ad092"
+    ],
+    ".claude/engineering/gcr_context.py": [
+      "13c72a8839624f00ce9ec95b8b05884d2c243f73d82cb6125c437b56d27aed61"
+    ],
+    ".claude/engineering/gcr_exact.py": [
+      "fecacd084d22d0923ec4d937c50b9b58cd0a89e745f941a25289766ef82948d0"
+    ],
+    ".claude/engineering/gcr_fusion.py": [
+      "ba0e0624bdbb594eb2b481ce08c5b364e3808ce2300c956da46515051236d3b6"
+    ],
+    ".claude/engineering/gcr_index.py": [
+      "c0ba2113a7d0226f2b5ad369a1aa6906f43487ec426e99676ffd39df5a53d1a5"
+    ],
+    ".claude/engineering/gcr_observability.py": [
+      "08ab2279c7dbb4f6e1212779ce6cc3481450f89450192b65bbc8da604c5bef89"
+    ],
+    ".claude/engineering/gcr_passages.py": [
+      "6f9c0d9e1f3764eac6b22389a343e54021f38f6c1f4e8f75b82849d81f54a7d9"
+    ],
+    ".claude/engineering/gcr_qmd.py": [
+      "4283d9a1163d6a20f1725f5a14af47b81d136543478e9812b3ad905db2538dfe"
+    ],
+    ".claude/engineering/gcr_qmd_project.py": [
+      "6867d7a553a48ee67777c257e878133167ef6473efedd6c5c60e7e19073b4204"
+    ],
+    ".claude/engineering/gcr_retrieval.py": [
+      "a614953ef87792aed2f3c6a3771a72a14193ad099339d9a18c5462d2b0fcae3f"
+    ],
+    ".claude/engineering/gcr_routes.py": [
+      "94190a189863c669f82ed7ea948199637e0dd3465c9caed5ea8cbd09591fc3f9"
+    ],
+    ".claude/engineering/harness_api.py": [
+      "9c7b54114456c5e974761c1b6aad59c2997ff769045cb665d289d6daf6160279"
+    ],
+    ".claude/engineering/hooks.py": [
+      "0fbc26e03c3fdfb730ca418e1335f103c6c70c3405099ff98e070520402ed46f",
+      "55b230c1c32cbf74da9c150aea978cfd1e23960138b139e7e73fd6e1f42ad283",
+      "7be6b510d276766d6959fab3064208c17b232520ec20aa959e8bf9d30d760e40",
+      "866bfaf7a23ab408bf18fb2cc45bcf9bb401bff82f29a04d943d8bd8e8c60d00"
+    ],
+    ".claude/engineering/plan_report.py": [
+      "0f15a435aa3d83a6c9ea935f8d70b677224c51c369c6ce3eb207352661f3b258",
+      "8cca204afeb84a3f1bcd30483f310b79dd8c51e80ae938c70779f3e36f1a1242",
+      "a00cabad119b44bf637ab82a04d1b89a3b0d481432094331cb7db67d65e33954",
+      "b28e65e26071a016b16e37101aaa4e9a426ae7c8cb58a92a58b95c277213414d",
+      "b446b522c8fbff7d5fd2b0f0187698b1b5a71bde16f63e46d4a18a093a693563"
+    ],
+    ".claude/engineering/policy.json": [
+      "96824418179a291a0e9edcfb75da32bb40007433b3418d0614e0237ed2a86b3b",
+      "a69ebff4476c9d58e9e8a20c0290caa416d3219f5370fb15b64f28d8a443e0a3",
+      "ad4b9e9d1a917672cea4ccedc156e93a82ad9147bad6515c82ab6353610ecbd8",
+      "c36507127e71b398064512594a6911b956c6043d293ee15e820e9a5c7a91283d",
+      "f92929c2e09f7506086f84277d1ff4aa316478d2e86401376bdce7f43a2cbeec"
+    ],
+    ".claude/engineering/quality.py": [
+      "0b2d47c6929ea137680f76fd796c7f00680a1154c9d5bf4654c80431603aadd0",
+      "195e6860ba92487c0f4ec13fdad1787d786d8b4860d54ad5c119cd11f5c87d89",
+      "620009ea3f0063b621487fe2f9b3a2f898b0cf5d352e45c2d3b75f175c4a552c",
+      "db8cc7c29e7047d653a972f9c1b65a669510190d3497e6a00fd6370e925a73f4"
+    ],
+    ".claude/engineering/references/agent-architecture.md": [
+      "5609f1e1a55349b0673983da2ccd0cf8f408105aa6c4a4afefa8c15eb668b0e1",
+      "e13a8784717c2b4fa0e0abb297fd8089ae25f451cd16e97218d220f382c4f59c"
+    ],
+    ".claude/engineering/references/agent-evaluation-safety.md": [
+      "e4a89257e3e3b0a173cd2b48045462612073a481236c9936997b6528a762782b"
+    ],
+    ".claude/engineering/references/agent-knowledge-context.md": [
+      "e9c660aa64049e1b59abbba3c078ee5c98fc644f14e46d5371bb61ed42e8ce20"
+    ],
+    ".claude/engineering/references/agent-open-source-landscape.md": [
+      "65c19a31c00144a379754174f6a3a7c7acdf4ffd4ae7329e8ef0ff5e84cd06d6"
+    ],
+    ".claude/engineering/references/agent-runtime-patterns.md": [
+      "4aa7b98b480f2d39af2c3ef225f9a3429519ece34c5952435c8d6eeab84118cf"
+    ],
+    ".claude/engineering/references/agent-tool-protocols.md": [
+      "ddd405c3e68c5cba0d81356dc9870a600fa0201d3a439ef7d1a6672316024371"
+    ],
+    ".claude/engineering/references/agentic-ui.md": [
+      "3b7b81f57d2ad996afd606c63bd97ebb76e8961d69da444bd5f2979b3cecf833"
+    ],
+    ".claude/engineering/references/candidate-evidence.md": [
+      "1d70482da9ea79925577f1e6d2a7c29acd054c77702f63dae30eecf4be706e6a"
+    ],
+    ".claude/engineering/references/decision-autonomy.md": [
+      "7f0513224d5e46d428114564e23c33a80786774224b75ba3cacfe870209b4f3c"
+    ],
+    ".claude/engineering/references/deterministic-apply.md": [
+      "bb2fb88626594e8e9f0ac73cdf334ec96d34c4effc11d2553083e6d2eef873a6"
+    ],
+    ".claude/engineering/references/enforcement.md": [
+      "a812299f3417af6e4e962ca6abd6f6ed8a217fc658e6da92587e89f3a67eb350"
+    ],
+    ".claude/engineering/references/executable-workflow.md": [
+      "28930ee49734e3e4dc073767912defba2e86c30c49da53fe1987c23fdd119de3",
+      "5615fc20789553cd54681fa1be251e851505d0a50fd2ac397e5380645e4649b0",
+      "c4203118775aca69efb732c47224dbbb04bd753ca75b9d4525cc5c034027b3c2",
+      "c7291344fa3a10a23ea8b4873c0f00e74d5162e36de58287719af567e3b0cc91"
+    ],
+    ".claude/engineering/references/frontend-design.md": [
+      "17eac02068b98a2e000d12a7dac51c6311bbe91e33e2e779bd1c272b15fa4d8d"
+    ],
+    ".claude/engineering/references/independent-evidence.md": [
+      "d88fdfb18fb02315f805e6bd6976777882699195170696c249590b7c807b2715"
+    ],
+    ".claude/engineering/references/patterns.md": [
+      "fcc67374119640c47eefa5de09762969ea08eb76b34c33fac3e5bbfbd0c02f89"
+    ],
+    ".claude/engineering/references/preimplementation-report.md": [
+      "5b54e8c1586eed21d1f7be5dd39db056ccd75daea1d65f868df6e18395adaaf3",
+      "69cecb2efb2ec4f60e6a327d11f8c0cb910f227fb3cdd5ff91f66f2d3b258e9b"
+    ],
+    ".claude/engineering/references/scaffolding.md": [
+      "6973edb8d0460d4c0e09ddd50c5706837a1722025a13119c7a3f262eb19d3896"
+    ],
+    ".claude/engineering/references/skill-tool-catalogue.md": [
+      "59e0047c62838910cde0135fb2691627282d735fa3df4c9d372052e11f23800a"
+    ],
+    ".claude/engineering/references/superpowers.md": [
+      "ea9b8491f69bc403b2ab215ec9b89d4016995a7b3eaa2120495d2cc295318322"
+    ],
+    ".claude/engineering/routes.json": [
+      "2eabade94f1d7c10a1a355cd912a75c6ccc68b95deb6b2be83e0ea82e865e8d0",
+      "b06264134116618679a8f45b5d91714165ca579d212d330945dc3fdc72d3475d",
+      "cdf3f93e0edddfd665141274ae00f6838a94cc71284beef2634667544656ae72",
+      "d4dfa8ba503e3f5feb839946e96cf92b15d403ccaec0a0837c3693625375770d"
+    ],
+    ".claude/engineering/scorecard.py": [
+      "a367ed0273fbb2f345bea7c556f2632c037253095d5bc579b5e315cbe05c2213"
+    ],
+    ".claude/engineering/templates/agent-architecture-decision.md": [
+      "2720d74d190ea89b52aad7b5ed23e1415331074e37cb03440b807f04ad22b3f6",
+      "322c296ace4d1439c2e99806b8dc77211c91bf5ad6f31016ddcca248439d1da2"
+    ],
+    ".claude/engineering/templates/architecture-decision.md": [
+      "17df995f3fbf32c0cb5367ffc65a0ba39b352023e51973a2af6d914550b2b953",
+      "e4b91b93bbffa581beb8e597af4c0625527c1ae03105eb81a7c43af0f03c2782"
+    ],
+    ".claude/engineering/templates/handover.md": [
+      "76439f3d48d506d1de8c574aa412f39bb7eb7d2b42a914b4d75c3bcc5180bee5",
+      "ce40579b56c85a96f99f8804acf755f4b2fa53db2c5fee88de8a67d3a2be65b3"
+    ],
+    ".claude/engineering/templates/preimplementation-plan.json": [
+      "0273848b8ca75d93beb85eca5b537911f30f0c3fab3a9af2fed013942d514305",
+      "347102eee959f674d88b35c1badfa567713d2e149c1fd9e04d8e3d19f234fec7",
+      "cb2aea30106c4c5c5afbd913ff8c423bf2a19b89cd4554fdf7a0f38e27e07a59",
+      "f029a92cc9a54557e0e7a90363474769485373da18750ee1c48c665da46869e0"
+    ],
+    ".claude/engineering/templates/rework-evidence.md": [
+      "983a1cd4379941bc3767fdd9b03ce491debc992f8b1a9f29247ca8bba23d04fe"
+    ],
+    ".claude/engineering/templates/task-state.md": [
+      "1ee49fd67ce341837da26eb077257c72bd0687674165625e6641532687a788f1",
+      "fa3e7a7450abc344395d71ff04050d86d5ad5e4421971802ab2e49a9794198af"
+    ],
+    ".claude/engineering/tool_operations.py": [
+      "3f68dd5fca2b718cd04d96be07154aa9967c39859a164581c6166f864f0b4180",
+      "f92b6321e09db1f73ef1e78fadeafbcce5944bb2cf787f512429f5797d6bdc57"
+    ],
+    ".claude/engineering/toolbox.json": [
+      "2ca13c9e856d8dac3312d6a0ce16c5b30fa3bad541a48cf4585e0df117bbef64",
+      "660b7b10911c4424cdcd43c5d0693baae180a7b9b257552a48b405186b1c8516"
+    ],
+    ".claude/engineering/verification_quality.py": [
+      "2c8430557c4e80fc8617f1828bbad3453606b570b8513e147912887e36b2aed9"
+    ],
+    ".claude/engineering/visual_evidence.py": [
+      "9b643284ff94130ad05d5c798a2d4a430ef3012b86102b3c8ecbf2210c5fe0b4"
+    ],
+    ".claude/engineering/workflow.py": [
+      "25bde6dc18a3ca9fdc58acb59f25b302bf521d709586cb3992f46f5b9c60250f",
+      "32cf22b0d80178f27ed9c9944dab35730384ddfe416ec830ef28ab761b3aa5d9",
+      "5625af747ff65092f1ef06d4d06d71d504dfe80f6746f1885ecfb5dece092ac1",
+      "6e587797b9588d52e866980faaca94f6117b7d310a0bc302d2710a039c6538c0",
+      "f7e3817f156aaf342ef0e8db610e6832d42147b394c9496c62e6d8c541c83b83"
+    ],
+    ".claude/engineering/workflow_catalog.py": [
+      "03e96e4274badac2b926c22ef2d172e32f821ef9d3f121ef0f05c9ec467b4245",
+      "5447949630ecddff88818075ed7ed795ea19c18391e7b1618ac04e55dcc35df2",
+      "86804127eb1ffd48f03e955dacc4458e3f91cfb2fa77738357a976caf7b09136",
+      "8c6f35247034286360f18190c3d4d748313c6ec5a60946272ed38b85a02dc612",
+      "cd23432fd34120abc426b4e83be746052534bff492bd4fb0dd32717a9b078eed"
+    ],
+    ".claude/engineering/workflow_draft.py": [
+      "c9a26d580a2cbfbdf800aa72e8cf01a35d19ef921a9bcd592dd3ce7b031e3046",
+      "f60d15bad10a71d5ca324edeea7cf4920069ca8543569e231b76e6378521163f"
+    ],
+    ".claude/engineering/workflow_evidence.py": [
+      "4f46a466ad74052059f55eb3b709ca6db608c203448577a6cc20136648964cd0"
+    ],
+    ".claude/engineering/workflow_repair.py": [
+      "a465bb2ef1cf966efc707c173b44ecc39ffd057203b5da26a6e3eb3895ac9d07"
+    ],
+    ".claude/engineering/workflow_schema.py": [
+      "e145cfe4e06964a37a5b40c3da3d46b96846065cfda868669cd6df9d06a2f51a"
+    ],
+    ".claude/engineering/workflow_scope.py": [
+      "f7ae84b31e6e5b1b9344083d954a30957c0830f21c346ca4a7e8b267b96e8686"
+    ],
+    ".claude/skills/agent-evaluation-safety/SKILL.md": [
+      "e5337956bc92be5993e881f8930310f781446d89d9d68827c5034637408180d8"
+    ],
+    ".claude/skills/agent-knowledge-context/SKILL.md": [
+      "a127c9a3c4e0f8347e204f6a65ffe0fbe66d9c608fc405d856ad9c1fcc4c0ddc"
+    ],
+    ".claude/skills/agent-runtime-patterns/SKILL.md": [
+      "0419a61af4106146751906169b1eb654e9f10acfcff3e21616e751b36a39b184"
+    ],
+    ".claude/skills/agent-tool-protocols/SKILL.md": [
+      "44c9d3dac770daeaf207f90a35955e5c771febc1d69bb09d4a43fa55f43aec9d"
+    ],
+    ".claude/skills/agentic-ui/SKILL.md": [
+      "a06dfe5375dffe38687d59d76b2700a36f18000e0bf045daead30aead60c1d2b"
+    ],
+    ".claude/skills/ai-agent-architecture/SKILL.md": [
+      "2a065084543823bb894c21b3d31a046843eab5064f23cf5a414c77135080c111",
+      "3c83b60a33fb42d91ca1221958a4a7025783eccb9a7f0be88c85368932e32594",
+      "825da2ead91788d3b065a9fc52e7ca59251a7030a2118d3563472505a768fa6f",
+      "82fb5b815cba8ff0280e72e4c06bcdfa76ffe22b0f31c2f80c17bbd61fb49b74"
+    ],
+    ".claude/skills/architecture-audit/SKILL.md": [
+      "36b537a2eb6fa1e077092711b8483d1e9931174f3334af3407ede4d9d5fb24f8",
+      "dea821ceded85452d4ab380ea8b2c8c77f9d4748412c6fc1f624592c2f7252f7"
+    ],
+    ".claude/skills/architecture-discovery/SKILL.md": [
+      "b68936a48049cd85645dc8f8dae4f9a17013fbcbb5383e0fb76ff2f31efe6620",
+      "e5e418b53ceeb7f32de0b360a4786e0f07c0e4da594e22502626d3d798e5ac8b"
+    ],
+    ".claude/skills/architecture-documentation/SKILL.md": [
+      "91c4260b56e15781be3659344fd2f58507c569615c68d22e5581b90ec66ae797"
+    ],
+    ".claude/skills/architecture-documentation/examples/minimal.json": [
+      "2b1a82fc7b9cc4beb2f5a271cc7b9fb4a428a68a6e695afee7dca42f237bd7f1"
+    ],
+    ".claude/skills/architecture-documentation/references/model-contract.md": [
+      "eb2dce9b136fce2e486b2e7b4328c6708bb158752b55c92d326e275193a2087e"
+    ],
+    ".claude/skills/architecture-documentation/schema/architecture-v1.schema.json": [
+      "607a29383e84c0f8c79a840ef5ba4ee1971e90e95353b35a54598c493fac87ad"
+    ],
+    ".claude/skills/architecture-documentation/tools/assets/atlas.css": [
+      "34d679ee51ecb9e8c1d9b209ec85ed95110f92da077a85bacde9a700083f6dba"
+    ],
+    ".claude/skills/architecture-documentation/tools/assets/atlas.js": [
+      "a4d7844e71fbb7c88bbd66bef942dce5da71032c417569b9c85a9959a78ad313"
+    ],
+    ".claude/skills/architecture-documentation/tools/assets/flow-layout.js": [
+      "e03b3a84216c7118f950df6e5fc70aab4f17fbbe3469e59026b19deaa4b14099"
+    ],
+    ".claude/skills/architecture-documentation/tools/assets/svg-export.js": [
+      "0cde72ff0a6b6c58f64a9035b270d188faa38dc04229960dae5239c2761bffa5"
+    ],
+    ".claude/skills/architecture-documentation/tools/document.py": [
+      "931242d18deb443220ddd2ade251231b7c5012882559764f37ffbaaef824f6a8"
+    ],
+    ".claude/skills/architecture-documentation/tools/generate.py": [
+      "f99e9fab2af578ac3f7cd95350600b5e84e3193e1914df3ab28425e4ebb01bdf"
+    ],
+    ".claude/skills/architecture-documentation/tools/model.py": [
+      "bb18b873f9fa645c84baeace3098aa3ee3f788589ca708c69abf77ada479722c"
+    ],
+    ".claude/skills/architecture-documentation/tools/render.py": [
+      "79fd1da6ecfbcea2edd2e1aae0f6f71d9244a7b23382981678f4e822ddc64b93"
+    ],
+    ".claude/skills/architecture-selection/SKILL.md": [
+      "16ef93e12fb16da30960838f3306cf14d41139bb6d84c8b25d84ec3335954855"
+    ],
+    ".claude/skills/code-rework/SKILL.md": [
+      "675ce7f31d7ad3cb8e21c6e2c1b91178528481b44b4c3beaf1e36143edb2a06a",
+      "7e393ea151710f06b11d84d88c651f44b0a5a4cac28dfd0ad986c3da6c3f165f"
+    ],
+    ".claude/skills/data-contracts/SKILL.md": [
+      "0b3185554e7ab17d4f6c32a44713e6a41b09b0589029da1ed51549879c1da131"
+    ],
+    ".claude/skills/design-patterns/SKILL.md": [
+      "1b0b87d9483cc2d56a0892bbbff54f0ca18b5dbe52285d6bb52310d9239f76de"
+    ],
+    ".claude/skills/design-system-selection/SKILL.md": [
+      "fa95fa22d137cab8edba11c4ec4d0f52e2b77d64bbfdc810e5bb35f9b63fd4e2"
+    ],
+    ".claude/skills/deterministic-tooling/SKILL.md": [
+      "10d1fa20d9864140e9895288938a8d76791f146588b31b6ef3ebe0d80a1bf83f",
+      "36bce5270372b67a7086f9e9f1de79742af2ac563508412fa3e513618c8ae294"
+    ],
+    ".claude/skills/frontend-design/SKILL.md": [
+      "da0010067e7c1b5a4e24baea241a34fd9ea24a68b69f70e0840aa31f49c61eed"
+    ],
+    ".claude/skills/good-ai-coding-architecture/SKILL.md": [
+      "14a4abdf4051a4bc0a5d626dbe5da3e56eab2817fe95a74aa241235dc84e6b9b",
+      "1858d3ed17618059e2dc04d036b843ac6a0a974b3d1721b3f387668a9446f83f",
+      "3afbc3ef919e3809a40c0f36fade873e6f207cb8f63ac1fbe1b8d192302e6a36",
+      "632bf683107cc729d1e890adff616be510a86654e989643445e4b394983c3ac5",
+      "7bf1f824bec777606b749475a3ef6c41aec3798183ac582c69a503bfce3bbe28",
+      "8eb509391ebf2d1e1c60d392ef709fc229360a69c803ffcaf612dd1516716415",
+      "97e533b9b4c4eed0f730ba942945a90b889789da697a0b0a853028591ee5d26e"
+    ],
+    ".claude/skills/human-handover/SKILL.md": [
+      "3ec7c498b5f108008dee563f9bd86559a347d9a44d8e41cf18376c4173238d58",
+      "632d73ec80c1b20b930b9be38a817445d296bb1204db5bf83bd8506d3db284ab"
+    ],
+    ".claude/skills/modular-development/SKILL.md": [
+      "203fbb88fe306f76899f9e8ca1b7be2e37ac72cea5f81461cefb0b0a30274e72",
+      "73ef0f9b71a5b4ae8352a22299d449019405a9754c02e3e45e9c1ba8d7a58955"
+    ],
+    ".claude/skills/persistent-enforcement/SKILL.md": [
+      "2d51ba299ccf1d42a33ab758bba40eb5d895669f71cbad33932574be752c877a",
+      "7ca89757d83f4f42165683c23eba56beae9f918743739bed1ab99ef26c688109",
+      "e13322f53b77cf2366742c8cf904d784c911088eb0f091179b3db986efd15764"
+    ],
+    ".claude/skills/preimplementation-planning/SKILL.md": [
+      "0a04152d6276ca01d3968d2e55d9db5adc022f1ed0a3ba59dd5f95b222f984a7",
+      "5c7084215daf8c2ac55dc0deca9c660d594c813fd4dc94c3a91b5321af14ab28",
+      "898675a82484b14ce10e23312597b751fb3b42d1edae7126e1abda49c494a4b9",
+      "8ce5908f9900f0746112003ac2fdb5c5c5da6ab00f3321e260155825c09a5368",
+      "cc2fe987e7abeac16f21255287a90e016e7d55ab498874276069f7352aa79080"
+    ],
+    ".claude/skills/quality-enforcement/SKILL.md": [
+      "6f9738b79309498b6a14a7f00f1c843b9b90e574bbf62172113734e369b12486"
+    ],
+    ".claude/skills/resource-externalization/SKILL.md": [
+      "ed47386710aa48443732aaf4caf1cbb2dd5149c2467d52ff20933c35ece3c336"
+    ],
+    ".claude/skills/scaffolding/SKILL.md": [
+      "9d1314faebeca794e5c45a6e9270588ae5cea89dd944b7ecd9214e3ffdde6762",
+      "9e3630d9eeef7f08ee22eecad2cf934662cfa1d4bc83df8fbaa6e5b68448fca2"
+    ],
+    ".claude/skills/skill-discovery/SKILL.md": [
+      "f461af26e3695baa8d84ad05faf99348986749d9bc10ab24cbecdb53fbf8c517"
+    ],
+    ".claude/skills/verification/SKILL.md": [
+      "2679472f485781ae3fa6667b2695ca8b09acd4de9941a5161189a71be11123e3",
+      "9a551e2b4b7a35198294df8f7a0a904d5e46e52590f5da30905003f217e3d9a6",
+      "c11095aee864d1a82150f47e192d44e1e33c1a70c54404954cdfde4a7377a0f4"
+    ],
+    ".claude/skills/visual-quality-audit/SKILL.md": [
+      "a7c677f2e9bead7a1ca4ffd56d7e0dc956ce3b53adc7be7a138aa03fb76b1f5f"
+    ],
+    "examples/architecture-gate.yml": [
+      "3386f3318bd10d993ce3d0b45792c6ea7ea310bda0702b95e3fba9415e761dfb"
+    ]
+  },
+  "instruction_templates": [
+    "# Good AI Coding Architecture governance\n\nFor every software task, read .claude/skills/good-ai-coding-architecture/SKILL.md and resolve applicable routes from .claude/engineering/routes.json. Load applicable skill bodies before writing.\n\nNew projects and substantial architectural migrations require read-only ecosystem research, comparison of scaffolds and architectures, and explicit human selection before source writes. Existing approved designs may be reused. Conduct an audit and preserve current behavior before code rework.\n\nUse independent validators (python3 .claude/engineering/quality.py check), language-specific linting, tests and build. Never bypass or weaken rules, baseline or tests. Resolve new violations through code-rework; if blocked, preserve state and report failure. Use durable approvals and ADRs rather than conversational memory alone. Do not equate starter gate success with full verification.\n",
+    "# Good AI Coding Architecture governance\n\nFor every software task, read .claude/skills/good-ai-coding-architecture/SKILL.md and resolve applicable routes from .claude/engineering/routes.json. Load applicable skill bodies before writing.\n\nNew projects and substantial architectural migrations require read-only ecosystem research, comparison of scaffolds and architectures, and explicit human selection before source writes. Existing approved designs may be reused. Conduct an audit and preserve current behavior before code rework.\n\nUse independent validators (python3 .claude/engineering/quality.py check), language-specific linting, tests and build. Never bypass or weaken rules, baseline or tests. Resolve new violations through code-rework; if blocked, preserve state and report failure. Use durable approvals and ADRs rather than conversational memory alone. Do not equate starter gate success with full verification.\n\nFor new or structural rework: run configuration inventory, discover and evaluate related skills and recommend necessary installations, select architecture patterns/scaffolds and deterministic tools, then generate a visual preimplementation report. Human review of the report precedes source changes; do not auto-approve or treat earlier task approvals as permission for a new architecture.\n",
+    "# Good AI Coding Architecture governance\n\nFor every software task, read .claude/skills/good-ai-coding-architecture/SKILL.md and resolve applicable routes from .claude/engineering/routes.json. Load applicable skill bodies before writing.\n\nNew projects and substantial architectural migrations require read-only ecosystem research, comparison of scaffolds and architectures, and explicit human selection before source writes. Existing approved designs may be reused. Conduct an audit and preserve current behavior before code rework.\n\nUse independent validators (python3 .claude/engineering/quality.py check), language-specific linting, tests and build. Never bypass or weaken rules, baseline or tests. Resolve new violations through code-rework; if blocked, preserve state and report failure. Use durable approvals and ADRs rather than conversational memory alone. Do not equate starter gate success with full verification.\n\nFor new or structural rework: run configuration inventory, discover and evaluate related skills and recommend necessary installations, select architecture patterns/scaffolds and deterministic tools, then generate a visual preimplementation report. Human review of the report precedes source changes; do not auto-approve or treat earlier task approvals as permission for a new architecture.\n\nWith `require_workflow` enabled, use the installed `workflow.py` controller. Initialize or resume, research every generated candidate, pass `plan`, seal the reviewed plan, obtain human approval, then start/apply/verify ordered slices and finish. The controller validates structural coverage, not truth of research. Never replace the matrix or skip a required step.\n",
+    "# Good AI Coding Architecture governance\n\nFor every software task, read .claude/skills/good-ai-coding-architecture/SKILL.md and resolve applicable routes from .claude/engineering/routes.json. Load applicable skill bodies before writing.\n\nUse GCR as the default context retrieval step for software tasks, before opening optional engineering references. After classifying the task against the route registry and any active workflow state, run `python3 .claude/engineering/gcr.py --root . --skills-root \".claude/skills/\" context --flow FLOW --query TASK` from the project root (replace FLOW and TASK with actual values; pass the task as a single safely quoted argument, use `--write` for source writes and repeat `--domain` for applicable domains). Read the complete mandatory skills returned in `required`; treat `optional` as supporting evidence only. If GCR fails or evidence is insufficient, read the mandatory skills and relevant canonical references directly. Do not infer approval from retrieval or skip any workflow gate. FTS5/BM25 works by default; QMD is used only if explicitly enabled and ready.\n\nNew projects and substantial architectural migrations require read-only ecosystem research, comparison of scaffolds and architectures, and explicit human selection before source writes. Existing approved designs may be reused. Conduct an audit and preserve current behavior before code rework.\n\nUse independent validators (python3 .claude/engineering/quality.py check), language-specific linting, tests and build. Never bypass or weaken rules, baseline or tests. Resolve new violations through code-rework; if blocked, preserve state and report failure. Use durable approvals and ADRs rather than conversational memory alone. Do not equate starter gate success with full verification.\n\nFor new or structural rework: run configuration inventory, discover and evaluate related skills and recommend necessary installations, select architecture patterns/scaffolds and deterministic tools, then generate a visual preimplementation report. Human review of the report precedes source changes; do not auto-approve or treat earlier task approvals as permission for a new architecture.\n\nWith `require_workflow` enabled, use the installed `workflow.py` controller. Initialize or resume, research every generated candidate, pass `plan`, seal the reviewed plan, obtain human approval, then start/apply/verify ordered slices and finish. The controller validates structural coverage, not truth of research. Never replace the matrix or skip a required step.\n\nUse the human-selected autonomy policy (`workflow.py autonomy`); run `review` on the completed plan and ask only required decisions. Do not modify the policy or self-acknowledge decision IDs. The final exact human approval remains mandatory.\n"
+  ]
+}

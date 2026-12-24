@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 
 from configure import collect
-from workflow_evidence import evaluate, ARGUMENT_FIELDS, text
-from automation_assessment import assess, blank
+from workflow_evidence import evaluate, ARGUMENT_FIELDS, BASIS, PLACEHOLDERS, text, initial_hash, span_bounds
+from automation_assessment import assess, blank, STATUSES, DECISIONS, ARTIFACTS, FIELDS
 
 CORE = Path(__file__).parent
 AGENT = "AI agents / RAG"
@@ -46,6 +46,7 @@ FRONTEND = {
     "verification": ["WCAG 2.2", "axe-core", "Playwright"],
 }
 OUTCOMES = {"APPLY", "EVALUATE", "REJECT", "DEFER", "NOT_APPLICABLE"}
+EXTENSION_GROUPS = {"tools", "skills", "scaffolds", "patterns", "protocols", "design_systems"}
 
 
 def digest(value):
@@ -87,6 +88,89 @@ def build(root, profiles=()):
             "catalog_sha256": digest([GENERAL, SCAFFOLDS, toolbox, tracks, FRONTEND])}
 
 
+def evaluation_schema(mode):
+    """Draft schema; semantic and receipt validation remain controller-owned."""
+    def obj(properties, required=None):
+        return {"type": "object", "properties": properties,
+                "required": list(properties) if required is None else required,
+                "additionalProperties": False}
+
+    string = {"type": "string"}
+    substantive = {"type": "string", "minLength": 1}
+    enum = lambda values: {"type": "string", "enum": sorted(values)}
+    proposal = obj({"artifact_type": enum(ARTIFACTS),
+                    **{key: substantive for key in FIELDS}})
+    automation = obj({"status": enum(STATUSES), "decision": enum(DECISIONS),
+                      "reason": substantive, "existing_tool": string,
+                      "proposal": {"oneOf": [proposal, obj({})]}})
+    automation["allOf"] = [
+        {"if": {"properties": {"decision": {"const": "PERSIST"}}},
+         "then": {"properties": {"proposal": proposal}},
+         "else": {"properties": {"proposal": obj({})}}},
+        {"if": {"properties": {"status": {"enum": ["EXISTING", "PARTIAL"]}}},
+         "then": {"properties": {"existing_tool": substantive}},
+         "else": {"properties": {"existing_tool": {"const": ""}}}},
+    ]
+    anchor = obj({"path": substantive, "kind": enum({"lines", "file"}),
+                  "observation": substantive,
+                  "start_line": {"type": "integer", "minimum": 1},
+                  "end_line": {"type": "integer", "minimum": 1}},
+                 ["path", "kind", "observation"])
+    anchor["allOf"] = [{"if": {"properties": {"kind": {"const": "lines"}}},
+                        "then": {"required": ["start_line", "end_line"]}}]
+    row = obj({**{key: substantive for key in ("id", "group", "candidate", "reference")},
+               "decision": enum(OUTCOMES), "source": substantive, "reason": substantive,
+               "next_action": string,
+               "argument": obj({"basis": enum(BASIS - ({"OBSERVED_PROJECT"} if mode == "greenfield" else set())),
+                                **{key: substantive for key in ARGUMENT_FIELDS}}),
+               "evidence": {"type": "array", "items": anchor,
+                            "minItems": 1 if mode == "rework" else 0},
+               "automation": automation})
+    row["allOf"] = [{"if": {"properties": {"decision": {"enum": ["APPLY", "EVALUATE"]}}},
+                     "then": {"properties": {"next_action": substantive}}}]
+    return {"$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "array", "items": row}
+
+
+def evaluation_contract(mode):
+    """Expose controller-owned vocabulary before an agent fills a draft."""
+    return {
+        "version": 2,
+        "mode": mode,
+        "schema": evaluation_schema(mode),
+        "immutable": ["id", "group", "candidate", "reference"],
+        "add_option_groups": sorted(EXTENSION_GROUPS),
+        "available_profiles": sorted(p["name"] for p in json.loads((CORE / "toolbox.json").read_text())["profiles"]),
+        "decision": sorted(OUTCOMES),
+        "argument": {
+            "basis": sorted(BASIS - ({"OBSERVED_PROJECT"} if mode == "greenfield" else set())),
+            "required": list(ARGUMENT_FIELDS),
+        },
+        "forbidden_placeholders": sorted(PLACEHOLDERS),
+        "automation": {
+            "status": sorted(STATUSES),
+            "decision": sorted(DECISIONS),
+            "artifact_type": sorted(ARTIFACTS),
+            "persist_required": ["artifact_type", *FIELDS],
+            "rules": [
+                "EXISTING/PARTIAL require existing_tool; NONE/NOT_APPLICABLE forbid it",
+                "REUSE requires EXISTING or PARTIAL",
+                "NOT_APPLICABLE status and decision must agree",
+                "NONE requires PERSIST, HARNESS or DEFER",
+                "PERSIST requires proposal; other decisions forbid nonempty proposal",
+                "Selected tools/scaffolds cannot use NOT_APPLICABLE",
+            ],
+        },
+        "instructions": [
+            "Preserve candidate identity and provide distinct substantive argument sections.",
+            "APPLY/EVALUATE require next_action; all candidates require source and reason.",
+            "Do not invent evidence or tool availability.",
+            "Use initial file anchors for rework; greenfield uses structured design arguments.",
+            "Validate the draft before advancing; repair only reported invalid candidates.",
+        ],
+    }
+
+
 def draft_row(candidate):
     return {**candidate, "decision": "", "source": "", "reason": "", "next_action": "",
             "argument": {"basis": "", **dict.fromkeys(ARGUMENT_FIELDS, "")}, "evidence": [],
@@ -94,7 +178,7 @@ def draft_row(candidate):
 
 
 def extension(group, name, reference):
-    if group not in {"tools", "skills", "scaffolds", "patterns", "protocols", "design_systems"}:
+    if group not in EXTENSION_GROUPS:
         raise ValueError("Discovered option group must be tools, skills, scaffolds, patterns, protocols or design_systems")
     name = text(name, "discovered candidate name")
     reference = text(reference, "discovered candidate reference")
@@ -116,37 +200,138 @@ def effective_catalogue(catalogue, extensions):
     return {**catalogue, "queue": queue}
 
 
+class EvaluationValidationError(ValueError):
+    """Machine-readable diagnostics with backward-compatible human messages."""
+
+    def __init__(self, diagnostics):
+        self.diagnostics = diagnostics
+        super().__init__("Evaluation validation failed:\n" + "\n".join(
+            f"{item['path']}: {item['message']}" if item["path"] else item["message"]
+            for item in diagnostics))
+
+
 def validate(queue, evaluations, *, mode, initial, root=None, evidence_cache=None):
+    from workflow_schema import diagnostics as schema_diagnostics, draft_view
+    row_schema = evaluation_schema(mode)["items"]
     if not isinstance(evaluations, list):
-        raise ValueError("Evaluation must be an array")
+        raise EvaluationValidationError([{"path": "", "code": "invalid_type",
+                                          "message": "Evaluation must be an array"}])
     expected = {row["id"]: row for row in queue}
     actual = {}
     arguments = set()
     cache = {} if evidence_cache is None else evidence_cache
-    for row in evaluations:
-        identity = row["id"]
-        if identity not in expected or identity in actual:
-            raise ValueError(f"Unknown or duplicate candidate: {identity}")
+    errors = []
+    seen = set()
+
+    def report(path, code, message):
+        errors.append({"path": path, "code": code, "message": str(message)})
+
+    for index, row in enumerate(evaluations):
+        path = f"/{index}"
+        if not isinstance(row, dict):
+            report(path, "invalid_type", "Candidate must be an object")
+            continue
+        identity = row.get("id")
+        if not isinstance(identity, str) or identity in seen or identity not in expected:
+            report(path + "/id", "invalid_identity", f"Unknown or duplicate candidate: {identity}")
+            continue
+        seen.add(identity)
+        before = len(errors)
+        errors.extend(schema_diagnostics(row_schema, draft_view(row), path))
         for key in ("group", "candidate", "reference"):
             if row.get(key) != expected[identity][key]:
-                raise ValueError(f"Candidate identity changed: {identity}")
-        if row.get("decision") not in OUTCOMES:
-            raise ValueError(f"Missing/invalid decision: {identity} {row['candidate']}")
-        for key in ("source", "reason"):
-            text(row.get(key), f"{key}: {identity} {row['candidate']}")
-        if row["decision"] in {"APPLY", "EVALUATE"}:
-            text(row.get("next_action"), f"selected candidate action: {identity}")
+                report(path + "/" + key, "immutable_field", f"Candidate identity changed: {identity}")
+        decision = row.get("decision")
+        if not isinstance(decision, str) or decision not in OUTCOMES:
+            report(path + "/decision", "invalid_enum", f"Missing/invalid decision: {identity}")
+        for key in ("source", "reason", * (("next_action",) if decision in ("APPLY", "EVALUATE") else ())):
+            try:
+                text(row.get(key), key)
+            except ValueError as exc:
+                report(path + "/" + key, "invalid_text", exc)
+        arg = row.get("argument")
+        if isinstance(arg, dict):
+            basis = arg.get("basis")
+            if not isinstance(basis, str) or basis not in BASIS or (mode == "greenfield" and basis == "OBSERVED_PROJECT"):
+                report(path + "/argument/basis", "invalid_enum", "Invalid argument basis for project mode")
+            for key in ARGUMENT_FIELDS:
+                try:
+                    text(arg.get(key), "argument." + key)
+                except ValueError as exc:
+                    report(path + "/argument/" + key, "invalid_text", exc)
+        auto = row.get("automation")
+        if isinstance(auto, dict):
+            for key, allowed in (("status", STATUSES), ("decision", DECISIONS)):
+                value = auto.get(key)
+                if not isinstance(value, str) or value not in allowed:
+                    report(path + "/automation/" + key, "invalid_enum", "Invalid automation " + key)
+            fields = ["reason"]
+            if auto.get("status") in ("EXISTING", "PARTIAL"):
+                fields.append("existing_tool")
+            for key in fields:
+                try:
+                    text(auto.get(key), "automation." + key)
+                except ValueError as exc:
+                    report(path + "/automation/" + key, "invalid_text", exc)
+            if auto.get("decision") == "PERSIST":
+                proposal = auto.get("proposal")
+                if isinstance(proposal, dict):
+                    kind = proposal.get("artifact_type")
+                    if not isinstance(kind, str) or kind not in ARTIFACTS:
+                        report(path + "/automation/proposal/artifact_type", "invalid_enum", "Invalid artifact type")
+                    for key in FIELDS:
+                        try:
+                            text(proposal.get(key), "automation.proposal." + key)
+                        except ValueError as exc:
+                            report(path + "/automation/proposal/" + key, "invalid_text", exc)
+                else:
+                    report(path + "/automation/proposal", "invalid_type", "Proposal must be an object")
+        anchors = row.get("evidence")
+        if not isinstance(anchors, list):
+            report(path + "/evidence", "invalid_type", "Evidence must be an array")
+        elif mode == "rework" and not anchors:
+            report(path + "/evidence", "required", "Rework requires initial file evidence")
+        elif isinstance(anchors, list):
+            for anchor_index, anchor in enumerate(anchors):
+                anchor_path = path + "/evidence/" + str(anchor_index)
+                if not isinstance(anchor, dict):
+                    report(anchor_path, "invalid_type", "Evidence anchor must be an object")
+                    continue
+                try:
+                    initial_hash(initial, anchor.get("path"))
+                except (ValueError, TypeError) as exc:
+                    report(anchor_path + "/path", "invalid_anchor_path", exc)
+                kind = anchor.get("kind")
+                if kind not in ("lines", "file"):
+                    report(anchor_path + "/kind", "invalid_enum", "Evidence kind must be lines or file")
+                try:
+                    text(anchor.get("observation"), "file observation")
+                except ValueError as exc:
+                    report(anchor_path + "/observation", "invalid_text", exc)
+                if kind == "lines":
+                    try:
+                        span_bounds(anchor)
+                    except ValueError as exc:
+                        report(anchor_path, "invalid_span", exc)
         try:
             argument, evidence = evaluate(row, mode, initial, root, cache)
+        except (ValueError, KeyError, TypeError, OSError) as exc:
+            report(path, "invalid_evidence_or_argument", exc)
+        try:
             automation = assess(row)
         except (ValueError, KeyError, TypeError, OSError) as exc:
-            raise ValueError(f"{identity} {row['candidate']}: {exc}") from exc
+            report(path + "/automation", "invalid_automation", exc)
+        if len(errors) != before:
+            continue
         signature = tuple(" ".join(argument[k].casefold().split()) for k in ARGUMENT_FIELDS)
         if signature in arguments:
-            raise ValueError(f"Copied argument; give a candidate-specific argument: {identity} {row['candidate']}")
+            report(path + "/argument", "duplicate_argument", f"Copied argument; give a candidate-specific argument: {identity}")
+            continue
         arguments.add(signature)
         actual[identity] = {**row, "argument": argument, "evidence": evidence, "automation": automation,
                             "next_action": row.get("next_action", "")}
-    if missing := expected.keys() - actual.keys():
-        raise ValueError(f"Missing {len(missing)} candidates; e.g. {sorted(missing)[:5]}")
+    if missing := expected.keys() - seen:
+        report("", "missing_candidates", f"Missing {len(missing)} candidates; e.g. {sorted(missing)[:5]}")
+    if errors:
+        raise EvaluationValidationError(errors)
     return [actual[row["id"]] for row in queue]

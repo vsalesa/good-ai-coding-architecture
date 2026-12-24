@@ -30,6 +30,10 @@ class HarnessTests(unittest.TestCase):
             self.assertEqual({p.parent.name for p in skills.glob("*/SKILL.md")},
                              {p.parent.name for p in (KIT / ".claude/skills").glob("*/SKILL.md")})
             self.assertIn("good-ai-coding-architecture", (self.root/spec["instructions"]).read_text())
+            router = (skills / "good-ai-coding-architecture/SKILL.md").read_text()
+            self.assertIn("workflow.py contract", router)
+            self.assertIn("repair --patch", router)
+            self.assertIn("plan_contract", router)
             for path in skills.glob("*/SKILL.md"):
                 for relative in re.findall(r"\]\((\.\./[^)]+)\)", path.read_text()):
                     self.assertTrue((path.parent / relative).resolve().is_file(), str(path) + ": " + relative)
@@ -84,6 +88,81 @@ class HarnessTests(unittest.TestCase):
                 capture_output=True, text=True, env={**os.environ,"GAICA_HARNESS":"codex","GAICA_PROJECT_DIR":str(self.root)})
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIsInstance(json.loads(result.stdout), dict)
+
+    def test_claude_selection_probe_is_content_free_and_idempotent(self):
+        self.install("--harness", "all", "--enable-hooks")
+        self.install("--harness", "claude", "--enable-hooks")
+        hooks = json.loads((self.root / ".claude/settings.json").read_text())["hooks"]
+        for event in ("PreToolUse", "PostToolUse", "PostToolUseFailure"):
+            probe = [g for g in hooks[event] if g.get("matcher") == "AskUserQuestion"]
+            self.assertEqual(len(probe), 1)
+        codex = json.loads((self.root / ".codex/hooks.json").read_text())["hooks"]
+        self.assertNotIn("AskUserQuestion", json.dumps(codex))
+        cmd = [sys.executable, str(self.core / "selection_probe.py")]
+        for event, call in (("PreToolUse","a"), ("PreToolUse","a"), ("PostToolUse","a"),
+                            ("PreToolUse","b"), ("PostToolUseFailure","b"), ("PreToolUse","c")):
+            subprocess.run(cmd, input=json.dumps({"hook_event_name":event,"session_id":"private",
+                "tool_name":"AskUserQuestion","tool_use_id":call,"tool_input":{"question":"secret"},
+                "tool_response":"private answer","error":"private error"}), text=True, check=True)
+        result = json.loads(subprocess.check_output(cmd + ["--report"], text=True))
+        self.assertEqual((result["calls_observed"],result["attempts"],result["returns"],
+                          result["failures"],result["without_terminal_event"]), (3,3,1,1,1))
+        markers = list((self.root / ".hms-state/native-selection").glob("*"))
+        self.assertEqual(len(markers),5)
+        self.assertTrue(all(not p.read_bytes() and "private" not in p.name for p in markers))
+
+    def test_native_selection_reminder_by_surface(self):
+        self.install("--harness", "all", "--enable-hooks")
+        expected = {"claude": "AskUserQuestion", "codex": "request_user_input",
+                    "copilot": "ask_user", "copilot-cli": "ask_user",
+                    "copilot-vscode": "vscode/askQuestions", "copilot-sdk": "ask_user",
+                    "gemini": "ask_user", "opencode": "question", "cursor": "AskQuestion",
+                    "generic": "host-advertised interactive tool"}
+        registry = json.loads((self.core / "native_capabilities.json").read_text())["profiles"]
+        self.assertTrue(set(PROFILES) <= set(registry))
+        for host, selected in expected.items():
+            result = subprocess.run([sys.executable, str(self.core / "hooks.py")],
+                input=json.dumps({"hook_event_name": "UserPromptSubmit", "session_id": host, "prompt": "Choose architecture"}),
+                capture_output=True, text=True, check=True,
+                env={**os.environ, "GAICA_HARNESS": host, "GAICA_PROJECT_DIR": str(self.root)})
+            context = json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"]
+            self.assertIn(f"Native tools ({host}): selection={selected}", context)
+            self.assertIn("final sealed approval", context)
+            self.assertIn("if advertised and permitted", context)
+            if host != "claude":
+                self.assertNotIn("AskUserQuestion", context)
+            if host == "codex":
+                self.assertIn("mandatory blockers", context)
+            if host == "copilot-cli":
+                self.assertIn("--no-ask-user", context)
+        for host in PROFILES:
+            instruction = (self.root / PROFILES[host]["instructions"]).read_text()
+            router = (self.root / PROFILES[host]["skills"] / "good-ai-coding-architecture/SKILL.md").read_text()
+            for content in (instruction, router):
+                self.assertIn("Copilot CLI/SDK `ask_user`", content)
+                self.assertIn("vscode/askQuestions", content)
+                self.assertIn("native_capabilities.json", content)
+
+    def test_portable_bridge_native_selection_and_fallback(self):
+        self.install("--harness", "all")
+        for host, expected in (("gemini", "ask_user"), ("copilot-cli", "ask_user"),
+                               ("copilot-vscode", "vscode/askQuestions"),
+                               ("opencode", "question"), ("unknown", "host-advertised interactive tool")):
+            response = self.bridge("prompt", harness=host, session_id=host)
+            self.assertEqual(response["decision"], "continue")
+            self.assertIn("selection=" + expected, response["message"])
+            self.assertIn("stop dependent work", response["message"])
+
+    def test_native_capabilities_cli_and_unknown_surface(self):
+        self.install("--harness", "generic")
+        cmd = [sys.executable, str(self.core / "harness_capabilities.py")]
+        result = json.loads(subprocess.check_output(cmd + ["--harness", "copilot-cli"], text=True))
+        self.assertEqual(result["selection"], ["ask_user"])
+        self.assertIn("run_program", result["other"])
+        self.assertIn("task", result["delegation"])
+        unknown = json.loads(subprocess.check_output(cmd + ["--harness", "unknown"], text=True))
+        self.assertEqual(unknown["profile"], "generic")
+        self.assertEqual(unknown["selection"], [])
 
     def bridge(self, event, **data):
         result = subprocess.run([sys.executable, str(self.core/"harness_api.py")],

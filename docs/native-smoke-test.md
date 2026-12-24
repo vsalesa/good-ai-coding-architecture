@@ -14,3 +14,29 @@ This procedure isolates the **legacy** approval/rework callbacks. For strict cat
 8. Check the independent acceptance result: `python3 .claude/engineering/quality.py check`. Record host/version, event, observed behavior, gate exit code, and any unexpected skips. Never commit session state, credentials or transcripts.
 
 A successfully registered hook is not proof of model compliance. A model doing the right thing is not proof the hook executed. Both must be observed. The fixture contains no stack-native lint/test/build commands, so its successful gate is a starter-only result.
+
+## Interactive selection across supported surfaces
+
+In disposable projects, install the matching profile and open the real interactive client. Ask GAICA to compare two harmless architectural alternatives where the choice has deliberately been reserved by the human. Verify that:
+- The actual native selection tool is called (Claude `AskUserQuestion`, Codex `request_user_input` where mode permits, Copilot CLI/SDK `ask_user`, VS Code `vscode/askQuestions` reference, Gemini `ask_user`, OpenCode `question`, Cursor ask-question).
+- Related choices are batched within host limits, and the answer selected by the user is reflected before dependent work.
+- With the tool disabled/unavailable, it reports that and asks a concise direct question, or remains blocked without an interactive human.
+- Delegated choices are not unnecessarily asked; final sealed approval and all gate checks still apply.
+
+For Copilot CLI, test both a normal interactive session and one using `--no-ask-user`; do not change production permissions. For Codex, test both available Plan-mode selection and Default-mode restrictions, including a required blocker. For SDKs, register the documented user-input handler. Record exact client/model/version and observed tool calls; simulated payload tests do not establish native UI behavior.
+
+For selective native planning, additionally initialize a disposable substantial task with `--intent migration --harness HOST`, finish the discovery contract, and observe the successful `plan` response. Check that the host consumes the one-time trigger, reuses available native planning with no source writes, and resumes GAICA's structured draft only when permitted. Record the actual mode transition and any host-required approval; do not treat it as GAICA approval. Repeat with `--intent local_fix`, with policy `native_planning: "off"`, and after resume; no new native mode should be triggered. Native client smoke testing remains manual.
+
+### Isolating Claude AskUserQuestion
+
+After installing/updating the Claude profile with `--enable-hooks` (when no workflow is active), open a **fresh interactive Claude Code session** in a disposable project. Do not use `claude -p`. First ask Claude to report whether it has AskUserQuestion. Then send:
+
+> Call AskUserQuestion now, using one question with two plain choices and short descriptions: Python or TypeScript for a hypothetical new project. No previews, no code changes. Wait for my answer; report the actual returned choice.
+
+Verify the selector and deliberately choose the second option. Run:
+
+```bash
+python3 .claude/engineering/selection_probe.py --report
+```
+
+The optional exact-match hooks observe PreToolUse, PostToolUse and PostToolUseFailure for AskUserQuestion alone; markers contain hashed call identities, not questions, answers, errors or transcripts. The report is cumulative. Zero observations does not prove the tool is absent (hooks may be disabled or validation may reject the call before hooks); a return does not prove a human answered. Check actual interface/result, Claude version, /doctor and active hooks. Repeat with GAICA review to distinguish a client failure from an instruction-following failure. Keep the question timeout disabled for required choices. Never infer approval from empty or failed output.

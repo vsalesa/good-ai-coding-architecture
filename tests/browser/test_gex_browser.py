@@ -109,7 +109,9 @@ def scenario(engine, options, base, label):
     evidence = current.locator(".contract-definition a").first
     contracts = json.loads((DOCS / "architecture/source/explorer-contracts.json").read_text(encoding="utf-8"))
     revision = contracts["evidence_revision"]
-    expect(evidence).to_have_attribute("href", f"https://github.com/vsalesa/good-ai-coding-architecture/blob/{revision}/.claude/engineering/workflow.py#L120")
+    init_ref = next(ref for contract in contracts["contracts"].values() for ref in contract["evidence"]
+                    if ref["path"] == ".claude/engineering/workflow.py" and ref["symbol"] == "init")
+    expect(evidence).to_have_attribute("href", f"https://github.com/vsalesa/good-ai-coding-architecture/blob/{revision}/{init_ref['path']}#L{init_ref['line']}")
     current.get_by_role("button", name="Explorar fallo (simulación)").click()
     expect(current.locator(".failure-branch")).to_be_visible()
     expect(current.locator(".failure-branch")).to_contain_text("Bloqueado (simulación)")
