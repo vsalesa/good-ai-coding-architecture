@@ -398,8 +398,9 @@ def doctor(root, state, blocked, workflow, messages):
     failing = bool((state.get("active") or {}).get("attempts"))
     if blocked or failing:  # a healthy task gets the list but no push to change anything
         actions[0]["recommended"] = True
-    text = messages.render(full={}, stage="EXECUTION", status="BLOCKED" if blocked else "IN_PROGRESS", blocker=blocked,
-                           counts={}, active=None, awaiting_approval=False, total_slices=None)
+    stage = state["phase"] if state["phase"] in {"DISCOVERY", "PLANNING"} else "EXECUTION"  # a healthy early task must not say "plan approved"
+    text = messages.render(full={}, stage=stage, status="BLOCKED" if blocked else "IN_PROGRESS", blocker=blocked,
+                           counts={}, active=None, awaiting_approval=state["phase"] == "APPROVAL" and not blocked, total_slices=None)
     asked = [a for a in actions if a["action"] != "manual"] or actions
     question = {"title": "GAICA is stuck" if blocked else "Go back?",
                 "question": ("GAICA cannot continue as things are. Which way forward do you want?" if blocked else

@@ -2155,6 +2155,12 @@ sys.exit(workflow.main())
         self.assertEqual(["app.py"], w.project_paths("echo x > ./sub/../app.py", self.root))
         self.assertEqual([], w.project_paths("echo x > /tmp/outside", self.root))
 
+    def test_doctor_on_a_healthy_early_task_does_not_claim_the_plan_is_approved(self):
+        self.cli("init", "--profile", "Python")
+        said = json.dumps(self.cli("doctor")["message"]).lower()
+        self.assertNotIn("plan is approved", said)
+        self.assertNotIn("ready to build", said)
+
     def test_inline_code_that_reads_or_changes_gaica_files_is_denied_with_the_way_to_ask(self):
         self.cli("init", "--profile", "Python")
         for command in ("python3 -c \"import json;print(json.load(open('.claude/engineering/policy.json')))\"",
