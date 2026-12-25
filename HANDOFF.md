@@ -14,7 +14,7 @@ This documentation change updates coordination only. Implementation status and a
 ## 2026-12-24T15:45Z · Claude · [`docs/gaica-alternatives-v1-5`](https://github.com/vsalesa/good-ai-coding-architecture/tree/docs/gaica-alternatives-v1-5) · Rework/reuse analysis registered as future item (#47)
 
 - Owner (Victor) asked for the "Alternatives, Reuse & Rework Assessment v1.5" (ChatGPT, 2026-12-20) to appear in the future list. Registered as issue #47 (label `futuro`). Research only; nothing started, nothing approved. Source summary stays in "Historical records" below; figures on `docs/gaica-alternatives-v1-5` (82d197e, 33 SVGs).
-- **Missing:** `GAICA_alternatives_report_v1.5.zip` (REPORT, CONCLUSIONS, REWORK, STRATEGY, VISUAL_FIDELITY) is not in git. Pending from the owner; once supplied, store on a docs branch and link from #47.
+- **ZIP now in git (2026-12-25):** `docs/research/alternatives-v1.5/GAICA_alternatives_report_v1.5.zip` on [`docs/gaica-alternatives-v1-5`](https://github.com/vsalesa/good-ai-coding-architecture/tree/docs/gaica-alternatives-v1-5) at `f3381d9e` (REPORT, CONCLUSIONS, REWORK, STRATEGY, VISUAL_FIDELITY). Linked from #47. Still research only, nothing approved.
 - Future items (all unapproved, listed in #47): recover ZIP; baseline (partly #41); DRY equivalence audit; isolated OpenExec/Archon PoCs; per-component benchmarks; minimal-core PoC; explicit human decision before any migration.
 - Related: #41, #28, #32, #19, #17. Entry added on PR branch `claude/project-thread-ak0rrr`; the shared log lives on main.
 
