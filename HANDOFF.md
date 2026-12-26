@@ -11,6 +11,15 @@
 
 This documentation change updates coordination only. Implementation status and approvals remain unchanged.
 
+## 2026-12-26T00:50Z · Claude · [`claude/project-thread-0zhu3d`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-0zhu3d) · Consolidation PR and process metrics
+
+Head [92c9006](https://github.com/vsalesa/good-ai-coding-architecture/commit/92c90060cdfc9024ec399bfa4d3a5f10f8207f6d). One-version PR to main: [#49](https://github.com/vsalesa/good-ai-coding-architecture/pull/49) (#29, #30, #42 and the F6/F7/F8 closure in a single line; HANDOFF.md is main's). Not merged; owner decides. The P5 trial can run from this branch head without waiting for the PR.
+
+- **claude: implemented (#33, #34, #41):** `workflow.py metrics` (new `workflow_metrics.py`). Each controller call is appended to `.hms-state/audit/attempts.jsonl` (side file, no gate reads it). Report: controller calls, blocked calls per command, retries after a block, seconds per phase. It lists what it cannot see: model turns, tokens, clicks, work redone outside GAICA. Test: `test_metrics_counts_blocked_calls_and_retries_and_says_what_it_cannot_see`.
+- **claude: verified:** full suite 453/453 OK on 92c9006 (local, Python 3.13). Not a CI result.
+- **claude: found:** #37 (declared enforcer per DON'T, test exists) and #38 (plan card in status and the approval prompt) already exist with tests; no code gap left that needs no live trial. #26 items that remain need a real run.
+- **claude: pending:** P5 comparable run by Victor, then compare `metrics` of that run with the earlier ones. Commit 92c9006 carries a wrong Claude-Session trailer; harmless, not rewritten (no force-push).
+
 ## 2026-12-24T15:10Z · Claude · [`claude/project-thread-0zhu3d`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-0zhu3d) · P0 holes F6/F7/F8 closed on the combined line
 
 Base: [`fix/gaica-plan-and-test-evidence`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-plan-and-test-evidence) at 7a73d6f (#42, includes #29 and #30), merged with main 2f87291 (HANDOFF.md taken from main). Implementation head [491cf3f](https://github.com/vsalesa/good-ai-coding-architecture/commit/491cf3fdb7ef854915f311c83fd9f6109a0cd1e4). Not merged to main; owner decides. #25 and #29 doc conflicts are handled in another thread and were not touched.
