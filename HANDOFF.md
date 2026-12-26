@@ -11,6 +11,17 @@
 
 This documentation change updates coordination only. Implementation status and approvals remain unchanged.
 
+## 2026-12-24T15:10Z · Claude · [`claude/project-thread-0zhu3d`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-0zhu3d) · P0 holes F6/F7/F8 closed on the combined line
+
+Base: [`fix/gaica-plan-and-test-evidence`](https://github.com/vsalesa/good-ai-coding-architecture/tree/fix/gaica-plan-and-test-evidence) at 7a73d6f (#42, includes #29 and #30), merged with main 2f87291 (HANDOFF.md taken from main). Implementation head [491cf3f](https://github.com/vsalesa/good-ai-coding-architecture/commit/491cf3fdb7ef854915f311c83fd9f6109a0cd1e4). Not merged to main; owner decides. #25 and #29 doc conflicts are handled in another thread and were not touched.
+
+- **claude: implemented (F7/F8):** `fill` now decides every row by line. Selected tool/scaffold rows add `AUTOMATION_STATUS|existing_tool|reason` (controller derives REUSE or DEFER); rework rows end with file evidence `path:FIRST-LAST=what it shows ;; ...` checked against the initial inventory. Only a proposed reusable artifact (PERSIST) still needs the JSON draft. Tests: tool rows, bad automation, rework evidence, missing/foreign evidence.
+- **claude: implemented (F6):** new `hook_shell_writes.py`; the PreToolUse hook refuses shell writes to project files (redirect, tee, sed -i, cp/mv, touch, inline open/write_text) through `write_problem`, with the way out. Before, this was advisory (caught afterwards). Still advisory and listed as such: writes through variables, globs or other programs. Test: refused and allowed command sets, plus unit tests of the finder.
+- **claude: fixed:** `doctor` on a healthy DISCOVERY/PLANNING task said "The plan is approved" (stage hard-coded to EXECUTION). Test added.
+- **claude: verified:** full suite 452/452 OK on 491cf3f (Python 3.13, local). Measured on a fresh install: `init` reply 8,141 B (was about 24 KB in #33). No new LLM run, so no claim about turns, tokens or time.
+- **claude: audit of ordered items (code only, no live trial):** #33 short/reference outputs, #34 every block returns expected value and command (`test_every_block_says_what_was_expected...`), one native Yes for approve/reopen/back/amend (hook), one-step undo (`back`, `reopen`, `restore-points`, `doctor`), per-block doctor exit (`test_doctor_offers_a_way_forward_for_every_block...`), #37 DON'T list with declared enforcers (`workflow_rules.py`) and #38 plan card exist with tests on this line. Whether they cut real turns, retries or redone work is **not measured**: that needs the comparable P5 run with Victor.
+- **claude: pending:** P0 is not closed by this entry. Open: comparable live P5 trial (version is complete and consistent on this branch, Victor decides when), F9 (parked, #39), #26 trial corrections, leftover-files auto-archive (would delete the person's work; stays manual by decision).
+
 ## 2026-12-22T19:21:20.451Z · ChatGPT · [`main`](https://github.com/vsalesa/good-ai-coding-architecture/tree/main) · Branch references
 
 Added branch links to the [timeline](#handoff-commit-timeline) and [historical notes](#historical-branch-notes). The timeline links to a verified containing branch when Git cannot identify the original work branch. Documentation only. Existing implementation status and open checks are unchanged.
