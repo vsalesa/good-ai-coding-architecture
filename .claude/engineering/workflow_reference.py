@@ -51,6 +51,7 @@ REFERENCE = {
     "tools": _r("Preview approved operations.", "tools"),
     "autonomy": _r("Show who decides what.", "autonomy"),
     "doctor": _r("Plain diagnosis and every safe way forward; changes nothing.", "doctor"),
+    "metrics": _r("Show measured process counts: controller calls, blocked calls, retries, seconds per phase.", "metrics"),
     "restore-points": _r("List the milestones a rollback can return to.", "restore-points"),
     "back": _r("Rollback to the previous milestone, project files included (the person's Yes click).", "back"),
     "reopen": _r("Forget a verified step and the later ones so they can be verified again (the person's Yes click).", "reopen C1", "STEP_ID"),

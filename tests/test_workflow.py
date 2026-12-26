@@ -2161,6 +2161,19 @@ sys.exit(workflow.main())
         self.assertNotIn("plan is approved", said)
         self.assertNotIn("ready to build", said)
 
+    def test_metrics_counts_blocked_calls_and_retries_and_says_what_it_cannot_see(self):
+        self.cli("init", "--profile", "Python")
+        self.cli("fill", "--lines", str(self.write_lines("Strategy|REJECT|NOPE|src|why")), ok=False)
+        self.cli("fill", "--lines", str(self.write_lines("Strategy|REJECT|REQUIREMENT|src|why")))
+        self.cli("fill", "--lines", str(self.write_lines("Strategy|REJECT|NOPE|src|why")), ok=False)
+        self.cli("fill", "--lines", str(self.write_lines("Strategy|REJECT|NOPE|src|why")), ok=False)
+        measured = self.cli("metrics")["measured"]
+        self.assertEqual(3, measured["blocked_by_command"]["fill"])
+        self.assertEqual(3, measured["blocked_calls"])
+        self.assertEqual(2, measured["retries_after_a_block"])  # a fill after a blocked fill: the good one, then the third
+        self.assertGreaterEqual(measured["state_changing_calls"], 2)
+        self.assertIn("tokens", " ".join(self.cli("metrics")["not_measured"]))
+
     def test_inline_code_that_reads_or_changes_gaica_files_is_denied_with_the_way_to_ask(self):
         self.cli("init", "--profile", "Python")
         for command in ("python3 -c \"import json;print(json.load(open('.claude/engineering/policy.json')))\"",

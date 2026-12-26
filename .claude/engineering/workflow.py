@@ -1552,7 +1552,7 @@ def _status(root, state, policy, decision, harness):
 def build_parser():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract", "repair", "confirm-mode", "confirm-facets", "fill", "add-test-check", "approve", "query", "restore-points", "doctor", "reopen", "back", "amend", "help"))
+    parser.add_argument("action", choices=("init", "status", "plan", "seal", "start", "apply", "verify", "finish", "run", "tools", "add-option", "configure-tools", "autonomy", "review", "contract", "repair", "confirm-mode", "confirm-facets", "fill", "add-test-check", "approve", "query", "restore-points", "metrics", "doctor", "reopen", "back", "amend", "help"))
     parser.add_argument("step", nargs="?")
     parser.add_argument("--profile", action="append", default=[])
     parser.add_argument("--restart", action="store_true")
@@ -1581,6 +1581,7 @@ def build_parser():
 
 
 def main():
+    import workflow_metrics  # local: keeps the line numbers the explorer contracts pin
     args = build_parser().parse_args()
     if args.action in {"start", "apply", "verify"} and args.step is None and args.name:
         args.step = args.name  # agents often write `start --name C1`; both spellings mean the same step
@@ -1603,6 +1604,8 @@ def main():
             result = {"contract": contract, "sha256": digest(contract)}
         elif args.action == "query":
             result = query(root, load(root), args.step, args.name)
+        elif args.action == "metrics":
+            result = workflow_metrics.report(root, load(root))
         elif args.action == "autonomy":
             result = autonomy.configuration(policy) or {"mode": "legacy", "final_sealed_approval_required": True}
         elif args.action == "restore-points":
@@ -1653,6 +1656,7 @@ def main():
                     result = (plan_phase(root, state, policy, args.harness) if args.action == "plan"
                               else seal(root, state, policy, args.plan or root / PLAN) if args.action == "seal"
                               else execute(root, state, policy, decision, args.action, args.step))
+        workflow_metrics.record(root, args.action, True)
         if args.text:
             print(workflow_messages.as_text(result["message"]))
         else:
@@ -1663,6 +1667,7 @@ def main():
         reason = (f"Corrupt workflow state or unexpected structure ({type(exc).__name__}: {exc}); "
                   "inspect .hms-state/workflow/state.json or restart") if isinstance(exc, (KeyError, AttributeError)) else str(exc)
         error = {"phase": "BLOCKED", "reason": reason, **workflow_hints.hint(reason)}
+        workflow_metrics.record(root, getattr(args, "action", "?"), False, reason)
         if isinstance(exc, EvaluationValidationError):
             error["diagnostics"] = exc.diagnostics
         print(json.dumps(error), file=sys.stderr)

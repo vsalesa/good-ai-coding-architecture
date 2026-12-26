@@ -27,6 +27,7 @@ BY_PHASE = {
            "Record the human's yes/no project facets; the controller fills the options they rule out."),
         _c("fill", "fill --lines -   (stdin: ref|DECISION|BASIS|source|reason ...; the long and evidence forms are in the contract)",
            "Decide every row with one line each (tools, scaffolds and project files included); never rewrite evaluation.json."),
+        _c("metrics", "metrics", "Show measured process counts (calls, blocked calls, retries, seconds per phase); read-only."),
         _c("repair", "repair --patch FILE | --syntax SHA", "Fix only diagnosed fields of the draft."),
         _c("add-option", "add-option --group tools --name X --reference R", "Register a newly discovered option."),
         _c("add-test-check", "add-test-check --name unit", "Register the shipped test adapter; never hand-edit policy.json."),
