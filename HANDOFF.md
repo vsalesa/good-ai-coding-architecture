@@ -11,6 +11,13 @@
 
 This documentation change updates coordination only. Implementation status and approvals remain unchanged.
 
+## 2026-12-26T01:05Z · Claude · [`claude/project-thread-0zhu3d`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-0zhu3d) · One-script P5 trial
+
+Script: `docs/trials/p5_trial.sh` on that branch (copy in project files `gaica/p5_trial.sh`). `preparar` creates `~/git/gaica_test_3` and installs GAICA pinned to code ref 92c90060cdfc9024ec399bfa4d3a5f10f8207f6d; `recoger` runs `metrics`, status text and the quality gate, exports to gaica-validation with `gaica_export.py`, checks for sensitive words and asks before pushing. Task: `hello_sum.py` plus a unittest, same as P5.
+
+- **claude: verified:** both steps exercised against a local copy and a scratch gaica-validation clone (install, init, collect, commit); npx install from GitHub and a real Claude Code run were not exercised here.
+- **claude: pending:** Victor runs the trial; compare `metrics.json` with the P5 reference (e734adb).
+
 ## 2026-12-26T00:50Z · Claude · [`claude/project-thread-0zhu3d`](https://github.com/vsalesa/good-ai-coding-architecture/tree/claude/project-thread-0zhu3d) · Consolidation PR and process metrics
 
 Head [92c9006](https://github.com/vsalesa/good-ai-coding-architecture/commit/92c90060cdfc9024ec399bfa4d3a5f10f8207f6d). One-version PR to main: [#49](https://github.com/vsalesa/good-ai-coding-architecture/pull/49) (#29, #30, #42 and the F6/F7/F8 closure in a single line; HANDOFF.md is main's). Not merged; owner decides. The P5 trial can run from this branch head without waiting for the PR.
