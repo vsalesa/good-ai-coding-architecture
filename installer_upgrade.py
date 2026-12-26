@@ -27,6 +27,23 @@ def version_tuple(version):
     return tuple(map(int, parts))
 
 
+def source_commit(source, environ=None):
+    """Best-effort commit SHA of the installer's own source; 'unknown' when it cannot be proven."""
+    import os, subprocess
+    value = (os.environ if environ is None else environ).get('GAICA_SOURCE_COMMIT', '').strip().lower()
+    if len(value) in (7, 40) and all(c in '0123456789abcdef' for c in value):
+        return value
+    try:
+        out = subprocess.run(['git', '-C', str(source), 'rev-parse', 'HEAD'], capture_output=True,
+                             text=True, timeout=10)
+        value = out.stdout.strip().lower()
+        if out.returncode == 0 and len(value) == 40 and all(c in '0123456789abcdef' for c in value):
+            return value
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return 'unknown'
+
+
 def read_manifest(target, version):
     path = target / MANIFEST
     safe(target, path)

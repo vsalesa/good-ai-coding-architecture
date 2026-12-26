@@ -11,7 +11,11 @@ from workflow_scope import valid_scope
 BOOTSTRAP = {".gitignore", ".gitattributes", ".gitkeep"}
 BRIEF_ONLY = BOOTSTRAP | {"readme.md", "license", "license.md", "notice", "brief.md",
                          "requirements.md", "spec.md", "docs/brief.md", "docs/requirements.md", "docs/spec.md"}
+# Output of code-graph/indexing tools, regenerated from the project: proven
+# derived artifacts that do not by themselves indicate an existing project.
+DERIVED_DIRECTORIES = {"graphify-out"}
 ARGUMENT_FIELDS = ("premise", "analysis", "tradeoff", "conclusion")
+SHORT_ARGUMENT = {"REJECT", "NOT_APPLICABLE"}  # basis alone is enough; the row reason carries the motive
 BASIS = {"OBSERVED_PROJECT", "REQUIREMENT", "DESIGN_ASSUMPTION", "CONSTRAINT"}
 PLACEHOLDERS = {"todo", "tbd", "n/a", "na", "none", "-", "not applicable", "unknown", "placeholder"}
 HEX = re.compile(r"[0-9a-f]{64}")
@@ -19,12 +23,26 @@ MAX_TEXT_BYTES = 4 * 1024 * 1024
 MAX_SPAN_LINES = 100
 
 
+def is_derived(name):
+    """True below a known tool-output directory at any depth, case-insensitively (directories only)."""
+    return any(part.lower() in DERIVED_DIRECTORIES for part in str(name).split("/")[:-1])
+
+
+def classifying(initial):
+    """Files that indicate existing software; the integrity inventory keeps all files."""
+    return [p for p in initial if p.lower() not in BRIEF_ONLY and not is_derived(p)]
+
+
 def project_mode(initial, requested="auto"):
     substantive = [p for p in initial if p.lower() not in BOOTSTRAP]
     if requested == "auto":
-        return "rework" if substantive else "greenfield"
-    if requested == "greenfield" and any(p.lower() not in BRIEF_ONLY for p in initial):
-        raise ValueError("Existing inventoried project artifacts require rework mode; cannot bypass file evidence")
+        return "rework" if classifying(initial) else "greenfield"
+    if requested == "greenfield" and classifying(initial):
+        left = ", ".join(classifying(initial)[:8])
+        raise ValueError(f"Existing inventoried project artifacts require rework mode; cannot bypass file evidence. "
+                         f"Files found: {left}. Either they are part of the project: run init with --mode rework; "
+                         "or they are left over from an aborted run: move them out of the project (for example into /tmp) "
+                         "and run init again")
     if requested == "rework" and not substantive:
         raise ValueError("Rework requires existing project evidence; no substantive baseline files")
     if requested not in {"greenfield", "rework"}:
@@ -38,12 +56,14 @@ def text(value, label):
     return value.strip()
 
 
-def argument(value, mode):
+def argument(value, mode, short_ok=False):
     if not isinstance(value, dict):
         raise ValueError("Each candidate requires a structured argument")
     basis = value.get("basis")
     if basis not in BASIS or (mode == "greenfield" and basis == "OBSERVED_PROJECT"):
         raise ValueError("Invalid argument basis for project mode; identify requirements, constraints or assumptions")
+    if short_ok and all(value.get(key) in (None, "") for key in ARGUMENT_FIELDS):
+        return {"basis": basis}
     fields = {key: text(value.get(key), f"argument.{key}") for key in ARGUMENT_FIELDS}
     if len({" ".join(v.casefold().split()) for v in fields.values()}) != len(fields):
         raise ValueError("Argument sections must be distinct, not repeated filler")
@@ -54,6 +74,8 @@ def initial_hash(initial, name):
     if (not isinstance(name, str) or name.endswith("/") or not valid_scope(name)
             or name.lower() in BOOTSTRAP or name not in initial):
         raise ValueError(f"Evidence path is not a substantive initial project file: {name}")
+    if is_derived(name):
+        raise ValueError(f"Evidence path is derived tool output, not project evidence; cite the source file: {name}")
     fingerprint = initial[name]
     if not isinstance(fingerprint, str) or not re.fullmatch(r"[0-9]+:[0-9a-f]{64}", fingerprint):
         raise ValueError(f"Evidence must be a regular inventoried file, not a symlink: {name}")
@@ -141,14 +163,25 @@ def anchor_receipt(anchor, initial, root=None, cache=None):
     return {**result, "receipt": receipt}
 
 
+def anchor_required(row, mode):
+    """Rework rows cite project files, except N/A rows whose stated basis is not the project (owner decision 2026-12-18)."""
+    if mode != "rework":
+        return False
+    if not isinstance(row, dict):
+        return True
+    basis = row["argument"].get("basis") if isinstance(row.get("argument"), dict) else None
+    return not (row.get("decision") == "NOT_APPLICABLE" and isinstance(basis, str)
+                and basis in BASIS - {"OBSERVED_PROJECT"})
+
+
 def evaluate(row, mode, initial, root=None, cache=None):
     if mode not in {"greenfield", "rework"}:
         raise ValueError("Evidence mode missing; restart with the current workflow")
-    value = argument(row.get("argument"), mode)
+    value = argument(row.get("argument"), mode, short_ok=row.get("decision") in SHORT_ARGUMENT)
     anchors = row.get("evidence")
     if not isinstance(anchors, list):
         raise ValueError("Evidence must be an array (empty only for greenfield)")
-    if mode == "rework" and not anchors:
+    if anchor_required(row, mode) and not anchors:
         raise ValueError("Every rework candidate needs evidence anchored to an initial project file")
     captured = [anchor_receipt(a, initial, root, cache) for a in anchors]
     identities = [(a["path"], a.get("start_line"), a.get("end_line")) for a in captured]

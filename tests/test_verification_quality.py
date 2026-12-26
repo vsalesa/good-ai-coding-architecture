@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / ".claude" / "engineering"))
+import verification_quality
 from verification_quality import evaluate
 
 
@@ -222,3 +223,33 @@ class CollectorTests(unittest.TestCase):
             script.write_text("changed", encoding="utf-8")
             with self.assertRaises(ValueError):
                 verify_entry(root, "collector", entry, argv)
+
+
+class CaseReferenceTests(unittest.TestCase):
+    def receipt(self, passed):
+        return {"id": "unittest", "metrics": {"tests_run": len(passed)}, "cases": {"passed": passed}}
+
+    def test_a_folder_prefix_difference_is_the_same_test_when_unambiguous(self):
+        verification_quality.validate_case_evidence({"tests.test_a.T.test_x"}, self.receipt(["test_a.T.test_x"]))
+        verification_quality.validate_case_evidence({"test_a.T.test_x"}, self.receipt(["tests.test_a.T.test_x"]))
+
+    def test_short_or_ambiguous_references_still_fail_and_name_the_missing_test(self):
+        for ref, passed in (("test_x", ["T.test_x"]), ("T.test_x", ["a.T.test_x", "b.T.test_x"]), ("test_a.T.test_y", ["test_a.T.test_x"])):
+            with self.assertRaises(ValueError) as caught:
+                verification_quality.validate_case_evidence({ref}, self.receipt(passed))
+            self.assertIn(ref, str(caught.exception))
+
+    def test_only_one_literal_tests_root_is_optional_on_a_full_unittest_id(self):
+        for planned, native in (
+            ("tests.T.test_x", "T.test_x"),
+            ("tests.tests.test_a.T.test_x", "tests.test_a.T.test_x"),
+            ("tests.test_a.T.test_x[param]", "test_a.T.test_x[param]"),
+            ("src.tests.test_a.T.test_x", "test_a.T.test_x"),
+        ):
+            with self.subTest(planned=planned), self.assertRaises(ValueError):
+                verification_quality.validate_case_evidence({planned}, self.receipt([native]))
+
+    def test_test_root_normalization_keeps_nested_packages_distinct(self):
+        verification_quality.validate_case_evidence(
+            {"tests.north.test_a.T.test_x", "south.test_a.T.test_x"},
+            self.receipt(["tests.south.test_a.T.test_x", "north.test_a.T.test_x"]))

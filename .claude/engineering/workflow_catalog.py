@@ -6,11 +6,12 @@ import json
 from pathlib import Path
 
 from configure import collect
-from workflow_evidence import evaluate, ARGUMENT_FIELDS, BASIS, PLACEHOLDERS, text, initial_hash, span_bounds
+from workflow_evidence import evaluate, ARGUMENT_FIELDS, SHORT_ARGUMENT, BASIS, PLACEHOLDERS, text, initial_hash, anchor_required, span_bounds
 from automation_assessment import assess, blank, STATUSES, DECISIONS, ARTIFACTS, FIELDS
 
 CORE = Path(__file__).parent
 AGENT = "AI agents / RAG"
+FULL_ARGUMENT = {"APPLY", "EVALUATE", "DEFER"}  # decisions that must carry the 4-part argument
 GENERAL = {
     "architecture": ["MVC", "MVVM", "Layered / N-Tier", "Hexagonal / Clean Architecture",
                      "Vertical Slice Architecture", "Event-driven architecture", "Modular monolith", "Microservices"],
@@ -21,6 +22,10 @@ GENERAL = {
     "discovery": ["Specialist skill search", "Superpowers availability", "Stack-native scaffolds/templates",
                   "AST codemods and migrations", "Existing reference implementation", "Testing and contract tools"],
 }
+# Groups skipped only for declared narrow-scope intents; any uncertain or broad
+# intent keeps them. Exclusions are recorded in the sealed catalogue, and
+# add-option can still register an excluded candidate.
+CONDITIONAL = {"design": {"small_feature", "local_fix", "review"}}
 SCAFFOLDS = {
     "cross_stack": ["Retain existing layout", "Minimal native scaffold", "Reviewed reference template",
                     "Cookiecutter", "Copier", "GitHub template repositories"],
@@ -54,7 +59,7 @@ def digest(value):
                                      separators=(",", ":")).encode()).hexdigest()
 
 
-def build(root, profiles=()):
+def build(root, profiles=(), intent="unspecified"):
     local = collect(root)
     toolbox = json.loads((CORE / "toolbox.json").read_text())
     tracks = json.loads((CORE / "agent-research-tracks.json").read_text())["tracks"]
@@ -70,7 +75,12 @@ def build(root, profiles=()):
             identity = digest([group, candidate])[:16]
             rows.append({"id": identity, "group": group, "candidate": candidate, "reference": reference})
 
+    excluded = []
     for group, candidates in GENERAL.items():
+        if intent in CONDITIONAL.get(group, ()):
+            excluded.append({"group": group, "candidates": list(candidates),
+                             "reason": f"declared intent {intent}: narrow scope, not researched"})
+            continue
         add(group, candidates, "references/patterns.md" if group != "discovery" else "toolbox.json")
     add("cross_stack/tools", toolbox["cross_stack"]["tools"], "toolbox.json")
     add("cross_stack/scaffolds", SCAFFOLDS["cross_stack"], "references/scaffolding.md")
@@ -84,8 +94,12 @@ def build(root, profiles=()):
     if AGENT in selected:
         for track in tracks:
             add("agent/" + track["id"], track["candidates"], track["reference"])
-    return {"profiles": selected, "detected": sorted(detected), "queue": rows,
-            "catalog_sha256": digest([GENERAL, SCAFFOLDS, toolbox, tracks, FRONTEND])}
+    result = {"profiles": selected, "detected": sorted(detected), "queue": rows,
+              "catalog_sha256": digest([GENERAL, SCAFFOLDS, toolbox, tracks, FRONTEND, sorted(
+                  (group, sorted(intents)) for group, intents in CONDITIONAL.items())])}
+    if excluded:
+        result["excluded"] = excluded
+    return result
 
 
 def evaluation_schema(mode):
@@ -122,12 +136,23 @@ def evaluation_schema(mode):
                "decision": enum(OUTCOMES), "source": substantive, "reason": substantive,
                "next_action": string,
                "argument": obj({"basis": enum(BASIS - ({"OBSERVED_PROJECT"} if mode == "greenfield" else set())),
-                                **{key: substantive for key in ARGUMENT_FIELDS}}),
+                                **{key: string for key in ARGUMENT_FIELDS}}, ["basis"]),
                "evidence": {"type": "array", "items": anchor,
-                            "minItems": 1 if mode == "rework" else 0},
+                            "minItems": 0},
                "automation": automation})
     row["allOf"] = [{"if": {"properties": {"decision": {"enum": ["APPLY", "EVALUATE"]}}},
-                     "then": {"properties": {"next_action": substantive}}}]
+                     "then": {"properties": {"next_action": substantive}}},
+                    # Only REJECT and NOT_APPLICABLE may use the short form (basis alone; the row reason is the motive).
+                    {"if": {"properties": {"decision": {"enum": sorted(FULL_ARGUMENT)}}, "required": ["decision"]},
+                     "then": {"properties": {"argument": {"required": list(ARGUMENT_FIELDS), "properties": {
+                         key: substantive for key in ARGUMENT_FIELDS}}}}}]
+    if mode == "rework":
+        # Rework rows cite a project file unless NOT_APPLICABLE on a non-project basis.
+        row["allOf"].append({"if": {"properties": {"decision": {"const": "NOT_APPLICABLE"},
+                                                   "argument": {"properties": {"basis": {"enum": sorted(BASIS - {"OBSERVED_PROJECT"})}},
+                                                                "required": ["basis"]}},
+                                    "required": ["decision", "argument"]},
+                             "else": {"properties": {"evidence": {"minItems": 1}}}})
     return {"$schema": "https://json-schema.org/draft/2020-12/schema",
             "type": "array", "items": row}
 
@@ -145,6 +170,8 @@ def evaluation_contract(mode):
         "argument": {
             "basis": sorted(BASIS - ({"OBSERVED_PROJECT"} if mode == "greenfield" else set())),
             "required": list(ARGUMENT_FIELDS),
+            "required_for": sorted(FULL_ARGUMENT),
+            "short_form": "REJECT and NOT_APPLICABLE rows may carry only argument.basis; the row reason is the motive.",
         },
         "forbidden_placeholders": sorted(PLACEHOLDERS),
         "automation": {
@@ -240,7 +267,10 @@ def validate(queue, evaluations, *, mode, initial, root=None, evidence_cache=Non
         errors.extend(schema_diagnostics(row_schema, draft_view(row), path))
         for key in ("group", "candidate", "reference"):
             if row.get(key) != expected[identity][key]:
-                report(path + "/" + key, "immutable_field", f"Candidate identity changed: {identity}")
+                report(path + "/" + key, "immutable_field",
+                       f"Candidate identity changed: {identity}. {key} must stay {expected[identity][key]!r} "
+                       "(see catalogue.queue in .claude/engineering/workflow/state.json). "
+                       "Never rewrite the draft: fix only this row with repair.")
         decision = row.get("decision")
         if not isinstance(decision, str) or decision not in OUTCOMES:
             report(path + "/decision", "invalid_enum", f"Missing/invalid decision: {identity}")
@@ -254,7 +284,8 @@ def validate(queue, evaluations, *, mode, initial, root=None, evidence_cache=Non
             basis = arg.get("basis")
             if not isinstance(basis, str) or basis not in BASIS or (mode == "greenfield" and basis == "OBSERVED_PROJECT"):
                 report(path + "/argument/basis", "invalid_enum", "Invalid argument basis for project mode")
-            for key in ARGUMENT_FIELDS:
+            short = decision in SHORT_ARGUMENT and all(arg.get(key) in (None, "") for key in ARGUMENT_FIELDS)
+            for key in () if short else ARGUMENT_FIELDS:
                 try:
                     text(arg.get(key), "argument." + key)
                 except ValueError as exc:
@@ -289,7 +320,7 @@ def validate(queue, evaluations, *, mode, initial, root=None, evidence_cache=Non
         anchors = row.get("evidence")
         if not isinstance(anchors, list):
             report(path + "/evidence", "invalid_type", "Evidence must be an array")
-        elif mode == "rework" and not anchors:
+        elif anchor_required(row, mode) and not anchors:
             report(path + "/evidence", "required", "Rework requires initial file evidence")
         elif isinstance(anchors, list):
             for anchor_index, anchor in enumerate(anchors):
@@ -323,11 +354,12 @@ def validate(queue, evaluations, *, mode, initial, root=None, evidence_cache=Non
             report(path + "/automation", "invalid_automation", exc)
         if len(errors) != before:
             continue
-        signature = tuple(" ".join(argument[k].casefold().split()) for k in ARGUMENT_FIELDS)
-        if signature in arguments:
+        signature = tuple(" ".join(argument[k].casefold().split()) for k in ARGUMENT_FIELDS) if "premise" in argument else None
+        if signature is not None and signature in arguments:
             report(path + "/argument", "duplicate_argument", f"Copied argument; give a candidate-specific argument: {identity}")
             continue
-        arguments.add(signature)
+        if signature is not None:
+            arguments.add(signature)
         actual[identity] = {**row, "argument": argument, "evidence": evidence, "automation": automation,
                             "next_action": row.get("next_action", "")}
     if missing := expected.keys() - seen:

@@ -133,6 +133,9 @@ def approval_problem(root, policy, decision):
     if not approved(decision):
         return "Human architecture/scaffolding approval missing."
     if policy.get("require_preimplementation_report", False):
+        if policy.get("require_workflow", False):
+            from workflow import restore_missing_report
+            restore_missing_report(root)  # the report is a rendering of the sealed contract; rebuilt when missing
         actual = report_digest(root, decision)
         if not actual or actual != decision.get("report_sha256"):
             return "Approved preimplementation report missing, invalid or changed. Obtain human review of the exact report."
@@ -157,11 +160,15 @@ def snapshot(root, policy):
         digest.update(path.relative_to(root).as_posix().encode())
         digest.update(hashlib.sha256(path.read_bytes()).digest())
     if policy.get("require_workflow", False):
-        from workflow import STATE, dossier_snapshot
+        from workflow import STATE, dossier_snapshot, governance
         from workflow_scope import inventory
         from workflow_catalog import digest as canonical_digest
         digest.update(canonical_digest(inventory(root, policy)).encode())
         digest.update(dossier_snapshot(root).encode())
+        try:
+            digest.update(canonical_digest(governance(root)).encode())
+        except (OSError, ValueError, TypeError):
+            digest.update(b"INVALID_GOVERNANCE")
         if (root / STATE).is_file():
             digest.update(hashlib.sha256((root / STATE).read_bytes()).digest())
     return digest.hexdigest()
@@ -211,6 +218,12 @@ def assess(root, action="check", *, workflow_final=True):
             except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
                 status = "VALIDATOR_ERROR"
                 report["commands"].append({"id": command["id"], "error": str(exc)})
+        if status == "PASS" and policy.get("require_workflow", False):
+            from workflow import final_case_problem
+            case_problem = final_case_problem(root, decision, report["commands"])
+            if case_problem:
+                status = "FAIL"
+                report["reason"] = case_problem
         if policy.get("require_workflow", False) and snapshot(root, policy) != report["snapshot"]:
             status = "VALIDATOR_ERROR"
             report["reason"] = "Validation modified the inventoried project or workflow; restore and repeat."
